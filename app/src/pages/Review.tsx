@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
-import { sf, useFiles, useSeason, type AwardsFile, type Game, type Player, type PowerRow, type Stats } from '../lib/data'
+import { sf, useFiles, useSeason, type AwardsFile, type Game, type Player, type PowerRow, type RecordsFile, type Stats } from '../lib/data'
 import { isPlayed, playerMap, recStr } from '../lib/derive'
 import { useLeague } from '../lib/league'
 import { CAT, fmtCat, leaders, seasonLines } from '../lib/stats'
@@ -16,8 +16,9 @@ const ROUNDS: [number, string][] = [[23, 'Super Bowl'], [21, 'Conference champio
 export default function Review() {
   const { season } = useSeason()
   const { league, recs, teams } = useLeague()
-  const f = useFiles<{ power: PowerRow[]; awards: AwardsFile | null; players: Player[]; stats: Stats }>({
+  const f = useFiles<{ power: PowerRow[]; awards: AwardsFile | null; players: Player[]; stats: Stats; records: RecordsFile }>({
     power: sf(season, 'power'), awards: sf(season, 'awards'), players: sf(season, 'players'), stats: sf(season, 'stats'),
+    records: 'records.json',
   })
   const players = useMemo(() => playerMap(f?.players ?? []), [f])
   const lines = useMemo(() => seasonLines(f?.stats ?? null), [f])
@@ -101,9 +102,34 @@ export default function Review() {
         ))}
       </div>
 
+      {(() => {
+        const won = (f.records?.awards ?? []).filter(a => a.madden === league.madden && a.year === league.year)
+        if (!won.length) return null
+        const byName = new Map([...players.values()].map(p => [p.name.toLowerCase(), p]))
+        return (
+          <div className="section">
+            <div className="card-head"><h2 className="display" style={{ fontSize: 26 }}>The award winners</h2><Link to="/history/awards" className="label">Every season →</Link></div>
+            <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))' }}>
+              {won.map(a => {
+                const p = byName.get(a.player.toLowerCase())
+                return (
+                  <Card key={a.award + a.player} title={a.award} sub={RACES.find(([k]) => k === a.award)?.[1]}>
+                    <div className="leader-row">
+                      <Avatar player={p} size={46} />
+                      <div className="who">{p ? <Link to={`/players/${p.id}`}><b>{a.player}</b></Link> : <b>{a.player}</b>}<small>{a.pos}{p?.team ? ` · ${p.team}` : ''}</small></div>
+                    </div>
+                    <div className="muted" style={{ fontSize: 12.5, marginTop: 6 }}>{a.line}</div>
+                  </Card>
+                )
+              })}
+            </div>
+          </div>
+        )
+      })()}
+
       {lastAwards && (
         <div className="section">
-          <div className="card-head"><h2 className="display" style={{ fontSize: 26 }}>The award races</h2><span className="sub muted">Our odds after week {lastAwards.week}{done ? ', the final word' : ''}</span></div>
+          <div className="card-head"><h2 className="display" style={{ fontSize: 26 }}>{done ? 'How the award odds finished' : 'The award races'}</h2><span className="sub muted">Our odds after week {lastAwards.week}{done ? ', the final word' : ''}</span></div>
           <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))' }}>
             {RACES.filter(([k]) => lastAwards.races[k]).map(([k, label]) => {
               const top = Object.entries(lastAwards.races[k]).sort((a, b) => b[1] - a[1]).slice(0, 3)

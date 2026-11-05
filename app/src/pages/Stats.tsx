@@ -2,23 +2,14 @@ import { useMemo, useState } from 'react'
 import { sf, useFiles, useSeason, type Kind, type Player, type Stats as StatsFile } from '../lib/data'
 import { playerMap, POS_GROUPS } from '../lib/derive'
 import { useLeague } from '../lib/league'
-import { CATS, COL_LABEL, KIND_LABEL, byPlayer, fmtCat, leaders, passerRating, seasonLines, v, type Row } from '../lib/stats'
+import { CATS, COL_LABEL, KIND_LABEL, byPlayer, fmtCat, leaders, seasonLines, v, type Row } from '../lib/stats'
+import { DERIVED, advCtx, qualifier, MIN_SHARE } from '../lib/advanced'
+import { Term } from '../components/Term'
+import { Link } from 'react-router-dom'
 import { Card, Loading, PageHead, PlayerTag, SortTable, Tabs, TeamTag, type ColDef } from '../components/ui'
 
-const GROUPS = ['Passing', 'Rushing', 'Receiving', 'Total', 'Defense', 'Kicking']
+const GROUPS = ['Passing', 'Rushing', 'Receiving', 'Total', 'Defense', 'Kicking', 'Punting']
 
-type Derived = { key: string; label: string; get: (r: Row) => number; digits: number }
-const DERIVED: Partial<Record<Kind, Derived[]>> = {
-  passing: [
-    { key: 'pct', label: 'Cmp %', get: r => (v(r, 'att') ? (100 * v(r, 'cmp')) / v(r, 'att') : 0), digits: 1 },
-    { key: 'ypa', label: 'Y/A', get: r => (v(r, 'att') ? v(r, 'yds') / v(r, 'att') : 0), digits: 1 },
-    { key: 'rtg', label: 'Rating', get: r => passerRating(r), digits: 1 },
-  ],
-  rushing: [{ key: 'ypc', label: 'Y/C', get: r => (v(r, 'att') ? v(r, 'yds') / v(r, 'att') : 0), digits: 1 }],
-  receiving: [{ key: 'ypr', label: 'Y/R', get: r => (v(r, 'rec') ? v(r, 'yds') / v(r, 'rec') : 0), digits: 1 }],
-  kicking: [{ key: 'fgp', label: 'FG %', get: r => (v(r, 'fga') ? (100 * v(r, 'fgm')) / v(r, 'fga') : 0), digits: 1 }],
-  punting: [{ key: 'avg', label: 'Avg', get: r => (v(r, 'pnt') ? v(r, 'yds') / v(r, 'pnt') : 0), digits: 1 }],
-}
 const DEFAULT_SORT: Record<Kind, string> = { passing: 'yds', rushing: 'yds', receiving: 'yds', defense: 'tkl', kicking: 'fgm', punting: 'pnt' }
 
 export default function Stats() {
@@ -27,6 +18,7 @@ export default function Stats() {
   const f = useFiles<{ players: Player[]; stats: StatsFile }>({ players: sf(season, 'players'), stats: sf(season, 'stats') })
   const players = useMemo(() => playerMap(f?.players ?? []), [f])
   const lines = useMemo(() => seasonLines(f?.stats ?? null), [f])
+  const ctx = useMemo(() => advCtx(f?.stats ?? null, lines), [f, lines])
   const [group, setGroup] = useState('Passing')
   const [kind, setKind] = useState<Kind>('passing')
   const [team, setTeam] = useState('')
@@ -35,20 +27,23 @@ export default function Stats() {
   const [perGame, setPerGame] = useState(false)
   const [rookies, setRookies] = useState(false)
   const [minG, setMinG] = useState(0)
+  const [qual, setQual] = useState(false)
 
   const table = useMemo(() => {
     if (!f?.stats) return []
     const rows = [...byPlayer(f.stats[kind]).values()]
+    const ok = qualifier(lines, kind)
     return rows.filter(r => {
       const p = players.get(Number(r.id))
       if (team && r.team !== team) return false
       if (pos && !(POS_GROUPS[pos] ?? [pos]).includes(p?.pos ?? '')) return false
       if (rookies && p?.yrs !== 0) return false
       if (v(r, 'g') < minG) return false
+      if (qual && !ok(lines.get(Number(r.id)) ?? {})) return false
       if (q && !(p?.name ?? '').toLowerCase().includes(q.toLowerCase())) return false
       return true
     })
-  }, [f, kind, team, pos, q, players, rookies, minG])
+  }, [f, kind, team, pos, q, players, rookies, minG, qual, lines])
   if (!f) return <Loading />
 
   const cols = (f.stats[kind]?.cols ?? []).filter(c => !['id', 'team', 'g'].includes(c))
@@ -60,20 +55,25 @@ export default function Stats() {
     { key: 'g', label: 'G', align: 'r', value: r => v(r, 'g') },
     ...cols.map(c => ({ key: c, label: COL_LABEL[c] ?? c, align: 'r' as const, value: (r: Row) => per(r, c),
       render: (r: Row) => { const x = per(r, c); return perGame && c !== 'lng' ? x.toFixed(1) : Number.isInteger(x) ? x.toLocaleString() : x.toFixed(1) } })),
-    ...(DERIVED[kind] ?? []).map(d => ({ key: d.key, label: d.label, align: 'r' as const, value: (r: Row) => d.get(r), render: (r: Row) => d.get(r).toFixed(d.digits) })),
+    ...(DERIVED[kind] ?? []).map(d => {
+      const get = (r: Row) => d.get(r, lines.get(Number(r.id)) ?? {}, ctx)
+      return { key: d.key, label: d.term ? <Term k={d.term}>{d.label}</Term> : d.label, title: d.title, align: 'r' as const, value: get,
+        render: (r: Row) => get(r).toFixed(d.digits) }
+    }),
   ]
 
   return (
     <div>
       <PageHead eyebrow={`${league.year} season · weeks ${league.statWeeks[0] ?? 1}–${league.statWeeks.at(-1) ?? league.week}`} title="Stats">
-        Season leaders and every stat line in the league. Rate leaders need regular playing time (passer rating: 14 attempts a game; yards per carry: 6 carries).
+        Season leaders, the advanced numbers from the weekly boards, and every stat line in the league. Rate leaders need {MIN_SHARE * 100}% of the
+        leader’s volume (attempts, carries, targets, kicks). <Link to="/stats/advanced" style={{ fontWeight: 700 }}>Advanced charts →</Link>
       </PageHead>
 
       <div className="controls"><Tabs value={group} onChange={setGroup} options={GROUPS.map(g => ({ v: g, label: g }))} /></div>
       <div className="grid g3">
         {CATS.filter(c => c.group === group).map(cat => (
-          <Card key={cat.key} title={cat.label}>
-            {leaders(lines, players, cat, 5).map((l, i) => (
+          <Card key={cat.key} title={cat.term ? <Term k={cat.term}>{cat.label}</Term> : cat.label} sub={cat.rate ? `Qualified: ${MIN_SHARE * 100}% of the leader’s volume` : undefined}>
+            {leaders(lines, players, cat, 5, undefined, ctx).map((l, i) => (
               <div className="leader-row" key={l.id}>
                 <span className="label" style={{ width: 14 }}>{i + 1}</span>
                 <PlayerTag player={l.player} size={i === 0 ? 42 : 32} />
@@ -101,6 +101,7 @@ export default function Stats() {
           </label>
           <label className="chip" style={{ cursor: 'pointer', paddingLeft: 9 }}><input type="checkbox" checked={perGame} onChange={e => setPerGame(e.target.checked)} />Per game</label>
           <label className="chip" style={{ cursor: 'pointer', paddingLeft: 9 }}><input type="checkbox" checked={rookies} onChange={e => setRookies(e.target.checked)} />Rookies</label>
+          <label className="chip" style={{ cursor: 'pointer', paddingLeft: 9 }} title={`Only players with ${MIN_SHARE * 100}% of the leader's volume (for sorting by a rate)`}><input type="checkbox" checked={qual} onChange={e => setQual(e.target.checked)} />Qualified</label>
         </div>
         <Card flush>
           <SortTable key={kind} rows={table} rowKey={r => String(r.id)} cols={defs} initial={DEFAULT_SORT[kind]} limit={50} rank />

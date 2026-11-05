@@ -17,7 +17,7 @@ export type Game = {
 /** Where the season is (site_extras.phase_of): drives which pages and sections show */
 export type PhaseName = 'preseason' | 'regular' | 'playoffs' | 'offseason'
 export type Phase = { name: PhaseName; next: number | null; played: number; tankFrom: number; clinchFrom: number }
-export type League = { season: number; year: number; week: number; statWeeks: number[]; phase?: Phase; teams: Team[]; games: Game[]; built: string }
+export type League = { season: number; year: number; madden?: string; week: number; statWeeks: number[]; phase?: Phase; teams: Team[]; games: Game[]; built: string }
 export type PowerRow = { week: number; rank: number; team: string; power: number; off: number; def: number; record: string }
 export type Lock = { playoffs: number; division: number }
 export type OddsTeam = { po: number; div: number; bye: number; wins: number; lock: Lock }
@@ -51,7 +51,19 @@ export type RecordsFile = {
   careers: Table
   drafts: Table
   champions?: Champion[]
+  brackets?: Bracket[]
+  awards?: AwardWin[]
+  /** gamertag -> league name (Data/league_records/owners.csv) */
+  owners?: Record<string, string>
 }
+/** One saved season's playoffs (Data/league_records/games.csv + seeds.csv), kept forever */
+export type Bracket = {
+  madden: string; year: number; bowl: number | null
+  teams: Record<string, { conf: string | null; seed: number | null; owner: string | null; inferred: boolean }>
+  games: { round: string; week: number; home: string; away: string; hs: number; as: number; how: string | null }[]
+}
+/** Data/league_records/awards.csv: season = the Magtus Bowl number */
+export type AwardWin = { season: number; award: string; pos: string; player: string; line: string; madden: string | null; year: number | null }
 /** Data/league_records/champions.csv: every Magtus Bowl as posted in the league Discord */
 export type Champion = {
   bowl: number; name: string; posted: string | null; winner_team: string | null; winner_owner: string | null; winner_score: number

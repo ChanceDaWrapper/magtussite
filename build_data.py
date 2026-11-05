@@ -60,12 +60,13 @@ STATS = {
                 "rushTotalBrokenTackles": "btk", "rushTotalYdsAfterContact": "yac", "rushTotal20PlusYds": "x20",
                 "rushTotalLongest": "lng"},
     "receiving": {"recTotalCatches": "rec", "recTotalYds": "yds", "recTotalTDs": "td", "recTotalDrops": "drp",
-                  "recTotalYdsAfterCatch": "yac", "recTotalLongest": "lng"},
+                  "recTotalYdsAfterCatch": "yac", "recTotalLongest": "lng", "targets": "tgt"},
     "defense": {"defTotalTackles": "tkl", "defTotalSacks": "sk", "defTotalInts": "int", "defTotalDeflections": "pd",
                 "defTotalForcedFum": "ff", "defTotalFumRec": "fr", "defTotalTDs": "td", "defTotalSafeties": "sfty",
                 "defTotalIntReturnYds": "iry", "defTotalCatchAllowed": "ca"},
     "kicking": {"fGTotalMade": "fgm", "fGTotalAtt": "fga", "fGTotal50PlusMade": "f50m", "fGTotal50PlusAtt": "f50a",
-                "fGTotalLongest": "lng", "xPTotalMade": "xpm", "xPTotalAtt": "xpa", "kickoffTotalTBs": "ktb"},
+                "fGTotalLongest": "lng", "xPTotalMade": "xpm", "xPTotalAtt": "xpa", "kickoffTotalTBs": "ktb",
+                "kickoffTotalAtt": "koa"},
     "punting": {"puntTotalAtt": "pnt", "puntTotalYds": "yds", "puntTotalNetYds": "net", "puntsTotalIn20": "i20",
                 "puntTotalTBs": "tb", "puntTotalLongest": "lng"},
 }
@@ -407,6 +408,15 @@ def team_week_opponents(game_rows_):
     return opp
 
 
+def with_targets(df):
+    """Targets aren't exported, but catch % is: targets = catches / catch %."""
+    df = df.copy()
+    pct = pd.to_numeric(df.get("recAvgCatchPct"), errors="coerce")
+    rec = pd.to_numeric(df.get("recTotalCatches"), errors="coerce").fillna(0)
+    df["targets"] = (rec * 100 / pct.where(pct > 0)).round().fillna(rec)
+    return df
+
+
 def stats_payload(season, game_rows_):
     """Season totals and every player's game log, per stat kind, as compact tables."""
     weeks = statsdata.available_weeks(season)
@@ -419,6 +429,8 @@ def stats_payload(season, game_rows_):
             df = statsdata.week_frame(kind, season, w)
             if df is None:
                 continue
+            if kind == "receiving":
+                df = with_targets(df)
             for r in df.to_dict("records"):
                 rid = int(r["player__rosterId"])
                 team = r["team__displayName"]
@@ -437,6 +449,8 @@ def stats_payload(season, game_rows_):
                 a[n] = max(a[n], v) if n in MAX_COLS else a[n] + v
         if not rows:                                            # no week folders: the saved season file
             df = statsdata.load(kind, season, weeks="all")
+            if df is not None and kind == "receiving":
+                df = with_targets(df)
             for r in ([] if df is None else df.reset_index().to_dict("records")):
                 rid = int(r["player__rosterId"])
                 ids.add(rid)
@@ -528,7 +542,83 @@ def records_payload():
     d = {"cols": list(drafts.columns),
          "rows": [[num(v, 1) if isinstance(v, (int, float, np.number)) else v for v in row]
                   for row in drafts.itertuples(index=False)]}
-    return {"games": g, "careers": c, "drafts": d, "champions": champions_payload()}
+    return {"games": g, "careers": c, "drafts": d, "champions": champions_payload(),
+            "brackets": brackets_payload(games), "awards": awards_payload(), "owners": owner_names()}
+
+
+# ---------- HISTORY: BRACKETS, AWARDS, OWNERS ----------
+ROUND = {19: "Wild Card", 20: "Divisional", 21: "Conference", 23: "Super Bowl"}
+
+
+def owner_names():
+    """{gamertag: league name} from Data/league_records/owners.csv (kept by hand)."""
+    path = Path("Data/league_records/owners.csv")
+    if not path.exists():
+        return {}
+    df = pd.read_csv(path)
+    return {str(r.gamertag): str(r.name) for r in df.itertuples()}
+
+
+def brackets_payload(games):
+    """Every saved season's playoffs: the games round by round, each team's seed (when saved),
+    conference and owner. A season whose games were saved without owners borrows them from another
+    season of the same Madden (owners keep their team within one Madden) and is marked inferred."""
+    seeds = league_records.load_seeds()
+    champs = {(c["madden"], c["year"]): c for c in champions_payload() if c.get("madden") and c.get("year")}
+    conf = {}
+    for t in seasondata.teams_df(seasondata.newest_season()).itertuples():
+        conf[t.displayName] = t.conferenceName               # a team's conference never changes
+    own = lambda x: x if isinstance(x, str) and x else None   # noqa: E731
+    out = []
+    for (madden, year), g in games.groupby(["madden", "year"], sort=True):
+        po = g[g["week"] > REG_WEEKS].sort_values(["week", "game_id"])
+        if po.empty:
+            continue
+        # who owned each team: this season's games first, then the same Madden's other seasons, nearest first
+        known, inferred = {}, set()
+        for r in g.itertuples():
+            for t, o in ((r.home, r.home_owner), (r.away, r.away_owner)):
+                if own(o):
+                    known.setdefault(t, o)
+        same = games[(games["madden"] == madden) & (games["year"] != year)]
+        for other_year in sorted(same["year"].unique(), key=lambda y: abs(y - year)):
+            for r in same[same["year"] == other_year].itertuples():
+                for t, o in ((r.home, r.home_owner), (r.away, r.away_owner)):
+                    if own(o) and t not in known:
+                        known[t] = o
+                        inferred.add(t)
+        sd = seeds[(seeds["madden"] == madden) & (seeds["year"] == year)]
+        seed = {r.team: int(r.seed) for r in sd.itertuples()}
+        for r in sd.itertuples():
+            if own(r.owner):
+                known[r.team] = r.owner
+                inferred.discard(r.team)
+        teams = sorted(set(po["home"]) | set(po["away"]))
+        bowl = champs.get((madden, int(year)))
+        out.append({
+            "madden": madden, "year": int(year), "bowl": bowl["bowl"] if bowl else None,
+            "teams": {t: {"conf": conf.get(t), "seed": seed.get(t), "owner": known.get(t), "inferred": t in inferred}
+                      for t in teams},
+            "games": [{"round": ROUND.get(int(r.week), f"Week {int(r.week)}"), "week": int(r.week), "home": r.home,
+                       "away": r.away, "hs": int(r.home_score), "as": int(r.away_score), "how": r.how}
+                      for r in po.itertuples()],
+        })
+    return out
+
+
+AWARDS_FILE = Path("Data/league_records/awards.csv")
+
+
+def awards_payload():
+    """Every season's award winners (Data/league_records/awards.csv, kept by hand), with the season's
+    Madden and year when the champions list knows them."""
+    if not AWARDS_FILE.exists():
+        return []
+    df = pd.read_csv(AWARDS_FILE, keep_default_na=False)
+    when = {c["bowl"]: (c.get("madden"), c.get("year")) for c in champions_payload()}
+    return [{"season": int(r.season), "award": r.award, "pos": r.position, "player": r.player, "line": r.line,
+             "madden": when.get(int(r.season), (None, None))[0], "year": when.get(int(r.season), (None, None))[1]}
+            for r in df.itertuples()]
 
 
 CHAMPIONS_FILE = Path("Data/league_records/champions.csv")
@@ -559,7 +649,8 @@ def build_season(season, current):
     players = player_rows(season, ids)
     base = f"s{season}/"
     phase = site_extras.phase_of(games_out)
-    write(base + "league.json", {"season": season, "year": year, "week": week, "statWeeks": weeks, "phase": phase,
+    write(base + "league.json", {"season": season, "year": year, "madden": league_records.MADDEN, "week": week,
+                                 "statWeeks": weeks, "phase": phase,
                                  "teams": teams, "games": games_out, "built": time.strftime("%Y-%m-%d %H:%M")})
     write(base + "power.json", power_rows(season, games))
     write(base + "players.json", players)

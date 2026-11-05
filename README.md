@@ -10,9 +10,11 @@ An interactive stats site for the league (pages and charts, no pictures). Five m
 - **League**: standings, power rankings, playoff odds, clinch scenarios and the **Tank-O-Meter** (late in the
   season), drives
 - **Teams**: every team page, the matchup machine, owners
-- **Players**: stats (leaders and the stat explorer), award races, MVP value, compare players
-- **History**: the **season review** (any season), the record book, and last offseason's draft, trades and
-  futures
+- **Players**: stats (leaders, the advanced numbers the boards use, and the stat explorer), **advanced stats** (the
+  QB / RB / receiver / defense boards as interactive charts), award races, MVP value, compare players
+- **History**: the **season review** (any season), **playoff brackets** (every saved season, with who owned each
+  team that season), **award winners** (every season since Season I), the record book, and last offseason's
+  draft, trades and futures
 
 The menus follow the calendar (`app/src/lib/phase.ts`, from where `build_data.py` says the season is):
 
@@ -43,8 +45,9 @@ the header finds any team or player; the season picker covers every season the g
 2. Here: `python build_data.py` (about 30 seconds; a week's news is written once and kept in `.cache/`). `--quick` skips the odds history and award odds
    and keeps the last ones.
 
-The Magtus Bowl list comes from `Side Scripts/Data/league_records/champions.csv` (kept by hand: add a row
-after each title game).
+The history pages read `Side Scripts/Data/league_records/`: `champions.csv`, `awards.csv` and `owners.csv`
+are kept by hand (after each title game, add the bowl; after each awards post, add the winners); the
+brackets come from `games.csv` and `seeds.csv`, which the weekly run saves and never deletes.
 
 ## Looking at it
 

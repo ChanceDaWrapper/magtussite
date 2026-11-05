@@ -447,3 +447,29 @@ table.t { width: 100%; border-collapse: collapse; font-size: 14px; }
 .feature .display { font-size: 19px; }
 .feature .fsub { color: var(--muted); font-size: 13px; margin-top: 4px; }
 .feature .big { font-family: Anton, sans-serif; font-size: 22px; margin-top: 10px; display: flex; align-items: center; gap: 8px; line-height: 1.1; }
+
+/* ---------- PLAYOFF BRACKET ---------- */
+.bracket { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; align-items: stretch; }
+.bk-col { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.bk-games { flex: 1; display: flex; flex-direction: column; justify-content: space-around; gap: 10px; }
+.bk-game { border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2); overflow: hidden; position: relative; }
+.bk-game.big { border: 2px solid var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 14%, transparent); }
+.bk-team { display: grid; grid-template-columns: 14px auto minmax(0, 1fr) auto; gap: 6px; align-items: center; padding: 5px 7px; opacity: .6; }
+.bk-team + .bk-team { border-top: 1px solid var(--border); }
+.bk-team.won { opacity: 1; background: var(--surface); }
+.bk-seed { font: 700 11px "Barlow Condensed", sans-serif; color: var(--muted); text-align: center; }
+.bk-name { min-width: 0; line-height: 1.15; }
+.bk-name b { display: block; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bk-name small { display: block; font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bk-pts { font-family: Anton, sans-serif; font-size: 17px; }
+.bk-game.big .bk-pts { font-size: 22px; }
+.bk-game.big .bk-name b { font-size: 15px; }
+.bk-how { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); font: 700 9px "Barlow Condensed", sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); background: var(--surface-3); padding: 0 4px; border-radius: 4px; display: none; }
+.bk-sb { justify-content: center; }
+@media (max-width: 1100px) {
+  .bracket { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .bk-sb { grid-column: 1 / -1; order: -1; max-width: 360px; margin: 0 auto 8px; width: 100%; }
+}
+@media (max-width: 640px) { .bracket { grid-template-columns: minmax(0, 1fr); } .bk-games { justify-content: flex-start; } }
+.bk-abbr { display: none; }
+@media (min-width: 1101px) { .bk-full { display: none; } .bk-abbr { display: inline; } }

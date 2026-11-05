@@ -45,13 +45,16 @@ export function menus(ph: PhaseInfo | null): Menu[] {
       { to: '/owners', label: 'Owners', sub: 'Every owner’s record and head-to-heads' },
     ] },
     { label: 'Players', items: [
-      { to: '/stats', label: 'Stats', sub: 'Leaders and the full stat explorer' },
+      { to: '/stats', label: 'Stats', sub: 'Leaders, advanced numbers and the full stat explorer' },
+      { to: '/stats/advanced', label: 'Advanced stats', sub: 'The weekly boards as interactive charts' },
       { to: '/awards', label: 'Award races', sub: 'MVP, OPOY, DPOY, rookies' },
       { to: '/mvp', label: 'MVP value', sub: 'Who carries his team' },
       { to: '/compare', label: 'Compare players', sub: 'Up to three side by side' },
     ] },
     { label: 'History', items: [
       ...(!ph?.review ? [{ to: '/review', label: 'Season review', sub: 'Any season: champion, races, leaders' }] : []),
+      { to: '/history/brackets', label: 'Playoff brackets', sub: 'Every saved bracket, and who owned each team' },
+      { to: '/history/awards', label: 'Award winners', sub: 'Every season’s MVP, OPOY, DPOY and rookies' },
       { to: '/records', label: 'Record book', sub: 'Magtus Bowls, rings, scorigami, all-time' },
       ...(!off ? offseasonItems.map(i => ({ ...i, label: `Last offseason: ${i.label.toLowerCase()}` })) : []),
     ] },
@@ -99,7 +102,7 @@ export function Nav({ phase }: { phase: PhaseInfo | null }) {
           {open === i && (
             <div className="menu-panel" role="menu">
               {m.items.map(it => (
-                <NavLink key={it.to + it.label} to={it.to} role="menuitem" className="menu-item" onClick={() => setOpen(null)}>
+                <NavLink key={it.to + it.label} to={it.to} end role="menuitem" className="menu-item" onClick={() => setOpen(null)}>
                   <span className="mi-label">{it.label}{it.tag && <span className="pill gold" style={{ marginLeft: 6 }}>{it.tag}</span>}</span>
                   <span className="mi-sub">{it.sub}</span>
                 </NavLink>
