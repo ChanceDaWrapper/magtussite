@@ -7,6 +7,7 @@ import { pct, signed } from '../lib/format'
 import { Card, Loading, PageHead, SortTable, Tabs, TeamTag, logoOf, slug } from '../components/ui'
 import { OutcomeBar } from '../components/DriveBar'
 import { LineChart, Scatter, TipRow } from '../components/charts'
+import { Term } from '../components/Term'
 
 type Side = 'off' | 'def'
 
@@ -74,7 +75,7 @@ export default function Drives() {
 
       {exact && (
         <div className="grid g2 section">
-          <Card title="Drive efficiency" sub="Points per drive scored vs allowed · up and right is best (allowed axis flipped)">
+          <Card title={<Term k="drive">Drive efficiency</Term>} sub="Points per drive scored vs allowed · up and right is best (allowed axis flipped)">
             <Scatter height={420} xLabel="Points per drive scored" yLabel="Points per drive allowed (fewer is higher)"
               xFmt={v => v.toFixed(1)} yFmt={v => (-v).toFixed(1)} quadrants={['Elite', 'Defense carries', 'Struggling', 'Shootout team']}
               points={list.map(x => ({ id: x.t.name, x: x.o.ppd, y: -x.d.ppd, color: x.t.bright, logo: logoOf(x.t.name), label: x.t.name }))}

@@ -1,10 +1,12 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
-import { BrowserRouter, NavLink, Route, Routes, useLocation } from 'react-router-dom'
+import { BrowserRouter, NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { SeasonContext, fetchJson, sf, useFiles, type IndexFile, type League } from './lib/data'
 import { records, teamMap } from './lib/derive'
 import { LeagueContext, type LeagueCtx } from './lib/league'
 import { Loading } from './components/ui'
 import { PlayerSearch } from './components/Search'
+import { Nav } from './components/Nav'
+import { phaseInfo } from './lib/phase'
 
 const Home = lazy(() => import('./pages/Home'))
 const Standings = lazy(() => import('./pages/Standings'))
@@ -23,12 +25,14 @@ const Drives = lazy(() => import('./pages/Drives'))
 const Matchup = lazy(() => import('./pages/Matchup'))
 const Compare = lazy(() => import('./pages/Compare'))
 const Owners = lazy(() => import('./pages/Owners'))
-
-const NAV = [
-  ['/', 'Home'], ['/standings', 'Standings'], ['/power', 'Power'], ['/playoffs', 'Playoffs'], ['/awards', 'Awards'],
-  ['/mvp', 'MVP Value'], ['/stats', 'Stats'], ['/drives', 'Drives'], ['/schedule', 'Schedule'], ['/matchup', 'Matchup'],
-  ['/teams', 'Teams'], ['/compare', 'Compare'], ['/records', 'Records'], ['/owners', 'Owners'],
-] as const
+const Week = lazy(() => import('./pages/Week'))
+const News = lazy(() => import('./pages/News'))
+const Props = lazy(() => import('./pages/Props'))
+const Gotw = lazy(() => import('./pages/Gotw'))
+const Clinch = lazy(() => import('./pages/Clinch'))
+const Tank = lazy(() => import('./pages/Tank'))
+const Offseason = lazy(() => import('./pages/Offseason'))
+const Review = lazy(() => import('./pages/Review'))
 
 function ScrollTop() {
   const { pathname } = useLocation()
@@ -93,9 +97,7 @@ function Shell({ index }: { index: IndexFile }) {
             </div>
           </div>
           <div className="wrap">
-            <nav className="nav">
-              {NAV.map(([to, label]) => <NavLink key={to} to={to} end={to === '/'}>{label}</NavLink>)}
-            </nav>
+            <Nav phase={(() => { const p = index.seasons.find(s => s.season === index.current)?.phase; return p ? phaseInfo(p) : null })()} />
           </div>
         </header>
         <main className="wrap">
@@ -120,6 +122,16 @@ function Shell({ index }: { index: IndexFile }) {
                   <Route path="/matchup" element={<Matchup />} />
                   <Route path="/compare" element={<Compare />} />
                   <Route path="/owners" element={<Owners />} />
+                  <Route path="/week" element={<Week />} />
+                  <Route path="/week/:n" element={<Week />} />
+                  <Route path="/news" element={<News />} />
+                  <Route path="/props" element={<Props />} />
+                  <Route path="/gotw" element={<Gotw />} />
+                  <Route path="/clinch" element={<Clinch />} />
+                  <Route path="/tank" element={<Tank />} />
+                  <Route path="/offseason" element={<Navigate to="/offseason/draft" replace />} />
+                  <Route path="/offseason/:tab" element={<Offseason />} />
+                  <Route path="/review" element={<Review />} />
                   <Route path="*" element={<div className="empty">That page doesn’t exist.</div>} />
                 </Routes>
               </Suspense>

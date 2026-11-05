@@ -37,6 +37,7 @@ import poster
 import predictmadden as pm
 import rankings
 import seasondata
+import site_extras  # noqa: E402  (League Website/site_extras.py)
 import statsdata
 import team_value
 import vegas
@@ -307,6 +308,11 @@ def odds_now(season):
     rng = np.random.default_rng(pm.RANDOM_SEED)
     counts, avg, d = quiet(pm.simulate, league, NOW_SIMS, rng, detail=True, playoffs=True)
     locks = _locks(league)
+    try:
+        picks = site_extras.draft_odds(league, d, rng, vegas.load_games(season=season), season)
+    except Exception as e:                                      # noqa: BLE001
+        print(f"    draft odds skipped: {e}")
+        picks = {}
     seed, wins, exit_ = d["seed"], d["wins"], d["exit"]
     teams = {}
     for t, team in enumerate(league.teams):
@@ -320,6 +326,7 @@ def odds_now(season):
             "rd2": round(float(np.mean((exit_[:, t] >= 2) | (seed[:, t] == 1))), 4),
             "seeds": [round(float(np.mean(seed[:, t] == s)), 4) for s in range(1, 8)],
             "wins": round(float(avg[t]), 2), "winDist": dist, "lock": locks[team],
+            "draft": picks.get(team),
         }
     return {"done": False, "sims": NOW_SIMS, "teams": teams, "n": n}
 
@@ -551,7 +558,8 @@ def build_season(season, current):
     weeks, totals, logs, ids = stats_payload(season, games_out)
     players = player_rows(season, ids)
     base = f"s{season}/"
-    write(base + "league.json", {"season": season, "year": year, "week": week, "statWeeks": weeks,
+    phase = site_extras.phase_of(games_out)
+    write(base + "league.json", {"season": season, "year": year, "week": week, "statWeeks": weeks, "phase": phase,
                                  "teams": teams, "games": games_out, "built": time.strftime("%Y-%m-%d %H:%M")})
     write(base + "power.json", power_rows(season, games))
     write(base + "players.json", players)
@@ -563,13 +571,39 @@ def build_season(season, current):
         write(base + "drives.json", dr)
     if not QUICK:
         write(base + "odds_history.json", odds_history(season, games))
+    if weeks:
+        write(base + "weeks.json", site_extras.weeks_payload(season, weeks))
     if season == current:
         write(base + "odds.json", odds_now(season))
         write(base + "matchups.json", matchups(season, games))
+        extras(season, year, weeks, phase)
     if not QUICK:                                   # --quick keeps the saved award odds
         write(base + "awards.json", award_payload(season, season == current))
     print(f"  ({time.time() - t0:.0f}s)")
-    return {"season": season, "year": year, "week": week}
+    return {"season": season, "year": year, "week": week, "phase": phase}
+
+
+def extras(season, year, weeks, phase):
+    """The current season's news, props, GOTW slate, clinch scenarios and offseason pages."""
+    base = f"s{season}/"
+    write(base + "news.json", site_extras.news_payload(season, year, weeks, APP, CACHE, VERSION))
+    upcoming = phase["name"] in ("preseason", "regular")
+    for name, fn, when in (("props", site_extras.props_payload, upcoming),
+                           ("gotw", site_extras.gotw_payload, upcoming),
+                           ("clinch", site_extras.clinch_payload,
+                            phase["name"] == "regular" and (phase["next"] or 0) >= site_extras.CLINCH_FROM)):
+        path = OUT / (base + name + ".json")
+        data = None
+        if when:
+            try:
+                data = fn(season)
+            except Exception as e:                              # noqa: BLE001
+                print(f"    {name} skipped: {e}")
+        if data is not None:
+            write(base + name + ".json", data)
+        elif path.exists():
+            path.unlink()                                       # out of date: the page says so instead
+    write(base + "offseason.json", site_extras.offseason_payload())
 
 
 def main():

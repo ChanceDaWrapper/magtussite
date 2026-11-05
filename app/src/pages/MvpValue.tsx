@@ -7,6 +7,7 @@ import { pct, signed } from '../lib/format'
 import { weeklyProduction, weeksPlayed } from '../lib/value'
 import { Avatar, Card, Loading, Logo, PageHead, PlayerTag, SortTable, Tabs, TeamTag } from '../components/ui'
 import { LineChart, Scatter, TipRow } from '../components/charts'
+import { Term } from '../components/Term'
 
 const FACTORS = [
   { key: 'standout', label: 'Stats that stand out', color: 'var(--s1)' },
@@ -142,7 +143,7 @@ export default function MvpValue() {
                 <TipRow label="Team record" value={recStr(recs.get(v.team))} /></>
             }} />
         </Card>
-        <Card title="Most valuable" sub="Value over a replacement starter, in production points">
+        <Card title="Most valuable" sub={<><Term k="value">Value over a replacement starter</Term>, in <Term k="production">production</Term> points</>}>
           {top.slice(0, 10).map((v, i) => {
             const p = players.get(v.id)
             return (
@@ -195,8 +196,8 @@ export default function MvpValue() {
             { key: 'g', label: 'G', align: 'r', value: v => v.g },
             { key: 'prod', label: 'Production', align: 'r', value: v => v.prod, render: v => v.prod.toFixed(0) },
             { key: 'repl', label: 'Replacement', align: 'r', title: 'What a replacement starter would produce in his games', value: v => v.repl, render: v => v.repl.toFixed(0) },
-            { key: 'value', label: 'Value', align: 'r', strong: true, value: v => v.value, render: v => v.value.toFixed(0) },
-            { key: 'share', label: 'Share of offense', align: 'r', value: v => v.share, render: v => `${(v.share * 100).toFixed(1)}%` },
+            { key: 'value', label: <Term k="value">Value</Term>, align: 'r', strong: true, value: v => v.value, render: v => v.value.toFixed(0) },
+            { key: 'share', label: <Term k="share">Share of offense</Term>, align: 'r', value: v => v.share, render: v => `${(v.share * 100).toFixed(1)}%` },
             { key: 'z', label: 'Vs position', align: 'r', title: 'Share in standard deviations above the top players at his position', value: v => v.z ?? -9, render: v => (v.z === null ? '—' : signed(v.z, 2)) },
             { key: 'win', label: 'Team win %', align: 'r', value: v => winPct(v.team), render: v => winPct(v.team).toFixed(3).replace(/^0/, '') },
           ]} />

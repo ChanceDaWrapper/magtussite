@@ -6,6 +6,7 @@ import { useLeague } from '../lib/league'
 import { pct } from '../lib/format'
 import { Card, GameCard, Logo, PageHead } from '../components/ui'
 import { Columns, TipRow } from '../components/charts'
+import { Term } from '../components/Term'
 
 function winnerProb(g: Game) {
   if (!g.line || !isPlayed(g)) return null
@@ -75,7 +76,7 @@ export default function Schedule() {
 
       {byWeek.length > 1 && (
         <div className="section">
-          <Card title="Model picks by week" sub="Share of games the model’s favorite won">
+          <Card title="Model picks by week" sub={<>Share of games the model’s favorite (<Term k="spread">spread</Term>) won</>}>
             <Columns height={200} yFmt={v => `${Math.round(v * 100)}%`}
               cols={byWeek.map(x => ({ key: String(x.w), label: `W${x.w}`, value: x.right / x.n, color: 'var(--s1)' }))}
               tip={c => { const x = byWeek.find(b => String(b.w) === c.key)!; return <><div className="tip-title">Week {x.w}</div><TipRow label="Favorites won" value={`${x.right} of ${x.n}`} bold /></> }} />

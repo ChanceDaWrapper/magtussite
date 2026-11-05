@@ -1,27 +1,38 @@
 # Magtus League Website
 
-An interactive stats site for the league (pages and charts, no pictures):
+An interactive stats site for the league (pages and charts, no pictures). Five menus, each a hover
+(or tap) dropdown:
 
-- **Home**: latest scores, power top 10, Super Bowl odds, award favorites, stat leaders, next week's lines
-- **Standings**: division / conference / league, with playoff and division odds
-- **Power rankings**: the ranking race, offense vs defense, luck meter, strength of schedule
-- **Playoff odds**: every outcome from 10,000 simulated seasons, seed chances, win totals, the race week by week
-- **Awards** and **MVP value**: each contender's case (stats / value to his team / record / QB), value vs winning, the value race, with-and-without records
-- **Stats**: leaders and a full stat explorer (team, position, rookies, minimum games, per game)
-- **Drives**: how every possession ends, efficiency, week by week
-- **Schedule**: every game with the model's line, upsets, nail-biters, how the model's picks did
-- **Matchup machine**: the model's line for any two teams plus a tale of the tape
-- **Compare**: up to three players side by side
-- **Team, player and game pages**: box scores, drive by drive, rosters, game logs, ratings, careers
-- **Owners** and the **record book**: owner records and head-to-heads, Magtus Bowl history and rings, scorigami, all-time records, draft classes
+- **This Week**: the **week hub** (scores, Players of the Week, the All-Week Team in formation, report cards,
+  scorigami, and what's next), **news** (every week's stories and storylines, plus a few of that week's
+  graphics), **schedule & lines**, **player props** for every game, the **Game of the Week** slate for every
+  week left, and **clinch scenarios** late in the season
+- **League**: standings, power rankings, playoff odds, clinch scenarios and the **Tank-O-Meter** (late in the
+  season), drives
+- **Teams**: every team page, the matchup machine, owners
+- **Players**: stats (leaders and the stat explorer), award races, MVP value, compare players
+- **History**: the **season review** (any season), the record book, and last offseason's draft, trades and
+  futures
 
-Search in the header finds any team or player; the season picker covers every season the games file has.
+The menus follow the calendar (`app/src/lib/phase.ts`, from where `build_data.py` says the season is):
+
+| When | What changes |
+|---|---|
+| Preseason (nothing played yet) and offseason (Super Bowl played) | The first menu becomes **Offseason**: draft (every pick graded), trades (who's winning each deal), futures (preseason odds, and how they held up) |
+| After the Super Bowl | The **season review** leads the offseason menu and the home page |
+| Week 12 on (`TANK_FROM` in `site_extras.py`) through the playoffs | The **Tank-O-Meter** (race for the No. 1 pick) joins the League menu and home page |
+| Week 15 on (`CLINCH_FROM`), regular season | **Clinch scenarios** show (menu, home page, week hub) |
+
+Stat words with a dotted underline explain themselves on hover or tap (`app/src/lib/glossary.ts`). Search in
+the header finds any team or player; the season picker covers every season the games file has.
 
 ## How it fits together
 
 | Path | What it is |
 |---|---|
 | `build_data.py` | Turns the league exports into the site's data (`app/public/data/*.json`). It uses the Side Scripts folder next to this one (`Madden/Side Scripts`: its `Data/` and models), so keep the two folders side by side, or set `MADDEN_SIDE_SCRIPTS` |
+| `site_extras.py` | The weekly and seasonal extras `build_data.py` adds, from the same Side Scripts code the graphics use (so the site and Discord always match): the season phase, report cards / All-Week Team / Players of the Week, news (the recap poster's story writer, or `Side Scripts/Data/news/week<N>.json` when it's there), props, the GOTW slate, clinch scenarios, No. 1 pick odds, the draft class and trades |
+| `app/public/news/` | A few of each week's graphics for the news page (WebP, 1600 wide), copied from `Side Scripts/graphs/<year>/week_NN/pictures/` when they're there. Which ones: `NEWS_IMAGES` in `site_extras.py` |
 | `app/` | The site itself (React + Vite) |
 | `.cache/` | Past weeks' playoff odds, simulated once (rebuilt automatically when an old result changes) |
 
@@ -29,7 +40,7 @@ Search in the header finds any team or player; the season picker covers every se
 
 1. Load the week's exports the usual way in Side Scripts (`python weekly.py`, or `python core/datafiles.py`
    to just import the newest Neon zips from Downloads).
-2. Here: `python build_data.py` (about 20 seconds). `--quick` skips the odds history and award odds
+2. Here: `python build_data.py` (about 30 seconds; a week's news is written once and kept in `.cache/`). `--quick` skips the odds history and award odds
    and keeps the last ones.
 
 The Magtus Bowl list comes from `Side Scripts/Data/league_records/champions.csv` (kept by hand: add a row

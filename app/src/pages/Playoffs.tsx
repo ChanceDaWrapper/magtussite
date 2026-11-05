@@ -5,6 +5,7 @@ import { useLeague } from '../lib/league'
 import { american, pct } from '../lib/format'
 import { Card, Loading, Logo, Odds, PageHead, SortTable, Tabs, TeamTag, logoOf } from '../components/ui'
 import { Heatmap, LineChart, Meter, TipRow } from '../components/charts'
+import { Term } from '../components/Term'
 
 // Division rivals often share colors (three blue AFC East teams), so the race charts use the
 // chart palette, with logos at the line ends.
@@ -44,7 +45,7 @@ export default function Playoffs() {
             { key: 'team', label: 'Team', value: r => r.t.name, render: r => <button className="chip" style={{ border: 0, background: 'none', padding: 0 }} onClick={() => setTeam(r.t.name)}><TeamTag team={r.t} link={false} sub={r.t.div.replace(conf + ' ', '')} /></button>, desc: false },
             { key: 'rec', label: 'Record', align: 'r', value: r => r.r.pct, render: r => recStr(r.r) },
             { key: 'wins', label: 'Proj. wins', align: 'r', value: r => r.o?.wins ?? 0, render: r => (r.o?.wins ?? 0).toFixed(1) },
-            { key: 'po', label: 'Playoffs', align: 'r', strong: true, value: r => r.o?.po ?? 0, render: r => <Odds p={r.o?.po ?? 0} lock={r.o?.lock.playoffs} /> },
+            { key: 'po', label: <Term k="odds">Playoffs</Term>, align: 'r', strong: true, value: r => r.o?.po ?? 0, render: r => <Odds p={r.o?.po ?? 0} lock={r.o?.lock.playoffs} /> },
             { key: 'div', label: 'Division', align: 'r', value: r => r.o?.div ?? 0, render: r => <Odds p={r.o?.div ?? 0} lock={r.o?.lock.division} /> },
             { key: 'bye', label: 'No. 1 seed', align: 'r', value: r => r.o?.bye ?? 0, render: r => pct(r.o?.bye) },
             { key: 'rd2', label: 'Divisional rd', align: 'r', value: r => r.o?.rd2 ?? 0, render: r => pct(r.o?.rd2) },

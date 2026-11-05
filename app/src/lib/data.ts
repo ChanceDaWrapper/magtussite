@@ -14,12 +14,16 @@ export type Game = {
   status: 'final' | 'simmed' | 'fw' | 'upcoming'; hs: number | null; as: number | null
   gotw: boolean; rivalry: string | null; line?: Line
 }
-export type League = { season: number; year: number; week: number; statWeeks: number[]; teams: Team[]; games: Game[]; built: string }
+/** Where the season is (site_extras.phase_of): drives which pages and sections show */
+export type PhaseName = 'preseason' | 'regular' | 'playoffs' | 'offseason'
+export type Phase = { name: PhaseName; next: number | null; played: number; tankFrom: number; clinchFrom: number }
+export type League = { season: number; year: number; week: number; statWeeks: number[]; phase?: Phase; teams: Team[]; games: Game[]; built: string }
 export type PowerRow = { week: number; rank: number; team: string; power: number; off: number; def: number; record: string }
 export type Lock = { playoffs: number; division: number }
 export type OddsTeam = { po: number; div: number; bye: number; wins: number; lock: Lock }
 export type OddsWeek = { week: number; teams: Record<string, OddsTeam> }
-export type OddsNowTeam = OddsTeam & { sb: number; conf: number; rd2: number; seeds: number[]; winDist: Record<string, number> }
+export type DraftOdds = { p1: number; p3: number; p5: number; p10: number; avg: number; sosLeft: number | null; sosRank: number | null; left: number }
+export type OddsNowTeam = OddsTeam & { sb: number; conf: number; rd2: number; seeds: number[]; winDist: Record<string, number>; draft?: DraftOdds | null }
 export type OddsNow = { done: boolean; sims?: number; teams: Record<string, OddsNowTeam> }
 export type Player = {
   id: number; name: string; first: string; last: string; team: string | null; pos: string; group: string
@@ -54,7 +58,37 @@ export type Champion = {
   loser_team: string | null; loser_owner: string | null; loser_score: number; mvp_position: string | null; mvp: string | null
   madden: string | null; year: number | null
 }
-export type IndexFile = { seasons: { season: number; year: number; week: number }[]; current: number; built: string; league: string }
+export type IndexFile = { seasons: { season: number; year: number; week: number; phase?: Phase }[]; current: number; built: string; league: string }
+
+// ---------- THE WEEK (site_extras.py) ----------
+export type ReportCard = { team: string; opp: string; home: boolean; res: 'W' | 'L' | 'T'; pf: number; pa: number; pf_p: number; pa_p: number
+  off: number; def: number; all: number; og: string; dg: string; g: string }
+export type AllWeekPick = { slot: string; i: number; id: number | null; name: string; team: string; pos: string; pts: number; line: string }
+export type PotwPick = { id: number; name: string; team: string; pos: string; pts: number; line: string; next: { id: number; pts: number }[] }
+export type WeekEntry = { week: number; cards?: ReportCard[]; allWeek?: AllWeekPick[]; units?: { ol: [string, string] | null; def: [string, string] | null }
+  potw?: Partial<Record<'offense' | 'defense' | 'rookie', PotwPick>> }
+export type Story = { gameId: number; home: string; away: string; hs: number; as: number; kick: string | null; head: string; body: string | null
+  star: number | null; starName: string | null; score: number | null; fw?: boolean }
+export type Storyline = { kind: string; color: string; head: string; sub: string; team: string | null; player: number | null }
+export type NewsWeek = { week: number; stories: Story[]; storylines: Storyline[]; written: boolean; images: { src: string; title: string }[] }
+export type Prop = { id: number; name: string; pos?: string; team: string; m: string; line?: number; o: string; u?: string; proj?: number; avg?: number; mu?: number; p?: number }
+export type PropsFile = { week: number; games: { home: string; away: string; gotw: boolean; props: Prop[] }[] }
+export type GotwGame = { home: string; away: string; score: number; spread: number; total: number; hwp: number; div: boolean; rematch: boolean; set: boolean }
+export type GotwFile = { weeks: { week: number; pick: number | null; games: GotwGame[] }[]; projWins: Record<string, number>; maxFeatures: number; featured: Record<string, number[]> }
+export type ClinchFile = { week: number; rows: { team: string; conf: string; goal: string; elim: boolean; head: string; scenarios: { text: string; p: number }[] }[]
+  clinched: { seed1: string[]; division: string[]; playoffs: string[]; out: string[] } }
+
+// ---------- OFFSEASON ----------
+export type DraftPick = { rnd: number; pick: number; overall: number; team: string; now: string | null; name: string; pos: string; id: number | null
+  ovr0: number; ovr: number; dev: string; dev0: string; age: number; exp: number; value: number; grade: string }
+export type TradeItem = { kind: 'player' | 'pick' | 'mc' | 'unknown'; impact: number; now: number; id?: number | null; name?: string; pos?: string; ovr?: number
+  rank?: [number, number] | null; year?: number; rnd?: number; slot?: number | null; player?: string | null; mc?: number }
+export type TradeSide = { team: string; items: TradeItem[]; then: number; now: number; impact: number; prod: number; talent: number }
+export type OffseasonFile = {
+  draft?: { year: number; picks: DraftPick[]; teams: { team: string; score: number; rank: number; grade: string; picks: number; avg: number; best: string | null; reach: string | null }[] }
+  trades?: { since: string; rows: { n: number; date: string | null; a: TradeSide; b: TradeSide; total: number; winner: string | null; margin: number; heist: boolean }[]
+    ledger: { team: string; trades: number; gained: number; given: number; net: number; chart: number }[] }
+}
 
 // ---------- LOADING ----------
 const cache = new Map<string, Promise<unknown>>()

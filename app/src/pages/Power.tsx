@@ -6,6 +6,7 @@ import { useLeague } from '../lib/league'
 import { signed } from '../lib/format'
 import { Card, Loading, Logo, PageHead, SortTable, Tabs, TeamTag, logoOf, slug } from '../components/ui'
 import { Columns, LineChart, Scatter, Spark, TipRow } from '../components/charts'
+import { Term } from '../components/Term'
 
 export default function Power() {
   const { season } = useSeason()
@@ -84,11 +85,11 @@ export default function Power() {
             { key: 'move', label: 'Move', align: 'r', value: r => r.move,
               render: r => <span className={r.move > 0 ? 'move-up' : r.move < 0 ? 'move-down' : 'muted'}>{r.move > 0 ? `▲${r.move}` : r.move < 0 ? `▼${-r.move}` : '–'}</span> },
             { key: 'rec', label: 'Record', align: 'r', value: r => r.wins, render: r => recStr(recs.get(r.team)) },
-            { key: 'power', label: 'Power', align: 'r', strong: true, value: r => r.power, render: r => signed(r.power) },
-            { key: 'off', label: 'Offense', align: 'r', value: r => r.off, render: r => signed(r.off) },
-            { key: 'def', label: 'Defense', align: 'r', value: r => r.def, render: r => signed(r.def) },
-            { key: 'sosP', label: 'SOS played', title: 'Average power of opponents so far', align: 'r', value: r => r.sosPlayed, render: r => (r.sosPlayed === null ? '—' : signed(r.sosPlayed)) },
-            { key: 'sosL', label: 'SOS left', title: 'Average power of opponents still to play', align: 'r', value: r => r.sosLeft, render: r => (r.sosLeft === null ? '—' : signed(r.sosLeft)) },
+            { key: 'power', label: <Term k="power">Power</Term>, align: 'r', strong: true, value: r => r.power, render: r => signed(r.power) },
+            { key: 'off', label: <Term k="off">Offense</Term>, align: 'r', value: r => r.off, render: r => signed(r.off) },
+            { key: 'def', label: <Term k="def">Defense</Term>, align: 'r', value: r => r.def, render: r => signed(r.def) },
+            { key: 'sosP', label: <Term k="sos">SOS played</Term>, align: 'r', value: r => r.sosPlayed, render: r => (r.sosPlayed === null ? '—' : signed(r.sosPlayed)) },
+            { key: 'sosL', label: <Term k="sosLeft">SOS left</Term>, align: 'r', value: r => r.sosLeft, render: r => (r.sosLeft === null ? '—' : signed(r.sosLeft)) },
             { key: 'trend', label: 'Trend', align: 'c', render: r => <Spark values={r.hist} invert domain={[1, 32]} color={teams.get(r.team)?.bright} /> },
           ]} />
         </Card>
@@ -105,7 +106,7 @@ export default function Power() {
               return <><div className="tip-title">{p.label} · #{r.rank}</div><TipRow label="Offense" value={signed(r.off)} /><TipRow label="Defense" value={signed(r.def)} /><TipRow label="Power" value={signed(r.power)} bold /></>
             }} />
         </Card>
-        <Card title="Luck meter" sub="Wins above what the points scored and allowed predict (Pythagorean)">
+        <Card title={<Term k="luck">Luck meter</Term>} sub="Wins above what the points scored and allowed predict (Pythagorean)">
           <Columns height={440} yFmt={v => signed(v, 0)}
             cols={luck.map(r => ({ key: r.team, label: teams.get(r.team)?.abbr ?? r.team, value: r.luck, color: r.luck >= 0 ? 'var(--win)' : 'var(--loss)' }))}
             onPick={c => nav(`/teams/${slug(c.key)}`)}

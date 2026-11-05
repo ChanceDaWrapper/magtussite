@@ -38,7 +38,7 @@ export default function GamePage() {
   const played = isPlayed(g)
   const H = teams.get(g.home)!, A = teams.get(g.away)!
   let hc = H.bright, ac = A.bright
-  if (hexDist(hc, ac) < 160) ac = 'var(--s1)', hc = 'var(--s2)'
+  if (hexDist(hc, ac) < 160) { ac = 'var(--s1)'; hc = 'var(--s2)' }
 
   const box = (kind: Kind, team: string) => {
     const t = f.logs?.[kind]
