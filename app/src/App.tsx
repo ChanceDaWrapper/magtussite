@@ -1,0 +1,152 @@
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
+import { BrowserRouter, NavLink, Route, Routes, useLocation } from 'react-router-dom'
+import { SeasonContext, fetchJson, sf, useFiles, type IndexFile, type League } from './lib/data'
+import { records, teamMap } from './lib/derive'
+import { LeagueContext, type LeagueCtx } from './lib/league'
+import { Loading } from './components/ui'
+import { PlayerSearch } from './components/Search'
+
+const Home = lazy(() => import('./pages/Home'))
+const Standings = lazy(() => import('./pages/Standings'))
+const Power = lazy(() => import('./pages/Power'))
+const Playoffs = lazy(() => import('./pages/Playoffs'))
+const Awards = lazy(() => import('./pages/Awards'))
+const Stats = lazy(() => import('./pages/Stats'))
+const Schedule = lazy(() => import('./pages/Schedule'))
+const TeamPage = lazy(() => import('./pages/TeamPage'))
+const PlayerPage = lazy(() => import('./pages/PlayerPage'))
+const GamePage = lazy(() => import('./pages/GamePage'))
+const Records = lazy(() => import('./pages/Records'))
+const Teams = lazy(() => import('./pages/Teams'))
+const MvpValue = lazy(() => import('./pages/MvpValue'))
+const Drives = lazy(() => import('./pages/Drives'))
+const Matchup = lazy(() => import('./pages/Matchup'))
+const Compare = lazy(() => import('./pages/Compare'))
+const Owners = lazy(() => import('./pages/Owners'))
+
+const NAV = [
+  ['/', 'Home'], ['/standings', 'Standings'], ['/power', 'Power'], ['/playoffs', 'Playoffs'], ['/awards', 'Awards'],
+  ['/mvp', 'MVP Value'], ['/stats', 'Stats'], ['/drives', 'Drives'], ['/schedule', 'Schedule'], ['/matchup', 'Matchup'],
+  ['/teams', 'Teams'], ['/compare', 'Compare'], ['/records', 'Records'], ['/owners', 'Owners'],
+] as const
+
+function ScrollTop() {
+  const { pathname } = useLocation()
+  useEffect(() => { window.scrollTo(0, 0) }, [pathname])
+  return null
+}
+
+function ThemeToggle() {
+  const [theme, setTheme] = useState<string | null>(() => document.documentElement.dataset.theme ?? null)
+  const dark = theme ? theme === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches
+  function flip() {
+    const next = dark ? 'light' : 'dark'
+    document.documentElement.dataset.theme = next
+    try { localStorage.setItem('theme', next) } catch { /* private mode */ }
+    setTheme(next)
+  }
+  return (
+    <button className="icon-btn" onClick={flip} title={dark ? 'Light mode' : 'Dark mode'} aria-label="Toggle theme">
+      {dark ? (
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>
+      ) : (
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" /></svg>
+      )}
+    </button>
+  )
+}
+
+function Shell({ index }: { index: IndexFile }) {
+  const [season, setSeasonState] = useState<number>(() => {
+    try {
+      const s = Number(sessionStorage.getItem('season'))
+      if (index.seasons.some(x => x.season === s) && sessionStorage.getItem('season') !== null) return s
+    } catch { /* ignore */ }
+    return index.current
+  })
+  const setSeason = (s: number) => {
+    setSeasonState(s)
+    try { sessionStorage.setItem('season', String(s)) } catch { /* ignore */ }
+  }
+  const files = useFiles<{ league: League }>({ league: sf(season, 'league') })
+  const ctx = useMemo<LeagueCtx | null>(() => {
+    if (!files?.league) return null
+    return { league: files.league, teams: teamMap(files.league), recs: records(files.league) }
+  }, [files])
+  const year = index.seasons.find(s => s.season === season)?.year
+
+  return (
+    <SeasonContext.Provider value={{ season, current: index.current, index, setSeason }}>
+      <div className="shell">
+        <header className="topbar">
+          <div className="wrap">
+            <NavLink to="/" className="brand">
+              <div className="brand-mark">M</div>
+              <div className="brand-name">MAGTUS</div>
+            </NavLink>
+            <div className="top-tools">
+              {ctx && <LeagueContext.Provider value={ctx}><div className="search-slot"><PlayerSearch /></div></LeagueContext.Provider>}
+              <select className="select" value={season} onChange={e => setSeason(Number(e.target.value))} aria-label="Season">
+                {[...index.seasons].reverse().map(s => <option key={s.season} value={s.season}>{s.year} season</option>)}
+              </select>
+              <ThemeToggle />
+            </div>
+          </div>
+          <div className="wrap">
+            <nav className="nav">
+              {NAV.map(([to, label]) => <NavLink key={to} to={to} end={to === '/'}>{label}</NavLink>)}
+            </nav>
+          </div>
+        </header>
+        <main className="wrap">
+          {!ctx ? <Loading what={`Loading the ${year ?? ''} season`} /> : (
+            <LeagueContext.Provider value={ctx}>
+              <Suspense fallback={<Loading />}>
+                <Routes>
+                  <Route path="/" element={<Home />} />
+                  <Route path="/standings" element={<Standings />} />
+                  <Route path="/power" element={<Power />} />
+                  <Route path="/playoffs" element={<Playoffs />} />
+                  <Route path="/awards" element={<Awards />} />
+                  <Route path="/stats" element={<Stats />} />
+                  <Route path="/schedule" element={<Schedule />} />
+                  <Route path="/teams" element={<Teams />} />
+                  <Route path="/teams/:slug" element={<TeamPage />} />
+                  <Route path="/players/:id" element={<PlayerPage />} />
+                  <Route path="/games/:id" element={<GamePage />} />
+                  <Route path="/records" element={<Records />} />
+                  <Route path="/mvp" element={<MvpValue />} />
+                  <Route path="/drives" element={<Drives />} />
+                  <Route path="/matchup" element={<Matchup />} />
+                  <Route path="/compare" element={<Compare />} />
+                  <Route path="/owners" element={<Owners />} />
+                  <Route path="*" element={<div className="empty">That page doesn’t exist.</div>} />
+                </Routes>
+              </Suspense>
+            </LeagueContext.Provider>
+          )}
+        </main>
+        <footer className="footer">
+          <div className="wrap" style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
+            <span>Magtus franchise league · {year} season{ctx ? ` · through week ${ctx.league.week}` : ''}</span>
+            <span>Updated {index.built} · odds are simulations, not promises</span>
+          </div>
+        </footer>
+      </div>
+    </SeasonContext.Provider>
+  )
+}
+
+export default function App() {
+  const [index, setIndex] = useState<IndexFile | null>(null)
+  const [err, setErr] = useState<string | null>(null)
+  useEffect(() => { fetchJson<IndexFile>('index.json').then(setIndex).catch(e => setErr(String(e))) }, [])
+  if (err) return <div className="empty">Couldn’t load the league data ({err}).</div>
+  if (!index) return <Loading what="Loading the league" />
+  return (
+    <BrowserRouter>
+      <ScrollTop />
+      <Shell index={index} />
+    </BrowserRouter>
+  )
+}

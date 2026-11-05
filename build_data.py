@@ -1,0 +1,587 @@
+"""Builds the league website's data: app/public/data/*.json, read by the site in app/ (see README.md).
+The numbers come from the league exports and models in the Side Scripts folder next to this one
+(Madden/Side Scripts: its Data/, power rankings, playoff odds, game lines, award odds, stats), so that
+folder has to be there; set MADDEN_SIDE_SCRIPTS to point somewhere else.
+
+Usage (from this folder):
+    python build_data.py            # every season the games file has
+    python build_data.py --quick    # skip the slow parts (playoff odds history, award odds: the
+                                    # files from the last full build stay)
+
+Past weeks' playoff odds are simulated once and kept in .cache/ (they only change if an export
+rewrites an old result), so a weekly rebuild takes about 20 seconds.
+"""
+import os
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+SIDE_SCRIPTS = Path(os.environ.get("MADDEN_SIDE_SCRIPTS", HERE.parent / "Side Scripts")).resolve()
+if not (SIDE_SCRIPTS / "project.py").exists():
+    sys.exit(f"Can't find the Side Scripts folder at {SIDE_SCRIPTS} (set MADDEN_SIDE_SCRIPTS).")
+sys.path.insert(0, str(SIDE_SCRIPTS))
+import project  # noqa: E402,F401  (Side Scripts' folders importable by name; works from its folder)
+import contextlib
+import hashlib
+import io
+import json
+import math
+import time
+
+import numpy as np
+import pandas as pd
+
+import drives
+import league_records
+import poster
+import predictmadden as pm
+import rankings
+import seasondata
+import statsdata
+import team_value
+import vegas
+
+APP = HERE / "app" / "public"
+OUT = APP / "data"
+LOGOS = APP / "logos"
+CACHE = HERE / ".cache"
+VERSION = 1                     # bump to throw away the cached odds history
+HISTORY_SIMS = 2000             # playoff odds after each past week
+NOW_SIMS = 10000                # this week's playoff odds (seeds, Super Bowl, win totals)
+REG_WEEKS = 18
+QUICK = "--quick" in sys.argv
+
+# Stat columns kept, export name -> short name (the site's names).
+STATS = {
+    "passing": {"passTotalAtt": "att", "passTotalComp": "cmp", "passTotalYds": "yds", "passTotalTDs": "td",
+                "passTotalInts": "int", "passTotalSacks": "sk", "passTotalLongest": "lng"},
+    "rushing": {"rushTotalAtt": "att", "rushTotalYds": "yds", "rushTotalTDs": "td", "rushTotalFum": "fum",
+                "rushTotalBrokenTackles": "btk", "rushTotalYdsAfterContact": "yac", "rushTotal20PlusYds": "x20",
+                "rushTotalLongest": "lng"},
+    "receiving": {"recTotalCatches": "rec", "recTotalYds": "yds", "recTotalTDs": "td", "recTotalDrops": "drp",
+                  "recTotalYdsAfterCatch": "yac", "recTotalLongest": "lng"},
+    "defense": {"defTotalTackles": "tkl", "defTotalSacks": "sk", "defTotalInts": "int", "defTotalDeflections": "pd",
+                "defTotalForcedFum": "ff", "defTotalFumRec": "fr", "defTotalTDs": "td", "defTotalSafeties": "sfty",
+                "defTotalIntReturnYds": "iry", "defTotalCatchAllowed": "ca"},
+    "kicking": {"fGTotalMade": "fgm", "fGTotalAtt": "fga", "fGTotal50PlusMade": "f50m", "fGTotal50PlusAtt": "f50a",
+                "fGTotalLongest": "lng", "xPTotalMade": "xpm", "xPTotalAtt": "xpa", "kickoffTotalTBs": "ktb"},
+    "punting": {"puntTotalAtt": "pnt", "puntTotalYds": "yds", "puntTotalNetYds": "net", "puntsTotalIn20": "i20",
+                "puntTotalTBs": "tb", "puntTotalLongest": "lng"},
+}
+MAX_COLS = {"lng"}              # season value is the best game, not the sum
+
+# Ratings shown on a player's page, by position group.
+RATINGS = {
+    "QB": ["throwPowerRating", "throwAccShortRating", "throwAccMidRating", "throwAccDeepRating",
+           "throwOnRunRating", "throwUnderPressureRating", "playActionRating", "breakSackRating", "speedRating",
+           "awareRating"],
+    "HB": ["speedRating", "accelRating", "agilityRating", "carryRating", "breakTackleRating", "jukeMoveRating",
+           "spinMoveRating", "truckRating", "stiffArmRating", "bCVRating", "catchRating"],
+    "WR": ["speedRating", "accelRating", "catchRating", "cITRating", "specCatchRating", "routeRunShortRating",
+           "routeRunMedRating", "routeRunDeepRating", "releaseRating", "jumpRating"],
+    "TE": ["speedRating", "catchRating", "cITRating", "specCatchRating", "routeRunShortRating",
+           "routeRunMedRating", "runBlockRating", "passBlockRating", "strengthRating", "breakTackleRating"],
+    "OL": ["passBlockRating", "passBlockPowerRating", "passBlockFinesseRating", "runBlockRating",
+           "runBlockPowerRating", "runBlockFinesseRating", "impactBlockRating", "strengthRating", "awareRating"],
+    "DL": ["powerMovesRating", "finesseMovesRating", "blockShedRating", "strengthRating", "speedRating",
+           "accelRating", "pursuitRating", "tackleRating", "hitPowerRating", "playRecRating"],
+    "LB": ["speedRating", "tackleRating", "hitPowerRating", "pursuitRating", "playRecRating", "blockShedRating",
+           "zoneCoverRating", "manCoverRating", "powerMovesRating", "finesseMovesRating"],
+    "DB": ["speedRating", "accelRating", "manCoverRating", "zoneCoverRating", "pressRating", "playRecRating",
+           "catchRating", "jumpRating", "tackleRating", "changeOfDirectionRating"],
+    "K": ["kickPowerRating", "kickAccRating", "awareRating"],
+}
+GROUP = {"QB": "QB", "HB": "HB", "FB": "HB", "WR": "WR", "TE": "TE", "LT": "OL", "LG": "OL", "C": "OL",
+         "RG": "OL", "RT": "OL", "LEDGE": "DL", "REDGE": "DL", "DT": "DL", "MIKE": "LB", "WILL": "LB",
+         "SAM": "LB", "CB": "DB", "FS": "DB", "SS": "DB", "K": "K", "P": "K"}
+DEV = {0: "Normal", 1: "Star", 2: "Superstar", 3: "X-Factor"}
+
+
+# ---------- SMALL HELPERS ----------
+def num(x, digits=1):
+    """JSON-friendly number: ints stay ints, NaN -> None."""
+    if x is None:
+        return None
+    try:
+        f = float(x)
+    except (TypeError, ValueError):
+        return None
+    if math.isnan(f) or math.isinf(f):
+        return None
+    return int(round(f)) if abs(f - round(f)) < 1e-9 else round(f, digits)
+
+
+def write(name, data):
+    path = OUT / name
+    path.parent.mkdir(parents=True, exist_ok=True)
+    text = json.dumps(data, separators=(",", ":"), ensure_ascii=False)
+    tmp = path.with_suffix(f".{os.getpid()}.tmp")
+    tmp.write_text(text, encoding="utf-8")
+    os.replace(tmp, path)
+    print(f"  {name:32} {len(text) / 1024:8.1f} KB")
+
+
+def quiet(fn, *args, **kwargs):
+    """Run a model function without its Discord-style printing."""
+    with contextlib.redirect_stdout(io.StringIO()):
+        return fn(*args, **kwargs)
+
+
+def slug(team):
+    return str(team).lower().replace(" ", "-")
+
+
+def hex_of(value, fallback):
+    try:
+        return f"#{int(value):06x}"
+    except (TypeError, ValueError):
+        return fallback
+
+
+def stamp(*parts):
+    h = hashlib.sha1(str(VERSION).encode())
+    for p in parts:
+        h.update(str(p).encode())
+    return h.hexdigest()[:16]
+
+
+# ---------- TEAMS ----------
+def logos(teams):
+    """Team logos, shrunk for the web: public/logos/<team>.png."""
+    from PIL import Image
+    LOGOS.mkdir(parents=True, exist_ok=True)
+    for team in teams:
+        out = LOGOS / f"{slug(team)}.png"
+        hits = sorted(poster.LOGO_DIR.glob(f"*-{team.lower()}_big_circle.png")) or [Path("Teams") / f"{team}.png"]
+        src = hits[0]
+        if not src.exists() or (out.exists() and out.stat().st_mtime >= src.stat().st_mtime):
+            continue
+        im = Image.open(src).convert("RGBA")
+        im.thumbnail((160, 160), Image.LANCZOS)
+        im.save(out, optimize=True)
+
+
+def team_rows(season):
+    df = seasondata.teams_df(season)
+    df = df[df["seasonIndex"] == df["seasonIndex"].max()] if "seasonIndex" in df else df
+    rows = []
+    for t in df.itertuples():
+        name = t.displayName
+        city, primary, secondary = poster.TEAMS.get(name, poster.DEFAULT_TEAM)
+        rows.append({
+            "name": name, "abbr": t.abbrName, "city": t.cityName or city, "conf": t.conferenceName,
+            "div": t.divName, "owner": t.userName if isinstance(t.userName, str) else "",
+            "ovr": num(t.ovrRating), "color": primary, "color2": secondary, "bright": poster.bright(primary, 110),
+            "logo": f"logos/{slug(name)}.png", "seed": num(getattr(t, "seed", None)),
+            "offYds": num(t.offTotalYds), "offPass": num(t.offPassYds), "offRush": num(t.offRushYds),
+            "defYds": num(t.defTotalYds), "defPass": num(t.defPassYds), "defRush": num(t.defRushYds),
+            "offYdsRank": num(t.offTotalYdsRank), "defYdsRank": num(t.defTotalYdsRank),
+            "offPassRank": num(t.offPassYdsRank), "offRushRank": num(t.offRushYdsRank),
+            "defPassRank": num(t.defPassYdsRank), "defRushRank": num(t.defRushYdsRank),
+            "toDiff": num(t.tODiff), "capSpent": num(t.capSpent), "capRoom": num(t.capRoom),
+            "capAvail": num(t.capAvailable),
+        })
+    return sorted(rows, key=lambda r: r["name"])
+
+
+# ---------- GAMES ----------
+def game_status(g):
+    if g.status < vegas.PLAYED:
+        return "upcoming"
+    how = vegas.how_played(g)
+    return {"played": "final", "simmed": "simmed", "force win": "fw"}[how]
+
+
+def game_rows(season):
+    """Every game of the season with its pregame line (from the games before that week)."""
+    games = vegas.load_games(season=season)
+    reg = games[(games["stageIndex"] == 1) & (games["weekIndex"] < REG_WEEKS)]
+    lines = {}
+    for w in sorted(reg["weekIndex"].unique()):
+        for p in quiet(vegas.predict_week, reg, int(w)):
+            lines[(int(w), p["home"], p["away"])] = p
+    rows = []
+    for g in games.itertuples():
+        week = int(g.weekIndex) + 1
+        status = game_status(g)
+        p = lines.get((int(g.weekIndex), g.homeTeam, g.awayTeam))
+        row = {"id": int(g.gameId), "week": week, "label": league_records.week_label(week),
+               "playoff": week > REG_WEEKS, "home": g.homeTeam, "away": g.awayTeam, "status": status,
+               "hs": int(g.homeScore) if status != "upcoming" else None,
+               "as": int(g.awayScore) if status != "upcoming" else None,
+               "gotw": bool(getattr(g, "isGameOfTheWeek", False)),
+               "rivalry": g.rivalry_label if isinstance(getattr(g, "rivalry_label", None), str) else None}
+        if p is not None:
+            row["line"] = {"spread": round(float(p["spread"]), 1), "hp": round(float(p["home_pts"]), 1),
+                           "ap": round(float(p["away_pts"]), 1), "hwp": round(float(p["home_win_prob"]), 3)}
+        rows.append(row)
+    return games, rows
+
+
+# ---------- POWER RANKINGS ----------
+def power_rows(season, games):
+    path = rankings.saved_path(season)
+    if os.path.exists(path) and path.endswith(".csv"):
+        saved = pd.read_csv(path)
+    else:
+        saved = None
+    if saved is None or saved.empty:
+        # Not saved weekly (an older season): work every week out again.
+        reg = games[(games["stageIndex"] == 1) & (games["weekIndex"] < REG_WEEKS)]
+        teams = sorted(seasondata.teams_df(season)["displayName"])
+        frames = []
+        for w in range(0, rankings.latest_week(reg) + 1):
+            played = reg[(reg["status"] >= vegas.PLAYED) & (reg["weekIndex"] < w)]
+            remaining = reg[~reg.index.isin(played.index)]
+            try:
+                df = quiet(rankings.build_rankings, played, teams, remaining)
+            except Exception as e:                              # noqa: BLE001
+                print(f"    power rankings week {w}: {e}")
+                continue
+            df = df.reset_index() if "team" not in df else df
+            df["week"] = w
+            frames.append(df)
+        saved = pd.concat(frames) if frames else pd.DataFrame()
+    out = []
+    for r in saved.to_dict("records"):
+        out.append({"week": int(r["week"]), "rank": int(r["rank"]), "team": r["team"],
+                    "power": num(r.get("power"), 2), "off": num(r.get("offense"), 2),
+                    "def": num(r.get("defense"), 2), "record": r.get("record")})
+    return out
+
+
+# ---------- PLAYOFF ODDS ----------
+def _locks(league):
+    locks = pm.lock_status(league)
+    out = {}
+    for t, team in enumerate(league.teams):
+        s = locks[t]
+        out[team] = {k: (1 if s[k][0] else -1 if s[k][1] else 0) for k in ("playoffs", "division") if k in s}
+    return out
+
+
+def odds_week(season, w, games):
+    """Playoff and division odds as they stood after week w (cached: past weeks don't change)."""
+    reg = games[(games["stageIndex"] == 1) & (games["weekIndex"] < REG_WEEKS)]
+    shown = reg[reg["weekIndex"] < w][["weekIndex", "homeTeam", "awayTeam", "homeScore", "awayScore", "status"]]
+    key = stamp(season, w, shown.to_csv(index=False), len(reg), HISTORY_SIMS)
+    path = CACHE / f"odds_s{season}_w{w:02d}_{key}.json"
+    if path.exists():
+        return json.loads(path.read_text())
+    league = pm.League(season=season, through_week=w)
+    if not len(league.rem_home):
+        return None
+    rng = np.random.default_rng([season, w])     # the same draws every rebuild
+    counts, avg = pm.simulate(league, HISTORY_SIMS, rng, playoffs=False)
+    locks = _locks(league)
+    res = {team: {"po": round(counts["playoffs"][t] / HISTORY_SIMS, 4),
+                  "div": round(counts["division"][t] / HISTORY_SIMS, 4),
+                  "bye": round(counts["seed1"][t] / HISTORY_SIMS, 4),
+                  "wins": round(float(avg[t]), 2), "lock": locks[team]}
+           for t, team in enumerate(league.teams)}
+    CACHE.mkdir(parents=True, exist_ok=True)
+    for old in CACHE.glob(f"odds_s{season}_w{w:02d}_*.json"):
+        old.unlink()
+    path.write_text(json.dumps(res))
+    return res
+
+
+def odds_history(season, games):
+    reg = games[(games["stageIndex"] == 1) & (games["weekIndex"] < REG_WEEKS)]
+    latest = min(rankings.latest_week(reg), REG_WEEKS)
+    weeks = []
+    for w in range(0, latest + 1):
+        res = quiet(odds_week, season, w, games)
+        if res is None:
+            break
+        weeks.append({"week": w, "teams": res})
+    return weeks
+
+
+def odds_now(season):
+    """The full picture right now: playoffs, division, bye, conference, Super Bowl, seeds, win totals."""
+    league = pm.League(season=season)
+    n = len(league.teams)
+    if not len(league.rem_home):
+        return {"done": True, "teams": {}}
+    rng = np.random.default_rng(pm.RANDOM_SEED)
+    counts, avg, d = quiet(pm.simulate, league, NOW_SIMS, rng, detail=True, playoffs=True)
+    locks = _locks(league)
+    seed, wins, exit_ = d["seed"], d["wins"], d["exit"]
+    teams = {}
+    for t, team in enumerate(league.teams):
+        w = np.rint(wins[:, t] * 2) / 2
+        lo, hi = int(np.floor(w.min())), int(np.ceil(w.max()))
+        dist = {str(k): round(float(np.mean((w >= k - 0.25) & (w < k + 0.75))), 4) for k in range(lo, hi + 1)}
+        teams[team] = {
+            "po": round(counts["playoffs"][t] / NOW_SIMS, 4), "div": round(counts["division"][t] / NOW_SIMS, 4),
+            "bye": round(counts["seed1"][t] / NOW_SIMS, 4), "sb": round(counts["superbowl"][t] / NOW_SIMS, 4),
+            "conf": round(float(np.mean(exit_[:, t] >= 4)), 4),
+            "rd2": round(float(np.mean((exit_[:, t] >= 2) | (seed[:, t] == 1))), 4),
+            "seeds": [round(float(np.mean(seed[:, t] == s)), 4) for s in range(1, 8)],
+            "wins": round(float(avg[t]), 2), "winDist": dist, "lock": locks[team],
+        }
+    return {"done": False, "sims": NOW_SIMS, "teams": teams, "n": n}
+
+
+def matchups(season, games):
+    """The game model's projected score for every possible matchup (row = home team), as of now."""
+    reg = games[(games["stageIndex"] == 1) & (games["weekIndex"] < REG_WEEKS)]
+    played = reg[reg["status"] >= vegas.PLAYED]
+    stats = vegas.team_stats(played)
+    ppg = vegas.league_ppg_of(stats, season, played)
+    teams = sorted(seasondata.teams_df(season)["displayName"])
+    pts = [[None if h == a else [round(x, 1) for x in quiet(vegas.predict_game, h, a, stats, played, ppg, season)]
+            for a in teams] for h in teams]
+    return {"teams": teams, "pts": pts, "sd": vegas.MARGIN_STDEV}
+
+
+# ---------- PLAYERS AND STATS ----------
+def portrait(p):
+    rid = p.get("rosterId")
+    try:
+        override = poster.OVERRIDE_DIR / f"{int(rid)}.png"
+        if override.exists():
+            dest = APP / "portraits" / f"{int(rid)}.png"
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            if not dest.exists():
+                from PIL import Image
+                im = Image.open(override).convert("RGBA")
+                im.thumbnail((256, 256), Image.LANCZOS)
+                im.save(dest, optimize=True)
+            return f"portraits/{int(rid)}.png"
+    except (TypeError, ValueError):
+        pass
+    url = p.get("custom_portrait_url")
+    try:
+        pid = int(float(p.get("portraitId")))
+    except (TypeError, ValueError):
+        pid = None
+    if isinstance(url, str) and url.startswith("http") and pid not in poster.MADDEN_FACE:
+        return url
+    return poster.PORTRAIT_URL.format(pid) if pid is not None else None
+
+
+def player_rows(season, stat_ids):
+    roster = seasondata.players_df(season)
+    roster = roster[roster["team"].notna() | roster["rosterId"].isin(stat_ids)]
+    out = []
+    for p in roster.to_dict("records"):
+        pos = p["position"]
+        group = GROUP.get(pos, "")
+        ratings = {c.replace("Rating", ""): num(p.get(c)) for c in RATINGS.get(group, []) if c in p}
+        out.append({
+            "id": int(p["rosterId"]), "name": p["fullName"], "first": p.get("firstName"), "last": p.get("lastName"),
+            "team": p["team"] if isinstance(p["team"], str) else None, "pos": pos, "group": group,
+            "ovr": num(p.get("playerBestOvr")), "dev": DEV.get(num(p.get("devTrait")), "Normal"),
+            "age": num(p.get("age")), "yrs": num(p.get("yearsPro")), "num": num(p.get("jerseyNum")),
+            "ht": num(p.get("height")), "wt": num(p.get("weight")),
+            "college": p.get("college") if isinstance(p.get("college"), str) else None,
+            "draft": [num(p.get("draftRound")), num(p.get("draftPick"))], "rookieYear": num(p.get("rookieYear")),
+            "salary": num(p.get("contractSalary")), "years": num(p.get("contractLength")),
+            "left": num(p.get("contractYearsLeft")), "capHit": num(p.get("capHit")),
+            "injury": p.get("injuryType") if num(p.get("injuryLength")) else None,
+            "injuryWeeks": num(p.get("injuryLength")) or None,
+            "img": portrait(p), "ratings": ratings,
+        })
+    return out
+
+
+def team_week_opponents(game_rows_):
+    """(week, team) -> game facts for the game logs."""
+    opp = {}
+    for g in game_rows_:
+        if g["status"] == "upcoming":
+            continue
+        for side, other, pf, pa in (("home", "away", g["hs"], g["as"]), ("away", "home", g["as"], g["hs"])):
+            res = "W" if pf > pa else "L" if pf < pa else "T"
+            opp[(g["week"], g[side])] = {"opp": g[other], "home": side == "home", "pf": pf, "pa": pa,
+                                         "res": res, "game": g["id"]}
+    return opp
+
+
+def stats_payload(season, game_rows_):
+    """Season totals and every player's game log, per stat kind, as compact tables."""
+    weeks = statsdata.available_weeks(season)
+    opp = team_week_opponents(game_rows_)
+    totals, logs, ids = {}, {}, set()
+    for kind, cols in STATS.items():
+        names = list(cols.values())
+        rows = []
+        for w in weeks:
+            df = statsdata.week_frame(kind, season, w)
+            if df is None:
+                continue
+            for r in df.to_dict("records"):
+                rid = int(r["player__rosterId"])
+                team = r["team__displayName"]
+                g = opp.get((w, team))
+                rows.append([rid, w, team, g["opp"] if g else None] + [num(r.get(c), 2) or 0 for c in cols])
+                ids.add(rid)
+        logs[kind] = {"cols": ["id", "week", "team", "opp"] + names, "rows": rows}
+        # Totals from the logs (sum; longest = best game), with games played.
+        agg = {}
+        for row in rows:
+            rid, team = row[0], row[2]
+            a = agg.setdefault(rid, {"team": team, "g": 0, **{n: 0 for n in names}})
+            a["g"] += 1
+            a["team"] = team
+            for n, v in zip(names, row[4:]):
+                a[n] = max(a[n], v) if n in MAX_COLS else a[n] + v
+        if not rows:                                            # no week folders: the saved season file
+            df = statsdata.load(kind, season, weeks="all")
+            for r in ([] if df is None else df.reset_index().to_dict("records")):
+                rid = int(r["player__rosterId"])
+                ids.add(rid)
+                agg[rid] = {"team": r["team__displayName"], "g": num(r.get("gamesPlayed")) or 0,
+                            **{n: num(r.get(c), 2) or 0 for c, n in cols.items()}}
+        totals[kind] = {"cols": ["id", "team", "g"] + names,
+                        "rows": [[rid, a["team"], a["g"]] + [num(a[n], 2) for n in names] for rid, a in agg.items()]}
+    return weeks, totals, logs, ids
+
+
+# ---------- AWARDS ----------
+def award_payload(season, is_current):
+    hist_path = Path("Data/history") / f"season_{season}" / "award_races.json"
+    history = json.loads(hist_path.read_text()) if hist_path.exists() else {}
+    hist = [{"week": int(w), "races": {k: {str(r): round(p, 4) for r, p in v.items() if p >= 0.002}
+                                       for k, v in races.items()}}
+            for w, races in sorted(history.items(), key=lambda kv: int(kv[0]))]
+    now = None
+    if is_current and not QUICK:
+        try:
+            import award_odds
+            res = quiet(award_odds.compute)
+            races = []
+            for r in res["races"]:
+                odds = sorted(((str(k), float(v)) for k, v in r["odds"].items() if v >= 0.002),
+                              key=lambda kv: -kv[1])[:15]
+                races.append({"key": r["key"], "title": r["title"],
+                              "odds": [{"id": k, "p": round(v, 4)} for k, v in odds]})
+            case = {str(k): {f: round(v, 3) for f, v in c.items()} for k, c in (res.get("mvp_case") or {}).items()}
+            now = {"note": res.get("note"), "races": races, "mvpCase": case}
+        except Exception as e:                                  # noqa: BLE001
+            print(f"    award odds skipped: {e}")
+    return {"history": hist, "now": now}
+
+
+# ---------- MVP VALUE ----------
+def value_payload(season):
+    """core/team_value.py for every offensive player: production, value over replacement, share of his team."""
+    try:
+        t = quiet(team_value.season_table, season)
+    except Exception as e:                                      # noqa: BLE001
+        print(f"    team value skipped: {e}")
+        return []
+    t = t[t["games"] > 0]
+    return [{"id": int(rid), "team": r["team"], "group": r["group"], "g": num(r["games"]),
+             "prod": num(r["production"]), "repl": num(r["replacement"]), "value": num(r["value"]),
+             "share": num(r["share"], 4), "z": num(r["value_z"], 2), "teamProd": num(r["team_prod"])}
+            for rid, r in t.iterrows()]
+
+
+# ---------- DRIVES ----------
+DRIVE_COLS = ["drives", "td", "fga", "fgm", "turnovers", "downs", "punts", "safeties", "points", "yards", "plays",
+              "pass_att", "pass_yds", "sacks", "rush_att", "rush_yds", "ints"]
+
+
+def drive_payload(season):
+    """How every possession ended (core/drives.py): one row per team per played game, and season totals."""
+    try:
+        games = quiet(drives.game_rows, season)
+    except Exception as e:                                      # noqa: BLE001
+        print(f"    drives skipped: {e}")
+        return None
+    if games is not None:
+        rows = [[int(r["week"]), r["team"], r["opp"]] + [num(r[c], 1) for c in DRIVE_COLS]
+                for r in games.to_dict("records")]
+        return {"exact": True, "cols": ["week", "team", "opp"] + DRIVE_COLS, "rows": rows,
+                "downsWeeks": [int(w) for w in games.attrs.get("downs_weeks", [])]}
+    totals = quiet(drives.season_rows, season)
+    if totals is None:
+        return None
+    rows = [[None, r["team"], None] + [num(r.get(c), 1) for c in DRIVE_COLS[:-1]] + [num(r.get("ints"), 1)]
+            for r in totals.to_dict("records")]
+    return {"exact": False, "cols": ["week", "team", "opp"] + DRIVE_COLS, "rows": rows, "downsWeeks": []}
+
+
+# ---------- ALL-TIME ----------
+def records_payload():
+    games = league_records.load_games()
+    careers = league_records.load_careers()
+    drafts = league_records.load_drafts()
+    own = lambda x: x if isinstance(x, str) and x else None     # noqa: E731
+    g = [{"year": num(r["year"]), "week": num(r["week"]), "home": r.get("home"), "away": r.get("away"),
+          "hs": num(r.get("home_score")), "as": num(r.get("away_score")), "madden": r.get("madden"),
+          "ho": own(r.get("home_owner")), "ao": own(r.get("away_owner")), "how": r.get("how")}
+         for r in games.to_dict("records")]
+    keep = [c for c in careers.columns if c not in ("madden", "season_index")]
+    c = {"cols": keep, "rows": [[num(v, 1) if isinstance(v, (int, float, np.number)) else v for v in row]
+                                for row in careers[keep].itertuples(index=False)]}
+    d = {"cols": list(drafts.columns),
+         "rows": [[num(v, 1) if isinstance(v, (int, float, np.number)) else v for v in row]
+                  for row in drafts.itertuples(index=False)]}
+    return {"games": g, "careers": c, "drafts": d, "champions": champions_payload()}
+
+
+CHAMPIONS_FILE = Path("Data/league_records/champions.csv")
+
+
+def champions_payload():
+    """Every Magtus Bowl as the league posted it (Data/league_records/champions.csv, kept by hand)."""
+    if not CHAMPIONS_FILE.exists():
+        return []
+    df = pd.read_csv(CHAMPIONS_FILE, dtype=str).fillna("")
+    out = []
+    for r in df.to_dict("records"):
+        out.append({k: (num(v) if k in ("bowl", "winner_score", "loser_score", "year") and v else (v or None))
+                    for k, v in r.items()})
+    return sorted(out, key=lambda r: r["bowl"] or 0)
+
+
+# ---------- MAIN ----------
+def build_season(season, current):
+    t0 = time.time()
+    year = vegas.season_year(season)
+    print(f"Season {year} (index {season}){' - current' if season == current else ''}")
+    teams = team_rows(season)
+    games, games_out = game_rows(season)
+    reg = games[(games["stageIndex"] == 1) & (games["weekIndex"] < REG_WEEKS)]
+    week = rankings.latest_week(reg)
+    weeks, totals, logs, ids = stats_payload(season, games_out)
+    players = player_rows(season, ids)
+    base = f"s{season}/"
+    write(base + "league.json", {"season": season, "year": year, "week": week, "statWeeks": weeks,
+                                 "teams": teams, "games": games_out, "built": time.strftime("%Y-%m-%d %H:%M")})
+    write(base + "power.json", power_rows(season, games))
+    write(base + "players.json", players)
+    write(base + "stats.json", totals)
+    write(base + "gamelogs.json", logs)
+    write(base + "value.json", value_payload(season))
+    dr = drive_payload(season)
+    if dr is not None:
+        write(base + "drives.json", dr)
+    if not QUICK:
+        write(base + "odds_history.json", odds_history(season, games))
+    if season == current:
+        write(base + "odds.json", odds_now(season))
+        write(base + "matchups.json", matchups(season, games))
+    if not QUICK:                                   # --quick keeps the saved award odds
+        write(base + "awards.json", award_payload(season, season == current))
+    print(f"  ({time.time() - t0:.0f}s)")
+    return {"season": season, "year": year, "week": week}
+
+
+def main():
+    games = pd.read_csv(vegas.GAMES_FILE, usecols=["seasonIndex"])
+    seasons = sorted(int(s) for s in games["seasonIndex"].unique())
+    current = seasons[-1]
+    logos(sorted(poster.TEAMS))
+    index = [build_season(s, current) for s in seasons]
+    write("records.json", records_payload())
+    write("index.json", {"seasons": index, "current": current, "built": time.strftime("%Y-%m-%d %H:%M"),
+                         "league": "Magtus"})
+
+
+if __name__ == "__main__":
+    main()
