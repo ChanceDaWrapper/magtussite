@@ -479,6 +479,18 @@ def award_payload(season, is_current):
                               key=lambda kv: -kv[1])[:15]
                 races.append({"key": r["key"], "title": r["title"],
                               "odds": [{"id": k, "p": round(v, 4)} for k, v in odds]})
+            try:                                                # the weekly history (award_races.py's file)
+                import award_races
+                games = vegas.load_games(season=season)
+                wk = rankings.latest_week(games)
+                if wk:
+                    award_races.save_history(season, wk, [r for r in res["races"] if r["key"] in award_races.RACES])
+                    history = json.loads(hist_path.read_text()) if hist_path.exists() else {}
+                    hist = [{"week": int(w), "races": {k: {str(r): round(p, 4) for r, p in v.items() if p >= 0.002}
+                                                       for k, v in races_.items()}}
+                            for w, races_ in sorted(history.items(), key=lambda kv: int(kv[0]))]
+            except Exception as e:                              # noqa: BLE001
+                print(f"    award history not saved: {e}")
             case = {str(k): {f: round(v, 3) for f, v in c.items()} for k, c in (res.get("mvp_case") or {}).items()}
             now = {"note": res.get("note"), "races": races, "mvpCase": case}
         except Exception as e:                                  # noqa: BLE001
@@ -677,7 +689,9 @@ def build_season(season, current):
 def extras(season, year, weeks, phase):
     """The current season's news, props, GOTW slate, clinch scenarios and offseason pages."""
     base = f"s{season}/"
-    write(base + "news.json", site_extras.news_payload(season, year, weeks, APP, CACHE, VERSION))
+    hist = OUT / (base + "odds_history.json")
+    odds = {h["week"]: h["teams"] for h in json.loads(hist.read_text(encoding="utf-8"))} if hist.exists() else {}
+    write(base + "news.json", site_extras.news_payload(season, year, weeks, APP, CACHE, VERSION, odds))
     upcoming = phase["name"] in ("preseason", "regular")
     for name, fn, when in (("props", site_extras.props_payload, upcoming),
                            ("gotw", site_extras.gotw_payload, upcoming),

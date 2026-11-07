@@ -33,21 +33,28 @@ the header finds any team or player; the season picker covers every season the g
 | Path | What it is |
 |---|---|
 | `build_data.py` | Turns the league exports into the site's data (`app/public/data/*.json`). It uses the Side Scripts folder next to this one (`Madden/Side Scripts`: its `Data/` and models), so keep the two folders side by side, or set `MADDEN_SIDE_SCRIPTS` |
-| `site_extras.py` | The weekly and seasonal extras `build_data.py` adds, from the same Side Scripts code the graphics use (so the site and Discord always match): the season phase, report cards / All-Week Team / Players of the Week, news (the recap poster's story writer, or `Side Scripts/Data/news/week<N>.json` when it's there), props, the GOTW slate, clinch scenarios, No. 1 pick odds, the draft class and trades |
+| `publish.py`, `Publish.cmd` | The one-step weekly update: zips from Downloads -> imported -> site data -> committed and pushed |
+| `site_extras.py` | The weekly and seasonal extras `build_data.py` adds, from the same Side Scripts code the graphics use (so the site and Discord always match): the season phase, report cards / All-Week Team / Players of the Week, news (`Side Scripts/core/newsroom.py`, or `Side Scripts/Data/news/week<N>.json` when it's there), props, the GOTW slate, clinch scenarios, No. 1 pick odds, the draft class and trades |
 | `app/public/news/` | A few of each week's graphics for the news page (WebP, 1600 wide), copied from `Side Scripts/graphs/<year>/week_NN/pictures/` when they're there. Which ones: `NEWS_IMAGES` in `site_extras.py` |
 | `app/` | The site itself (React + Vite) |
 | `.cache/` | Past weeks' playoff odds, simulated once (rebuilt automatically when an old result changes) |
 
 ## Updating it each week
 
-1. Load the week's exports the usual way in Side Scripts (`python weekly.py`, or `python core/datafiles.py`
-   to just import the newest Neon zips from Downloads).
-2. Here: `python build_data.py` (about 30 seconds; a week's news is written once and kept in `.cache/`). `--quick` skips the odds history and award odds
-   and keeps the last ones.
+1. Download from Neon into your Downloads folder: the **basic** export, and one **stats** export per week
+   (just that week). Download them in week order.
+2. Double-click **`Publish.cmd`** (or run `python publish.py`). That's it: it imports the zips (each stats
+   zip goes to the next week that's been played but has no stats; ones already used are recognized and
+   skipped), saves the week's power rankings and league records, rebuilds the site's data, and commits and
+   pushes this folder and Side Scripts' `Data/`. About a minute (longer the first time the news is
+   written). No graphics: `python weekly.py` in Side Scripts still makes those when you want them.
+
+`python publish.py --local` does steps 1-3 only (nothing committed), to look first with `npm run dev`;
+`--no-push` commits without pushing. `python build_data.py` alone rebuilds from what's already imported.
 
 The history pages read `Side Scripts/Data/league_records/`: `champions.csv`, `awards.csv` and `owners.csv`
 are kept by hand (after each title game, add the bowl; after each awards post, add the winners); the
-brackets come from `games.csv` and `seeds.csv`, which the weekly run saves and never deletes.
+brackets come from `games.csv` and `seeds.csv`, which the publish (and the weekly run) save and never delete.
 
 ## Looking at it
 

@@ -473,3 +473,7 @@ table.t { width: 100%; border-collapse: collapse; font-size: 14px; }
 @media (max-width: 640px) { .bracket { grid-template-columns: minmax(0, 1fr); } .bk-games { justify-content: flex-start; } }
 .bk-abbr { display: none; }
 @media (min-width: 1101px) { .bk-full { display: none; } .bk-abbr { display: inline; } }
+
+.news-dek { font: 600 14px "Barlow Condensed", sans-serif; letter-spacing: .04em; text-transform: uppercase; color: rgba(255,255,255,.8); margin: -4px 0 12px; }
+.story-full p { margin: 0 0 12px; font-size: 15.5px; line-height: 1.6; color: var(--ink-2); }
+.story-full p:first-of-type { color: var(--ink); font-size: 16.5px; }

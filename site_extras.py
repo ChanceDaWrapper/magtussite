@@ -3,8 +3,8 @@ numbers on the site and in Discord always match). build_data.py calls these; eac
 
     phase_of          where the season is: preseason / regular / playoffs / offseason, and the next week
     weeks_payload     every played week: report cards, the All-Week Team, players of the week
-    news_payload      every played week's stories and storylines (recap_poster.py's writer, or the
-                      hand-written Data/news/week<N>.json), plus a few of that week's graphics as images
+    news_payload      every played week's stories (core/newsroom.py, or the hand-written
+                      Data/news/week<N>.json) and storylines, plus a few of that week's graphics as images
     props_payload     player props for every game of the coming week (core/props.py)
     gotw_payload      the Game of the Week slate for the rest of the season (posts/gotw_schedule.py)
     clinch_payload    this week's clinching and elimination scenarios (posts/clinch.py)
@@ -141,49 +141,41 @@ def weeks_payload(season, stat_weeks):
 
 
 # ---------- NEWS ----------
-def _news_key(season, week, cache_version):
+def _news_key(season, week, cache_version, odds):
     import statsdata
     import vegas
+    import newsroom
     games = vegas.load_games(season=season)
     wk = games[(games["weekIndex"] <= week - 1)][["weekIndex", "homeTeam", "awayTeam", "homeScore", "awayScore", "status"]]
     h = hashlib.sha1(f"{cache_version}-{season}-{week}".encode())
     h.update(wk.to_csv(index=False).encode())
-    for p in (Path("Data/news") / f"week{week}.json", Path(statsdata.week_dir(season, week))):
+    h.update(Path(newsroom.__file__).read_bytes())          # a change to the writer rewrites the stories
+    h.update(json.dumps([odds.get(week - 1), odds.get(week)], sort_keys=True, default=str).encode())
+    for p in (Path("Data/news") / f"week{week}.json", Path(statsdata.week_dir(season, week)),
+              Path("Data/league_records/owners.csv")):
         if p.exists():
             h.update(str(p.stat().st_mtime).encode())
     return h.hexdigest()[:16]
 
 
-def _week_news(week):
+def _week_news(desk, week):
+    """core/newsroom.py's stories (every game, biggest news first) + recap_poster's storylines."""
+    import newsroom
     import recap_poster as rp
     from recap_video import Week
-    w = quiet(Week, week)
-    stories = quiet(rp.top_stories, w, 99)
-    out = []
-    for s in stories:
-        g = s["g"]
-        out.append({"gameId": int(g["gameId"]), "home": g["homeTeam"], "away": g["awayTeam"],
-                    "hs": int(g["homeScore"]), "as": int(g["awayScore"]), "kick": s.get("kick"),
-                    "head": s.get("head"), "body": s.get("body"), "star": rid_of(s.get("star")),
-                    "starName": s["star"]["player__fullName"] if s.get("star") is not None else None,
-                    "score": num(s.get("score"), 2)})
-    listed = {s["gameId"] for s in out}
-    for _, g in w.finals.iterrows():                       # force wins and anything the writer skipped
-        if int(g["gameId"]) in listed:
-            continue
-        hs, as_ = int(g["homeScore"]), int(g["awayScore"])
-        win, lose = (g["homeTeam"], g["awayTeam"]) if hs >= as_ else (g["awayTeam"], g["homeTeam"])
-        fw = bool(g.get("home_fw") or g.get("away_fw"))
-        out.append({"gameId": int(g["gameId"]), "home": g["homeTeam"], "away": g["awayTeam"], "hs": hs, "as": as_,
-                    "kick": "FORCE WIN" if fw else None,
-                    "head": f"The {win} {'take a force win over' if fw else 'beat'} the {lose}", "body": None,
-                    "star": None, "starName": None, "score": None, "fw": fw})
+    stories = quiet(newsroom.week_stories, week, desk)
     lines = []
-    for kind, head, sub, team, player in quiet(rp.storylines, w):
-        lines.append({"kind": kind, "color": rp.kind_color(kind), "head": head, "sub": sub, "team": team,
-                      "player": rid_of(player)})
-    return {"week": week, "stories": out, "storylines": lines,
-            "written": bool((rp.news(week) or {}).get("stories"))}
+    try:
+        w = quiet(Week, week)
+        for kind, head, sub, team, player in quiet(rp.storylines, w):
+            lines.append({"kind": kind, "color": rp.kind_color(kind), "head": head, "sub": sub, "team": team,
+                          "player": rid_of(player)})
+    except Exception as e:                                      # noqa: BLE001
+        print(f"    storylines week {week}: {e}")
+    keep = ("gameId", "home", "away", "hs", "as", "kick", "head", "dek", "paras", "body", "star", "starName", "score",
+            "tags", "how", "fw", "owners", "written")
+    return {"week": week, "stories": [{k: s_.get(k) for k in keep} for s_ in stories], "storylines": lines,
+            "written": any(s_.get("written") for s_ in stories)}
 
 
 def news_images(year, week, season, public):
@@ -212,17 +204,24 @@ def news_images(year, week, season, public):
     return out
 
 
-def news_payload(season, year, stat_weeks, public, cache_dir, cache_version):
-    """Every played week's news (newest season only: the story writer reads the current exports)."""
+def news_payload(season, year, stat_weeks, public, cache_dir, cache_version, odds=None):
+    """Every played week's news (newest season only: the writer reads the current exports).
+    odds: {week: {team: {po, div, bye, wins, lock}}} (the playoff odds after each week), so stories can
+    say how a game moved the playoff race."""
+    odds = {int(k): v for k, v in (odds or {}).items()}
+    desk = None
     out = []
     for week in stat_weeks:
-        key = _news_key(season, week, cache_version)
+        key = _news_key(season, week, cache_version, odds)
         path = cache_dir / f"news_s{season}_w{week:02d}_{key}.json"
         if path.exists():
             entry = json.loads(path.read_text(encoding="utf-8"))
         else:
             try:
-                entry = _week_news(week)
+                if desk is None:
+                    import newsroom
+                    desk = quiet(newsroom.Desk, season, odds)
+                entry = _week_news(desk, week)
             except Exception as e:                              # noqa: BLE001
                 print(f"    news week {week}: {e}")
                 continue

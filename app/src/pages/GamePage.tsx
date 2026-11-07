@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { sf, useFiles, useSeason, type DrivesFile, type Kind, type Player, type RecordsFile, type Table } from '../lib/data'
+import { sf, useFiles, useSeason, type DrivesFile, type Kind, type NewsWeek, type Player, type RecordsFile, type Table } from '../lib/data'
 import { aggregate, driveRows, OUTCOMES, rates } from '../lib/drives'
 import { OutcomeBar } from '../components/DriveBar'
 import { isPlayed, playerMap, recStr } from '../lib/derive'
@@ -29,7 +29,8 @@ export default function GamePage() {
   const { season } = useSeason()
   const { league, teams, recs } = useLeague()
   const g = league.games.find(x => String(x.id) === id)
-  const f = useFiles<{ logs: Logs; players: Player[]; records: RecordsFile; drives: DrivesFile | null }>({
+  const f = useFiles<{ logs: Logs; players: Player[]; records: RecordsFile; drives: DrivesFile | null; news: NewsWeek[] | null }>({
+    news: sf(season, 'news'),
     logs: sf(season, 'gamelogs'), players: sf(season, 'players'), records: 'records.json', drives: sf(season, 'drives') })
   const players = useMemo(() => playerMap(f?.players ?? []), [f])
   if (!g) return <div className="empty">Game not found.</div>
@@ -98,6 +99,17 @@ export default function GamePage() {
           </div>
         )}
       </section>
+
+      {(() => {
+        const st = f.news?.find(w => w.week === g.week)?.stories.find(x => x.gameId === g.id)
+        if (!st) return null
+        return (
+          <Card title={st.head} sub={st.dek || undefined} right={st.kick ? <span className="pill gold">{st.kick}</span> : undefined} className="section">
+            <div className="story-full">{(st.paras?.length ? st.paras : [st.body ?? '']).map((t, i) => <p key={i}>{t}</p>)}</div>
+            <Link to={`/news?w=${g.week}`} className="label">Week {g.week} news →</Link>
+          </Card>
+        )
+      })()}
 
       {compare.length > 0 && hasBox && (
         <Card title="Team stats">

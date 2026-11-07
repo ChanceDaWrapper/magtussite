@@ -80,7 +80,9 @@ export type PotwPick = { id: number; name: string; team: string; pos: string; pt
 export type WeekEntry = { week: number; cards?: ReportCard[]; allWeek?: AllWeekPick[]; units?: { ol: [string, string] | null; def: [string, string] | null }
   potw?: Partial<Record<'offense' | 'defense' | 'rookie', PotwPick>> }
 export type Story = { gameId: number; home: string; away: string; hs: number; as: number; kick: string | null; head: string; body: string | null
-  star: number | null; starName: string | null; score: number | null; fw?: boolean }
+  star: number | null; starName: string | null; score: number | null; fw?: boolean
+  /** core/newsroom.py: subhead, the story in paragraphs, its angles, how the game was decided, the two owners */
+  dek?: string; paras?: string[]; tags?: string[]; how?: string; owners?: (string | null)[]; written?: boolean }
 export type Storyline = { kind: string; color: string; head: string; sub: string; team: string | null; player: number | null }
 export type NewsWeek = { week: number; stories: Story[]; storylines: Storyline[]; written: boolean; images: { src: string; title: string }[] }
 export type Prop = { id: number; name: string; pos?: string; team: string; m: string; line?: number; o: string; u?: string; proj?: number; avg?: number; mu?: number; p?: number }

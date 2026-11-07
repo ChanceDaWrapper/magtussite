@@ -37,7 +37,7 @@ export default function News() {
   return (
     <div>
       <PageHead eyebrow={`${league.year} season · the newsroom`} title={`Week ${wk.week} news`}>
-        {wk.written ? 'Written by the commissioner’s desk.' : 'Written from the box scores: every game scored on its angles (streaks, upsets, big days, thrillers), the best ones up top.'}{' '}
+        {wk.written ? 'Some stories written by the commissioner’s desk; the rest from the box scores.' : 'Written from the league data: the box scores, the lines, the standings, the playoff race and league history. The biggest stories lead.'}{' '}
         <Link to={`/week/${wk.week}`} style={{ fontWeight: 700 }}>Week {wk.week} in numbers →</Link>
       </PageHead>
 
@@ -63,7 +63,8 @@ export default function News() {
                 <Logo team={homeWon ? s.home : s.away} size={26} />
                 <div style={{ minWidth: 0, flex: 1 }}>
                   <b style={{ display: 'block' }}>{s.head}</b>
-                  {s.body && <div className="muted" style={{ fontSize: 13 }}>{s.body.slice(0, 140)}{s.body.length > 140 ? '…' : ''}</div>}
+                  {s.dek ? <div className="muted" style={{ fontSize: 13 }}>{s.dek}</div>
+                    : s.body && <div className="muted" style={{ fontSize: 13 }}>{s.body.slice(0, 140)}{s.body.length > 140 ? '…' : ''}</div>}
                 </div>
                 <span className="num muted nowrap">{s.away} {s.as}, {s.home} {s.hs}</span>
               </Link>
@@ -126,7 +127,8 @@ function Lead({ s, players }: { s: Story; players: Map<number, Player> }) {
       <div style={{ position: 'relative' }}>
         {s.kick && <span className="kick-b">{s.kick}</span>}
         <h2>{s.head}</h2>
-        <p>{s.body}</p>
+        {s.dek && <div className="news-dek">{s.dek}</div>}
+        {(s.paras?.length ? s.paras : [s.body ?? '']).map((t, i) => <p key={i} style={{ marginTop: i ? 10 : 0 }}>{t}</p>)}
         <div className="scoreline">
           <Logo team={s.away} size={30} /> {s.away} {s.as}
           <span style={{ opacity: .6 }}>·</span>
@@ -151,7 +153,9 @@ function StoryCard({ s, players }: { s: Story; players: Map<number, Player> }) {
           <span className="muted num" style={{ marginLeft: 'auto', fontSize: 12.5 }}>{s.away} {s.as}, {s.home} {s.hs}</span>
         </div>
         <h3>{s.head}</h3>
-        <p>{s.body}</p>
+        {s.dek && <div className="muted" style={{ fontSize: 12.5, marginBottom: 6 }}>{s.dek}</div>}
+        {(s.paras?.length ? s.paras.slice(0, 2) : [s.body ?? '']).map((t, i) => <p key={i} style={{ marginTop: i ? 8 : 0 }}>{t}</p>)}
+        {(s.paras?.length ?? 0) > 2 && <div className="label" style={{ marginTop: 10, color: 'var(--accent-ink)' }}>Full story →</div>}
         {star && (
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 12 }}>
             <Avatar player={star} size={30} /><small className="muted"><b style={{ color: 'var(--ink)' }}>{star.name}</b> · {star.pos} · {star.team}</small>
