@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useFiles, type AwardWin, type Bracket, type Champion, type RecordsFile } from '../lib/data'
 import { Card, Loading, Logo, PageHead, Tabs } from '../components/ui'
-import { useLeague } from '../lib/league'
+import { Bracket as BracketTree } from '../components/Bracket'
 import { Columns, TipRow } from '../components/charts'
 import { Term } from '../components/Term'
 
@@ -67,7 +67,9 @@ function Brackets({ brackets, owners, champs }: { brackets: Bracket[]; owners: R
       </div>
 
       <Card title={seasonName(pick)} sub={champ ? <>Champion: <b>{champ}</b>{pick.teams[champ]?.owner ? ` · ${ownerName(pick.teams[champ].owner!, owners)}` : ''}{post?.mvp ? ` · Super Bowl MVP ${post.mvp}` : ''}</> : 'In progress'}>
-        <BracketView b={pick} owners={owners} />
+        <BracketTree names={owners}
+          teams={Object.fromEntries(Object.entries(pick.teams).map(([n, t]) => [n, { seed: t.seed, conf: t.conf, owner: t.owner, inferred: t.inferred }]))}
+          games={pick.games.map(g => ({ week: g.week, home: g.home, away: g.away, hs: g.hs, as: g.as, how: g.how }))} />
         {post && sb && (post.winner_score !== Math.max(sb.hs, sb.as) || post.loser_score !== Math.min(sb.hs, sb.as)) && (
           <div className="callout" style={{ marginTop: 12 }}>The Discord post has this Super Bowl at {post.winner_score}-{post.loser_score}; the saved box score says {Math.max(sb.hs, sb.as)}-{Math.min(sb.hs, sb.as)}.</div>
         )}
@@ -96,64 +98,6 @@ function Brackets({ brackets, owners, champs }: { brackets: Bracket[]; owners: R
 function ownerName(tag: string, owners: Record<string, string>) {
   const n = owners[tag]
   return n && n !== tag ? `${n} (${tag})` : tag
-}
-
-type BG = Bracket['games'][number]
-
-function BracketView({ b, owners }: { b: Bracket; owners: Record<string, string> }) {
-  const seedOf = (t: string) => b.teams[t]?.seed ?? 99
-  const confOf = (t: string) => b.teams[t]?.conf ?? '?'
-  const round = (week: number, conf: string) => b.games.filter(g => g.week === week && confOf(g.home) === conf)
-    .sort((x, y) => Math.min(seedOf(x.home), seedOf(x.away)) - Math.min(seedOf(y.home), seedOf(y.away)))
-  const confs = ['AFC', 'NFC']
-  const sb = b.games.filter(g => g.week === 23)
-  const col = (title: string, games: BG[]) => (
-    <div className="bk-col">
-      <div className="label" style={{ textAlign: 'center' }}>{title}</div>
-      <div className="bk-games">{games.map(g => <Matchup key={g.home + g.away} g={g} b={b} owners={owners} />)}</div>
-    </div>
-  )
-  return (
-    <div className="bracket">
-      {col('AFC wild card', round(19, confs[0]))}
-      {col('AFC divisional', round(20, confs[0]))}
-      {col('AFC championship', round(21, confs[0]))}
-      <div className="bk-col bk-sb">
-        <div className="label" style={{ textAlign: 'center', color: 'var(--accent-ink)' }}>Super Bowl</div>
-        <div className="bk-games">{sb.map(g => <Matchup key={g.home} g={g} b={b} owners={owners} big />)}</div>
-      </div>
-      {col('NFC championship', round(21, confs[1]))}
-      {col('NFC divisional', round(20, confs[1]))}
-      {col('NFC wild card', round(19, confs[1]))}
-    </div>
-  )
-}
-
-function Matchup({ g, b, owners, big }: { g: BG; b: Bracket; owners: Record<string, string>; big?: boolean }) {
-  const { teams } = useLeague()
-  const row = (team: string, pts: number, won: boolean) => {
-    const t = b.teams[team]
-    const name = t?.owner ? (owners[t.owner] ?? t.owner) : null
-    return (
-      <div className={`bk-team ${won ? 'won' : ''}`}>
-        <span className="bk-seed">{t?.seed ?? ''}</span>
-        <Logo team={team} size={big ? 28 : 22} />
-        <span className="bk-name">
-          <b title={team}>{big ? team : <><span className="bk-full">{team}</span><span className="bk-abbr">{teams.get(team)?.abbr ?? team}</span></>}</b>
-          {name && <small className="muted" title={t?.owner ?? ''}>{t?.inferred ? '≈ ' : ''}{name}</small>}
-        </span>
-        <span className="bk-pts">{pts}</span>
-      </div>
-    )
-  }
-  const homeWon = g.hs > g.as
-  return (
-    <div className={`bk-game ${big ? 'big' : ''}`} title={g.how && g.how !== 'played' ? g.how : undefined}>
-      {row(g.away, g.as, !homeWon)}
-      {row(g.home, g.hs, homeWon)}
-      {g.how && g.how !== 'played' && <div className="bk-how">{g.how}</div>}
-    </div>
-  )
 }
 
 // ---------- AWARDS ----------

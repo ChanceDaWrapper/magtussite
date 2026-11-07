@@ -357,7 +357,7 @@ def portrait(p):
                 im = Image.open(override).convert("RGBA")
                 im.thumbnail((256, 256), Image.LANCZOS)
                 im.save(dest, optimize=True)
-            return f"portraits/{int(rid)}.png"
+            return f"/portraits/{int(rid)}.png"
     except (TypeError, ValueError):
         pass
     url = p.get("custom_portrait_url")

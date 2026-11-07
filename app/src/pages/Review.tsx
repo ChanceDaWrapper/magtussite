@@ -5,12 +5,12 @@ import { isPlayed, playerMap, recStr } from '../lib/derive'
 import { useLeague } from '../lib/league'
 import { CAT, fmtCat, leaders, seasonLines } from '../lib/stats'
 import { teamWash } from '../lib/look'
-import { Avatar, Card, Loading, Logo, PageHead, PlayerTag, TeamTag, slug } from '../components/ui'
+import { Avatar, Card, Loading, PageHead, PlayerTag, TeamTag, slug } from '../components/ui'
+import { Bracket, type BGame, type BTeam } from '../components/Bracket'
 import { pct, signed } from '../lib/format'
 import { Term } from '../components/Term'
 
 const RACES: [string, string][] = [['MVP', 'Most Valuable Player'], ['OPOY', 'Offensive Player'], ['DPOY', 'Defensive Player'], ['OROY', 'Offensive Rookie'], ['DROY', 'Defensive Rookie']]
-const ROUNDS: [number, string][] = [[23, 'Super Bowl'], [21, 'Conference championships'], [20, 'Divisional round'], [19, 'Wild card round']]
 
 // Any season in review: the champion, the bracket, the award races, the leaders, the power race and how our lines did.
 export default function Review() {
@@ -43,8 +43,6 @@ export default function Review() {
   const err = lined.reduce((s, g) => s + Math.abs(((g.hs ?? 0) - (g.as ?? 0)) - g.line!.spread), 0) / (lined.length || 1)
   const highest = [...reg].sort((a, b) => ((b.hs ?? 0) + (b.as ?? 0)) - ((a.hs ?? 0) + (a.as ?? 0)))[0]
   const blowout = [...reg].sort((a, b) => Math.abs((b.hs ?? 0) - (b.as ?? 0)) - Math.abs((a.hs ?? 0) - (a.as ?? 0)))[0]
-  const byConf = (conf: string) => league.teams.filter(t => t.conf === conf && t.seed && t.seed <= 7).sort((a, b) => (a.seed ?? 99) - (b.seed ?? 99))
-  const confs = [...new Set(league.teams.map(t => t.conf))].sort()
   const margin = (g: Game) => Math.abs((g.hs ?? 0) - (g.as ?? 0))
 
   return (
@@ -66,41 +64,21 @@ export default function Review() {
         </div>
       </section>
 
-      {league.games.some(g => g.playoff && isPlayed(g)) && (
-        <Card title="The playoffs" className="section">
-          {ROUNDS.map(([wk, label]) => {
-            const gs = league.games.filter(g => g.week === wk && isPlayed(g))
-            if (!gs.length) return null
-            return (
-              <div key={wk} style={{ marginBottom: 14 }}>
-                <div className="label" style={{ marginBottom: 6 }}>{label}</div>
-                <div className="scores">
-                  {gs.map(g => {
-                    const hw = (g.hs ?? 0) > (g.as ?? 0)
-                    return (
-                      <Link key={g.id} to={`/games/${g.id}`} className="game-card">
-                        <div className={`row ${hw ? 'lost' : ''}`}><Logo team={g.away} size={22} /><b>{g.away}</b><span className="score">{g.as}</span></div>
-                        <div className={`row ${!hw ? 'lost' : ''}`}><Logo team={g.home} size={22} /><b>{g.home}</b><span className="score">{g.hs}</span></div>
-                      </Link>
-                    )
-                  })}
-                </div>
-              </div>
-            )
-          })}
-        </Card>
-      )}
-
-      <div className="grid g2 section">
-        {confs.map(c => (
-          <Card key={c} title={`${c} seeds`}>
-            {byConf(c).map(t => (
-              <div key={t.name} className="bracket-seed"><span className="s">{t.seed}</span><TeamTag team={t} /><span className="num">{recStr(recs.get(t.name))}</span></div>
-            ))}
-            {!byConf(c).length && <div className="empty">Seeds are set when the regular season ends.</div>}
+      {(() => {
+        const started = league.games.some(g => g.playoff && isPlayed(g))
+        const seeded = league.teams.some(t => t.seed && t.seed <= 7)
+        if (!started && !seeded) return null
+        const bteams: Record<string, BTeam> = Object.fromEntries(league.teams.map(t => [t.name, { seed: t.seed && t.seed <= 7 ? t.seed : null, conf: t.conf, owner: t.owner || null }]))
+        const bgames: BGame[] = league.games.filter(g => g.playoff).map(g => ({ week: g.week, home: g.home, away: g.away, id: g.id,
+          hs: isPlayed(g) ? g.hs : null, as: isPlayed(g) ? g.as : null, how: g.status }))
+        return (
+          <Card title={started ? 'The playoffs' : 'The playoff picture'} className="section"
+            sub={started ? (done ? `How the ${league.year} title was won` : 'Live: the bracket fills in as the games are played') : 'Seeds as they stand today: the bracket fills in once the playoffs start'}
+            right={<Link to="/history/brackets" className="label">Every bracket →</Link>}>
+            <Bracket teams={bteams} games={bgames} names={f.records?.owners ?? {}} projected={!started} />
           </Card>
-        ))}
-      </div>
+        )
+      })()}
 
       {(() => {
         const won = (f.records?.awards ?? []).filter(a => a.madden === league.madden && a.year === league.year)
