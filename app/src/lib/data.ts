@@ -92,6 +92,16 @@ export type GotwFile = { weeks: { week: number; pick: number | null; games: Gotw
 export type ClinchFile = { week: number; rows: { team: string; conf: string; goal: string; elim: boolean; head: string; scenarios: { text: string; p: number }[] }[]
   clinched: { seed1: string[]; division: string[]; playoffs: string[]; out: string[] } }
 
+// ---------- SCHEDULE STRENGTH (site_extras.schedule_payload) ----------
+export type ScheduleGame = { week: number; opp: string; home: boolean; oppRating: number | null; res?: 'W' | 'L' | 'T'; pf?: number; pa?: number; winP?: number }
+export type ScheduleTeam = {
+  rating: number; rank: number; record: string; full: number | null; played: number | null; ahead: number | null
+  rankFull: number | null; rankPlayed: number | null; rankAhead: number | null; nPlayed: number; nAhead: number; games: ScheduleGame[]; expLeft: number
+  beaten: string[]; quality: number | null; sov: number | null; victims: string | null
+  luck: { own: number; avg: number; luck: number; best: string; bestWins: number; worst: string; worstWins: number } | null
+}
+export type ScheduleFile = { week: number; label: string; preseason: boolean; teams: Record<string, ScheduleTeam> }
+
 // ---------- OFFSEASON ----------
 export type DraftPick = { rnd: number; pick: number; overall: number; team: string; now: string | null; name: string; pos: string; id: number | null
   ovr0: number; ovr: number; dev: string; dev0: string; age: number; exp: number; value: number; grade: string }

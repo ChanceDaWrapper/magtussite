@@ -676,6 +676,10 @@ def build_season(season, current):
         write(base + "odds_history.json", odds_history(season, games))
     if weeks:
         write(base + "weeks.json", site_extras.weeks_payload(season, weeks))
+    try:
+        write(base + "schedule.json", site_extras.schedule_payload(season))
+    except Exception as e:                                      # noqa: BLE001
+        print(f"    schedule strength skipped: {e}")
     if season == current:
         write(base + "odds.json", odds_now(season))
         write(base + "matchups.json", matchups(season, games))

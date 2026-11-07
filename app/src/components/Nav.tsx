@@ -37,6 +37,7 @@ export function menus(ph: PhaseInfo | null): Menu[] {
       { to: '/playoffs', label: 'Playoff odds', sub: '10,000 simulated seasons' },
       ...(clinch ? [{ to: '/clinch', label: 'Clinch scenarios', sub: 'What this week can decide', tag: 'Late' }] : []),
       ...(late ? [{ to: '/tank', label: 'Tank-O-Meter', sub: 'The race for the No. 1 pick', tag: 'Late' }] : []),
+      { to: '/schedule-strength/sos', label: 'Schedule strength', sub: 'Strength of schedule, the road ahead, strength of victory, luck' },
       { to: '/drives', label: 'Drives', sub: 'How every possession ends' },
     ] },
     { label: 'Teams', items: [

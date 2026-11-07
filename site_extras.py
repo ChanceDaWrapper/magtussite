@@ -429,3 +429,61 @@ def offseason_payload():
     except Exception as e:                                      # noqa: BLE001
         print(f"    trades: {e}")
     return out
+
+
+# ---------- SCHEDULE STRENGTH ----------
+def schedule_payload(season):
+    """Strength of schedule (full / played / still ahead), the road ahead game by game with win chances,
+    strength of victory and schedule luck: graphics/schedule_strength.py, road_ahead.py and
+    posts/schedule_luck.py's numbers (a schedule's strength = the average rankings.py rating of its
+    opponents, in points per game vs an average team)."""
+    import predictmadden as pm
+    import road_ahead as ra
+    import schedule_luck as sl
+    import schedule_strength as ss
+    import vegas
+    s = quiet(ra.situation, str(vegas.season_year(season)))
+    sch = ss.schedules(s)
+    vic = {r["team"]: r for r in ss.victories(s)} if not s["preseason"] else {}
+    rank_of = lambda key: {t: i + 1 for i, t in enumerate(sorted((t for t in s["teams"] if sch[t][key] is not None),   # noqa: E731
+                                                                 key=lambda t: -sch[t][key]))}
+    r_full, r_played, r_ahead = rank_of("full"), rank_of("played"), rank_of("ahead")
+    try:                                                    # game-by-game win chances and schedule luck
+        league = quiet(pm.League, season=season)
+        idx = {t: i for i, t in enumerate(league.teams)}
+        def wp(team, opp, home):
+            a, b = idx[team], idx[opp]
+            p = vegas.win_probability(league.spread[a, b] if home else league.spread[b, a])
+            return p if home else 1 - p
+        E = sl.expected_wins(league)
+        n = len(league.teams)
+        own = E.diagonal()
+        avg = (E.sum(axis=1) - own) / (n - 1)
+        luck = {t: {"own": num(own[i], 2), "avg": num(avg[i], 2), "luck": num(own[i] - avg[i], 2),
+                    "best": league.teams[int(E[i].argmax())], "bestWins": num(E[i].max(), 2),
+                    "worst": league.teams[int(E[i].argmin())], "worstWins": num(E[i].min(), 2)}
+                for i, t in enumerate(league.teams)}
+    except Exception as e:                                  # noqa: BLE001
+        print(f"    schedule luck skipped: {e}")
+        wp, luck = None, {}
+    teams = {}
+    for t in s["teams"]:
+        games = []
+        for wk, opp, home, g in ra.opponents(s["reg"], t):
+            played = g.status >= vegas.PLAYED and wk < s["cut"]
+            row = {"week": wk + 1, "opp": opp, "home": bool(home), "oppRating": num(s["rating"].get(opp), 2)}
+            if played:
+                us, them = (g.homeScore, g.awayScore) if home else (g.awayScore, g.homeScore)
+                row.update(res="W" if us > them else "L" if us < them else "T", pf=int(us), pa=int(them))
+            elif wp is not None:
+                row["winP"] = round(float(wp(t, opp, home)), 3)
+            games.append(row)
+        v = vic.get(t, {})
+        teams[t] = {"rating": num(s["rating"][t], 2), "rank": int(s["rank"][t]), "record": s["record"][t],
+                    "full": num(sch[t]["full"], 2), "played": num(sch[t]["played"], 2), "ahead": num(sch[t]["ahead"], 2),
+                    "rankFull": r_full.get(t), "rankPlayed": r_played.get(t), "rankAhead": r_ahead.get(t),
+                    "nPlayed": sch[t]["n_played"], "nAhead": sch[t]["n_ahead"], "games": games,
+                    "expLeft": num(sum(x.get("winP", 0) for x in games), 2),
+                    "beaten": v.get("beaten", []), "quality": num(v.get("quality"), 2), "sov": num(v.get("sov"), 3),
+                    "victims": v.get("victims"), "luck": luck.get(t)}
+    return {"week": s["week"], "label": s["label"], "preseason": bool(s["preseason"]), "teams": teams}

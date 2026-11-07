@@ -548,3 +548,22 @@ a.bt-box:hover { transform: translateY(-1px); border-color: color-mix(in srgb, v
   .bt-round { font-size: 10px; }
   .bt-conf.l .bt-cols, .bt-conf.r .bt-cols { gap: var(--g); }
 }
+
+/* ---------- SCHEDULE STRENGTH ---------- */
+.t.road td { padding: 5px 4px; }
+.t.road th.c { padding: 8px 4px; }
+.road-chip { position: relative; display: inline-flex; flex-direction: column; align-items: center; gap: 1px; width: 46px; padding: 4px 0 2px; border-radius: 8px; }
+.road-chip i { position: absolute; top: 1px; left: 4px; font: 700 10px "Barlow Condensed", sans-serif; font-style: normal; color: var(--ink-2); }
+.road-chip small { font: 700 10.5px "Barlow Condensed", sans-serif; color: var(--ink); }
+.road-chip.bye { justify-content: center; height: 42px; background: transparent; border: 1px dashed var(--border); font: 600 10px "Barlow Condensed", sans-serif; letter-spacing: .08em; color: var(--muted); }
+.sov-row { display: grid; grid-template-columns: 22px minmax(150px, 1fr) 160px 110px minmax(0, 2fr); gap: 12px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--border); }
+.sov-row:last-child { border-bottom: 0; }
+.sov-q { display: flex; align-items: center; gap: 8px; }
+.sov-q b { width: 40px; text-align: right; }
+.sov-logos { display: flex; flex-wrap: wrap; gap: 3px; }
+@media (max-width: 760px) {
+  .sov-row { grid-template-columns: 20px minmax(0, 1fr) auto; }
+  .sov-row .sov-nfl { display: none; }
+  .sov-row .sov-logos { grid-column: 2 / -1; }
+  .luck-note { display: none; }
+}

@@ -35,6 +35,7 @@ const Offseason = lazy(() => import('./pages/Offseason'))
 const Review = lazy(() => import('./pages/Review'))
 const History = lazy(() => import('./pages/History'))
 const Advanced = lazy(() => import('./pages/Advanced'))
+const ScheduleStrength = lazy(() => import('./pages/ScheduleStrength'))
 
 function ScrollTop() {
   const { pathname } = useLocation()
@@ -137,6 +138,8 @@ function Shell({ index }: { index: IndexFile }) {
                   <Route path="/history" element={<Navigate to="/history/brackets" replace />} />
                   <Route path="/history/:tab" element={<History />} />
                   <Route path="/stats/advanced" element={<Advanced />} />
+                  <Route path="/schedule-strength" element={<Navigate to="/schedule-strength/sos" replace />} />
+                  <Route path="/schedule-strength/:tab" element={<ScheduleStrength />} />
                   <Route path="*" element={<div className="empty">That page doesn’t exist.</div>} />
                 </Routes>
               </Suspense>
