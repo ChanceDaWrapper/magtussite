@@ -66,16 +66,17 @@ export default function Review() {
 
       {(() => {
         const started = league.games.some(g => g.playoff && isPlayed(g))
+        const fieldSet = league.phase?.name === 'playoffs' || league.phase?.name === 'offseason'
         const seeded = league.teams.some(t => t.seed && t.seed <= 7)
         if (!started && !seeded) return null
         const bteams: Record<string, BTeam> = Object.fromEntries(league.teams.map(t => [t.name, { seed: t.seed && t.seed <= 7 ? t.seed : null, conf: t.conf, owner: t.owner || null }]))
         const bgames: BGame[] = league.games.filter(g => g.playoff).map(g => ({ week: g.week, home: g.home, away: g.away, id: g.id,
           hs: isPlayed(g) ? g.hs : null, as: isPlayed(g) ? g.as : null, how: g.status }))
         return (
-          <Card title={started ? 'The playoffs' : 'The playoff picture'} className="section"
-            sub={started ? (done ? `How the ${league.year} title was won` : 'Live: the bracket fills in as the games are played') : 'Seeds as they stand today: the bracket fills in once the playoffs start'}
+          <Card title={started || fieldSet ? 'The playoffs' : 'The playoff picture'} className="section"
+            sub={started ? (done ? `How the ${league.year} title was won` : 'Live: the bracket fills in as the games are played') : fieldSet ? 'The field is set: the wild card round is next' : 'Seeds as they stand today: the bracket fills in once the playoffs start'}
             right={<Link to="/history/brackets" className="label">Every bracket →</Link>}>
-            <Bracket teams={bteams} games={bgames} names={f.records?.owners ?? {}} projected={!started} />
+            <Bracket teams={bteams} games={bgames} names={f.records?.owners ?? {}} projected={!started && !fieldSet} />
           </Card>
         )
       })()}

@@ -25,7 +25,7 @@ export function menus(ph: PhaseInfo | null): Menu[] {
         { to: '/week', label: 'This week', sub: 'Results, All-Week Team, report cards, scorigami' },
         { to: '/news', label: 'News', sub: 'Every week’s stories and storylines' },
         { to: '/schedule', label: 'Schedule & lines', sub: 'Every game, the model’s picks, upsets' },
-        ...(ph?.inSeason ? [{ to: '/props', label: 'Player props', sub: 'Every prop for every game' }] : []),
+        ...(ph?.inSeason || ph?.name === 'playoffs' ? [{ to: '/props', label: 'Player props', sub: 'Every prop for every game' }] : []),
         ...(ph?.inSeason ? [{ to: '/gotw', label: 'Game of the Week', sub: 'The best games of every week left' }] : []),
         ...(clinch ? [{ to: '/clinch', label: 'Clinch scenarios', sub: 'Who can clinch or be eliminated', tag: 'Late' }] : []),
       ] }

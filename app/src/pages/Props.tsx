@@ -35,7 +35,7 @@ export default function Props() {
 
   return (
     <div>
-      <PageHead eyebrow={`Week ${P.week} · ${P.games.length} games`} title="Player props"
+      <PageHead eyebrow={`${league.games.find(g => g.week === P.week)?.label ?? `Week ${P.week}`} · ${P.games.length} games`} title="Player props"
         right={<Tabs value={view} onChange={setView} options={[{ v: 'game', label: 'By game' }, { v: 'market', label: 'By market' }]} />}>
         Every <Term k="propLine">line</Term> is the player’s median against this defense. Over / under prices come from how much his numbers swing, and the
         touchdown prices from how many the game line says his team should score.

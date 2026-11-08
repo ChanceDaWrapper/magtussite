@@ -241,7 +241,7 @@ def props_payload(season):
     import vegas
     games = vegas.load_games(season=season)
     week = vegas.current_week(games)
-    if not week or week > REG_WEEKS:
+    if not week or week == 22:                              # the Pro Bowl week has no games
         return None
     gotw, ordered = quiet(props.order_games, vegas.predict_week(games, week - 1))
     if not ordered:
@@ -487,3 +487,87 @@ def schedule_payload(season):
                     "beaten": v.get("beaten", []), "quality": num(v.get("quality"), 2), "sov": num(v.get("sov"), 3),
                     "victims": v.get("victims"), "luck": luck.get(t)}
     return {"week": s["week"], "label": s["label"], "preseason": bool(s["preseason"]), "teams": teams}
+
+
+# ---------- PLAYOFF ODDS (after the regular season) ----------
+PLAYOFF_SIMS = 10000
+
+
+def playoff_odds(season, sims=PLAYOFF_SIMS):
+    """Each playoff team's chance to reach every round and win it all, from the seeds as they stand
+    (Madden's own) with every playoff game already played locked in: the rest simulated the way
+    predictmadden.simulate_playoffs does (the #1 seed's bye, reseeding, higher seed hosts, a neutral
+    Super Bowl). Same shape as build_data's odds_now, plus the No. 1 pick odds (the draft order is
+    set by record for non-playoff teams and by how far each playoff team goes)."""
+    import math
+    import predictmadden as pm
+    import vegas
+    league = quiet(pm.League, season=season)
+    seeds, _ = pm.current_seeds(league)
+    games = vegas.load_games(season=season)
+    po = games[(games["stageIndex"] == 1) & (games["weekIndex"] >= REG_WEEKS) & (games["status"] >= vegas.PLAYED)]
+    idx = {t: i for i, t in enumerate(league.teams)}
+    done = {frozenset((idx[g.homeTeam], idx[g.awayTeam])): (idx[g.homeTeam] if g.homeScore > g.awayScore else idx[g.awayTeam])
+            for g in po.itertuples() if g.homeTeam in idx and g.awayTeam in idx}
+    n = len(league.teams)
+    rng = np.random.default_rng([season, 99, len(done)])
+    exit_ = np.zeros((sims, n), dtype=np.int8)        # 0 missed, 1 lost wild card, 2 divisional, 3 conference, 4 Super Bowl, 5 champion
+
+    def play(a, b, shocks):
+        k = frozenset((a, b))
+        return done[k] if k in done else pm.play(league, a, b, shocks, rng)
+
+    for i in range(sims):
+        shocks = rng.normal(0, pm.RATING_SD, n)
+        champs = []
+        for s in seeds.values():
+            rank = {t: j for j, t in enumerate(s)}
+
+            def rnd(pairs, r):
+                won = []
+                for a, b in pairs:
+                    w = play(a, b, shocks)
+                    won.append(w)
+                    exit_[i, b if w == a else a] = r
+                return sorted(won, key=rank.get)
+            alive = sorted([s[0]] + rnd([(s[j], s[7 - j]) for j in (1, 2, 3)], 1), key=rank.get)
+            alive = rnd([(alive[0], alive[3]), (alive[1], alive[2])], 2)
+            champs.append(rnd([(alive[0], alive[1])], 3)[0])
+        a, b = champs
+        k = frozenset((a, b))
+        if k in done:
+            w = done[k]
+        else:
+            neutral = (league.spread[a, b] - league.spread[b, a]) / 2 + shocks[a] - shocks[b]
+            w = a if rng.random() < 0.5 * (1 + math.erf(neutral / (pm.GAME_SD * math.sqrt(2)))) else b
+        exit_[i, w], exit_[i, b if w == a else a] = 5, 4
+
+    reg = games[(games["stageIndex"] == 1) & (games["weekIndex"] < REG_WEEKS) & (games["status"] >= vegas.PLAYED)]
+    wins = np.zeros(n)
+    for g in reg.itertuples():
+        h, aw = idx.get(g.homeTeam), idx.get(g.awayTeam)
+        if h is None or aw is None:
+            continue
+        wins[h] += 1 if g.homeScore > g.awayScore else 0.5 if g.homeScore == g.awayScore else 0
+        wins[aw] += 1 if g.awayScore > g.homeScore else 0.5 if g.homeScore == g.awayScore else 0
+    try:
+        picks = draft_odds(league, {"wins": np.tile(wins, (sims, 1)), "exit": exit_}, rng, games, season)
+    except Exception as e:                                  # noqa: BLE001
+        print(f"    draft odds skipped: {e}")
+        picks = {}
+    seed_of = {t: j + 1 for s in seeds.values() for j, t in enumerate(s)}
+    teams = {}
+    for t, team in enumerate(league.teams):
+        sd = seed_of.get(t)
+        col = exit_[:, t]
+        teams[team] = {
+            "po": 1.0 if sd else 0.0, "div": 1.0 if sd and sd <= 4 else 0.0, "bye": 1.0 if sd == 1 else 0.0,
+            "sb": round(float(np.mean(col == 5)), 4), "conf": round(float(np.mean(col >= 4)), 4),
+            "rd2": round(float(np.mean(col >= 2)), 4) if sd else 0.0,
+            "rd3": round(float(np.mean(col >= 3)), 4) if sd else 0.0,
+            "seeds": [1.0 if sd == k else 0.0 for k in range(1, 8)],
+            "wins": round(float(wins[t]), 1), "winDist": {f"{wins[t]:g}": 1.0},
+            "lock": {"playoffs": 1 if sd else -1, "division": 1 if sd and sd <= 4 else -1},
+            "draft": picks.get(team),
+        }
+    return {"done": False, "playoffs": True, "sims": sims, "played": len(done), "teams": teams, "n": n}

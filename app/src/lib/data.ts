@@ -23,8 +23,9 @@ export type Lock = { playoffs: number; division: number }
 export type OddsTeam = { po: number; div: number; bye: number; wins: number; lock: Lock }
 export type OddsWeek = { week: number; teams: Record<string, OddsTeam> }
 export type DraftOdds = { p1: number; p3: number; p5: number; p10: number; avg: number; sosLeft: number | null; sosRank: number | null; left: number }
-export type OddsNowTeam = OddsTeam & { sb: number; conf: number; rd2: number; seeds: number[]; winDist: Record<string, number>; draft?: DraftOdds | null }
-export type OddsNow = { done: boolean; sims?: number; teams: Record<string, OddsNowTeam> }
+export type OddsNowTeam = OddsTeam & { sb: number; conf: number; rd2: number; rd3?: number; seeds: number[]; winDist: Record<string, number>; draft?: DraftOdds | null }
+/** playoffs: true once the regular season is over (site_extras.playoff_odds: the bracket with played games locked in) */
+export type OddsNow = { done: boolean; sims?: number; playoffs?: boolean; played?: number; teams: Record<string, OddsNowTeam> }
 export type Player = {
   id: number; name: string; first: string; last: string; team: string | null; pos: string; group: string
   ovr: number; dev: string; age: number; yrs: number; num: number; ht: number; wt: number; college: string | null

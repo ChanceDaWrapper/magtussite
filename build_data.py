@@ -202,6 +202,13 @@ def game_rows(season):
     for w in sorted(reg["weekIndex"].unique()):
         for p in quiet(vegas.predict_week, reg, int(w)):
             lines[(int(w), p["home"], p["away"])] = p
+    stage = games[games["stageIndex"] == 1]
+    for w in sorted(stage.loc[stage["weekIndex"] >= REG_WEEKS, "weekIndex"].unique()):     # the playoff games
+        try:
+            for p in quiet(vegas.predict_week, stage, int(w)):
+                lines[(int(w), p["home"], p["away"])] = p
+        except Exception as e:                          # noqa: BLE001
+            print(f"    playoff lines week {int(w) + 1}: {e}")
     rows = []
     for g in games.itertuples():
         week = int(g.weekIndex) + 1
@@ -304,7 +311,14 @@ def odds_now(season):
     """The full picture right now: playoffs, division, bye, conference, Super Bowl, seeds, win totals."""
     league = pm.League(season=season)
     n = len(league.teams)
-    if not len(league.rem_home):
+    if not len(league.rem_home):                    # regular season over: the playoff picture until the Super Bowl
+        games = vegas.load_games(season=season)
+        sb = games[(games["stageIndex"] == 1) & (games["weekIndex"] == 22) & (games["status"] >= vegas.PLAYED)]
+        if sb.empty:
+            try:
+                return site_extras.playoff_odds(season)
+            except Exception as e:                      # noqa: BLE001
+                print(f"    playoff odds skipped: {e}")
         return {"done": True, "teams": {}}
     rng = np.random.default_rng(pm.RANDOM_SEED)
     counts, avg, d = quiet(pm.simulate, league, NOW_SIMS, rng, detail=True, playoffs=True)
@@ -441,6 +455,8 @@ def stats_payload(season, game_rows_):
         # Totals from the logs (sum; longest = best game), with games played.
         agg = {}
         for row in rows:
+            if row[1] > REG_WEEKS:                              # playoff weeks: game logs only, not season totals
+                continue
             rid, team = row[0], row[2]
             a = agg.setdefault(rid, {"team": team, "g": 0, **{n: 0 for n in names}})
             a["g"] += 1
@@ -697,7 +713,7 @@ def extras(season, year, weeks, phase):
     odds = {h["week"]: h["teams"] for h in json.loads(hist.read_text(encoding="utf-8"))} if hist.exists() else {}
     write(base + "news.json", site_extras.news_payload(season, year, weeks, APP, CACHE, VERSION, odds))
     upcoming = phase["name"] in ("preseason", "regular")
-    for name, fn, when in (("props", site_extras.props_payload, upcoming),
+    for name, fn, when in (("props", site_extras.props_payload, upcoming or phase["name"] == "playoffs"),
                            ("gotw", site_extras.gotw_payload, upcoming),
                            ("clinch", site_extras.clinch_payload,
                             phase["name"] == "regular" and (phase["next"] or 0) >= site_extras.CLINCH_FROM)):

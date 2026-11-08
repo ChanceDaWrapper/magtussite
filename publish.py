@@ -14,8 +14,9 @@ Usage (or double-click Publish.cmd):
     python publish.py --local      # import and build only (look at it with npm run dev), no git
 
 Download the exports from Neon first: the basic zip (once, after the games are in) and one stats zip per
-week, each exported for just that week. Stats zips are filed in the order they were downloaded, so
-download week 16 before week 17.
+week, each exported for just that week (playoff rounds too: the wild card round is week 19). Stats zips
+are filed in the order they were downloaded, so download week 16 before week 17. Playoff stats are kept
+apart from the season totals.
 """
 import glob
 import hashlib
@@ -77,6 +78,14 @@ def read_stats(path):
     return frames
 
 
+def played_weeks(season):
+    """Every week (regular season and playoffs) with most of its games played, in order."""
+    g = pd.read_csv(os.path.join("Data", "MC_games.csv"))
+    g = g[(g["seasonIndex"] == season) & (g["stageIndex"] == 1)]
+    share = g.groupby("weekIndex")["status"].agg(lambda s: (s >= 2).mean())
+    return [int(w) + 1 for w, v in share.items() if v >= 0.5]
+
+
 def import_stats():
     """Every unused stats zip in Downloads, oldest first, each into the next played week without stats.
     Returns [(zip name, week)]."""
@@ -104,7 +113,7 @@ def import_stats():
         if same:
             log[key] = {"zip": name, "week": same, "note": "already saved"}
             continue
-        missing = [w for w in range(1, min(latest, 18) + 1) if w not in have]
+        missing = [w for w in played_weeks(season) if w not in have]
         if not missing:
             sys.exit(f"STOPPED: {name} is a new stats export, but every played week (through week {latest}) already has stats.\n"
                      f"   Is the basic export behind? Download MC_neonsportz_basic again once the new week's scores show in Neon.")
@@ -184,7 +193,7 @@ def main():
     have = statsdata.available_weeks(season)
     if have and max(have) > latest:
         sys.exit(f"STOPPED: stats are in for week {max(have)}, but the games only go through week {latest}. Download the basic export again.")
-    gaps = [w for w in range(1, min(latest, 18) + 1) if w not in have]
+    gaps = [w for w in played_weeks(season) if w not in have]
     if gaps:
         say(f"   heads up: no stats yet for week {', '.join(map(str, gaps))} (export those weeks from Neon and run this again)")
 

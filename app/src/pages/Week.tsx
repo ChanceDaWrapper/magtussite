@@ -21,7 +21,8 @@ export default function Week() {
     clinch: sf(season, 'clinch'),
   })
   const players = useMemo(() => playerMap(f?.players ?? []), [f])
-  const played = useMemo(() => [...new Set(league.games.filter(g => !g.playoff && isPlayed(g)).map(g => g.week))].sort((a, b) => a - b), [league])
+  const played = useMemo(() => [...new Set(league.games.filter(g => isPlayed(g)).map(g => g.week))].sort((a, b) => a - b), [league])
+  const labelOf = (w: number) => league.games.find(g => g.week === w)?.label ?? `Week ${w}`
   const params = useParams()
   const week = params.n ? Number(params.n) : played[played.length - 1]
   const verdicts = useMemo(() => (f?.records && week ? scorigamiWeek(f.records.games, league.year, week) : []), [f, week, league.year])
@@ -30,7 +31,7 @@ export default function Week() {
 
   const entry = f.weeks?.find(w => w.week === week)
   const news = f.news?.find(w => w.week === week)
-  const games = league.games.filter(g => g.week === week && !g.playoff)
+  const games = league.games.filter(g => g.week === week)
   const latest = week === played[played.length - 1]
   const i = played.indexOf(week)
   const go = (w: number) => nav(`/week/${w}`)
@@ -45,12 +46,12 @@ export default function Week() {
 
   return (
     <div>
-      <PageHead eyebrow={`${league.year} season · the week hub`} title={`Week ${week}`}
+      <PageHead eyebrow={`${league.year} season · the week hub`} title={labelOf(week)}
         right={
           <div className="week-bar">
             <button className="icon-btn" disabled={i <= 0} onClick={() => go(played[i - 1])} aria-label="Previous week">‹</button>
             <select className="select" value={week} onChange={e => go(Number(e.target.value))} aria-label="Week">
-              {[...played].reverse().map(w => <option key={w} value={w}>Week {w}</option>)}
+              {[...played].reverse().map(w => <option key={w} value={w}>{labelOf(w)}</option>)}
             </select>
             <button className="icon-btn" disabled={i >= played.length - 1} onClick={() => go(played[i + 1])} aria-label="Next week">›</button>
           </div>
@@ -69,7 +70,7 @@ export default function Week() {
       <div className="jump">
         <a href="#scores">Scores</a><a href="#potw">Players of the Week</a><a href="#allweek">All-Week Team</a>
         <a href="#report">Report cards</a><a href="#scorigami">Scorigami</a>
-        {latest && ph.inSeason && <a href="#next">Next week</a>}
+        {latest && (ph.inSeason || ph.name === 'playoffs') && <a href="#next">Next week</a>}
       </div>
 
       <section id="scores">
@@ -100,7 +101,7 @@ export default function Week() {
         </Card>
       </section>
 
-      {latest && ph.inSeason && <NextWeek clinch={ph.clinch ? f.clinch : null} />}
+      {latest && (ph.inSeason || ph.name === 'playoffs') && <NextWeek clinch={ph.clinch ? f.clinch : null} />}
     </div>
   )
 }
@@ -248,7 +249,7 @@ function NextWeek({ clinch }: { clinch: ClinchFile | null }) {
   const gotw = games.find(g => g.gotw)
   return (
     <section id="next" className="section">
-      <div className="card-head"><h2 className="display" style={{ fontSize: 26 }}>Week {next}: up next</h2>
+      <div className="card-head"><h2 className="display" style={{ fontSize: 26 }}>{league.games.find(g => g.week === next)?.label ?? `Week ${next}`}: up next</h2>
         <span className="label"><Link to="/props">Props →</Link> · <Link to="/gotw">GOTW slate →</Link></span></div>
       {gotw && <div className="callout" style={{ marginBottom: 12 }}>Game of the Week: <b>{gotw.away} at {gotw.home}</b>{gotw.line ? ` · ${Math.round(gotw.line.hwp * 100)}% ${gotw.home}` : ''}</div>}
       <div className="scores">{games.map(g => <GameCard key={g.id} g={g} />)}</div>

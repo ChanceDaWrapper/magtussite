@@ -6,6 +6,8 @@ import { american, pct } from '../lib/format'
 import { Card, Loading, Logo, Odds, PageHead, SortTable, Tabs, TeamTag, logoOf } from '../components/ui'
 import { Heatmap, LineChart, Meter, TipRow } from '../components/charts'
 import { Term } from '../components/Term'
+import { Bracket, type BGame, type BTeam } from '../components/Bracket'
+import { isPlayed } from '../lib/derive'
 
 // Division rivals often share colors (three blue AFC East teams), so the race charts use the
 // chart palette, with logos at the line ends.
@@ -21,7 +23,8 @@ export default function Playoffs() {
   const divs = useMemo(() => divisions(league.teams), [league])
   if (!f) return <Loading />
 
-  const live = f.odds && !f.odds.done ? f.odds.teams : null
+  const playoffs = !!f.odds?.playoffs
+  const live = f.odds && !f.odds.done && !playoffs ? f.odds.teams : null
   const hist = f.hist ?? []
   const xLabels = hist.map(h => (h.week === 0 ? 'PRE' : `W${h.week}`))
   const inConf = league.teams.filter(t => t.conf === conf)
@@ -39,7 +42,9 @@ export default function Playoffs() {
         IN and OUT mean it’s mathematically decided.
       </PageHead>
 
-      {live ? (
+      {playoffs && f.odds && <PlayoffRun odds={f.odds} />}
+
+      {playoffs ? null : live ? (
         <Card title={`${conf} odds`} sub="Click a column to sort" flush>
           <SortTable rows={byPo} rowKey={r => r.t.name} initial="po" cols={[
             { key: 'team', label: 'Team', value: r => r.t.name, render: r => <button className="chip" style={{ border: 0, background: 'none', padding: 0 }} onClick={() => setTeam(r.t.name)}><TeamTag team={r.t} link={false} sub={r.t.div.replace(conf + ' ', '')} /></button>, desc: false },
@@ -112,5 +117,36 @@ export default function Playoffs() {
         </div>
       )}
     </div>
+  )
+}
+
+/** After the regular season: the bracket, and every playoff team's chance to reach each round. */
+function PlayoffRun({ odds }: { odds: OddsNow }) {
+  const { league, recs } = useLeague()
+  const seeded = league.teams.filter(t => t.seed && t.seed <= 7)
+  const bteams: Record<string, BTeam> = Object.fromEntries(league.teams.map(t => [t.name, { seed: t.seed && t.seed <= 7 ? t.seed : null, conf: t.conf, owner: t.owner || null }]))
+  const bgames: BGame[] = league.games.filter(g => g.playoff).map(g => ({ week: g.week, home: g.home, away: g.away, id: g.id,
+    hs: isPlayed(g) ? g.hs : null, as: isPlayed(g) ? g.as : null, how: g.status }))
+  const rows = seeded.map(t => ({ t, o: odds.teams[t.name], r: recs.get(t.name)! })).filter(r => r.o)
+  const alive = (r: typeof rows[number]) => r.o.sb > 0
+  return (
+    <>
+      <Card title="The bracket" sub={`${odds.played ? `${odds.played} playoff game${odds.played === 1 ? '' : 's'} in the books` : 'The field is set'} · odds from ${(odds.sims ?? 0).toLocaleString()} simulated playoffs`}>
+        <Bracket teams={bteams} games={bgames} />
+      </Card>
+      <Card title="The road to the title" sub="Each team’s chance to reach every round, finished games locked in" flush className="section">
+        <SortTable rows={rows} rowKey={r => r.t.name} initial="sb" cols={[
+          { key: 'seed', label: 'Seed', value: r => (r.t.conf === 'AFC' ? 0 : 10) + (r.t.seed ?? 9), desc: false, render: r => <span className="label">{r.t.conf} {r.t.seed}</span> },
+          { key: 'team', label: 'Team', value: r => r.t.name, desc: false, render: r => <span style={{ opacity: alive(r) ? 1 : 0.45 }}><TeamTag team={r.t} sub={r.t.owner || undefined} /></span> },
+          { key: 'rec', label: 'Record', align: 'r', value: r => r.r.pct, render: r => recStr(r.r) },
+          { key: 'rd2', label: 'Divisional', align: 'r', value: r => r.o.rd2, render: r => pct(r.o.rd2) },
+          { key: 'rd3', label: 'Conf. title game', align: 'r', value: r => r.o.rd3 ?? 0, render: r => pct(r.o.rd3) },
+          { key: 'conf', label: 'Super Bowl', align: 'r', value: r => r.o.conf, render: r => pct(r.o.conf) },
+          { key: 'sb', label: 'Champion', align: 'r', strong: true, value: r => r.o.sb,
+            render: r => <span style={{ display: 'inline-flex', gap: 8, alignItems: 'center' }}><span style={{ width: 70 }}><Meter value={r.o.sb} max={Math.max(...rows.map(x => x.o.sb), 0.01)} color={r.t.bright} height={6} /></span>{r.o.sb ? pct(r.o.sb) : 'OUT'}</span> },
+          { key: 'fut', label: 'Futures', align: 'r', value: r => r.o.sb, render: r => <span className="muted">{american(r.o.sb)}</span> },
+        ]} />
+      </Card>
+    </>
   )
 }

@@ -213,7 +213,12 @@ function Features({ ph, f, players, last }: { ph: ReturnType<typeof phaseOf>; f:
   }
   if (last > 0 && !ph.review) cards.push({ to: `/week/${last}`, title: `Week ${last} hub`, sub: 'All-Week Team, report cards, scorigami', big: potw ? <><Avatar player={players.get(potw.id)} size={28} />{potw.name.split(' ').slice(-1)[0]} {potw.pts.toFixed(0)} pts</> : undefined })
   if (lead) cards.push({ to: `/news?w=${news!.week}`, title: `Week ${news!.week} news`, sub: lead.head })
-  if (ph.inSeason && next) cards.push({ to: '/props', title: 'Player props', sub: `Every line for week ${next}` })
+  const nextLabel = next ? (league.games.find(g => g.week === next)?.label ?? `week ${next}`) : ''
+  if (ph.name === 'playoffs' && odds) {
+    const fav = Object.entries(odds).sort((a, b) => b[1].sb - a[1].sb)[0]
+    cards.unshift({ to: '/playoffs', title: 'The playoffs', sub: `The bracket and every team's road to the title`, big: fav ? <><Logo team={fav[0]} size={28} />{pct(fav[1].sb)}</> : undefined })
+  }
+  if ((ph.inSeason || ph.name === 'playoffs') && next) cards.push({ to: '/props', title: 'Player props', sub: `Every line for the ${nextLabel.toLowerCase().startsWith('week') ? nextLabel : nextLabel + ' round'}` })
   if (ph.inSeason && next) cards.push({ to: '/gotw', title: 'Game of the Week', sub: 'The slate for every week left', big: gotw ? <><Logo team={gotw.away} size={24} /><span className="muted">at</span><Logo team={gotw.home} size={24} /></> : undefined })
   if (ph.clinch && f.clinch) cards.push({ to: '/clinch', title: 'Clinch scenarios', sub: `What week ${f.clinch.week} can decide`, big: <>{f.clinch.rows.length} on the line</> })
   if (ph.late && tank) cards.push({ to: '/tank', title: 'Tank-O-Meter', sub: 'The race for the No. 1 pick', big: <><Logo team={tank[0]} size={28} />{pct(tank[1].draft!.p1)}</> })
