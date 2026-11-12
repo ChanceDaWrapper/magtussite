@@ -8,6 +8,8 @@ import { useLeague } from '../lib/league'
 import { COL_LABEL, passerRating, type Row } from '../lib/stats'
 import { pct } from '../lib/format'
 import { Card, Loading, Logo, PlayerTag, TeamTag, slug } from '../components/ui'
+import SeriesCard from '../components/SeriesCard'
+import { gameOwners } from '../lib/series'
 
 type Logs = Record<Kind, Table>
 
@@ -57,12 +59,8 @@ export default function GamePage() {
   ] as [string, (t: string) => number][] : []
   const hasBox = played && box('passing', g.home).length + box('passing', g.away).length > 0
 
-  const h2h = (f.records?.games ?? []).filter(x => (x.home === g.home && x.away === g.away) || (x.home === g.away && x.away === g.home))
-  const h2hWins = h2h.reduce((a, x) => {
-    const w = x.hs > x.as ? x.home : x.as > x.hs ? x.away : null
-    if (w === g.home) a[0]++; else if (w === g.away) a[1]++
-    return a
-  }, [0, 0])
+  // The owners as this game was played (the record book), else the teams' owners now.
+  const [ho, ao] = gameOwners(f.records?.games ?? [], league.year, g.week, g.home, g.away, [H.owner || null, A.owner || null])
 
   const homeWon = (g.hs ?? 0) > (g.as ?? 0)
   const exp = g.line
@@ -187,24 +185,9 @@ export default function GamePage() {
         </div>
       ) : played ? <div className="empty">No box score was exported for this game.</div> : null}
 
-      {h2h.length > 0 && (
-        <div className="section">
-          <Card title="All-time series" sub={`${g.away} ${h2hWins[1]} – ${h2hWins[0]} ${g.home} in the league’s history`} flush>
-            <div className="table-wrap">
-              <table className="t">
-                <thead><tr><th>Season</th><th>Week</th><th>Away</th><th>Home</th><th className="r">Score</th></tr></thead>
-                <tbody>
-                  {[...h2h].reverse().map((x, i) => (
-                    <tr key={i}><td>{x.year} <small className="muted">{x.madden}</small></td><td>{x.week > 18 ? 'Playoffs' : x.week}</td>
-                      <td><TeamTag team={x.away} size={18} /></td><td><TeamTag team={x.home} size={18} /></td>
-                      <td className="r strong">{x.as}–{x.hs}</td></tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </Card>
-        </div>
-      )}
+      <div className="section">
+        <SeriesCard records={f.records} a={ao} b={ho} />
+      </div>
     </div>
   )
 }

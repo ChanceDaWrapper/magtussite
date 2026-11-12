@@ -6,6 +6,7 @@ import { aggregate, driveRows, rates } from '../lib/drives'
 import { useLeague } from '../lib/league'
 import { american, pct, signed } from '../lib/format'
 import { Card, Loading, Logo, PageHead, PlayerTag, TeamTag, slug } from '../components/ui'
+import SeriesCard from '../components/SeriesCard'
 
 function erf(x: number) {
   // Abramowitz-Stegun 7.1.26
@@ -73,10 +74,6 @@ export default function Matchup() {
   })
   const stars = (t: string) => (f.value ?? []).filter(v => v.team === t).sort((a, b) => b.value - a.value).slice(0, 3)
   const met = league.games.filter(g => (g.home === home && g.away === away) || (g.home === away && g.away === home))
-  const h2h = (f.records?.games ?? []).filter(x => (x.home === home && x.away === away) || (x.home === away && x.away === home))
-    .sort((x, y) => x.madden.localeCompare(y.madden) || x.year - y.year || x.week - y.week)      // oldest first
-  const hw = h2h.filter(x => (x.home === home ? x.hs > x.as : x.as > x.hs)).length
-  const aw = h2h.filter(x => (x.home === away ? x.hs > x.as : x.as > x.hs)).length
 
   const Pick = ({ value, onChange }: { value: string; onChange: (t: string) => void }) => (
     <select className="select" value={value} onChange={e => onChange(e.target.value)} style={{ fontSize: 15 }}>
@@ -155,15 +152,7 @@ export default function Matchup() {
             )) : <tr><td className="muted">They don’t meet this season.</td></tr>}
           </tbody></table>
         </Card>
-        <Card title="All-time series" sub={h2h.length ? `${home} ${hw} – ${aw} ${away}` : undefined} flush>
-          <table className="t"><tbody>
-            {[...h2h].reverse().slice(0, 10).map((x, i) => (
-              <tr key={i}><td>{x.year} <small className="muted">{x.madden}</small></td><td>{x.week > 18 ? 'Playoffs' : `Wk ${x.week}`}</td>
-                <td><TeamTag team={x.away} size={18} /></td><td className="strong">{x.as}–{x.hs}</td><td><TeamTag team={x.home} size={18} /></td></tr>
-            ))}
-            {!h2h.length && <tr><td className="muted">No saved meetings.</td></tr>}
-          </tbody></table>
-        </Card>
+        <SeriesCard records={f.records} a={A.owner || null} b={H.owner || null} limit={10} />
       </div>
       <div style={{ marginTop: 14 }} className="muted">
         <Link to={`/teams/${slug(away)}`}>{away} page</Link> · <Link to={`/teams/${slug(home)}`}>{home} page</Link>
