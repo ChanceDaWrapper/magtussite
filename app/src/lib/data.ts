@@ -45,6 +45,15 @@ export type AwardsFile = {
 export type ValueRow = { id: number; team: string; group: string; g: number; prod: number; repl: number; value: number; share: number; z: number | null; teamProd: number }
 /** core/drives.py: one row per team per played game (exact) or season totals per team */
 export type DrivesFile = { exact: boolean; cols: string[]; rows: (number | string | null)[][]; downsWeeks: number[] }
+/** build_data.py team_style_payload: the style / league boards' numbers per team (regular season).
+ *  W-L-T triples; ats = [cover, miss, push]; ou = [over, under, push]; mix = [week, dropbacks, carries]. */
+export type TeamStyle = {
+  close: [number, number]; blowout: [number, number]
+  splits: Record<'home' | 'away' | 'div' | 'nondiv' | 'conf' | 'nonconf', [number, number, number]>
+  ats: [number, number, number]; ou: [number, number, number]; mix: [number, number, number][]
+  luck?: number; wins?: number; xw?: number; sos?: number
+}
+export type TeamStyleFile = { close: number; blowout: number; teams: Record<string, TeamStyle> }
 /** The game model's projected score for every matchup: pts[home][away] = [home pts, away pts] */
 export type Matchups = { teams: string[]; pts: ([number, number] | null)[][]; sd: number }
 export type RecordsFile = {

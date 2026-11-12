@@ -291,6 +291,45 @@ table.t { width: 100%; border-collapse: collapse; font-size: 14px; }
 .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 10px; font-size: 13px; color: var(--ink-2); }
 .legend .item { display: inline-flex; align-items: center; gap: 6px; }
 .legend .sw { width: 12px; height: 3px; border-radius: 2px; }
+.legend .sw.dashed { width: 16px; height: 0; border-top: 2px dashed var(--ink-2); border-radius: 0; }
+
+/* ---------- TEAM ADVANCED ---------- */
+.adv-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+.adv-tile { padding: 14px 16px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow); }
+.adv-tile .v { font-family: Anton, sans-serif; font-size: 28px; line-height: 1.1; margin-top: 2px; }
+.adv-tile .d { font-size: 12.5px; color: var(--ink-2); margin-top: 2px; }
+.luck-meter, .vh-track { position: relative; height: 8px; border-radius: 999px; background: var(--surface-3); margin-top: 10px; }
+.luck-meter > i, .vh-track > i { position: absolute; top: 0; bottom: 0; border-radius: 999px; }
+.luck-meter .mid, .vh-track .mid, .db-track .mid { position: absolute; left: 50%; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--axis); }
+.cmp-pick { display: inline-flex; align-items: center; gap: 8px; }
+.cmp-pick select { font: inherit; font-size: 13px; padding: 5px 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-2); color: var(--ink); }
+.dna { max-width: 520px; margin: 0 auto; }
+.rank-list { display: grid; gap: 4px; }
+.rank-row { display: grid; grid-template-columns: 118px minmax(60px, 1fr) auto; gap: 10px; align-items: center; padding: 5px 0; font-size: 13px; }
+.rank-row .num { text-align: right; white-space: nowrap; }
+.pbar { position: relative; height: 10px; border-radius: 999px; background: var(--surface-3); }
+.pbar > i { position: absolute; inset: 0 auto 0 0; border-radius: 999px; }
+.pbar > b { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--ink); opacity: .35; }
+.dumbbell { padding: 6px 0 10px; }
+.db-labels { display: flex; justify-content: space-between; font-size: 13px; color: var(--ink-2); margin-bottom: 6px; }
+.db-labels > span { display: inline-flex; align-items: center; gap: 6px; }
+.db-labels b { color: var(--ink); }
+.db-track { position: relative; height: 12px; margin: 0 7px; border-radius: 999px; background: var(--surface-3); }
+.db-track .db-bar { position: absolute; top: 4px; height: 4px; background: var(--axis); border-radius: 2px; }
+.dumbbell .dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; box-shadow: 0 0 0 2px var(--surface); }
+.db-track .dot { position: absolute; top: 0; margin-left: -6px; }
+.dumbbell .dot.ring { background: var(--surface); border: 3px solid; box-sizing: border-box; }
+.sit-big { font-family: Anton, sans-serif; font-size: 26px; line-height: 1.1; margin: 2px 0 6px; }
+.pips { display: flex; flex-wrap: wrap; gap: 3px; }
+.pips i { width: 12px; height: 12px; border-radius: 3px; }
+.pips i.w { background: var(--win); }
+.pips i.l { background: var(--loss); }
+.vh-track { margin-top: 0; }
+.vh-text { font-size: 13px; margin-top: 6px; }
+@media (max-width: 640px) {
+  .rank-row { grid-template-columns: 110px 1fr 96px; }
+  .rank-row .num small { display: none; }
+}
 
 /* bar meter */
 .meter { position: relative; height: 8px; border-radius: 999px; background: var(--surface-3); overflow: hidden; }

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { sf, useFiles, useSeason, type DrivesFile, type OddsNow, type OddsWeek, type Player, type PowerRow, type Stats, type Table, type ValueRow } from '../lib/data'
+import { sf, useFiles, useSeason, type DrivesFile, type OddsNow, type OddsWeek, type Player, type PowerRow, type Stats, type Table, type TeamStyleFile, type ValueRow } from '../lib/data'
+import TeamAdvanced from '../components/TeamAdvanced'
 import { aggregate, driveRows, rates } from '../lib/drives'
 import { OutcomeBar } from '../components/DriveBar'
 import { divisions, playerMap, POS_GROUPS, recStr, standingsOrder, splitStr } from '../lib/derive'
@@ -18,9 +19,10 @@ export default function TeamPage() {
   const { season } = useSeason()
   const { league, recs } = useLeague()
   const team = league.teams.find(t => slug(t.name) === s)
-  const f = useFiles<{ power: PowerRow[]; odds: OddsNow | null; hist: OddsWeek[] | null; players: Player[]; stats: Stats; logs: Logs; drives: DrivesFile | null; value: ValueRow[] | null }>({
+  const f = useFiles<{ power: PowerRow[]; odds: OddsNow | null; hist: OddsWeek[] | null; players: Player[]; stats: Stats; logs: Logs; drives: DrivesFile | null; value: ValueRow[] | null; style: TeamStyleFile | null }>({
     power: sf(season, 'power'), odds: sf(season, 'odds'), hist: sf(season, 'odds_history'), players: sf(season, 'players'),
     stats: sf(season, 'stats'), logs: sf(season, 'gamelogs'), drives: sf(season, 'drives'), value: sf(season, 'value'),
+    style: sf(season, 'teams'),
   })
   const [posTab, setPosTab] = useState('All')
   const players = useMemo(() => playerMap(f?.players ?? []), [f])
@@ -145,6 +147,8 @@ export default function TeamPage() {
           </Card>
         )}
       </div>
+
+      <TeamAdvanced team={team} teams={league.teams} power={f.power ?? []} style={f.style} drives={f.drives} recs={recs} />
 
       {weeksPlayed.length > 1 && (
         <div className="section">

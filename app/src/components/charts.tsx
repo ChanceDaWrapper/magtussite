@@ -166,10 +166,10 @@ export function LineChart(props: LineProps) {
 // ---------- SCATTER (logos as marks) ----------
 export type SPoint = { id: string; x: number; y: number; color: string; logo?: string; label: string; size?: number; tag?: string }
 
-export function Scatter({ points, height = 380, xLabel, yLabel, xFmt = String, yFmt = String, tip, onPick, quadrants, highlight, round, avgLines = true }: {
+export function Scatter({ points, height = 380, xLabel, yLabel, xFmt = String, yFmt = String, tip, onPick, quadrants, highlight, round, avgLines = true, diagonal }: {
   points: SPoint[]; height?: number; xLabel: string; yLabel: string; xFmt?: (v: number) => string; yFmt?: (v: number) => string
   tip: (p: SPoint) => ReactNode; onPick?: (id: string) => void; quadrants?: [string, string, string, string]; highlight?: string | null
-  round?: boolean; avgLines?: boolean
+  round?: boolean; avgLines?: boolean; diagonal?: boolean   // diagonal: the y = x line (e.g. actual = expected)
 }) {
   const [ref, width] = useWidth<HTMLDivElement>()
   const [hover, setHover] = useState<SPoint | null>(null)
@@ -190,6 +190,10 @@ export function Scatter({ points, height = 380, xLabel, yLabel, xFmt = String, y
             <defs><clipPath id="round-mark" clipPathUnits="objectBoundingBox"><circle cx={0.5} cy={0.5} r={0.5} /></clipPath></defs>
             {avgLines && <line className="baseline" x1={xs(xm)} x2={xs(xm)} y1={0} y2={ih} />}
             {avgLines && <line className="baseline" x1={0} x2={iw} y1={ys(ym)} y2={ys(ym)} />}
+            {diagonal && (() => {
+              const lo = Math.max(xs.domain()[0], ys.domain()[0]), hi = Math.min(xs.domain()[1], ys.domain()[1])
+              return lo < hi ? <line className="baseline" strokeDasharray="4 4" x1={xs(lo)} y1={ys(lo)} x2={xs(hi)} y2={ys(hi)} /> : null
+            })()}
             {quadrants && (
               <g className="ink2-text" style={{ opacity: 0.7 }}>
                 <text x={iw - 4} y={12} textAnchor="end" className="ink2-text">{quadrants[0]}</text>

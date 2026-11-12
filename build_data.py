@@ -259,6 +259,73 @@ def power_rows(season, games):
     return out
 
 
+# ---------- TEAM STYLE (the style / league boards' numbers, per team) ----------
+def team_style_payload(season, games, games_out, teams):
+    """Per team, regular season only: luck (actual minus Pythagorean wins, from rankings), schedule
+    strength, one-score and blowout records (graphs.CLOSE_GAME / BLOWOUT), home/away, division and
+    conference splits, records against our lines (week 2 on, as style_boards does) and the run/pass mix
+    by week (dropbacks = attempts + sacks, carries) from the weekly stat files."""
+    import graphs
+    names = [t["name"] for t in teams]
+    conf = {t["name"]: t["conf"] for t in teams}
+    div = {t["name"]: t["div"] for t in teams}
+    split_keys = ("home", "away", "div", "nondiv", "conf", "nonconf")
+    out = {n: {"close": [0, 0], "blowout": [0, 0], "splits": {k: [0, 0, 0] for k in split_keys},
+               "ats": [0, 0, 0], "ou": [0, 0, 0], "mix": []} for n in names}
+    for g in games_out:
+        if g["playoff"] or g["status"] == "upcoming":
+            continue
+        m = g["hs"] - g["as"]
+        line = g.get("line")
+        for team, other, sign, where in ((g["home"], g["away"], 1, "home"), (g["away"], g["home"], -1, "away")):
+            if team not in out:
+                continue
+            o = out[team]
+            slot = 0 if m * sign > 0 else 1 if m * sign < 0 else 2
+            for k in (where, "div" if div.get(team) == div.get(other) else "nondiv",
+                      "conf" if conf.get(team) == conf.get(other) else "nonconf"):
+                o["splits"][k][slot] += 1
+            if m and abs(m) <= graphs.CLOSE_GAME:
+                o["close"][slot] += 1
+            elif m and abs(m) >= graphs.BLOWOUT:
+                o["blowout"][slot] += 1
+            if line and g["week"] >= 2:                     # our lines start in week 2
+                diff = (m - vegas.half_point(line["spread"])) * sign
+                o["ats"][0 if diff > 0 else 1 if diff < 0 else 2] += 1
+                total, total_line = g["hs"] + g["as"], vegas.half_point(line["hp"] + line["ap"])
+                o["ou"][0 if total > total_line else 1 if total < total_line else 2] += 1
+
+    # Luck and schedule strength: the power rankings' own numbers over the played regular season.
+    reg = games[(games["stageIndex"] == 1) & (games["weekIndex"] < REG_WEEKS)]
+    played = reg[reg["status"] >= vegas.PLAYED]
+    if len(played):
+        try:
+            df = quiet(rankings.build_rankings, played, names)
+            df = df.reset_index() if "team" not in df else df
+            for r in df.to_dict("records"):
+                if r["team"] in out:
+                    rec = [int(x) for x in str(r["record"]).split("-")]
+                    wins = rec[0] + 0.5 * (rec[2] if len(rec) > 2 else 0)
+                    out[r["team"]].update({"luck": num(r.get("luck"), 2), "wins": num(wins),
+                                           "xw": num(wins - float(r.get("luck") or 0), 2),
+                                           "sos": num(r.get("sos"), 2)})
+        except Exception as e:                              # noqa: BLE001
+            print(f"    team luck skipped: {e}")
+
+    # Run / pass mix per game, from the weekly stat files (the team each player played for that week).
+    for w in statsdata.available_weeks(season):
+        if w > REG_WEEKS:
+            continue
+        pa, ru = statsdata.week_frame("passing", season, w), statsdata.week_frame("rushing", season, w)
+        drop = {} if pa is None else (pa.groupby("team__displayName")["passTotalAtt"].sum()
+                                      + pa.groupby("team__displayName")["passTotalSacks"].sum()).to_dict()
+        car = {} if ru is None else ru.groupby("team__displayName")["rushTotalAtt"].sum().to_dict()
+        for team in set(drop) | set(car):
+            if team in out:
+                out[team]["mix"].append([w, num(drop.get(team, 0)), num(car.get(team, 0))])
+    return {"close": graphs.CLOSE_GAME, "blowout": graphs.BLOWOUT, "teams": out}
+
+
 # ---------- PLAYOFF ODDS ----------
 def _locks(league):
     locks = pm.lock_status(league)
@@ -688,6 +755,10 @@ def build_season(season, current):
     dr = drive_payload(season)
     if dr is not None:
         write(base + "drives.json", dr)
+    try:
+        write(base + "teams.json", team_style_payload(season, games, games_out, teams))
+    except Exception as e:                                      # noqa: BLE001
+        print(f"    team style skipped: {e}")
     if not QUICK:
         write(base + "odds_history.json", odds_history(season, games))
     if weeks:
