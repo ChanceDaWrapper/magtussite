@@ -356,3 +356,52 @@ export function Meter({ value, max = 1, color = 'var(--s1)', height = 8 }: { val
   const w = Math.max(0, Math.min(1, value / (max || 1))) * 100
   return <div className="meter" style={{ height }}><i style={{ width: `${w}%`, background: color }} /></div>
 }
+
+// ---------- RADAR ----------
+export type RSeries = { id: string; label: string; color: string; values: number[]; fill?: boolean; dash?: boolean }
+
+/** A radar of a few axes (0..max), the first series drawn filled, the rest as outlines. */
+export function Radar({ axes, series, max = 99, min = 40, size = 300 }: { axes: string[]; series: RSeries[]; max?: number; min?: number; size?: number }) {
+  const [hover, setHover] = useState<number | null>(null)
+  const pad = 64, r = size / 2 - pad, cx = size / 2, cy = size / 2
+  const n = axes.length
+  const at = (i: number, v: number) => {
+    const a = -Math.PI / 2 + (i * 2 * Math.PI) / n
+    const k = Math.max(0, Math.min(1, (v - min) / (max - min)))
+    return [cx + Math.cos(a) * r * k, cy + Math.sin(a) * r * k]
+  }
+  const ring = (k: number) => axes.map((_, i) => at(i, min + (max - min) * k).join(',')).join(' ')
+  return (
+    <div style={{ position: 'relative' }}>
+      <svg viewBox={`0 0 ${size} ${size}`} width="100%" style={{ maxWidth: size, display: 'block', margin: '0 auto', overflow: 'visible' }} role="img" aria-label="Ratings radar">
+        {[0.25, 0.5, 0.75, 1].map(k => <polygon key={k} points={ring(k)} fill="none" stroke="var(--grid, var(--border))" strokeWidth={1} />)}
+        {axes.map((a, i) => {
+          const [x, y] = at(i, max)
+          const [lx, ly] = at(i, max + (max - min) * 0.12)
+          return (
+            <g key={a} onPointerEnter={() => setHover(i)} onPointerLeave={() => setHover(null)} style={{ cursor: 'default' }}>
+              <line x1={cx} y1={cy} x2={x} y2={y} stroke="var(--grid, var(--border))" />
+              <text x={lx} y={ly} textAnchor={Math.abs(lx - cx) < 8 ? 'middle' : lx > cx ? 'start' : 'end'} dominantBaseline="middle"
+                fontSize={11.5} fontWeight={hover === i ? 800 : 600} fill={hover === i ? 'var(--ink)' : 'var(--ink2, var(--muted))'}>{a}</text>
+            </g>
+          )
+        })}
+        {[...series].reverse().map(s => (
+          <polygon key={s.id} points={s.values.map((v, i) => at(i, v).join(',')).join(' ')}
+            fill={s.fill ? s.color : 'none'} fillOpacity={s.fill ? 0.28 : 0} stroke={s.color} strokeWidth={s.fill ? 2.5 : 1.5}
+            strokeDasharray={s.dash ? '4 3' : undefined} strokeLinejoin="round" />
+        ))}
+        {series[0]?.values.map((v, i) => { const [x, y] = at(i, v); return <circle key={i} cx={x} cy={y} r={hover === i ? 5 : 3.5} fill={series[0].color} /> })}
+      </svg>
+      {hover !== null && (
+        <div className="tip" style={{ left: '50%', top: 8, transform: 'translateX(-50%)', opacity: 1 }}>
+          <div className="tip-title">{axes[hover]}</div>
+          {series.map(s => <TipRow key={s.id} color={s.color} label={s.label} value={s.values[hover].toFixed(0)} bold={s.fill} />)}
+        </div>
+      )}
+      <div className="legend" style={{ justifyContent: 'center' }}>
+        {series.map(s => <span key={s.id} className="item"><span className="sw" style={{ background: s.color, height: 10, width: 10, borderRadius: 3, opacity: s.fill ? 1 : 0.7 }} />{s.label}</span>)}
+      </div>
+    </div>
+  )
+}

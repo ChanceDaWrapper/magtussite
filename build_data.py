@@ -749,6 +749,10 @@ def build_season(season, current):
                                  "teams": teams, "games": games_out, "built": time.strftime("%Y-%m-%d %H:%M")})
     write(base + "power.json", power_rows(season, games))
     write(base + "players.json", players)
+    try:
+        write(base + "cards.json", site_extras.cards_payload(season, {p["id"] for p in players}))
+    except Exception as e:                                      # noqa: BLE001
+        print(f"    player cards skipped: {e}")
     write(base + "stats.json", totals)
     write(base + "gamelogs.json", logs)
     write(base + "value.json", value_payload(season))

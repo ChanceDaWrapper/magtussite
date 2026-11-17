@@ -278,7 +278,7 @@ export default function TeamPage() {
             { key: 'dev', label: 'Dev', value: p => ['Normal', 'Star', 'Superstar', 'X-Factor'].indexOf(p.dev), render: p => <DevPill dev={p.dev} /> },
             { key: 'age', label: 'Age', align: 'r', value: p => p.age },
             { key: 'yrs', label: 'Exp', align: 'r', value: p => p.yrs, render: p => (p.yrs === 0 ? <span className="pill gold">Rookie</span> : p.yrs) },
-            { key: 'sal', label: 'Salary', align: 'r', value: p => p.salary ?? 0, render: p => money(p.salary) },
+            { key: 'sal', label: 'Contract', align: 'r', value: p => p.salary ?? 0, render: p => <span title={p.years ? `${money(p.salary)} total over ${p.years} yrs` : undefined}>{money(p.salary)}{p.years ? <small className="muted"> /{p.years}y</small> : null}</span> },
             { key: 'left', label: 'Yrs left', align: 'r', value: p => p.left ?? 0 },
             { key: 'line', label: 'Season', render: p => <span className="muted" style={{ fontSize: 12.5 }}>{lines.has(p.id) ? statLine(p, lines.get(p.id)) : ''}</span> },
           ]} />

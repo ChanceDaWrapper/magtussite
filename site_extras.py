@@ -10,6 +10,8 @@ numbers on the site and in Discord always match). build_data.py calls these; eac
     clinch_payload    this week's clinching and elimination scenarios (posts/clinch.py)
     draft_odds        the race for the No. 1 pick, from the playoff simulations (posts/draft.py's order)
     offseason_payload the last draft class with grades, and the trades since last season ended
+    cards_payload     the player page's full card: every rating, archetypes, abilities, contract detail,
+                      scouting grades and OVR by season
 """
 import contextlib
 import glob
@@ -365,6 +367,74 @@ def draft_odds(league, d, rng, games, season):
                      "avg": round(float(col.mean()), 2), "sosLeft": num(sos[t], 2), "sosRank": rank.get(t),
                      "left": int(len(opp[t]))}
     return out
+
+
+# ---------- PLAYER CARDS ----------
+ABILITY_RANK = {"ABILITY_BRONZE": "Bronze", "ABILITY_SILVER": "Silver", "ABILITY_GOLD": "Gold",
+                "ABILITY_PLATINUM": "Platinum", "ABILITY_XFACTOR": "X-Factor"}
+
+
+def _abilities(raw, library):
+    """A player's ability slots as [title, rank, ovr threshold]; each ability's text goes in `library` once."""
+    import ast
+    if not isinstance(raw, str) or not raw.startswith("["):
+        return []
+    try:
+        slots = ast.literal_eval(raw)
+    except (ValueError, SyntaxError):
+        return []
+    out = []
+    for s in slots:
+        a = (s or {}).get("signatureAbility") or {}
+        title = a.get("signatureTitle")
+        if s.get("isEmpty") or not title:
+            continue
+        library.setdefault(title, {"desc": a.get("signatureDescription") or "", "on": a.get("signatureActivationDescription") or "",
+                                   "off": a.get("signatureDeactivationDescription") or "", "passive": bool(a.get("isPassive"))})
+        out.append([title, ABILITY_RANK.get(a.get("rank"), str(a.get("rank", "")).replace("ABILITY_", "").title()),
+                    num(s.get("ovrThreshold"))])
+    return out
+
+
+def cards_payload(season, ids):
+    """Everything about each player the page shows beyond players.json: {"cols": every rating (without the
+    'Rating' suffix, archetypes included), "rows": {id: [ratings...]}, "info": {id: contract detail, scouting
+    grades, scheme OVR, birthday, hometown, abilities, OVR / dev by season}, "abilities": {title: text}}."""
+    import seasondata
+    import vegas
+    roster = seasondata.players_df(season)
+    roster = roster[roster["rosterId"].isin(ids)]
+    cols = [c for c in roster.columns if c.endswith("Rating") and roster[c].notna().any()]   # archetypes export empty
+    keys = [c[:-len("Rating")] for c in cols]
+    # OVR and dev in every saved season up to this one (the progression line).
+    history = {}
+    for s in range(0, season + 1):
+        try:
+            df = seasondata.players_df(s)
+        except Exception:                                       # noqa: BLE001
+            continue
+        year = vegas.season_year(s)
+        for r in df[["rosterId", "playerBestOvr", "devTrait", "team"]].itertuples(index=False):
+            history.setdefault(int(r.rosterId), []).append([year, num(r.playerBestOvr), num(r.devTrait),
+                                                            r.team if isinstance(r.team, str) else None])
+    library, rows, info = {}, {}, {}
+    for p in roster.to_dict("records"):
+        rid = int(p["rosterId"])
+        rows[rid] = [num(p.get(c)) for c in cols]
+        info[rid] = {
+            "scheme": num(p.get("playerSchemeOvr")), "bonus": num(p.get("contractBonus")),
+            "cutSave": num(p.get("capReleaseNetSavings")), "cutPen": num(p.get("capReleasePenalty")),
+            "trade": num(p.get("trade_value")), "legacy": num(p.get("legacyScore")), "xp": num(p.get("experiencePoints")),
+            "grades": {k: num(p.get(c)) for k, c in (("physical", "physicalGrade"), ("size", "sizeGrade"),
+                                                      ("intangibles", "intangibleGrade"), ("production", "productionGrade"))
+                       if num(p.get(c))},
+            "born": [num(p.get("birthYear")), num(p.get("birthMonth")), num(p.get("birthDay"))],
+            "home": p.get("homeTown") if isinstance(p.get("homeTown"), str) else None,
+            "ir": bool(p.get("isOnIR")), "ps": bool(p.get("isOnPracticeSquad")), "block": bool(p.get("trade_block")),
+            "abilities": _abilities(p.get("signatureSlotList"), library),
+            "history": history.get(rid, []),
+        }
+    return {"cols": keys, "rows": rows, "info": info, "abilities": library}
 
 
 # ---------- OFFSEASON ----------

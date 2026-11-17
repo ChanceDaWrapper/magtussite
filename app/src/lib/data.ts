@@ -36,6 +36,16 @@ export type Player = {
 export type Table = { cols: string[]; rows: (number | string | null)[][] }
 export type Kind = 'passing' | 'rushing' | 'receiving' | 'defense' | 'kicking' | 'punting'
 export type Stats = Record<Kind, Table>
+/** site_extras.cards_payload: every rating and the rest of a player's card. */
+export type CardInfo = {
+  scheme: number | null; bonus: number | null; cutSave: number | null; cutPen: number | null; trade: number | null
+  legacy: number | null; xp: number | null; grades: Record<string, number>; born: [number | null, number | null, number | null]
+  home: string | null; ir: boolean; ps: boolean; block: boolean
+  abilities: [string, string, number | null][]
+  history: [number, number | null, number | null, string | null][]   // year, OVR, dev (0-3), team
+}
+export type CardsFile = { cols: string[]; rows: Record<string, (number | null)[]>; info: Record<string, CardInfo>
+  abilities: Record<string, { desc: string; on: string; off: string; passive: boolean }> }
 export type MvpCase = { standout: number; value: number; record: number; qb: number; rookie?: number; standout_z: number; value_z: number; proj_wins: number }
 export type AwardsFile = {
   history: { week: number; races: Record<string, Record<string, number>> }[]
