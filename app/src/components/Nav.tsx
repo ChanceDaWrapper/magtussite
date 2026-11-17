@@ -42,6 +42,7 @@ export function menus(ph: PhaseInfo | null): Menu[] {
     ] },
     { label: 'Teams', items: [
       { to: '/teams', label: 'All teams', sub: 'Every team page: roster, schedule, drives, value' },
+      { to: '/rosters/units', label: 'Roster lab', sub: 'Position groups, risers and fallers, cap room, age' },
       { to: '/matchup', label: 'Matchup machine', sub: 'Any two teams: the line and the tale of the tape' },
       { to: '/owners', label: 'Owners', sub: 'Every owner’s record and head-to-heads' },
     ] },
