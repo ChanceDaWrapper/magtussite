@@ -36,7 +36,7 @@ export type Player = {
 export type Table = { cols: string[]; rows: (number | string | null)[][] }
 export type Kind = 'passing' | 'rushing' | 'receiving' | 'defense' | 'kicking' | 'punting'
 export type Stats = Record<Kind, Table>
-export type MvpCase = { standout: number; value: number; record: number; qb: number; standout_z: number; value_z: number; proj_wins: number }
+export type MvpCase = { standout: number; value: number; record: number; qb: number; rookie?: number; standout_z: number; value_z: number; proj_wins: number }
 export type AwardsFile = {
   history: { week: number; races: Record<string, Record<string, number>> }[]
   now: null | { note: string; races: { key: string; title: string; odds: { id: string; p: number }[] }[]; mvpCase?: Record<string, MvpCase> }

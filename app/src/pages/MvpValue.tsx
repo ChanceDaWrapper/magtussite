@@ -14,6 +14,7 @@ const FACTORS = [
   { key: 'value', label: 'Value to his team', color: 'var(--s3)' },
   { key: 'record', label: 'Team record', color: 'var(--s2)' },
   { key: 'qb', label: 'QB bonus', color: 'var(--s7)' },
+  { key: 'rookie', label: 'Rookie bump', color: 'var(--s4)' },
 ] as const
 const PALETTE = ['var(--s1)', 'var(--s2)', 'var(--s3)', 'var(--s4)', 'var(--s5)', 'var(--s7)']
 const GROUP_COLOR: Record<string, string> = { QB: 'var(--s1)', RB: 'var(--s2)', WR: 'var(--s3)', TE: 'var(--s7)' }
@@ -67,7 +68,7 @@ export default function MvpValue() {
   const odds = f.awards?.now?.races.find(r => r.key === 'MVP')?.odds ?? []
   const cases = f.awards?.now?.mvpCase ?? {}
   const caseRows = odds.slice(0, 12).filter(o => cases[o.id]).map(o => ({ o, c: cases[o.id], p: players.get(Number(o.id)) }))
-  const sums = caseRows.map(r => FACTORS.map(k => r.c[k.key]))
+  const sums = caseRows.map(r => FACTORS.map(k => r.c[k.key] ?? 0))
   const cMin = Math.min(0, ...sums.map(s => s.filter(x => x < 0).reduce((a, b) => a + b, 0)))
   const cMax = Math.max(1, ...sums.map(s => s.filter(x => x > 0).reduce((a, b) => a + b, 0)))
 
@@ -112,7 +113,7 @@ export default function MvpValue() {
           {caseRows.map(({ o, c, p }) => (
             <div key={o.id} style={{ display: 'grid', gridTemplateColumns: 'minmax(150px, 230px) 1fr 64px', gap: 14, alignItems: 'center', padding: '8px 0', borderBottom: '1px solid var(--border)' }}>
               <PlayerTag player={p} size={34} sub={`${p?.pos} · ${p?.team} ${p?.team ? recStr(recs.get(p.team)) : ''}`} />
-              <CaseBar min={cMin} max={cMax} parts={FACTORS.map(k => ({ ...k, v: c[k.key] }))} />
+              <CaseBar min={cMin} max={cMax} parts={FACTORS.map(k => ({ ...k, v: c[k.key] ?? 0 }))} />
               <div style={{ textAlign: 'right' }}><div className="display" style={{ fontSize: 20 }}>{pct(o.p)}</div><small className="muted">to win</small></div>
             </div>
           ))}
