@@ -25,7 +25,7 @@ export const GLOSSARY: Record<string, { term: string; text: string }> = {
   pick1: { term: 'No. 1 pick odds', text: 'How often the team picked first in 10,000 simulated rest-of-seasons. Non-playoff teams pick first, worst record first, ties to the weaker schedule.' },
   avgPick: { term: 'Average pick', text: 'The team’s average draft slot across every simulated season.' },
   clinch: { term: 'Clinch scenario', text: 'A combination of this week’s results that guarantees it. Scenarios that only work through a tiebreaker aren’t listed.' },
-  pickGrade: { term: 'Pick grade', text: 'OVR plus a bump for dev trait, against what that draft slot usually gets (a curve fit to the whole class). A+ = 6+ points better than the slot.' },
+  pickGrade: { term: 'Pick grade', text: 'A full grade from four parts, each against what that draft slot usually gets: overall (35%), dev trait (25%), raw athleticism for his position (20%) and situation, how badly his team needed the position and whether he starts right away (20%). A+ = 6+ points better than the slot.' },
   classGrade: { term: 'Class grade', text: 'Every pick’s value added up, early rounds counting more, graded on a curve against the league.' },
   impact: { term: 'Trade impact', text: 'What the players a team got have done for it since: production at their spot first, plus talent. Picks count once they’re players.' },
   chart: { term: 'Trade chart', text: 'The league trade chart’s value of everything each side got, then (at the trade) and now.' },

@@ -114,7 +114,9 @@ export type ScheduleFile = { week: number; label: string; preseason: boolean; te
 
 // ---------- OFFSEASON ----------
 export type DraftPick = { rnd: number; pick: number; overall: number; team: string; now: string | null; name: string; pos: string; id: number | null
-  ovr0: number; ovr: number; dev: string; dev0: string; age: number; exp: number; value: number; grade: string }
+  ovr0: number; ovr: number; dev: string; dev0: string; age: number; exp: number; value: number; grade: string
+  /** the four parts of the full grade: [std devs vs the slot, letter] */
+  parts?: Record<'ovr' | 'dev' | 'ath' | 'sit', [number, string]>; need?: number; fit?: number; ath?: number }
 export type TradeItem = { kind: 'player' | 'pick' | 'mc' | 'unknown'; impact: number; now: number; id?: number | null; name?: string; pos?: string; ovr?: number
   rank?: [number, number] | null; year?: number; rnd?: number; slot?: number | null; player?: string | null; mc?: number }
 export type TradeSide = { team: string; items: TradeItem[]; then: number; now: number; impact: number; prod: number; talent: number }

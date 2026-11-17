@@ -386,7 +386,9 @@ def offseason_payload():
                        "pos": p["Position"], "id": None if pd.isna(p["rosterId"]) else int(p["rosterId"]),
                        "ovr0": num(p["Drafted OVR"]), "ovr": num(p["Current OVR"]), "dev": str(p["Current Dev"]),
                        "dev0": str(p["Drafted Dev"]), "age": num(p["Current Age"]), "exp": num(p["expected"]),
-                       "value": num(p["value"]), "grade": p["grade"]}
+                       "value": num(p["value"]), "grade": p["grade"],
+                       "parts": {k: [num(p[f"{k}_z"], 2), p[f"{k}_grade"]] for k in dg.PARTS},
+                       "need": num(p["need"], 2), "fit": num(p["fit"]), "ath": num(p["athletic"], 2)}
                       for _, p in picks.sort_values("overall").iterrows()],
             "teams": [{"team": r.team, "score": num(r.score), "rank": int(r.rank), "grade": r.grade, "picks": int(r.picks),
                        "avg": num(r.avg_ovr), "best": r.best["Player"] if r.best is not None else None,
