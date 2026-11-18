@@ -404,8 +404,7 @@ export default function TeamAdvanced({ team, teams, power, style, drives, recs }
   const rec = recs.get(team.name)
   const others = teams.filter(t => t.name !== team.name).sort((a, b) => a.name.localeCompare(b.name))
   return (
-    <div className="section">
-      <h2>Advanced</h2>
+    <div>
       <div className="adv-tiles">
         <Tile label="Luck" value={m.luck === null ? '—' : `${signed(m.luck)} wins`}
           sub={m.xw === null ? '' : `${m.wins} won vs ${m.xw.toFixed(1)} expected · ${rankWord(luckRank.rank, luckRank.n, 'luckiest', 'unluckiest')}`}>
@@ -419,8 +418,8 @@ export default function TeamAdvanced({ team, teams, power, style, drives, recs }
           sub={m.ypp === null || m.yppA === null ? 'Plays against them weren’t tracked this season' : `${m.yppA.toFixed(2)} allowed · net ${signed(m.ypp - m.yppA, 2)}`} />
       </div>
 
-      <div className="grid g-main section" style={{ marginTop: 16 }}>
-        <Card title="Team DNA" sub="Where they rank on each part of the game · the middle ring is league average"
+      <div className="tp-row" style={{ marginTop: 16 }}>
+        <Card title="Team DNA" sub="Where they rank on each part of the game · the middle ring is league average · hover a row for what it measures"
           right={
             <label className="cmp-pick">
               <span className="label">Compare</span>
@@ -430,28 +429,31 @@ export default function TeamAdvanced({ team, teams, power, style, drives, recs }
               </select>
             </label>
           }>
-          <div className="dna">
-            <Radar team={team.name} other={other || null} all={all} color={team.bright} />
-            <div className="legend" style={{ justifyContent: 'center' }}>
-              <span className="item"><Logo team={team.name} size={16} />{team.name}</span>
-              {other && <span className="item"><span className="sw dashed" />{other}</span>}
+          <div className="dna-wrap">
+            <div className="dna">
+              <Radar team={team.name} other={other || null} all={all} color={team.bright} />
+              <div className="legend" style={{ justifyContent: 'center' }}>
+                <span className="item"><Logo team={team.name} size={16} />{team.name}</span>
+                {other && <span className="item"><span className="sw dashed" />{other}</span>}
+              </div>
+            </div>
+            <div>
+              <div className="label" style={{ marginBottom: 6 }}>The ranks · of 32</div>
+              <RankList team={team.name} all={all} color={team.bright} />
+              {rec && <div className="muted" style={{ fontSize: 12.5, marginTop: 12 }}>Power rating {signed(m.power)} (offense {signed(m.off)}, defense {signed(m.def)}), points a game vs an average team.</div>}
             </div>
           </div>
         </Card>
-        <Card title="The ranks" sub="Of 32 · hover a row for what it measures">
-          <RankList team={team.name} all={all} color={team.bright} />
-          {rec && <div className="muted" style={{ fontSize: 12.5, marginTop: 12 }}>Power rating {signed(m.power)} (offense {signed(m.off)}, defense {signed(m.def)}), points a game vs an average team.</div>}
-        </Card>
       </div>
 
-      <div className="section" style={{ marginTop: 16 }}>
+      <div style={{ marginTop: 16 }}>
         <Landscape team={team} teams={teams} all={all} />
       </div>
 
-      {rec && <div className="section" style={{ marginTop: 16 }}><GameStrip games={rec.games} all={all} team={team.name} /></div>}
+      {rec && <div style={{ marginTop: 16 }}><GameStrip games={rec.games} all={all} team={team.name} /></div>}
 
       {s && (
-        <div className="grid g2 section" style={{ marginTop: 16 }}>
+        <div className="grid g2" style={{ marginTop: 16 }}>
           <Situations team={team.name} s={s} all={styleMap} close={style!.close} blowout={style!.blowout} color={team.bright} />
           <PlayMix s={s} all={all} team={team} />
         </div>
