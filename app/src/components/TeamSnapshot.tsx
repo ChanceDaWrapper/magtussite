@@ -71,8 +71,8 @@ function Bars({ title, bars, color }: { title: string; bars: Bar[]; color: strin
   )
 }
 
-export default function TeamSnapshot({ team, teams, rec, recs, live, next, drives, seed }: {
-  team: Team; teams: Team[]; rec: TeamRecord; recs: Map<string, TeamRecord>; live: OddsNowTeam | null; next: Game | undefined; drives: DrivesFile | null; seed: string | null
+export default function TeamSnapshot({ team, teams, rec, recs, live, next, drives, seed, label }: {
+  team: Team; teams: Team[]; rec: TeamRecord; recs: Map<string, TeamRecord>; live: OddsNowTeam | null; next: Game | undefined; drives: DrivesFile | null; seed: string | null; label?: string
 }) {
   const played = rec.gp > 0
   const rows = driveRows(drives).filter(r => r.week === null || r.week <= 18)
@@ -126,8 +126,8 @@ export default function TeamSnapshot({ team, teams, rec, recs, live, next, drive
         </div>
         {played ? (
           <div className="snap-right">
-            <Bars title="Offense" bars={offense} color={team.bright} />
-            <Bars title="Defense" bars={defense} color={team.bright} />
+            <Bars title={label ? `${label} offense` : 'Offense'} bars={offense} color={team.bright} />
+            <Bars title={label ? `${label} defense` : 'Defense'} bars={defense} color={team.bright} />
           </div>
         ) : (
           <div className="snap-right snap-empty muted">Offense and defense numbers start after week 1. Every bar sits between the league’s worst and best, with a tick at the league average.</div>

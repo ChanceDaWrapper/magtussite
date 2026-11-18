@@ -1,6 +1,6 @@
 import { useMemo, type ReactNode } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
-import { sf, useFiles, useSeason, type DrivesFile, type OddsNow, type OddsWeek, type Player, type PowerRow, type Stats, type Table, type Team, type TeamStyleFile, type ValueRow } from '../lib/data'
+import { sf, useFiles, useSeason, type DrivesFile, type League, type OddsNow, type OddsWeek, type Player, type PowerRow, type Stats, type Table, type Team, type TeamStyleFile, type ValueRow } from '../lib/data'
 import TeamAdvanced from '../components/TeamAdvanced'
 import TeamIdentity from '../components/TeamIdentity'
 import TeamPerformance from '../components/TeamPerformance'
@@ -8,7 +8,7 @@ import TeamSnapshot from '../components/TeamSnapshot'
 import { buildIdentity } from '../lib/identity'
 import { aggregate, driveRows, rates } from '../lib/drives'
 import { OutcomeBar } from '../components/DriveBar'
-import { divisions, playerMap, POS_GROUPS, recStr, standingsOrder, splitStr, type TeamRecord } from '../lib/derive'
+import { divisions, playerMap, records, POS_GROUPS, recStr, standingsOrder, splitStr, type TeamRecord } from '../lib/derive'
 import { useLeague } from '../lib/league'
 import { CAT, fmtCat, leaders, seasonLines, statLine } from '../lib/stats'
 import { money, ordinal, pct, signed } from '../lib/format'
@@ -95,6 +95,23 @@ export default function TeamPage() {
   })
   const players = useMemo(() => playerMap(f?.players ?? []), [f])
   const lines = useMemo(() => seasonLines(f?.stats ?? null), [f])
+  // Before a season's first game, the analytics panels show last season instead.
+  const preRec = team ? recs.get(team.name) : undefined
+  const prevSeason = preRec && preRec.gp === 0 && season > 0 ? season - 1 : null
+  const pf = useFiles<{ league: League | null; logs: Logs | null; players: Player[] | null; drives: DrivesFile | null; power: PowerRow[] | null; style: TeamStyleFile | null }>(
+    prevSeason === null ? { league: null, logs: null, players: null, drives: null, power: null, style: null } : {
+      league: sf(prevSeason, 'league'), logs: sf(prevSeason, 'gamelogs'), players: sf(prevSeason, 'players'),
+      drives: sf(prevSeason, 'drives'), power: sf(prevSeason, 'power'), style: sf(prevSeason, 'teams'),
+    })
+  const prev = useMemo(() => {
+    if (prevSeason === null || !pf?.league || !team) return null
+    const recs2 = records(pf.league)
+    const t2 = pf.league.teams.find(t => t.name === team.name)
+    const r2 = recs2.get(team.name)
+    if (!t2 || !r2 || !r2.gp) return null
+    return { year: pf.league.year, league: pf.league, team: t2, rec: r2, recs: recs2, drives: pf.drives, power: pf.power ?? [], style: pf.style,
+      identity: pf.logs && pf.players ? buildIdentity(pf.logs, pf.players, pf.drives, pf.league.teams.map(t => t.name)) : null }
+  }, [pf, prevSeason, team])
   const identity = useMemo(() => (f?.logs && f.players ? buildIdentity(f.logs, f.players, f.drives, league.teams.map(t => t.name)) : null), [f, league.teams])
   const strength = useMemo(() => (team && f?.players ? groupStrength(f.players, league.teams, team.name) : []), [f, team, league.teams])
 
@@ -124,7 +141,7 @@ export default function TeamPage() {
 
   const rec = recs.get(team.name)!
   const played = rec.gp > 0
-  const tab: TabKey = (['overview', 'season', 'roster', 'advanced'] as const).find(t => t === sp.get('tab') && (t !== 'advanced' || played)) ?? 'overview'
+  const tab: TabKey = (['overview', 'season', 'roster', 'advanced'] as const).find(t => t === sp.get('tab') && (t !== 'advanced' || played || !!prev)) ?? 'overview'
   const setTab = (t: TabKey) => setSp(t === 'overview' ? {} : { tab: t }, { replace: true })
 
   const powerWeeks = [...new Set((f.power ?? []).map(r => r.week))].sort((a, b) => a - b)
@@ -195,7 +212,7 @@ export default function TeamPage() {
   )
 
   const tabs: { v: TabKey; label: string }[] = [{ v: 'overview', label: 'Overview' }, { v: 'season', label: 'Season' }, { v: 'roster', label: `Roster · ${roster.length}` }]
-  if (played) tabs.push({ v: 'advanced', label: 'Advanced' })
+  if (played || prev) tabs.push({ v: 'advanced', label: played ? 'Advanced' : `Advanced · ${prev!.year}` })
 
   return (
     <div>
@@ -209,6 +226,7 @@ export default function TeamPage() {
         <div className="tp-stack">
           {played && <TeamSnapshot team={team} teams={league.teams} rec={rec} recs={recs} live={live} next={next} drives={f.drives}
             seed={f.odds?.done ? (team.seed && team.seed <= 7 ? `#${team.seed} seed` : 'Missed playoffs') : null} />}
+          {!played && prev && <TeamSnapshot team={prev.team} teams={prev.league.teams} rec={prev.rec} recs={prev.recs} live={live} next={next} drives={prev.drives} seed={null} label={String(prev.year)} />}
           <SeasonStrip team={team} rec={rec} sched={sched} />
           <div className="grid g3 tp-row">
             <DivisionCard team={team} divOrder={divOrder} recs={recs} odds={f.odds} />
@@ -226,6 +244,7 @@ export default function TeamPage() {
       {tab === 'season' && (
         <div className="tp-stack">
           {played && <TeamPerformance team={team} rec={rec} recs={recs} drives={f.drives} />}
+          {!played && prev && <TeamPerformance team={prev.team} rec={prev.rec} recs={prev.recs} drives={prev.drives} title={`${prev.year} performance`} />}
           <div className="grid g3 tp-row">
             {played && <SplitsCard rec={rec} />}
             {myPower.filter(Boolean).length > 1 && <PowerTrend weeks={powerWeeks} rows={myPower} color={team.bright} name={team.name} />}
@@ -253,7 +272,7 @@ export default function TeamPage() {
         </div>
       )}
 
-      {tab === 'advanced' && (
+      {tab === 'advanced' && played && (
         <div className="tp-stack">
           {identity && <TeamIdentity team={team} id={identity} teams={league.teams} />}
           <TeamAdvanced team={team} teams={league.teams} power={f.power ?? []} style={f.style} drives={f.drives} recs={recs} />
@@ -262,6 +281,14 @@ export default function TeamPage() {
             <CarryCard team={team} value={f.value} players={players} />
             <OffenseByWeek weekly={weekly} />
           </div>
+        </div>
+      )}
+      {tab === 'advanced' && !played && prev && (
+        <div className="tp-stack">
+          <div className="callout">No games yet this season, so this is the {prev.year} {team.name}: last season’s identity, ratings and drives.</div>
+          {prev.identity && <TeamIdentity team={prev.team} id={prev.identity} teams={prev.league.teams} title={`Team identity · ${prev.year}`} />}
+          <TeamAdvanced team={prev.team} teams={prev.league.teams} power={prev.power} style={prev.style} drives={prev.drives} recs={prev.recs} />
+          <DrivesCard team={prev.team} teams={prev.league.teams} drives={prev.drives} />
         </div>
       )}
     </div>

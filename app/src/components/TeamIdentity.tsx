@@ -128,7 +128,7 @@ function Chip({ m }: { m: Metric }) {
   return <span className="id-chip" style={{ color: g.color, background: `color-mix(in srgb, ${g.color} 15%, transparent)` }}>{m.label}</span>
 }
 
-export default function TeamIdentity({ team, id, teams }: { team: Team; id: Identity; teams: Team[] }) {
+export default function TeamIdentity({ team, id, teams, title }: { team: Team; id: Identity; teams: Team[]; title?: string }) {
   const [side, setSide] = useState<Side>('off')
   const [view, setView] = useState<'chart' | 'list'>('chart')
   const ms = METRICS.filter(m => m.side === side)
@@ -138,7 +138,7 @@ export default function TeamIdentity({ team, id, teams }: { team: Team; id: Iden
   const sims = id.similar(team.name, side)
   const known = new Set(teams.map(t => t.name))
   return (
-    <Card title="Team identity" className="id-card"
+    <Card title={title ?? 'Team identity'} className="id-card"
       sub={side === 'off' ? 'How this offense moves the ball and who gets it, as a percentile of all 32 teams' : 'How this defense covers, rushes and tackles, as a percentile of all 32 teams'}
       right={<Tabs value={side} onChange={setSide} options={[{ v: 'off', label: 'Offense' }, { v: 'def', label: 'Defense' }]} />}>
       <div className="id-wrap">

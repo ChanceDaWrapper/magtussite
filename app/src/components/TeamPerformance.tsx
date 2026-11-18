@@ -23,7 +23,7 @@ const SPEC: Record<Key, { label: string; desc: string; fmt: (v: number) => strin
   ypp: { label: 'Yards per play', desc: 'Offensive yards per play (passes, sacks and runs): how efficiently the offense moved, whatever the score.', fmt: v => v.toFixed(1), good: 1, zero: false, exp: null },
 }
 
-export default function TeamPerformance({ team, rec, recs, drives }: { team: Team; rec: TeamRecord; recs: Map<string, TeamRecord>; drives: DrivesFile | null }) {
+export default function TeamPerformance({ team, rec, recs, drives, title }: { team: Team; rec: TeamRecord; recs: Map<string, TeamRecord>; drives: DrivesFile | null; title?: string }) {
   const nav = useNavigate()
   const [key, setKey] = useState<Key>('diff')
   const [ref, width] = useWidth<HTMLDivElement>()
@@ -106,7 +106,7 @@ export default function TeamPerformance({ team, rec, recs, drives }: { team: Tea
 
   const hc = hover !== null ? cols[hover] : null
   return (
-    <Card title="Team performance" className="perf-card" right={<Tabs value={key} onChange={setKey} options={tabs} />}>
+    <Card title={title ?? 'Team performance'} className="perf-card" right={<Tabs value={key} onChange={setKey} options={tabs} />}>
       <p className="perf-desc"><b>{spec.label}</b> {spec.desc.charAt(0).toLowerCase() + spec.desc.slice(1)}</p>
       <div className="perf-legend">
         <span><i className="sw" style={{ background: 'var(--win)' }} /><i className="sw" style={{ background: 'var(--loss)' }} />{spec.label}</span>
