@@ -20,6 +20,7 @@ const PlayerPage = lazy(() => import('./pages/PlayerPage'))
 const GamePage = lazy(() => import('./pages/GamePage'))
 const Records = lazy(() => import('./pages/Records'))
 const Teams = lazy(() => import('./pages/Teams'))
+const Trends = lazy(() => import('./pages/Trends'))
 const Rosters = lazy(() => import('./pages/Rosters'))
 const MvpValue = lazy(() => import('./pages/MvpValue'))
 const Drives = lazy(() => import('./pages/Drives'))
@@ -117,6 +118,7 @@ function Shell({ index }: { index: IndexFile }) {
                   <Route path="/stats" element={<Stats />} />
                   <Route path="/schedule" element={<Schedule />} />
                   <Route path="/teams" element={<Teams />} />
+                  <Route path="/trends" element={<Trends />} />
                   <Route path="/teams/:slug" element={<TeamPage />} />
                   <Route path="/rosters" element={<Navigate to="/rosters/units" replace />} />
                   <Route path="/rosters/:tab" element={<Rosters />} />

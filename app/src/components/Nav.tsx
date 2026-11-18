@@ -39,6 +39,7 @@ export function menus(ph: PhaseInfo | null): Menu[] {
       ...(late ? [{ to: '/tank', label: 'Tank-O-Meter', sub: 'The race for the No. 1 pick', tag: 'Late' }] : []),
       { to: '/schedule-strength/sos', label: 'Schedule strength', sub: 'Strength of schedule, the road ahead, strength of victory, luck' },
       { to: '/drives', label: 'Drives', sub: 'How every possession ends' },
+      { to: '/trends', label: 'League trends', sub: 'How the league plays, season by season and Madden by Madden' },
     ] },
     { label: 'Teams', items: [
       { to: '/teams', label: 'All teams', sub: 'Every team page: roster, schedule, drives, value' },

@@ -731,6 +731,129 @@ def champions_payload():
     return sorted(out, key=lambda r: r["bowl"] or 0)
 
 
+# ---------- LEAGUE TRENDS ----------
+def trends_payload(index):
+    """Every team's style and results per season, for the league trends page. Scores for every saved season
+    of every Madden (Data/league_records/games.csv); box-score style for the seasons this site built stats for
+    (s<N>/stats.json + players.json + league.json, read back from what build_season just wrote)."""
+    games = league_records.load_games()
+    seasons = []
+    madden_now = league_records.MADDEN
+    by_year = {e["year"]: e["season"] for e in index}
+    for (madden, year), g in games.groupby(["madden", "year"], sort=False):
+        reg = g[(g["week"] <= REG_WEEKS) & g["home_score"].notna()]
+        if reg.empty:
+            continue
+        teams = {}
+        for t in sorted(set(reg["home"]) | set(reg["away"])):
+            rows = []
+            for r in reg.itertuples():
+                if r.home == t:
+                    rows.append((int(r.home_score), int(r.away_score), True))
+                elif r.away == t:
+                    rows.append((int(r.away_score), int(r.home_score), False))
+            n = len(rows)
+            if not n:
+                continue
+            win = lambda x: 1 if x[0] > x[1] else 0.5 if x[0] == x[1] else 0      # noqa: E731
+            close = [x for x in rows if abs(x[0] - x[1]) <= 8]
+            blow = [x for x in rows if abs(x[0] - x[1]) >= 21]
+            home = [x for x in rows if x[2]]
+            away = [x for x in rows if not x[2]]
+            teams[t] = {"g": n, "ppg": sum(x[0] for x in rows) / n, "papg": sum(x[1] for x in rows) / n,
+                        "margin": sum(x[0] - x[1] for x in rows) / n, "winPct": sum(win(x) for x in rows) / n,
+                        "closeShare": len(close) / n, "closeWin": sum(win(x) for x in close) / len(close) if close else None,
+                        "blowShare": len(blow) / n, "blowWin": sum(win(x) for x in blow) / len(blow) if blow else None,
+                        "homeWin": sum(win(x) for x in home) / len(home) if home else None,
+                        "awayWin": sum(win(x) for x in away) / len(away) if away else None}
+        full = madden == madden_now and int(year) in by_year
+        if full:
+            add_box_style(teams, by_year[int(year)])
+        seasons.append({"madden": madden, "year": int(year), "games": int(len(reg)), "full": full, "teams": teams})
+    seasons.sort(key=lambda s: (int("".join(c for c in s["madden"] if c.isdigit()) or 0), s["year"]))
+    return {"current": madden_now, "seasons": seasons}
+
+
+def add_box_style(teams, season):
+    """Fold one built season's player totals into per-team style numbers (positions from that season's roster)."""
+    base = OUT / f"s{season}"
+    try:
+        stats = json.loads((base / "stats.json").read_text(encoding="utf-8"))
+        players = json.loads((base / "players.json").read_text(encoding="utf-8"))
+        league = json.loads((base / "league.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return
+    pos = {p["id"]: p["pos"] for p in players}
+    acc = {}
+    for kind, t in stats.items():
+        ci = {c: i for i, c in enumerate(t["cols"])}
+        for r in t["rows"]:
+            team = r[ci["team"]]
+            if team not in teams:
+                continue
+            a = acc.setdefault(team, {})
+            p = pos.get(r[ci["id"]], "")
+            v = lambda c: float(r[ci[c]] or 0)                  # noqa: E731
+            add = lambda k, x: a.__setitem__(k, a.get(k, 0) + x)  # noqa: E731
+            if kind == "passing":
+                for c in ("att", "cmp", "yds", "td", "int", "sk"):
+                    add("p_" + c, v(c))
+            elif kind == "rushing":
+                for c in ("att", "yds", "btk", "yac", "x20"):
+                    add("r_" + c, v(c))
+                if p == "QB":
+                    add("qb_att", v("att")); add("qb_yds", v("yds"))
+            elif kind == "receiving":
+                for c in ("rec", "yds", "yac", "tgt", "drp"):
+                    add("c_" + c, v(c))
+                grp = "wr" if p == "WR" else "te" if p == "TE" else "rb" if p in ("HB", "FB") else None
+                if grp:
+                    add(grp + "_tgt", v("tgt")); add(grp + "_yds", v("yds"))
+                a["top_tgt"] = max(a.get("top_tgt", 0), v("tgt"))
+            elif kind == "defense":
+                for c in ("tkl", "sk", "int", "pd", "ff", "fr", "ca"):
+                    add("d_" + c, v(c))
+                if p in ("LEDGE", "REDGE", "DT"):
+                    add("dl_sk", v("sk")); add("front_tkl", v("tkl"))
+                elif p in ("MIKE", "WILL", "SAM"):
+                    add("front_tkl", v("tkl")); add("lb_ca", v("ca"))
+                elif p == "CB":
+                    add("cb_ca", v("ca"))
+    tm = {t["name"]: t for t in league.get("teams", [])}
+    div = lambda a, b: (a / b) if b else None                  # noqa: E731
+    for team, a in acc.items():
+        out = teams[team]
+        n = out["g"]
+        drop, car, att = a.get("p_att", 0) + a.get("p_sk", 0), a.get("r_att", 0), a.get("p_att", 0)
+        if att:
+            c_, y_, t_, i_ = (min(max(x, 0), 2.375) for x in (
+                (a["p_cmp"] / att - 0.3) * 5, (a["p_yds"] / att - 3) * 0.25, a["p_td"] / att * 20, 2.375 - a["p_int"] / att * 25))
+            rating = (c_ + y_ + t_ + i_) / 6 * 100
+        else:
+            rating = None
+        t = tm.get(team, {})
+        out.update({
+            "passRate": div(drop, drop + car), "ypd": div(a.get("p_yds", 0), drop), "cmp": div(a.get("p_cmp", 0), att), "rating": rating,
+            "sackRate": div(a.get("p_sk", 0), drop), "intRate": div(a.get("p_int", 0), att),
+            "ypc": div(a.get("r_yds", 0), car), "qbRun": div(a.get("qb_att", 0), car), "qbYpc": div(a.get("qb_yds", 0), a.get("qb_att", 0)),
+            "btk": div(a.get("r_btk", 0), car), "contact": div(a.get("r_yac", 0), car), "xRun": div(a.get("r_x20", 0), car),
+            "air": div(a.get("c_yds", 0) - a.get("c_yac", 0), a.get("c_rec", 0)), "yacShare": div(a.get("c_yac", 0), a.get("c_yds", 0)),
+            "dropRate": div(a.get("c_drp", 0), a.get("c_tgt", 0)),
+            "wrShare": div(a.get("wr_tgt", 0), a.get("c_tgt", 0)), "teShare": div(a.get("te_tgt", 0), a.get("c_tgt", 0)),
+            "rbShare": div(a.get("rb_tgt", 0), a.get("c_tgt", 0)), "topShare": div(a.get("top_tgt", 0), a.get("c_tgt", 0)),
+            "teYpt": div(a.get("te_yds", 0), a.get("te_tgt", 0)), "rbYpt": div(a.get("rb_yds", 0), a.get("rb_tgt", 0)),
+            "playsPg": div(drop + car, n),
+            "sacksPg": div(a.get("d_sk", 0), n), "blitzShare": div(a.get("d_sk", 0) - a.get("dl_sk", 0), a.get("d_sk", 0)),
+            "pdPg": div(a.get("d_pd", 0), n), "takePg": div(a.get("d_int", 0) + a.get("d_fr", 0), n),
+            "cbCov": div(a.get("cb_ca", 0), a.get("d_ca", 0)), "lbCov": div(a.get("lb_ca", 0), a.get("d_ca", 0)),
+            "frontTkl": div(a.get("front_tkl", 0), a.get("d_tkl", 0)),
+            "oPassPg": div(t.get("defPass", 0), n) if t.get("defPass") else None, "oRushPg": div(t.get("defRush", 0), n) if t.get("defRush") else None,
+        })
+        for k, x in list(out.items()):
+            if isinstance(x, float):
+                out[k] = round(x, 4)
+
+
 # ---------- MAIN ----------
 def build_season(season, current):
     t0 = time.time()
@@ -813,6 +936,7 @@ def main():
     logos(sorted(poster.TEAMS))
     index = [build_season(s, current) for s in seasons]
     write("records.json", records_payload())
+    write("trends.json", trends_payload(index))
     write("index.json", {"seasons": index, "current": current, "built": time.strftime("%Y-%m-%d %H:%M"),
                          "league": "Magtus"})
 
