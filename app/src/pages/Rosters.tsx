@@ -6,6 +6,7 @@ import { money, signed } from '../lib/format'
 import { UNITS, devRank, progression, teamRosters, type Move, type TeamRoster } from '../lib/roster'
 import { Card, DevPill, Loading, Logo, PageHead, PlayerTag, SortTable, Tabs, TeamTag, logoOf, type ColDef } from '../components/ui'
 import { Columns, Scatter, TipRow, seqColor, seqInk } from '../components/charts'
+import RosterPower, { WhatMatters, valuate, type RosterModel, type TeamVal } from '../components/RosterPower'
 
 type Tab = 'units' | 'progress' | 'cap' | 'age'
 const TABS: { v: Tab; label: string }[] = [
@@ -18,19 +19,21 @@ export default function Rosters() {
   const { league } = useLeague()
   const nav = useNavigate()
   const tab = (useParams().tab ?? 'units') as Tab
-  const f = useFiles<{ players: Player[]; before: Player[] | null }>({ players: sf(season, 'players'), before: season > 0 ? sf(season - 1, 'players') : null })
+  const f = useFiles<{ players: Player[]; before: Player[] | null; model: RosterModel | null }>({ players: sf(season, 'players'), before: season > 0 ? sf(season - 1, 'players') : null, model: 'roster_model.json' })
   const now = useMemo(() => teamRosters(f?.players ?? []), [f])
   const was = useMemo(() => (f?.before ? teamRosters(f.before) : null), [f])
+  const vals = useMemo(() => (f?.model && f.players ? valuate(f.players, f.model) : null), [f])
+  const valsWas = useMemo(() => (f?.model && f.before ? valuate(f.before, f.model) : null), [f])
   if (!f) return <Loading />
   return (
     <div>
       <PageHead eyebrow={`${league.year} rosters`} title="Roster lab" right={<Tabs value={tab} onChange={t => nav(`/rosters/${t}`)} options={TABS} />}>
-        {tab === 'units' && <>Every team’s starters, group by group. A group’s number is the average OVR of the players who start there, so depth doesn’t hide a weak line.</>}
+        {tab === 'units' && <>What every roster is worth in points a game, built from the ratings that have actually gone with winning in this league, position group by position group. Click any team for its breakdown and the next man up.</>}
         {tab === 'progress' && <>Who gained and lost the most OVR since the {league.year - 1} season, and which teams came out ahead.</>}
         {tab === 'cap' && <>Cap space, the biggest contracts, the best bargains and who has deals running out.</>}
         {tab === 'age' && <>How old each team’s starters are against how good they are: who’s built for now and who’s built for later.</>}
       </PageHead>
-      {tab === 'units' && <Units now={now} was={was} />}
+      {tab === 'units' && <Units now={now} was={was} vals={vals} valsWas={valsWas} model={f.model} />}
       {tab === 'progress' && (f.before ? <Progress moves={progression(f.players, f.before)} now={now} was={was!} /> : <div className="empty">There’s no earlier season to compare against.</div>)}
       {tab === 'cap' && <Cap players={f.players} />}
       {tab === 'age' && <Age now={now} />}
@@ -39,7 +42,7 @@ export default function Rosters() {
 }
 
 // ---------- POSITION GROUPS ----------
-function Units({ now, was }: { now: Map<string, TeamRoster>; was: Map<string, TeamRoster> | null }) {
+function Units({ now, was, vals, valsWas, model }: { now: Map<string, TeamRoster>; was: Map<string, TeamRoster> | null; vals: Map<string, TeamVal> | null; valsWas: Map<string, TeamVal> | null; model: RosterModel | null }) {
   const { teams } = useLeague()
   const [sort, setSort] = useState('all')
   const [pick, setPick] = useState<{ team: string; unit: string } | null>(null)
@@ -62,7 +65,34 @@ function Units({ now, was }: { now: Map<string, TeamRoster>; was: Map<string, Te
   const best = (k: string) => [...list].sort((a, b) => val(b, k) - val(a, k))[0]
   return (
     <>
-      <div className="stat-tiles summary" style={{ marginTop: 0, marginBottom: 14 }}>
+      {vals && model ? (() => {
+        const vs = [...vals.values()]
+        const top = (get: (v: TeamVal) => number) => [...vs].sort((x, y) => get(y) - get(x))[0]
+        const tiles: [string, TeamVal, number, string][] = [
+          ['Best roster', top(v => v.total), top(v => v.total).total, 'pts a game vs average'],
+          ['Best offense', top(v => v.off), top(v => v.off).off, 'from the offensive groups'],
+          ['Best defense', top(v => v.def), top(v => v.def).def, 'from the defensive groups'],
+          ['Best pass protection', top(v => v.groups.OL?.pts ?? 0), top(v => v.groups.OL?.pts ?? 0).groups.OL?.pts ?? 0, 'the most valuable offensive group'],
+          ['Best secondary', top(v => (v.groups.CB?.pts ?? 0) + (v.groups.S?.pts ?? 0)), (() => { const t = top(v => (v.groups.CB?.pts ?? 0) + (v.groups.S?.pts ?? 0)); return (t.groups.CB?.pts ?? 0) + (t.groups.S?.pts ?? 0) })(), 'corners + safeties'],
+        ]
+        return (
+          <>
+            <div className="stat-tiles summary" style={{ marginTop: 0, marginBottom: 14 }}>
+              {tiles.map(([label, v, x, d]) => (
+                <div className="tile" key={label}>
+                  <div className="label">{label}</div>
+                  <div className="v" style={{ display: 'flex', alignItems: 'center', gap: 8 }}><Logo team={v.team} size={28} />{signed(x)}</div>
+                  <div className="d">{v.team} · {d}</div>
+                </div>
+              ))}
+            </div>
+            <RosterPower vals={vals} model={model} was={valsWas} />
+            <div className="section"><WhatMatters model={model} /></div>
+            <div className="section" />
+          </>
+        )
+      })() : (
+        <div className="stat-tiles summary" style={{ marginTop: 0, marginBottom: 14 }}>
         {[['Best roster', 'all'], ['Best offense', 'off'], ['Best defense', 'def'], ['Best line', 'OL'], ['Best secondary', 'CB']].map(([label, k]) => {
           const b = best(k)
           return b && (
@@ -74,8 +104,9 @@ function Units({ now, was }: { now: Map<string, TeamRoster>; was: Map<string, Te
           )
         })}
       </div>
+      )}
       <div className="grid" style={{ gridTemplateColumns: sel ? 'minmax(0, 1fr) 300px' : 'minmax(0, 1fr)', alignItems: 'start' }}>
-        <Card title="Starters by position group" sub="Click a column to sort, a cell to see who’s in it" flush
+        <Card title="Starters by OVR" sub="The plain view: every group’s average starter OVR · click a column to sort, a cell to see who’s in it" flush
           right={<Tabs value={mode} onChange={setMode} options={[{ v: 'ovr', label: 'OVR' }, { v: 'rank', label: 'Rank' }]} />}>
           <div className="table-wrap">
             <table className="t heat">

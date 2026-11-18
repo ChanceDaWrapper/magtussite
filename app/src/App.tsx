@@ -90,7 +90,7 @@ function Shell({ index }: { index: IndexFile }) {
         <header className="topbar">
           <div className="wrap">
             <NavLink to="/" className="brand">
-              <div className="brand-mark">M</div>
+              <img className="brand-logo" src="/league-logo.png" alt="Magtus League" width={44} height={44} />
               <div className="brand-name">MAGTUS</div>
             </NavLink>
             <div className="top-tools">

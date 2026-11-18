@@ -854,6 +854,98 @@ def add_box_style(teams, season):
                 out[k] = round(x, 4)
 
 
+
+# ---------- ROSTER MODEL ----------
+# Which ratings, at which position groups, go with winning in this league. Each group's starters are scored on a
+# few football-relevant ratings; ridge regression on every finished season (group z-scores -> the power model's
+# opponent-adjusted offense and defense ratings) turns that into points a game per standard deviation.
+ROSTER_GROUPS = {
+    "QB": (["QB"], 1, ["throwAccShort", "throwAccMid", "throwOnRun", "throwUnderPressure"], "off"),
+    "RB": (["HB"], 1, ["speed", "accel"], "off"),
+    "WR": (["WR"], 3, ["speed", "release", "routeRunShort"], "off"),
+    "TE": (["TE"], 1, ["speed", "catch"], "off"),
+    "OL": (["LT", "LG", "C", "RG", "RT"], 5, ["passBlock", "passBlockFinesse", "passBlockPower"], "off"),
+    "EDGE": (["LEDGE", "REDGE"], 2, ["finesseMoves", "powerMoves", "speed"], "def"),
+    "DT": (["DT"], 2, ["strength", "blockShed"], "def"),
+    "LB": (["MIKE", "WILL", "SAM"], 3, ["speed", "zoneCover", "pursuit"], "def"),
+    "CB": (["CB"], 3, ["manCover", "press", "speed"], "def"),
+    "S": (["FS", "SS"], 2, ["changeOfDirection", "manCover", "accel"], "def"),
+}
+ROSTER_LAMBDA = 15
+
+
+def _group_table(season):
+    """Per team: each group's starters' key-rating average and OVR average, plus end-of-season power."""
+    base = OUT / f"s{season}"
+    try:
+        players = json.loads((base / "players.json").read_text(encoding="utf-8"))
+        power = json.loads((base / "power.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    reg = [r for r in power if r["week"] <= REG_WEEKS]
+    if not reg or max(r["week"] for r in reg) < REG_WEEKS - 2:
+        return None                                           # season not (nearly) finished: no results to learn from
+    last = max(r["week"] for r in reg)
+    pw = {r["team"]: r for r in reg if r["week"] == last}
+    by = {}
+    for p in players:
+        if p.get("team"):
+            by.setdefault(p["team"], []).append(p)
+    teams = sorted(t for t in by if t in pw)
+    out = {"teams": teams, "off": np.array([pw[t]["off"] for t in teams]), "def": np.array([pw[t]["def"] for t in teams])}
+    for g, (pos, n, keys, _) in ROSTER_GROUPS.items():
+        key, ovr = [], []
+        for t in teams:
+            st = sorted((p for p in by[t] if p["pos"] in pos), key=lambda p: -p["ovr"])[:n]
+            key.append(np.mean([np.mean([(p.get("ratings") or {}).get(k, 50) for k in keys]) for p in st]) if st else 50)
+            ovr.append(np.mean([p["ovr"] for p in st]) if st else 60)
+        for name, v in (("key", key), ("ovr", ovr)):
+            v = np.array(v, dtype=float)
+            out[(g, name)] = (v - v.mean()) / (v.std() or 1)
+    return out
+
+
+def _ridge(X, y, lam):
+    xm, ym = X.mean(0), y.mean()
+    b = np.linalg.solve((X - xm).T @ (X - xm) + lam * np.eye(X.shape[1]), (X - xm).T @ (y - ym))
+    return b, ym - xm @ b
+
+
+def _r2(y, p):
+    return float(1 - ((y - p) ** 2).sum() / ((y - y.mean()) ** 2).sum())
+
+
+def roster_model_payload(index):
+    tables = [(e["year"], t) for e in index if (t := _group_table(e["season"])) is not None]
+    if not tables:
+        return None
+    fit = {}
+    weights = {}
+    for side in ("off", "def"):
+        gs = [g for g, v in ROSTER_GROUPS.items() if v[3] == side]
+        def X(t, kind):
+            return np.column_stack([t[(g, kind)] for g in gs])
+        Xa = np.vstack([X(t, "key") for _, t in tables])
+        ya = np.concatenate([t[side] for _, t in tables])
+        b, a = _ridge(Xa, ya, ROSTER_LAMBDA)
+        b = np.clip(b, 0, None)                               # a better group never costs points; a negative fit is noise
+        for g, w in zip(gs, b):
+            weights[g] = round(float(w), 2)
+        holdout, base = [], []
+        if len(tables) > 1:                                   # fit on every other season, score the one left out
+            for i, (_, t) in enumerate(tables):
+                rest = [x for j, (_, x) in enumerate(tables) if j != i]
+                for kind, sink in (("key", holdout), ("ovr", base)):
+                    bb, aa = _ridge(np.vstack([X(x, kind) for x in rest]), np.concatenate([x[side] for x in rest]), ROSTER_LAMBDA)
+                    sink.append(_r2(t[side], X(t, kind) @ bb + aa))
+        fit[side] = {"r2": round(_r2(ya, Xa @ b + (ya.mean() - Xa.mean(0) @ b)), 3),
+                     "holdout": round(float(np.mean(holdout)), 3) if holdout else None,
+                     "ovrHoldout": round(float(np.mean(base)), 3) if base else None,
+                     "sd": round(float(ya.std()), 2)}
+    return {"seasons": [y for y, _ in tables], "lambda": ROSTER_LAMBDA, "fit": fit,
+            "groups": [{"key": g, "pos": v[0], "n": v[1], "ratings": v[2], "side": v[3], "w": weights[g]} for g, v in ROSTER_GROUPS.items()]}
+
+
 # ---------- MAIN ----------
 def build_season(season, current):
     t0 = time.time()
@@ -937,6 +1029,9 @@ def main():
     index = [build_season(s, current) for s in seasons]
     write("records.json", records_payload())
     write("trends.json", trends_payload(index))
+    model = roster_model_payload(index)
+    if model:
+        write("roster_model.json", model)
     write("index.json", {"seasons": index, "current": current, "built": time.strftime("%Y-%m-%d %H:%M"),
                          "league": "Magtus"})
 

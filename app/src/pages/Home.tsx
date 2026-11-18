@@ -1,145 +1,225 @@
 import { Link } from 'react-router-dom'
 import { useMemo, type ReactNode } from 'react'
-import { sf, useFiles, useSeason, type AwardsFile, type ClinchFile, type NewsWeek, type OddsNow, type League, type OffseasonFile, type Player, type PowerRow, type Stats, type WeekEntry } from '../lib/data'
+import { sf, useFiles, useSeason, type AwardsFile, type ClinchFile, type Game, type GotwFile, type NewsWeek, type OddsNow, type League, type OffseasonFile, type Player, type PowerRow, type Stats, type Table, type WeekEntry } from '../lib/data'
 import { phaseOf } from '../lib/phase'
-import { isPlayed, lastPlayedWeek, nextWeek, playerMap, recStr } from '../lib/derive'
+import { isPlayed, lastPlayedWeek, nextWeek, playerMap } from '../lib/derive'
 import { useLeague } from '../lib/league'
 import { CAT, fmtCat, leaders, seasonLines, statLine } from '../lib/stats'
-import { american, pct } from '../lib/format'
-import { Avatar, Card, GameCard, Loading, Logo, PlayerTag, TeamTag, slug } from '../components/ui'
+import { pct } from '../lib/format'
+import { Avatar, Card, Loading, Logo, PlayerTag, TeamTag, slug } from '../components/ui'
 import { Meter, Spark } from '../components/charts'
 import { teamRosters } from '../lib/roster'
+import { GotwHero, PotwBoard, Preview, Scoreboard, Ticker, type Potw } from './HomeParts'
+import { playersOfWeek } from '../lib/potw'
+
+const OFF_POS = new Set(['QB', 'HB', 'FB', 'WR', 'TE', 'LT', 'LG', 'C', 'RG', 'RT'])
 
 export default function Home() {
   const { season } = useSeason()
   const { league, recs, teams } = useLeague()
   const ph = phaseOf(league)
   const pre = ph.name === 'preseason' && season > 0
+  const last = lastPlayedWeek(league)
   const f = useFiles<{ power: PowerRow[]; odds: OddsNow | null; awards: AwardsFile | null; players: Player[]; stats: Stats
-    news: NewsWeek[] | null; weeks: WeekEntry[] | null; clinch: ClinchFile | null; off: OffseasonFile | null
-    prevLeague: League | null; prevStats: Stats | null; prevPlayers: Player[] | null }>({
+    news: NewsWeek[] | null; weeks: WeekEntry[] | null; clinch: ClinchFile | null; off: OffseasonFile | null; gotw: GotwFile | null; logs: Record<string, Table> | null
+    prevLeague: League | null; prevStats: Stats | null; prevPlayers: Player[] | null; prevNews: NewsWeek[] | null }>({
     power: sf(season, 'power'), odds: sf(season, 'odds'), awards: sf(season, 'awards'),
     players: sf(season, 'players'), stats: sf(season, 'stats'), news: sf(season, 'news'), weeks: sf(season, 'weeks'),
     clinch: ph.clinch ? sf(season, 'clinch') : null, off: ph.offseason ? sf(season, 'offseason') : null,
-    // Before week 1 there is nothing of this season's to lead with: last season's champion and leaders stand in.
+    gotw: sf(season, 'gotw'), logs: last > 0 ? sf(season, 'gamelogs') : null,
+    // Before week 1 there is nothing of this season's to lead with: last season's champion, leaders and news stand in.
     prevLeague: pre ? sf(season - 1, 'league') : null, prevStats: pre ? sf(season - 1, 'stats') : null, prevPlayers: pre ? sf(season - 1, 'players') : null,
+    prevNews: pre ? sf(season - 1, 'news') : null,
   })
-  const players = useMemo(() => (f ? playerMap(f.players ?? []) : new Map()), [f])
+  const players = useMemo(() => (f ? playerMap(f.players ?? []) : new Map<number, Player>()), [f])
   const lines = useMemo(() => seasonLines(f?.stats ?? null), [f])
   const prevLines = useMemo(() => seasonLines(f?.prevStats ?? null), [f])
   const prevPlayers = useMemo(() => playerMap(f?.prevPlayers ?? []), [f])
   const bestRoster = useMemo(() => [...teamRosters(f?.players ?? []).values()].sort((a, b) => b.all - a.all)[0], [f])
   if (!f) return <Loading />
 
-  const last = lastPlayedWeek(league)
   const next = nextWeek(league)
   const lastGames = league.games.filter(g => g.week === last && isPlayed(g))
   const nextGames = next ? league.games.filter(g => g.week === next) : []
   const weeks = [...new Set((f.power ?? []).map(r => r.week))].sort((a, b) => a - b)
   const nowWeek = weeks[weeks.length - 1]
   const power = (f.power ?? []).filter(r => r.week === nowWeek).sort((a, b) => a.rank - b.rank)
+  const powerMap = new Map(power.map(r => [r.team, r]))
   const prevRank = new Map((f.power ?? []).filter(r => r.week === nowWeek - 1).map(r => [r.team, r.rank]))
   const rankHist = (team: string) => weeks.map(w => f.power.find(r => r.week === w && r.team === team)?.rank ?? null)
-
+  const rankBy = (get: (r: PowerRow) => number) => new Map([...power].sort((a, b) => get(b) - get(a)).map((r, i) => [r.team, i + 1]))
+  const offRank = rankBy(r => r.off), defRank = rankBy(r => r.def)
   const odds = f.odds && !f.odds.done ? f.odds.teams : null
   const sbOrder = odds ? Object.entries(odds).sort((a, b) => b[1].sb - a[1].sb).slice(0, 8) : []
-  const best = [...recs.values()].sort((a, b) => b.pct - a.pct || (b.pf - b.pa) - (a.pf - a.pa))[0]
-  const mvp = f.awards?.now?.races.find(r => r.key === 'MVP')?.odds[0]
-  const mvpPlayer = mvp ? players.get(Number(mvp.id)) : undefined
-  const top = power[0]
-  const lastSb = f.prevLeague?.games.find(g => g.week === 23 && isPlayed(g))
-  const champ = lastSb ? ((lastSb.hs ?? 0) > (lastSb.as ?? 0) ? lastSb.home : lastSb.away) : null
-  // Leaders: this season's once there are stats, else last season's
   const useLast = pre && lines.size === 0 && prevLines.size > 0
   const ldLines = useLast ? prevLines : lines, ldPlayers = useLast ? prevPlayers : players
 
+  // ---- this week: the slate, the Game of the Week and the best of the rest ----
+  const slate = nextGames.length ? nextGames : lastGames
+  const slateLabel = slate[0]?.label ?? ''
+  const gw = f.gotw?.weeks.find(w => w.week === (next ?? last))
+  const same = (g: Game, m: { home: string; away: string }) => g.home === m.home && g.away === m.away
+  const ranked = gw ? [...gw.games].sort((a, b) => b.score - a.score) : []
+  const pickMeta = gw ? (gw.pick !== null ? gw.games[gw.pick] : ranked[0]) ?? null : null
+  const closeness = (g: Game) => (g.line ? -Math.abs(g.line.spread) : -99) - ((powerMap.get(g.home)?.rank ?? 16) + (powerMap.get(g.away)?.rank ?? 16)) / 8
+  const gotwGame = slate.find(g => g.gotw) ?? (pickMeta ? slate.find(g => same(g, pickMeta)) : undefined) ?? [...slate].sort((a, b) => closeness(b) - closeness(a))[0]
+  const meta = gotwGame && gw ? gw.games.find(m => same(gotwGame, m)) ?? null : null
+  const restOrder = ranked.length ? ranked.map(m => slate.find(g => same(g, m))).filter((g): g is Game => !!g) : [...slate].sort((a, b) => closeness(b) - closeness(a))
+  // only this week's games still to be played: a preview, never a result
+  const previews = restOrder.filter(g => g.id !== gotwGame?.id && !isPlayed(g)).slice(0, 4)
+  const hookOf = (g: Game) => {
+    const m = gw?.games.find(x => same(g, x)), a = powerMap.get(g.away), h = powerMap.get(g.home)
+    if (m?.div) return 'Division game'
+    if (a && h && a.rank <= 10 && h.rank <= 10) return 'Top-10 clash'
+    if (g.line && Math.abs(g.line.spread) < 2.5) return 'Coin flip'
+    if (m?.rematch) return 'Rematch'
+    if (g.line && Math.abs(g.line.spread) > 9) return 'Upset watch'
+    return 'Featured'
+  }
+  const stars = (team: string) => [...players.values()].filter(p => p.team === team).sort((a, b) => b.ovr - a.ovr).slice(0, 3)
+  const side = (team: string) => ({ team: teams.get(team)!, rec: recs.get(team), power: powerMap.get(team), odds: odds?.[team], stars: stars(team), offRank: offRank.get(team) ?? null, defRank: defRank.get(team) ?? null })
+
+  // ---- players of the week: the most dominant game for his position, per conference and side (lib/potw.ts),
+  //      or (before any games) the stars to watch ----
+  const confOf = (t: string) => teams.get(t)?.conf ?? ''
+  const picks = playersOfWeek(f.logs, last, players, teams, league.games)
+  const hasPotw = picks.length > 0
+  const potw: Potw[] = picks.map(p => ({ label: `${p.conf}${p.side}`, conf: p.conf, side: p.side, player: p.player, name: p.name, team: p.team, pos: p.pos,
+    line: p.line, big: `${Math.round(p.score)}`, result: p.result, runnersUp: p.runnersUp.map(r => r.name).filter(Boolean) }))
+  if (!hasPotw) for (const conf of ['AFC', 'NFC']) for (const sideName of ['Offense', 'Defense'] as const) {
+    const isOff = sideName === 'Offense'
+    {
+      const best = [...players.values()].filter(p => p.team && confOf(p.team) === conf && OFF_POS.has(p.pos) === isOff).sort((a, b) => b.ovr - a.ovr)[0]
+      if (best) potw.push({ label: `${conf}${sideName}`, conf, side: sideName, player: best, name: best.name, team: best.team!, pos: best.pos, line: `${best.age} yrs · ${best.dev} dev · ${best.yrs} yrs pro`, big: `${best.ovr}` })
+    }
+  }
+
+  // ---- last week's top performers, from the game logs ----
+  const perf: { label: string; id: number; v: string }[] = []
+  if (f.logs && last) {
+    const top = (kind: string, col: string, label: string) => {
+      const t = f.logs![kind]
+      if (!t) return
+      const ci = Object.fromEntries(t.cols.map((c, i) => [c, i]))
+      const r = t.rows.filter(x => x[ci.week] === last).sort((a, b) => Number(b[ci[col]]) - Number(a[ci[col]]))[0]
+      if (r && Number(r[ci[col]]) > 0) perf.push({ label, id: Number(r[ci.id]), v: String(r[ci[col]]) })
+    }
+    top('passing', 'yds', 'Pass yards'); top('passing', 'td', 'Pass TDs'); top('rushing', 'yds', 'Rush yards')
+    top('receiving', 'yds', 'Rec yards'); top('defense', 'sk', 'Sacks'); top('defense', 'int', 'Picks')
+  }
+
+  const newsFile = f.news?.length ? f.news : f.prevNews
+  const newsLeague = (f.news?.length ? league : f.prevLeague) ?? league
+  const roundOf = (w: number) => newsLeague.games.find(g => g.week === w)?.label ?? `Week ${w}`
+  // the five newest stories, across weeks (a playoff week may only have one or two)
+  const newsList = newsFile?.length ? [...newsFile].sort((a, b) => b.week - a.week).flatMap(w => w.stories.map(s => ({ s, week: w.week }))).slice(0, 5) : []
+  const lastSb = f.prevLeague?.games.find(g => g.week === 23 && isPlayed(g))
+  const champ = lastSb ? ((lastSb.hs ?? 0) > (lastSb.as ?? 0) ? lastSb.home : lastSb.away) : null
   const leaderCats = ['passYds', 'rushYds', 'recYds', 'sacks', 'ints', 'tds']
 
   return (
-    <div>
-      <section className="hero fade-in">
-        <div className="label eyebrow">{league.year} season · {next ? `Week ${next} up next` : 'Season complete'}</div>
-        <h1 className="display" style={{ fontSize: 'clamp(40px, 7vw, 76px)', marginTop: 6 }}>The Magtus League</h1>
-        <p className="ink2" style={{ maxWidth: 640, margin: '10px 0 0' }}>
-          Every score, every stat and every model the league runs on: power rankings, playoff odds from 10,000 simulated seasons,
-          award races and box scores, updated every week.
-        </p>
-        <div className="stat-tiles">
-          {top && (
-            <Link to={`/teams/${slug(top.team)}`} className="tile">
-              <div className="label">No. 1 in power</div>
-              <div className="v" style={{ display: 'flex', alignItems: 'center', gap: 8 }}><Logo team={top.team} size={30} />{top.team}</div>
-              <div className="d">{top.record} · {top.power > 0 ? '+' : ''}{top.power.toFixed(1)} pts vs average</div>
-            </Link>
-          )}
-          {pre && champ && lastSb ? (
-            <Link to={`/teams/${slug(champ)}`} className="tile">
-              <div className="label">Defending champion</div>
-              <div className="v" style={{ display: 'flex', alignItems: 'center', gap: 8 }}><Logo team={champ} size={30} />{champ}</div>
-              <div className="d">Beat the {champ === lastSb.home ? lastSb.away : lastSb.home} {Math.max(lastSb.hs ?? 0, lastSb.as ?? 0)}–{Math.min(lastSb.hs ?? 0, lastSb.as ?? 0)}</div>
-            </Link>
-          ) : best && (
-            <Link to={`/teams/${slug(best.team)}`} className="tile">
-              <div className="label">Best record</div>
-              <div className="v" style={{ display: 'flex', alignItems: 'center', gap: 8 }}><Logo team={best.team} size={30} />{recStr(best)}</div>
-              <div className="d">{best.team} · {best.pf - best.pa > 0 ? '+' : ''}{best.pf - best.pa} point margin</div>
-            </Link>
-          )}
-          {sbOrder[0] && (
-            <Link to="/playoffs" className="tile">
-              <div className="label">Super Bowl favorite</div>
-              <div className="v" style={{ display: 'flex', alignItems: 'center', gap: 8 }}><Logo team={sbOrder[0][0]} size={30} />{pct(sbOrder[0][1].sb)}</div>
-              <div className="d">{sbOrder[0][0]} · {american(sbOrder[0][1].sb)}</div>
-            </Link>
-          )}
-          {mvpPlayer && mvp && (
-            <Link to="/awards" className="tile">
-              <div className="label">MVP favorite</div>
-              <div className="v" style={{ display: 'flex', alignItems: 'center', gap: 8 }}><Avatar player={mvpPlayer} size={30} />{pct(mvp.p)}</div>
-              <div className="d">{mvpPlayer.name} · {mvpPlayer.team}</div>
-            </Link>
-          )}
-        </div>
-      </section>
+    <div className="home">
+      <Ticker games={lastGames.length ? lastGames : nextGames} label={lastGames.length ? `${lastGames[0].label} · Final` : `${nextGames[0]?.label ?? ''} · Lines`} teams={teams} />
 
-      <Features ph={ph} f={f} players={players} last={last} roster={bestRoster ? { team: bestRoster.team, ovr: bestRoster.all } : null} />
+      <div className="home-top">
+        {gotwGame ? <GotwHero g={gotwGame} home={side(gotwGame.home)} away={side(gotwGame.away)} meta={meta} label={`${gotwGame.label} · ${league.year}`} />
+          : <section className="card"><h2>The Magtus League</h2><p className="muted">No games on the board yet.</p></section>}
+        {slate.length > 0 && <Scoreboard games={slate} title={`${slateLabel}${isPlayed(slate[0]) ? ' results' : ' slate'}`} teams={teams} recs={recs} gotwId={gotwGame?.id ?? null} />}
+      </div>
 
-      {lastGames.length > 0 && (
+      {previews.length > 0 && (
         <div className="section">
-          <div className="card-head"><h2 className="display" style={{ fontSize: 26 }}>Week {last} results</h2><Link to="/schedule" className="label">Full schedule →</Link></div>
-          <div className="scores">{lastGames.map(g => <GameCard key={g.id} g={g} />)}</div>
+          <div className="card-head"><div><h2 className="display" style={{ fontSize: 26 }}>Matchups to watch</h2><div className="sub muted">The best of the rest of {slateLabel.toLowerCase().startsWith('week') ? slateLabel.toLowerCase() : `the ${slateLabel}`}</div></div><Link to="/gotw" className="label">Every week’s slate →</Link></div>
+          <div className="pv-grid">{previews.map(g => <Preview key={g.id} g={g} hook={hookOf(g)} teams={teams} recs={recs} power={powerMap} />)}</div>
         </div>
       )}
 
-      <div className="grid g-main section">
-        <Card title="Power rankings" sub={nowWeek ? `After week ${nowWeek}` : 'Preseason: built from the rosters'} right={<Link to="/power" className="label">All 32 →</Link>} flush>
-          <div className="table-wrap">
-            <table className="t">
-              <thead><tr><th className="rank">#</th><th>Team</th><th className="r">Record</th><th className="r">Power</th><th className="c">Trend</th><th className="r">Move</th></tr></thead>
-              <tbody>
-                {power.slice(0, 10).map(r => {
-                  const p = prevRank.get(r.team)
-                  const mv = p ? p - r.rank : 0
-                  const t = teams.get(r.team)
-                  return (
-                    <tr key={r.team}>
-                      <td className="rank">{r.rank}</td>
-                      <td><TeamTag team={r.team} /></td>
-                      <td className="r">{r.record}</td>
-                      <td className="r strong">{r.power > 0 ? '+' : ''}{r.power.toFixed(1)}</td>
-                      <td className="c"><Spark values={rankHist(r.team)} invert domain={[1, 32]} color={t?.bright} /></td>
-                      <td className={`r ${mv > 0 ? 'move-up' : mv < 0 ? 'move-down' : 'muted'}`}>{mv > 0 ? `▲${mv}` : mv < 0 ? `▼${-mv}` : '–'}</td>
-                    </tr>
-                  )
-                })}
-              </tbody>
-            </table>
-          </div>
+      <PotwBoard cards={potw} title={hasPotw ? `Week ${last} players of the week` : 'Stars to watch'}
+        sub={hasPotw ? 'The most dominant game for his position on each side of the ball, by conference · the number is his game score' : 'The highest-rated player on each side of the ball, by conference'}
+        link={hasPotw ? `/week/${last}` : undefined} />
+
+      <div className="home-trio section">
+        <Card title={f.news?.length ? 'Latest news' : `${league.year - 1} news`} right={<Link to="/news" className="label">All news →</Link>}>
+          {newsList.length ? newsList.map(({ s, week }) => (
+            <Link key={`${week}-${s.gameId}`} to={`/news?w=${week}`} className="news-row">
+              <span className="news-logos"><Logo team={s.away} size={18} /><Logo team={s.home} size={18} /></span>
+              <span><b>{s.head}</b><small className="muted">{roundOf(week)}{s.dek ? ` · ${s.dek}` : ''}</small></span>
+            </Link>
+          )) : <div className="muted">No stories yet this season.</div>}
+          {pre && champ && lastSb && (
+            <Link to={`/teams/${slug(champ)}`} className="news-row champ">
+              <span className="news-logos"><Logo team={champ} size={26} /></span>
+              <span><b>Defending champion: {champ}</b><small className="muted">Beat the {champ === lastSb.home ? lastSb.away : lastSb.home} {Math.max(lastSb.hs ?? 0, lastSb.as ?? 0)}–{Math.min(lastSb.hs ?? 0, lastSb.as ?? 0)} in the Super Bowl</small></span>
+            </Link>
+          )}
         </Card>
+        {perf.length > 0 ? (
+          <Card title={`Week ${last} top performers`} right={<Link to={`/week/${last}`} className="label">Week hub →</Link>}>
+            {perf.map(p => (
+              <div key={p.label} className="leader-row">
+                <span className="label" style={{ width: 84 }}>{p.label}</span>
+                <PlayerTag player={players.get(p.id)} size={30} />
+                <span className="v">{p.v}</span>
+              </div>
+            ))}
+          </Card>
+        ) : (
+          <Card title={useLast ? `${league.year - 1} leaders` : 'Stat leaders'} right={<Link to="/stats" className="label">All stats →</Link>}>
+            {leaderCats.map(k => {
+              const cat = CAT[k], l = leaders(ldLines, ldPlayers, cat, 1)[0]
+              return l ? (
+                <div key={k} className="leader-row">
+                  <span className="label" style={{ width: 84 }}>{cat.label}</span>
+                  <PlayerTag player={l.player} size={30} />
+                  <span className="v">{fmtCat(cat, l.value)}</span>
+                </div>
+              ) : null
+            })}
+          </Card>
+        )}
+        <Card title="Power rankings" sub={nowWeek ? `After week ${nowWeek}` : 'Preseason: built from the rosters'} right={<Link to="/power" className="label">All 32 →</Link>} flush>
+          <table className="t tight">
+            <tbody>
+              {power.slice(0, 10).map(r => {
+                const p = prevRank.get(r.team), mv = p ? p - r.rank : 0
+                return (
+                  <tr key={r.team}>
+                    <td className="rank">{r.rank}</td>
+                    <td><TeamTag team={r.team} size={20} /></td>
+                    <td className="r strong">{r.power > 0 ? '+' : ''}{r.power.toFixed(1)}</td>
+                    <td className="c">{weeks.length > 1 ? <Spark values={rankHist(r.team)} invert domain={[1, 32]} color={teams.get(r.team)?.bright} /> : null}</td>
+                    <td className={`r ${mv > 0 ? 'move-up' : mv < 0 ? 'move-down' : 'muted'}`}>{mv > 0 ? `▲${mv}` : mv < 0 ? `▼${-mv}` : '–'}</td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+        </Card>
+      </div>
+
+      <div className="grid g-main section">
+        {f.awards?.now ? (
+          <Card title="Award races" right={<Link to="/awards" className="label">All races →</Link>}>
+            <div className="award-mini">
+              {f.awards.now.races.map(r => {
+                const lead = r.odds[0], p = lead ? players.get(Number(lead.id)) : undefined
+                const ln = lead ? lines.get(Number(lead.id)) : undefined
+                return (
+                  <Link to="/awards" key={r.key} className="award-row">
+                    <span className="label">{r.key}</span>
+                    <Avatar player={p} size={36} />
+                    <span style={{ minWidth: 0 }}><b>{p?.name ?? '—'}</b><small className="muted">{p ? `${p.pos} · ${p.team}` : ''}{ln ? ` · ${statLine(p, ln)}` : ''}</small></span>
+                    <span className="display">{lead ? pct(lead.p) : '—'}</span>
+                  </Link>
+                )
+              })}
+            </div>
+          </Card>
+        ) : <Card title="Award races"><div className="muted">The races start once games are played.</div></Card>}
         <Card title="Super Bowl odds" sub={odds ? `${(f.odds?.sims ?? 0).toLocaleString()} simulated seasons` : 'Season complete'} right={<Link to="/playoffs" className="label">Playoff odds →</Link>}>
           {sbOrder.map(([team, o]) => (
-            <div key={team} style={{ display: 'grid', gridTemplateColumns: '1fr 120px 48px', gap: 10, alignItems: 'center', padding: '6px 0' }}>
-              <TeamTag team={team} />
+            <div key={team} style={{ display: 'grid', gridTemplateColumns: '1fr 110px 48px', gap: 10, alignItems: 'center', padding: '5px 0' }}>
+              <TeamTag team={team} size={20} />
               <Meter value={o.sb} max={sbOrder[0][1].sb} color={teams.get(team)?.bright} />
               <span className="num" style={{ textAlign: 'right', fontWeight: 700 }}>{pct(o.sb)}</span>
             </div>
@@ -148,59 +228,10 @@ export default function Home() {
         </Card>
       </div>
 
-      {f.awards?.now && (
-        <div className="section">
-          <div className="card-head"><h2 className="display" style={{ fontSize: 26 }}>Award favorites</h2><Link to="/awards" className="label">Award races →</Link></div>
-          <div className="grid g4" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))' }}>
-            {f.awards.now.races.map(r => {
-              const lead = r.odds[0]
-              const p = lead ? players.get(Number(lead.id)) : undefined
-              return (
-                <Link to="/awards" key={r.key} className="card" style={{ display: 'block' }}>
-                  <div className="label">{r.key}</div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 10 }}>
-                    <Avatar player={p} size={52} />
-                    <div style={{ minWidth: 0 }}>
-                      <b style={{ display: 'block' }}>{p?.name ?? '—'}</b>
-                      <small className="muted">{p?.pos} · {p?.team}</small>
-                    </div>
-                    <div className="display" style={{ marginLeft: 'auto', fontSize: 26 }}>{lead ? pct(lead.p) : '—'}</div>
-                  </div>
-                  <div className="muted" style={{ fontSize: 12.5, marginTop: 10 }}>{statLine(p, lines.get(Number(lead?.id)))}</div>
-                </Link>
-              )
-            })}
-          </div>
-        </div>
-      )}
-
       <div className="section">
-        <div className="card-head"><h2 className="display" style={{ fontSize: 26 }}>{useLast ? `${league.year - 1} stat leaders` : 'Stat leaders'}</h2><Link to="/stats" className="label">All stats →</Link></div>
-        <div className="grid g3">
-          {leaderCats.map(k => {
-            const cat = CAT[k]
-            const top3 = leaders(ldLines, ldPlayers, cat, 4)
-            return (
-              <Card key={k} title={cat.label}>
-                {top3.map((l, i) => (
-                  <div className="leader-row" key={l.id}>
-                    <span className="label" style={{ width: 14 }}>{i + 1}</span>
-                    <PlayerTag player={l.player} size={i === 0 ? 40 : 32} />
-                    <span className="v">{fmtCat(cat, l.value)}</span>
-                  </div>
-                ))}
-              </Card>
-            )
-          })}
-        </div>
+        <div className="card-head"><h2 className="display" style={{ fontSize: 26 }}>Around the league</h2></div>
+        <Features ph={ph} f={f} players={players} last={last} roster={bestRoster ? { team: bestRoster.team, ovr: bestRoster.all } : null} />
       </div>
-
-      {nextGames.length > 0 && (
-        <div className="section">
-          <div className="card-head"><h2 className="display" style={{ fontSize: 26 }}>Week {next} lines</h2><span className="sub muted">Model spread · home win chance</span></div>
-          <div className="scores">{nextGames.map(g => <GameCard key={g.id} g={g} />)}</div>
-        </div>
-      )}
     </div>
   )
 }
@@ -230,7 +261,7 @@ function Features({ ph, f, players, last, roster }: { ph: ReturnType<typeof phas
     cards.push({ to: '/offseason/draft', title: 'The draft', sub: 'Every pick graded', big: bestClass ? <><Logo team={bestClass.team} size={28} />{bestClass.grade} class</> : undefined })
     cards.push({ to: '/offseason/trades', title: 'Trades', sub: 'Who’s winning every deal', big: heist ? <>Heist: {heist.winner}</> : undefined })
     cards.push({ to: '/offseason/futures', title: 'Futures', sub: ph.name === 'preseason' ? 'Win totals and Super Bowl odds' : 'Preseason odds, and how they held up', big: fut ? <><Logo team={fut[0]} size={28} />{fut[1].wins.toFixed(1)} wins</> : undefined })
-    cards.push({ to: '/rosters/units', title: 'Roster lab', sub: 'Position groups, risers and fallers, cap room', big: roster ? <><Logo team={roster.team} size={28} />{roster.ovr.toFixed(1)} OVR</> : undefined })
+    cards.push({ to: '/rosters/units', title: 'Roster lab', sub: 'What every roster is worth, group by group', big: roster ? <><Logo team={roster.team} size={28} />{roster.ovr.toFixed(1)} OVR</> : undefined })
   }
   if (last > 0 && !ph.review) cards.push({ to: `/week/${last}`, title: `Week ${last} hub`, sub: 'All-Week Team, report cards, scorigami', big: potw ? <><Avatar player={players.get(potw.id)} size={28} />{potw.name.split(' ').slice(-1)[0]} {potw.pts.toFixed(0)} pts</> : undefined })
   if (lead) cards.push({ to: `/news?w=${news!.week}`, title: `Week ${news!.week} news`, sub: lead.head })
@@ -243,7 +274,7 @@ function Features({ ph, f, players, last, roster }: { ph: ReturnType<typeof phas
   if (ph.inSeason && next) cards.push({ to: '/gotw', title: 'Game of the Week', sub: 'The slate for every week left', big: gotw ? <><Logo team={gotw.away} size={24} /><span className="muted">at</span><Logo team={gotw.home} size={24} /></> : undefined })
   if (ph.clinch && f.clinch) cards.push({ to: '/clinch', title: 'Clinch scenarios', sub: `What week ${f.clinch.week} can decide`, big: <>{f.clinch.rows.length} on the line</> })
   if (ph.late && tank) cards.push({ to: '/tank', title: 'Tank-O-Meter', sub: 'The race for the No. 1 pick', big: <><Logo team={tank[0]} size={28} />{pct(tank[1].draft!.p1)}</> })
-  if (!cards.length) return null
+  cards.push({ to: '/trends', title: 'League trends', sub: 'How the league plays, season by season' })
   return (
     <div className="feature-grid" style={{ marginBottom: 8 }}>
       {cards.map(c => (
