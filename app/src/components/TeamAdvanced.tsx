@@ -5,7 +5,7 @@ import type { DrivesFile, PowerRow, Team, TeamStyle, TeamStyleFile } from '../li
 import type { TeamGame, TeamRecord } from '../lib/derive'
 import { aggregate, driveRows, rates } from '../lib/drives'
 import { ordinal, pct, signed } from '../lib/format'
-import { Card, Logo, Tabs, slug } from './ui'
+import { Card, Tabs, slug } from './ui'
 import { Scatter, Tip, TipRow, useWidth, type SPoint } from './charts'
 
 // The advanced team section: the numbers behind Side Scripts' style and league boards (team_style_payload in
@@ -59,101 +59,6 @@ function standing(all: Map<string, Metrics>, team: string, get: (m: Metrics) => 
   if (!mine) return { rank: null as number | null, pctile: 0.5, n: vals.length }
   const better = vals.filter(x => (high ? x.v > mine.v : x.v < mine.v)).length
   return { rank: better + 1, pctile: vals.length > 1 ? 1 - better / (vals.length - 1) : 0.5, n: vals.length }
-}
-
-const SPOKES: { key: keyof Metrics; label: string; high: boolean; fmt: (v: number) => string; note: string }[] = [
-  { key: 'off', label: 'Offense', high: true, fmt: v => `${signed(v)} ppg`, note: 'Points a game vs an average team, adjusted for opponents' },
-  { key: 'ppd', label: 'Finishing drives', high: true, fmt: v => `${v.toFixed(2)} pts/drive`, note: 'Points per offensive drive' },
-  { key: 'ypp', label: 'Moving the ball', high: true, fmt: v => `${v.toFixed(2)} yds/play`, note: 'Yards per offensive play' },
-  { key: 'to', label: 'Turnovers', high: true, fmt: v => `${signed(v, 0)} margin`, note: 'Takeaways minus giveaways' },
-  { key: 'def', label: 'Defense', high: true, fmt: v => `${signed(v)} ppg`, note: 'Points a game kept off the board vs average, adjusted for opponents' },
-  { key: 'ppdA', label: 'Getting stops', high: false, fmt: v => `${v.toFixed(2)} pts/drive allowed`, note: 'Points per drive allowed (fewer is better)' },
-  { key: 'yppA', label: 'Stingy yardage', high: false, fmt: v => `${v.toFixed(2)} yds/play allowed`, note: 'Yards per play allowed (fewer is better)' },
-  { key: 'clutch', label: 'One-score games', high: true, fmt: v => `${pct(v)} won`, note: 'Win rate in games decided by one score' },
-]
-
-// ---------- THE RADAR ----------
-function Radar({ team, other, all, color }: { team: string; other: string | null; all: Map<string, Metrics>; color: string }) {
-  const [ref, width] = useWidth<HTMLDivElement>()
-  const [hover, setHover] = useState<number | null>(null)
-  const size = Math.min(width, 440), h = size
-  const cx = width / 2, cy = h / 2, R = Math.max(20, size / 2 - 64)
-  const n = SPOKES.length
-  const ang = (i: number) => -Math.PI / 2 + (i * 2 * Math.PI) / n
-  const pt = (i: number, f: number) => [cx + Math.cos(ang(i)) * R * f, cy + Math.sin(ang(i)) * R * f] as const
-  const get = (k: keyof Metrics) => (m: Metrics) => m[k] as number | null
-  const mine = SPOKES.map(s => standing(all, team, get(s.key), s.high))
-  const theirs = other ? SPOKES.map(s => standing(all, other, get(s.key), s.high)) : null
-  const poly = (st: { pctile: number }[]) => st.map((s, i) => pt(i, 0.08 + 0.92 * s.pctile).join(',')).join(' ')
-  const m = all.get(team), o = other ? all.get(other) : null
-  return (
-    <div className="chart" ref={ref} style={{ height: h }}>
-      {width > 0 && (
-        <svg width={width} height={h} role="img" aria-label={`${team} percentile ranks`}>
-          {[0.25, 0.5, 0.75, 1].map(f => (
-            <polygon key={f} points={SPOKES.map((_, i) => pt(i, 0.08 + 0.92 * f).join(',')).join(' ')} fill="none"
-              className={f === 0.5 ? 'baseline' : 'gridline'} strokeDasharray={f === 0.5 ? '3 3' : undefined} />
-          ))}
-          {SPOKES.map((s, i) => {
-            const [x, y] = pt(i, 1)
-            const [lx, ly] = pt(i, 1.16)
-            const anchor = Math.abs(lx - cx) < 8 ? 'middle' : lx > cx ? 'start' : 'end'
-            return (
-              <g key={s.key}>
-                <line className="gridline" x1={cx} y1={cy} x2={x} y2={y} />
-                <text x={lx} y={ly} dy="0.32em" textAnchor={anchor} className={hover === i ? 'ink-text' : 'ink2-text'} style={{ fontWeight: 600, fontSize: 12.5 }}>{s.label}</text>
-              </g>
-            )
-          })}
-          <text x={cx + 4} y={pt(0, 0.08 + 0.92 * 0.5)[1] - 4} style={{ fontSize: 10.5 }}>avg</text>
-          {theirs && <polygon points={poly(theirs)} fill="none" stroke="var(--ink-2)" strokeWidth={2} strokeDasharray="5 4" strokeLinejoin="round" />}
-          <polygon points={poly(mine)} fill={color} fillOpacity={0.22} stroke={color} strokeWidth={2} strokeLinejoin="round" />
-          {mine.map((s, i) => {
-            const [x, y] = pt(i, 0.08 + 0.92 * s.pctile)
-            return <circle key={i} cx={x} cy={y} r={hover === i ? 6 : 4.5} fill={color} stroke="var(--surface)" strokeWidth={2} />
-          })}
-          {SPOKES.map((s, i) => {      // hit wedges, much bigger than the marks
-            const a0 = ang(i) - Math.PI / n, a1 = ang(i) + Math.PI / n, rr = R * 1.25
-            const d = `M${cx},${cy} L${cx + Math.cos(a0) * rr},${cy + Math.sin(a0) * rr} A${rr},${rr} 0 0 1 ${cx + Math.cos(a1) * rr},${cy + Math.sin(a1) * rr} Z`
-            return <path key={s.key} d={d} fill="transparent" onPointerEnter={() => setHover(i)} onPointerLeave={() => setHover(null)} />
-          })}
-        </svg>
-      )}
-      {hover !== null && m && (() => {
-        const s = SPOKES[hover], [x, y] = pt(hover, 0.08 + 0.92 * mine[hover].pctile)
-        const v = m[s.key] as number | null, ov = o ? (o[s.key] as number | null) : null
-        return (
-          <Tip x={x} y={y} width={width}>
-            <div className="tip-title">{s.label}</div>
-            <div className="muted" style={{ fontSize: 12, marginBottom: 4, maxWidth: 220 }}>{s.note}</div>
-            <TipRow color={color} label={team} value={v === null ? '—' : `${s.fmt(v)} · ${mine[hover].rank ? ordinal(mine[hover].rank!) : '—'}`} bold />
-            {o && theirs && <TipRow color="var(--ink-2)" label={o.team} value={ov === null ? '—' : `${s.fmt(ov)} · ${theirs[hover].rank ? ordinal(theirs[hover].rank!) : '—'}`} />}
-          </Tip>
-        )
-      })()}
-    </div>
-  )
-}
-
-/** The radar's numbers as a list: the same ranks, readable without the picture. */
-function RankList({ team, all, color }: { team: string; all: Map<string, Metrics>; color: string }) {
-  const m = all.get(team)
-  if (!m) return null
-  return (
-    <div className="rank-list">
-      {SPOKES.map(s => {
-        const st = standing(all, team, x => x[s.key] as number | null, s.high)
-        const v = m[s.key] as number | null
-        return (
-          <div key={s.key} className="rank-row" title={s.note}>
-            <span className="ink2">{s.label}</span>
-            <div className="pbar"><i style={{ width: `${Math.round(st.pctile * 100)}%`, background: color }} /><b style={{ left: '50%' }} /></div>
-            <span className="num"><b>{st.rank ? ordinal(st.rank) : '—'}</b> <small className="muted">{v === null ? '' : s.fmt(v)}</small></span>
-          </div>
-        )
-      })}
-    </div>
-  )
 }
 
 // ---------- THE LANDSCAPE ----------
@@ -394,7 +299,6 @@ export default function TeamAdvanced({ team, teams, power, style, drives, recs }
   team: Team; teams: Team[]; power: PowerRow[]; style: TeamStyleFile | null; drives: DrivesFile | null; recs: Map<string, TeamRecord>
 }) {
   const all = useMetrics(teams, power, style, drives, recs)
-  const [other, setOther] = useState<string>('')
   const m = all.get(team.name)
   const s = style?.teams[team.name]
   if (!m || !power.length) return null
@@ -402,7 +306,6 @@ export default function TeamAdvanced({ team, teams, power, style, drives, recs }
   const sosRank = standing(all, team.name, x => x.sos, true)
   const styleMap = new Map(Object.entries(style?.teams ?? {}))
   const rec = recs.get(team.name)
-  const others = teams.filter(t => t.name !== team.name).sort((a, b) => a.name.localeCompare(b.name))
   return (
     <div>
       <div className="adv-tiles">
@@ -416,34 +319,6 @@ export default function TeamAdvanced({ team, teams, power, style, drives, recs }
           sub={m.ppd === null || m.ppdA === null ? 'Drives against them weren’t tracked this season' : `${m.ppdA.toFixed(2)} allowed · net ${signed(m.ppd - m.ppdA, 2)}`} />
         <Tile label="Yards per play" value={m.ypp === null ? '—' : m.ypp.toFixed(2)}
           sub={m.ypp === null || m.yppA === null ? 'Plays against them weren’t tracked this season' : `${m.yppA.toFixed(2)} allowed · net ${signed(m.ypp - m.yppA, 2)}`} />
-      </div>
-
-      <div className="tp-row" style={{ marginTop: 16 }}>
-        <Card title="Team DNA" sub="Where they rank on each part of the game · the middle ring is league average · hover a row for what it measures"
-          right={
-            <label className="cmp-pick">
-              <span className="label">Compare</span>
-              <select value={other} onChange={e => setOther(e.target.value)} aria-label="Compare with another team">
-                <option value="">Nobody</option>
-                {others.map(t => <option key={t.name} value={t.name}>{t.name}</option>)}
-              </select>
-            </label>
-          }>
-          <div className="dna-wrap">
-            <div className="dna">
-              <Radar team={team.name} other={other || null} all={all} color={team.bright} />
-              <div className="legend" style={{ justifyContent: 'center' }}>
-                <span className="item"><Logo team={team.name} size={16} />{team.name}</span>
-                {other && <span className="item"><span className="sw dashed" />{other}</span>}
-              </div>
-            </div>
-            <div>
-              <div className="label" style={{ marginBottom: 6 }}>The ranks · of 32</div>
-              <RankList team={team.name} all={all} color={team.bright} />
-              {rec && <div className="muted" style={{ fontSize: 12.5, marginTop: 12 }}>Power rating {signed(m.power)} (offense {signed(m.off)}, defense {signed(m.def)}), points a game vs an average team.</div>}
-            </div>
-          </div>
-        </Card>
       </div>
 
       <div style={{ marginTop: 16 }}>

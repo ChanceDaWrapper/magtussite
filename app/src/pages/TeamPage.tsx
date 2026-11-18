@@ -1,7 +1,11 @@
 import { useMemo, type ReactNode } from 'react'
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { sf, useFiles, useSeason, type DrivesFile, type OddsNow, type OddsWeek, type Player, type PowerRow, type Stats, type Table, type Team, type TeamStyleFile, type ValueRow } from '../lib/data'
 import TeamAdvanced from '../components/TeamAdvanced'
+import TeamIdentity from '../components/TeamIdentity'
+import TeamPerformance from '../components/TeamPerformance'
+import TeamSnapshot from '../components/TeamSnapshot'
+import { buildIdentity } from '../lib/identity'
 import { aggregate, driveRows, rates } from '../lib/drives'
 import { OutcomeBar } from '../components/DriveBar'
 import { divisions, playerMap, POS_GROUPS, recStr, standingsOrder, splitStr, type TeamRecord } from '../lib/derive'
@@ -80,7 +84,6 @@ function Form({ last5 }: { last5: string[] }) {
 
 export default function TeamPage() {
   const { slug: s } = useParams()
-  const nav = useNavigate()
   const [sp, setSp] = useSearchParams()
   const { season } = useSeason()
   const { league, recs } = useLeague()
@@ -92,6 +95,7 @@ export default function TeamPage() {
   })
   const players = useMemo(() => playerMap(f?.players ?? []), [f])
   const lines = useMemo(() => seasonLines(f?.stats ?? null), [f])
+  const identity = useMemo(() => (f?.logs && f.players ? buildIdentity(f.logs, f.players, f.drives, league.teams.map(t => t.name)) : null), [f, league.teams])
   const strength = useMemo(() => (team && f?.players ? groupStrength(f.players, league.teams, team.name) : []), [f, team, league.teams])
 
   // Team totals per week, added up from the players' game logs.
@@ -179,7 +183,7 @@ export default function TeamPage() {
       </div>
       <div className="th-kpis">
         <Kpi label="Power rank" value={`#${nowPower?.rank ?? '—'}`} sub={nowPower ? `${signed(nowPower.power)} pts vs avg` : ''} />
-        <Kpi label="Playoff odds" value={live ? pct(live.po, live.lock.playoffs) : f.odds?.done ? (team.seed ? `#${team.seed} seed` : 'Missed') : '—'} sub={live ? `${pct(live.sb)} to win it all` : 'Season over'} />
+        <Kpi label="Playoff odds" value={live ? pct(live.po, live.lock.playoffs) : f.odds?.done ? (team.seed && team.seed <= 7 ? `#${team.seed} seed` : 'Missed') : '—'} sub={live ? `${pct(live.sb)} to win it all` : 'Season over'} />
         {played
           ? <Kpi label="Points / game" value={(rec.pf / gp).toFixed(1)} sub={`${(rec.pa / gp).toFixed(1)} allowed · ${signed((rec.pf - rec.pa) / gp)}`} />
           : <Kpi label="Projected wins" value={live ? live.wins.toFixed(1) : '—'} sub={live ? `${pct(live.div, live.lock.division)} to win the division` : ''} />}
@@ -203,6 +207,8 @@ export default function TeamPage() {
 
       {tab === 'overview' && (
         <div className="tp-stack">
+          {played && <TeamSnapshot team={team} teams={league.teams} rec={rec} recs={recs} live={live} next={next} drives={f.drives}
+            seed={f.odds?.done ? (team.seed && team.seed <= 7 ? `#${team.seed} seed` : 'Missed playoffs') : null} />}
           <SeasonStrip team={team} rec={rec} sched={sched} />
           <div className="grid g3 tp-row">
             <DivisionCard team={team} divOrder={divOrder} recs={recs} odds={f.odds} />
@@ -219,35 +225,19 @@ export default function TeamPage() {
 
       {tab === 'season' && (
         <div className="tp-stack">
-          {played && (
-            <div className="grid g-main tp-row">
-              <Card title="Game by game" sub="Final margin · click a bar for the box score">
-                <Columns height={220} yFmt={v => signed(v, 0)} onPick={c => nav(`/games/${c.key}`)}
-                  cols={rec.games.map(g => ({ key: String(g.id), label: g.playoff ? g.label.slice(0, 3) : `W${g.week}`, value: g.pf - g.pa, color: g.res === 'W' ? 'var(--win)' : g.res === 'L' ? 'var(--loss)' : 'var(--axis)' }))}
-                  tip={c => {
-                    const g = rec.games.find(x => String(x.id) === c.key)!
-                    return <><div className="tip-title">{g.label} · {g.home ? 'vs' : 'at'} {g.opp}</div>
-                      <TipRow label={`${g.res} ${g.pf}–${g.pa}`} bold />
-                      {g.winProb !== undefined && <TipRow label="Pregame win chance" value={pct(g.winProb)} />}
-                      {g.spreadFor !== undefined && <TipRow label="Line" value={spreadStr(g.spreadFor)} />}</>
-                  }} />
+          {played && <TeamPerformance team={team} rec={rec} recs={recs} drives={f.drives} />}
+          <div className="grid g3 tp-row">
+            {played && <SplitsCard rec={rec} />}
+            {myPower.filter(Boolean).length > 1 && <PowerTrend weeks={powerWeeks} rows={myPower} color={team.bright} name={team.name} />}
+            {hist.length > 1 && (
+              <Card title="Playoff odds by week">
+                <LineChart height={200} x={hist.map(h => (h.week === 0 ? 'PRE' : `W${h.week}`))} yDomain={[0, 1]} yTicks={[0, 0.5, 1]} yFmt={v => `${Math.round(v * 100)}%`} tipFmt={v => pct(v)} area
+                  series={[{ id: team.name, label: 'Make playoffs', color: team.bright, values: hist.map(h => h.teams[team.name]?.po ?? null) },
+                    { id: 'div', label: 'Win division', color: 'var(--s4)', values: hist.map(h => h.teams[team.name]?.div ?? null) }]} />
+                <div className="legend"><span className="item"><span className="sw" style={{ background: team.bright }} />Make playoffs</span><span className="item"><span className="sw" style={{ background: 'var(--s4)' }} />Win division</span></div>
               </Card>
-              <SplitsCard rec={rec} />
-            </div>
-          )}
-          {(myPower.filter(Boolean).length > 1 || hist.length > 1) && (
-            <div className="grid g2 tp-row">
-              {myPower.filter(Boolean).length > 1 && <PowerTrend weeks={powerWeeks} rows={myPower} color={team.bright} name={team.name} />}
-              {hist.length > 1 && (
-                <Card title="Playoff odds by week">
-                  <LineChart height={200} x={hist.map(h => (h.week === 0 ? 'PRE' : `W${h.week}`))} yDomain={[0, 1]} yTicks={[0, 0.5, 1]} yFmt={v => `${Math.round(v * 100)}%`} tipFmt={v => pct(v)} area
-                    series={[{ id: team.name, label: 'Make playoffs', color: team.bright, values: hist.map(h => h.teams[team.name]?.po ?? null) },
-                      { id: 'div', label: 'Win division', color: 'var(--s4)', values: hist.map(h => h.teams[team.name]?.div ?? null) }]} />
-                  <div className="legend"><span className="item"><span className="sw" style={{ background: team.bright }} />Make playoffs</span><span className="item"><span className="sw" style={{ background: 'var(--s4)' }} />Win division</span></div>
-                </Card>
-              )}
-            </div>
-          )}
+            )}
+          </div>
           <ScheduleCard team={team} sched={sched} />
         </div>
       )}
@@ -265,6 +255,7 @@ export default function TeamPage() {
 
       {tab === 'advanced' && (
         <div className="tp-stack">
+          {identity && <TeamIdentity team={team} id={identity} teams={league.teams} />}
           <TeamAdvanced team={team} teams={league.teams} power={f.power ?? []} style={f.style} drives={f.drives} recs={recs} />
           <DrivesCard team={team} teams={league.teams} drives={f.drives} />
           <div className="grid g2 tp-row">
