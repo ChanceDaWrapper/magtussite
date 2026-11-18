@@ -743,5 +743,19 @@ table.heat td { border-bottom-color: transparent; }
 .h2h-g.up { font-weight: 600; color: var(--muted); }
 .h2h-g:hover { text-decoration: none; }
 .gtile b { font-size: 12px; }
-.lu-row .pill { justify-self: end; }
+.lu-row .dev-slot { display: flex; justify-content: flex-end; min-height: 20px; align-items: center; }
+.lu-row { min-height: 30px; }
 .dna-wrap .dna { width: 100%; }
+
+/* ---------- ERAS (this Madden vs archive) ---------- */
+.pill.era-now { background: color-mix(in srgb, var(--good) 18%, transparent); color: var(--good); }
+.pill.era-old { background: var(--surface-3); color: var(--muted); }
+.era-jump { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.era-jump.old .jump a { border-style: dashed; color: var(--muted); }
+.jump a.on, .era-jump.old .jump a.on { background: var(--surface-3); color: var(--ink); border-style: solid; }
+.era-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; font-size: 13px; }
+.card.era-card.old { border-style: dashed; background: color-mix(in srgb, var(--surface) 70%, transparent); }
+.rings { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 0 24px; }
+.ring-row { display: grid; grid-template-columns: 22px auto minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--border); font-size: 13.5px; }
+.ring-row > .muted { font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ring-row .v { font-size: 13px; letter-spacing: -1px; }

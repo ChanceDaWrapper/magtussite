@@ -3,29 +3,39 @@ import { useFiles, type RecordsFile } from '../lib/data'
 import { useLeague } from '../lib/league'
 import { Card, Loading, Logo, PageHead, SortTable, TeamTag } from '../components/ui'
 import { Columns, TipRow } from '../components/charts'
+import { roman } from './History'
+
+const num = (m: string) => Number(m.match(/\d+/)?.[0] ?? 0)
 
 type O = {
   owner: string; w: number; l: number; t: number; pf: number; pa: number; pw: number; pl: number; titles: number
-  teams: Map<string, number>; seasons: Set<string>; vs: Map<string, [number, number]>; byYear: Map<string, [number, number]>
+  teams: Map<string, number>; tags: Set<string>; seasons: Set<string>; vs: Map<string, [number, number]>; byYear: Map<string, [number, number]>
 }
 
 export default function Owners() {
   const { league } = useLeague()
   const f = useFiles<{ records: RecordsFile }>({ records: 'records.json' })
   const [pick, setPick] = useState<string>('')
+  const names = f?.records?.owners ?? {}
+  const who = (tag: string) => names[tag] ?? tag                   // one person, one row: old gamertags fold in
+  const games = f?.records?.games ?? []
+  const madden = league.madden ?? [...new Set(games.map(g => g.madden))].sort((a, b) => num(b) - num(a))[0] ?? ''
   const owners = useMemo(() => {
     const m = new Map<string, O>()
     const get = (o: string) => {
-      if (!m.has(o)) m.set(o, { owner: o, w: 0, l: 0, t: 0, pf: 0, pa: 0, pw: 0, pl: 0, titles: 0, teams: new Map(), seasons: new Set(), vs: new Map(), byYear: new Map() })
+      if (!m.has(o)) m.set(o, { owner: o, w: 0, l: 0, t: 0, pf: 0, pa: 0, pw: 0, pl: 0, titles: 0, teams: new Map(), tags: new Set(), seasons: new Set(), vs: new Map(), byYear: new Map() })
       return m.get(o)!
     }
-    for (const g of f?.records?.games ?? []) {
+    for (const g of games) {
+      if (g.madden !== madden) continue                           // this Madden only: older ones weren't tracked game by game
       if (g.how && g.how !== 'played') continue                   // owners' own games only
-      for (const [me, them, team, pf, pa] of [[g.ho, g.ao, g.home, g.hs, g.as], [g.ao, g.ho, g.away, g.as, g.hs]] as [string | null, string | null, string, number, number][]) {
-        if (!me) continue
+      for (const [meTag, themTag, team, pf, pa] of [[g.ho, g.ao, g.home, g.hs, g.as], [g.ao, g.ho, g.away, g.as, g.hs]] as [string | null, string | null, string, number, number][]) {
+        if (!meTag) continue
+        const me = who(meTag), them = themTag ? who(themTag) : null
         const o = get(me)
+        o.tags.add(meTag)
         const res = pf > pa ? 0 : pf < pa ? 1 : 2
-        const yr = `${g.year} ${g.madden.replace('Madden ', 'M')}`
+        const yr = String(g.year)
         o.seasons.add(yr)
         o.teams.set(team, (o.teams.get(team) ?? 0) + 1)
         if (g.week > 18) {
@@ -46,22 +56,35 @@ export default function Owners() {
       }
     }
     return [...m.values()].filter(o => o.w + o.l + o.t >= 5)
-  }, [f])
+  }, [f, madden])
+  const rings = useMemo(() => {
+    const m = new Map<string, { n: number; bowls: number[]; team: string | null; cur: number }>()
+    for (const c of f?.records?.champions ?? []) {
+      if (!c.winner_owner) continue
+      const r = m.get(c.winner_owner) ?? { n: 0, bowls: [], team: null, cur: 0 }
+      r.n++; r.bowls.push(c.bowl); r.team = c.winner_team ?? r.team
+      if (c.madden === madden) r.cur++
+      m.set(c.winner_owner, r)
+    }
+    return [...m.entries()].sort((a, b) => b[1].n - a[1].n || a[1].bowls[0] - b[1].bowls[0])
+  }, [f, madden])
   if (!f?.records) return <Loading />
-  const current = new Map(league.teams.filter(t => t.owner).map(t => [t.owner, t.name]))
+  const current = new Map(league.teams.filter(t => t.owner).map(t => [who(t.owner!), t.name]))
   const focus = owners.find(o => o.owner === pick) ?? [...owners].sort((a, b) => b.w - a.w)[0]
   const years = focus ? [...focus.byYear.entries()].sort((a, b) => a[0].localeCompare(b[0])) : []
 
   return (
     <div>
-      <PageHead eyebrow="Head coaches" title="Owners">
-        Every owner’s record in games they actually played (simmed and force-win games left out), across every saved season where the owner was recorded.
+      <PageHead eyebrow={`Head coaches · ${madden}`} title="Owners">
+        Every owner’s record in games they actually played this Madden (simmed and force-win games left out). Earlier Maddens only kept
+        their title games, so they count toward the all-time rings below and nothing else.
       </PageHead>
-      <Card title="Owner standings" sub="Click a column to sort · click an owner for their history" flush>
+      <Card title="Owner standings" sub={<><span className="pill era-now">{madden}</span> Click a column to sort · click an owner for their history</>} flush>
         <SortTable rows={owners} rowKey={o => o.owner} initial="w" rank cols={[
           { key: 'owner', label: 'Owner', value: o => o.owner.toLowerCase(), desc: false,
             render: o => <button onClick={() => setPick(o.owner)} style={{ border: 0, background: 'none', cursor: 'pointer', padding: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
-              {current.get(o.owner) ? <Logo team={current.get(o.owner)!} size={22} /> : <span style={{ width: 22 }} />}<b>{o.owner}</b></button> },
+              {current.get(o.owner) ? <Logo team={current.get(o.owner)!} size={22} /> : <span style={{ width: 22 }} />}<b>{o.owner}</b>
+              {[...o.tags].filter(t => t !== o.owner).length > 0 && <small className="muted">{[...o.tags].filter(t => t !== o.owner).join(' · ')}</small>}</button> },
           { key: 'w', label: 'W', align: 'r', strong: true, value: o => o.w },
           { key: 'l', label: 'L', align: 'r', value: o => o.l },
           { key: 'pct', label: 'Pct', align: 'r', value: o => (o.w + o.t / 2) / Math.max(1, o.w + o.l + o.t), render: o => ((o.w + o.t / 2) / Math.max(1, o.w + o.l + o.t)).toFixed(3).replace(/^0/, '') },
@@ -71,6 +94,19 @@ export default function Owners() {
           { key: 'titles', label: 'Titles', align: 'r', value: o => o.titles, render: o => (o.titles ? '🏆'.repeat(Math.min(o.titles, 5)) : '—') },
           { key: 'seasons', label: 'Seasons', align: 'r', value: o => o.seasons.size },
         ]} />
+      </Card>
+
+      <Card title="All-time rings" sub={<><span className="pill era-old">Every Madden</span> Magtus Bowl winners, the one result kept for every season</>} className="section">
+        <div className="rings">
+          {rings.map(([o, r]) => (
+            <div key={o} className="ring-row">
+              {r.team ? <Logo team={r.team} size={22} /> : <span style={{ width: 22 }} />}
+              <b>{o}</b>
+              <span className="muted">{r.bowls.map(roman).join(' · ')}</span>
+              <span className="v">{'🏆'.repeat(Math.min(r.n, 6))}{r.n > 6 ? `+${r.n - 6}` : ''}</span>
+            </div>
+          ))}
+        </div>
       </Card>
 
       {focus && (

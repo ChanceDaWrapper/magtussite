@@ -486,7 +486,7 @@ function LineupCard({ roster }: { roster: Player[] }) {
             <span className="pos">{s.pos}</span>
             {s.player ? <>
               <Link to={`/players/${s.player.id}`} className="nm">{s.player.name}{s.player.pos !== s.pos && <small className="muted"> ({s.player.pos})</small>}{s.player.injury ? <span className="inj" title={`${s.player.injury}${s.player.injuryWeeks ? ` · ${s.player.injuryWeeks} wk` : ''}`}>+</span> : null}</Link>
-              <DevPill dev={s.player.dev} />
+              <span className="dev-slot"><DevPill dev={s.player.dev} /></span>
               <span className="age muted num">{s.player.age}</span>
               <b className="ovr num">{s.player.ovr}</b>
             </> : <span className="muted">Empty</span>}
@@ -510,7 +510,7 @@ function LineupCard({ roster }: { roster: Player[] }) {
               <div key={p.id} className="lu-row">
                 <span className="pos">{p.pos}</span>
                 <Link to={`/players/${p.id}`} className="nm">{p.name}{p.injury ? <span className="inj" title={p.injury}>+</span> : null}</Link>
-                <DevPill dev={p.dev} />
+                <span className="dev-slot"><DevPill dev={p.dev} /></span>
                 <span className="age muted num">{p.age}</span>
                 <b className="ovr num">{p.ovr}</b>
               </div>
