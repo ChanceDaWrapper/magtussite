@@ -62,13 +62,16 @@ export default function Home() {
   const ranked = gw ? [...gw.games].sort((a, b) => b.score - a.score) : []
   const pickMeta = gw ? (gw.pick !== null ? gw.games[gw.pick] : ranked[0]) ?? null : null
   const closeness = (g: Game) => (g.line ? -Math.abs(g.line.spread) : -99) - ((powerMap.get(g.home)?.rank ?? 16) + (powerMap.get(g.away)?.rank ?? 16)) / 8
-  const gotwGame = slate.find(g => g.gotw) ?? (pickMeta ? slate.find(g => same(g, pickMeta)) : undefined) ?? [...slate].sort((a, b) => closeness(b) - closeness(a))[0]
+  // the league's own pick (Data/gotw_picks.csv) first, then the game flagged in Madden, then our recommendation
+  const leaguePick = gw?.picks?.length ? slate.find(g => same(g, gw.games[gw.picks![0]])) : undefined
+  const gotwGame = leaguePick ?? slate.find(g => g.gotw) ?? (pickMeta ? slate.find(g => same(g, pickMeta)) : undefined) ?? [...slate].sort((a, b) => closeness(b) - closeness(a))[0]
   const meta = gotwGame && gw ? gw.games.find(m => same(gotwGame, m)) ?? null : null
   const restOrder = ranked.length ? ranked.map(m => slate.find(g => same(g, m))).filter((g): g is Game => !!g) : [...slate].sort((a, b) => closeness(b) - closeness(a))
   // only this week's games still to be played: a preview, never a result
   const previews = restOrder.filter(g => g.id !== gotwGame?.id && !isPlayed(g)).slice(0, 4)
   const hookOf = (g: Game) => {
     const m = gw?.games.find(x => same(g, x)), a = powerMap.get(g.away), h = powerMap.get(g.home)
+    if (m?.label) return m.label
     if (m?.div) return 'Division game'
     if (a && h && a.rank <= 10 && h.rank <= 10) return 'Top-10 clash'
     if (g.line && Math.abs(g.line.spread) < 2.5) return 'Coin flip'

@@ -271,6 +271,19 @@ def props_payload(season):
     return {"week": week, "games": out}
 
 
+GOTW_PICKS = os.path.join("Data", "gotw_picks.csv")
+
+
+def gotw_picks(year):
+    """The league's chosen Games of the Week (Data/gotw_picks.csv, kept by hand): {(week, home, away): label}.
+    A week can have more than one (a Thanksgiving doubleheader); label is '' when the game has no billing."""
+    if not os.path.exists(GOTW_PICKS):
+        return {}
+    df = pd.read_csv(GOTW_PICKS, dtype=str).fillna("")
+    df = df[df["year"] == str(year)]
+    return {(int(r.week), r.home, r.away): r.label for r in df.itertuples()}
+
+
 def gotw_payload(season):
     """The best games of every week left, with the recommended Game of the Week (spread around:
     no team more than MAX_FEATURES times, never back to back)."""
@@ -291,14 +304,20 @@ def gotw_payload(season):
     cands = quiet(gs.candidates, games, weeks, league, proj_pct, gs.playoff_pairs(season))
     picks, featured = gs.recommend(cands)
     set_now = {(int(g.weekIndex) + 1, g.homeTeam) for g in left.itertuples() if bool(getattr(g, "isGameOfTheWeek", False))}
+    chosen = gotw_picks(vegas.season_year(season))
     out = []
     for week in weeks:
         wk = cands[cands["week"] == week].sort_values("score", ascending=False)
-        out.append({"week": week, "pick": None if picks.get(week) is None else int(list(wk.index).index(picks[week])),
+        rows = list(wk.itertuples())
+        mine = [i for i, r in enumerate(rows) if (week, r.home, r.away) in chosen]   # the league's own picks win
+        rec = None if picks.get(week) is None else int(list(wk.index).index(picks[week]))
+        out.append({"week": week, "pick": mine[0] if mine else rec, "picks": mine, "recommended": rec,
+                    "label": next((chosen[(week, rows[i].home, rows[i].away)] for i in mine if chosen[(week, rows[i].home, rows[i].away)]), None),
                     "games": [{"home": r.home, "away": r.away, "score": num(r.score, 3), "spread": num(r.spread),
                                "total": num(r.total), "hwp": num(r.home_win, 3), "div": bool(r.division),
-                               "rematch": bool(r.rematch), "set": (week, r.home) in set_now}
-                              for r in wk.itertuples()]})
+                               "rematch": bool(r.rematch), "set": (week, r.home) in set_now,
+                               "chosen": (week, r.home, r.away) in chosen, "label": chosen.get((week, r.home, r.away)) or None}
+                              for r in rows]})
     return {"weeks": out, "projWins": {t: num(v, 2) for t, v in proj_wins.items()},
             "maxFeatures": gs.MAX_FEATURES, "featured": {t: [int(x) for x in w] for t, w in featured.items()}}
 

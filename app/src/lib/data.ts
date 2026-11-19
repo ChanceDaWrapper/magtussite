@@ -107,8 +107,8 @@ export type Storyline = { kind: string; color: string; head: string; sub: string
 export type NewsWeek = { week: number; stories: Story[]; storylines: Storyline[]; written: boolean; images: { src: string; title: string }[] }
 export type Prop = { id: number; name: string; pos?: string; team: string; m: string; line?: number; o: string; u?: string; proj?: number; avg?: number; mu?: number; p?: number }
 export type PropsFile = { week: number; games: { home: string; away: string; gotw: boolean; props: Prop[] }[] }
-export type GotwGame = { home: string; away: string; score: number; spread: number; total: number; hwp: number; div: boolean; rematch: boolean; set: boolean }
-export type GotwFile = { weeks: { week: number; pick: number | null; games: GotwGame[] }[]; projWins: Record<string, number>; maxFeatures: number; featured: Record<string, number[]> }
+export type GotwGame = { home: string; away: string; score: number; spread: number; total: number; hwp: number; div: boolean; rematch: boolean; set: boolean; chosen?: boolean; label?: string | null }
+export type GotwFile = { weeks: { week: number; pick: number | null; picks?: number[]; recommended?: number | null; label?: string | null; games: GotwGame[] }[]; projWins: Record<string, number>; maxFeatures: number; featured: Record<string, number[]> }
 export type ClinchFile = { week: number; rows: { team: string; conf: string; goal: string; elim: boolean; head: string; scenarios: { text: string; p: number }[] }[]
   clinched: { seed1: string[]; division: string[]; playoffs: string[]; out: string[] } }
 

@@ -115,7 +115,7 @@ function Plot({ season, trait, onPick }: { season: Season; trait: Trait; onPick:
   const xm = mean(pts.map(p => p.x)), ym = mean(pts.map(p => p.y))
   const size = width < 600 ? 22 : 30
   const hp = pts.find(p => p.t === hover)
-  const q = (s: string) => <text className="ink2-text" style={{ fontSize: 10.5, letterSpacing: '.05em', fontWeight: 600 }}>{s}</text>
+  const q = (s: string) => (width < 600 ? null : <text className="ink2-text" style={{ fontSize: 10.5, letterSpacing: '.05em', fontWeight: 600 }}>{s}</text>)
   return (
     <div className="chart" ref={ref} style={{ height: h }}>
       {width > 0 && pts.length > 0 && (

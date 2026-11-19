@@ -1,12 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
-import { NavLink, useLocation } from 'react-router-dom'
+import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import type { PhaseInfo } from '../lib/phase'
+import type { Team } from '../lib/data'
+import { divisions } from '../lib/derive'
+import { logoOf, slug } from './ui'
 
 type Item = { to: string; label: string; sub: string; tag?: string }
-type Menu = { label: string; items: Item[] }
+type Menu = { label: string; color: string; items: Item[] }
 
-/** The five menus. What's in them follows the calendar (lib/phase.ts): the offseason pages lead after the Super
- *  Bowl and before week 1, the tank-o-meter and clinch scenarios join late in the season. */
+/** Every page, grouped. What's in them follows the calendar (lib/phase.ts): the offseason pages lead after the
+ *  Super Bowl and before week 1, the tank-o-meter and clinch scenarios join late in the season. */
 export function menus(ph: PhaseInfo | null): Menu[] {
   const late = !!ph?.late, clinch = !!ph?.clinch, off = !!ph?.offseason
   const offseasonItems: Item[] = [
@@ -15,105 +18,153 @@ export function menus(ph: PhaseInfo | null): Menu[] {
     { to: '/offseason/futures', label: 'Futures', sub: 'Preseason odds and how they held up' },
   ]
   const week: Menu = off
-    ? { label: 'Offseason', items: [
+    ? { label: 'Offseason', color: '#f2a516', items: [
         ...(ph?.review ? [{ to: '/review', label: 'Season review', sub: 'The champion, the races, the record book' }] : []),
         ...offseasonItems,
         { to: '/news', label: 'News', sub: 'Every week’s stories' },
         { to: '/schedule', label: 'Schedule', sub: 'Every game and the model’s lines' },
+        ...(ph?.inSeason ? [{ to: '/gotw', label: 'Game of the Week', sub: 'The primetime schedule' }] : []),
       ] }
-    : { label: 'This Week', items: [
-        { to: '/week', label: 'This week', sub: 'Results, All-Week Team, report cards, scorigami' },
+    : { label: 'This week', color: '#f2a516', items: [
+        { to: '/week', label: 'Week hub', sub: 'Results, All-Week Team, report cards, scorigami' },
         { to: '/news', label: 'News', sub: 'Every week’s stories and storylines' },
         { to: '/schedule', label: 'Schedule & lines', sub: 'Every game, the model’s picks, upsets' },
         ...(ph?.inSeason || ph?.name === 'playoffs' ? [{ to: '/props', label: 'Player props', sub: 'Every prop for every game' }] : []),
-        ...(ph?.inSeason ? [{ to: '/gotw', label: 'Game of the Week', sub: 'The best games of every week left' }] : []),
+        ...(ph?.inSeason ? [{ to: '/gotw', label: 'Game of the Week', sub: 'The primetime schedule' }] : []),
         ...(clinch ? [{ to: '/clinch', label: 'Clinch scenarios', sub: 'Who can clinch or be eliminated', tag: 'Late' }] : []),
       ] }
   return [
     week,
-    { label: 'League', items: [
+    { label: 'League', color: '#2a78d6', items: [
       { to: '/standings', label: 'Standings', sub: 'Divisions, conferences, the playoff line' },
       { to: '/power', label: 'Power rankings', sub: 'The ranking race, offense vs defense, luck' },
       { to: '/playoffs', label: 'Playoff odds', sub: '10,000 simulated seasons' },
-      ...(clinch ? [{ to: '/clinch', label: 'Clinch scenarios', sub: 'What this week can decide', tag: 'Late' }] : []),
       ...(late ? [{ to: '/tank', label: 'Tank-O-Meter', sub: 'The race for the No. 1 pick', tag: 'Late' }] : []),
-      { to: '/schedule-strength/sos', label: 'Schedule strength', sub: 'Strength of schedule, the road ahead, strength of victory, luck' },
+      { to: '/schedule-strength/sos', label: 'Schedule strength', sub: 'The road behind and ahead' },
       { to: '/drives', label: 'Drives', sub: 'How every possession ends' },
-      { to: '/trends', label: 'League trends', sub: 'How the league plays, season by season and Madden by Madden' },
+      { to: '/trends', label: 'League trends', sub: 'How the league plays, season by season' },
     ] },
-    { label: 'Teams', items: [
-      { to: '/teams', label: 'All teams', sub: 'Every team page: roster, schedule, drives, value' },
-      { to: '/rosters/units', label: 'Roster lab', sub: 'Position groups, risers and fallers, cap room, age' },
-      { to: '/matchup', label: 'Matchup machine', sub: 'Any two teams: the line and the tale of the tape' },
-      { to: '/owners', label: 'Owners', sub: 'Every owner’s record and head-to-heads' },
+    { label: 'Teams', color: '#1baf7a', items: [
+      { to: '/teams', label: 'All teams', sub: 'Every franchise, ranked and mapped' },
+      { to: '/rosters/units', label: 'Roster lab', sub: 'What every roster is worth' },
+      { to: '/matchup', label: 'Matchup machine', sub: 'Any two teams head to head' },
+      { to: '/owners', label: 'Owners', sub: 'Every owner’s record and rings' },
     ] },
-    { label: 'Players', items: [
-      { to: '/stats', label: 'Stats', sub: 'Leaders, advanced numbers and the full stat explorer' },
-      { to: '/stats/advanced', label: 'Advanced stats', sub: 'The weekly boards as interactive charts' },
+    { label: 'Players', color: '#e87ba4', items: [
+      { to: '/stats', label: 'Stats', sub: 'Leaders and the full stat explorer' },
+      { to: '/stats/advanced', label: 'Advanced stats', sub: 'The weekly boards as charts' },
       { to: '/awards', label: 'Award races', sub: 'MVP, OPOY, DPOY, rookies' },
       { to: '/mvp', label: 'MVP value', sub: 'Who carries his team' },
       { to: '/compare', label: 'Compare players', sub: 'Up to three side by side' },
     ] },
-    { label: 'History', items: [
+    { label: 'History', color: '#9085e9', items: [
       ...(!ph?.review ? [{ to: '/review', label: 'Season review', sub: 'Any season: champion, races, leaders' }] : []),
-      { to: '/history/brackets', label: 'Playoff brackets', sub: 'Every saved bracket, and who owned each team' },
-      { to: '/history/awards', label: 'Award winners', sub: 'Every season’s MVP, OPOY, DPOY and rookies' },
-      { to: '/records', label: 'Record book', sub: 'Magtus Bowls, rings, scorigami, all-time' },
-      ...(!off ? offseasonItems.map(i => ({ ...i, label: `Last offseason: ${i.label.toLowerCase()}` })) : []),
+      { to: '/history/brackets', label: 'Playoff brackets', sub: 'Every saved bracket' },
+      { to: '/history/awards', label: 'Award winners', sub: 'Every season’s winners' },
+      { to: '/records', label: 'Record book', sub: 'Magtus Bowls, rings, scorigami' },
+      ...(!off ? offseasonItems.map(i => ({ ...i, label: `Last ${i.label.toLowerCase()}` })) : []),
     ] },
   ]
 }
 
-export function Nav({ phase }: { phase: PhaseInfo | null }) {
-  const [open, setOpen] = useState<number | null>(null)
+/** The pages people open most, one click away, by where the season is. */
+function quick(ph: PhaseInfo | null): { to: string; label: string; end?: boolean }[] {
+  const off = !!ph?.offseason
+  return [
+    { to: '/', label: 'Home', end: true },
+    ...(off ? [{ to: '/offseason/draft', label: 'Draft' }, { to: '/offseason/trades', label: 'Trades' }]
+      : [{ to: '/week', label: 'This week' }, { to: '/schedule', label: 'Scores' }]),
+    { to: '/standings', label: 'Standings' },
+    { to: '/power', label: 'Power' },
+    { to: '/playoffs', label: 'Odds' },
+    { to: '/teams', label: 'Teams' },
+    { to: '/stats', label: 'Stats' },
+    { to: '/news', label: 'News' },
+  ]
+}
+
+export function Nav({ phase, teams }: { phase: PhaseInfo | null; teams?: Team[] }) {
+  const [open, setOpen] = useState(false)
+  const [q, setQ] = useState('')
   const { pathname } = useLocation()
+  const go = useNavigate()
   const ref = useRef<HTMLElement>(null)
-  const closeTimer = useRef<number | null>(null)
   const list = menus(phase)
 
-  useEffect(() => { setOpen(null) }, [pathname])
+  useEffect(() => { setOpen(false); setQ('') }, [pathname])
   useEffect(() => {
-    function away(e: PointerEvent) { if (ref.current && !ref.current.contains(e.target as Node)) setOpen(null) }
-    function esc(e: KeyboardEvent) { if (e.key === 'Escape') setOpen(null) }
+    function away(e: PointerEvent) { if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false) }
+    function key(e: KeyboardEvent) { if (e.key === 'Escape') setOpen(false) }
     document.addEventListener('pointerdown', away)
-    document.addEventListener('keydown', esc)
-    return () => { document.removeEventListener('pointerdown', away); document.removeEventListener('keydown', esc) }
+    document.addEventListener('keydown', key)
+    return () => { document.removeEventListener('pointerdown', away); document.removeEventListener('keydown', key) }
   }, [])
 
-  const hoverOpen = (i: number) => (e: React.PointerEvent) => {
-    if (e.pointerType !== 'mouse') return
-    if (closeTimer.current) window.clearTimeout(closeTimer.current)
-    setOpen(i)
-  }
-  const hoverClose = (e: React.PointerEvent) => {
-    if (e.pointerType !== 'mouse') return
-    closeTimer.current = window.setTimeout(() => setOpen(null), 140)
-  }
-  const isHere = (m: Menu) => m.items.some(it => pathname === it.to || (it.to !== '/' && pathname.startsWith(it.to + '/')))
-    || (m.label === 'Teams' && pathname.startsWith('/teams'))
-    || (m.label === 'Players' && pathname.startsWith('/players'))
-    || ((m.label === 'This Week') && pathname.startsWith('/games'))
+  const filter = (it: Item) => !q || `${it.label} ${it.sub}`.toLowerCase().includes(q.toLowerCase())
+  const divs = teams ? divisions(teams) : []
+  const teamHit = (t: Team) => !q || `${t.city} ${t.name} ${t.abbr}`.toLowerCase().includes(q.toLowerCase())
 
   return (
-    <nav className="nav" ref={ref} aria-label="Main">
-      {list.map((m, i) => (
-        <div key={m.label} className={`menu ${open === i ? 'open' : ''}`} onPointerEnter={hoverOpen(i)} onPointerLeave={hoverClose}>
-          <button className={`nav-top ${isHere(m) ? 'active' : ''}`} aria-expanded={open === i} aria-haspopup="true"
-            onClick={() => setOpen(open === i ? null : i)}>
-            {m.label}<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden><path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" strokeWidth="1.6" /></svg>
-          </button>
-          {open === i && (
-            <div className="menu-panel" role="menu">
-              {m.items.map(it => (
-                <NavLink key={it.to + it.label} to={it.to} end role="menuitem" className="menu-item" onClick={() => setOpen(null)}>
-                  <span className="mi-label">{it.label}{it.tag && <span className="pill gold" style={{ marginLeft: 6 }}>{it.tag}</span>}</span>
-                  <span className="mi-sub">{it.sub}</span>
-                </NavLink>
-              ))}
+    <nav className={`nav2${open ? ' open' : ''}`} ref={ref} aria-label="Main">
+      <div className="nav2-bar">
+        <div className="nav2-links">
+          {quick(phase).map(l => <NavLink key={l.to} to={l.to} end={l.end} className="nav2-link">{l.label}</NavLink>)}
+        </div>
+        <button className="nav2-all" aria-expanded={open} onClick={() => setOpen(!open)}>
+          <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden><path d={open ? 'M3 3l8 8M11 3l-8 8' : 'M2 3.5h10M2 7h10M2 10.5h10'} stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
+          {open ? 'Close' : 'All pages'}
+        </button>
+      </div>
+      {open && (
+        <div className="mega" role="dialog" aria-label="Every page">
+          <div className="mega-top">
+            <input className="mega-find" autoFocus placeholder="Jump to a page or team… (Enter opens the first match)" value={q} onChange={e => setQ(e.target.value)}
+              onKeyDown={e => {
+                if (e.key !== 'Enter' || !q) return
+                const page = list.flatMap(m => m.items).find(filter), team = teams?.find(teamHit)
+                if (page) go(page.to); else if (team) go(`/teams/${slug(team.name)}`)
+              }} />
+            <span className="muted">Esc to close</span>
+          </div>
+          <div className="mega-cols">
+            {list.map(m => {
+              const items = m.items.filter(filter)
+              if (!items.length) return null
+              return (
+                <div key={m.label} className="mega-col" style={{ ['--mc' as string]: m.color }}>
+                  <div className="mega-h">{m.label}</div>
+                  {items.map(it => (
+                    <NavLink key={it.to + it.label} to={it.to} end className="mega-item">
+                      <b>{it.label}{it.tag && <span className="pill gold" style={{ marginLeft: 6 }}>{it.tag}</span>}</b>
+                      <small>{it.sub}</small>
+                    </NavLink>
+                  ))}
+                </div>
+              )
+            })}
+          </div>
+          {divs.length > 0 && (
+            <div className="mega-teams">
+              {divs.map(([d, ts]) => {
+                const hits = ts.filter(teamHit)
+                if (!hits.length) return null
+                return (
+                  <div key={d} className="mega-div">
+                    <div className="mega-dh">{d}</div>
+                    <div className="mega-tl">
+                      {hits.map(t => (
+                        <NavLink key={t.name} to={`/teams/${slug(t.name)}`} className="mega-team" title={`${t.city} ${t.name}`}>
+                          <img src={logoOf(t.name)} alt="" width={26} height={26} /><span>{t.abbr}</span>
+                        </NavLink>
+                      ))}
+                    </div>
+                  </div>
+                )
+              })}
             </div>
           )}
         </div>
-      ))}
+      )}
     </nav>
   )
 }

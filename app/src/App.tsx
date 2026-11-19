@@ -102,7 +102,7 @@ function Shell({ index }: { index: IndexFile }) {
             </div>
           </div>
           <div className="wrap">
-            <Nav phase={(() => { const p = index.seasons.find(s => s.season === index.current)?.phase; return p ? phaseInfo(p) : null })()} />
+            <Nav teams={ctx?.league.teams} phase={(() => { const p = index.seasons.find(s => s.season === index.current)?.phase; return p ? phaseInfo(p) : null })()} />
           </div>
         </header>
         <main className="wrap">

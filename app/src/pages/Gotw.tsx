@@ -4,6 +4,7 @@ import { recStr } from '../lib/derive'
 import { useLeague } from '../lib/league'
 import { Card, Loading, Logo, PageHead, TeamTag } from '../components/ui'
 import { Term } from '../components/Term'
+import Primetime from '../components/Primetime'
 import { pct, spreadText } from '../lib/format'
 
 // The Game of the Week slate for the rest of the season (posts/gotw_schedule.py): the recommended pick per week
@@ -38,6 +39,8 @@ export default function Gotw() {
         The best matchups left, ranked by the <Term k="gotwScore">GOTW score</Term>, with our pick for every week. No team gets the spotlight more than {G.maxFeatures} times or two weeks in a row.
       </PageHead>
 
+      <Primetime gotw={G} teams={teams} games={league.games} year={league.year} />
+
       <div className="grid" style={{ gap: 16 }}>
         {G.weeks.map(w => {
           const pick = w.pick !== null ? w.games[w.pick] : null
@@ -51,7 +54,7 @@ export default function Gotw() {
                 <div className="gotw-hero fade-in" style={{ background: wash(pick.home, pick.away) }}>
                   <div className="t"><Logo team={pick.away} size={64} /><b>{pick.away}</b><span className="muted">{recStr(recs.get(pick.away))} · {G.projWins[pick.away]?.toFixed(1)} proj. wins</span></div>
                   <div className="mid">
-                    <span className="pill gold">Our pick</span>
+                    <span className="pill gold">{w.picks?.length ? (w.label ?? "League pick") : "Our pick"}</span>
                     <div className="display" style={{ fontSize: 28, marginTop: 8 }}>{spreadText(pick.spread, pick.home, pick.away)}</div>
                     <div className="muted" style={{ fontSize: 13 }}>O/U {Math.round(pick.total * 2) / 2}{pick.div ? ' · division game' : ''}{pick.rematch ? ' · playoff rematch' : ''}</div>
                     <WinBar g={pick} />

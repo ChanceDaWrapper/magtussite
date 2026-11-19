@@ -52,7 +52,7 @@ type Side = { team: Team; rec?: TeamRecord; power?: PowerRow; odds?: OddsNowTeam
 export function GotwHero({ g, home, away, meta, label }: { g: Game; home: Side; away: Side; meta: GotwGame | null; label: string }) {
   const hwp = g.line?.hwp ?? 0.5
   const hp = g.line?.hp, ap = g.line?.ap
-  const tags = [meta?.div && 'Division game', meta?.rematch && 'Rematch', g.rivalry && `Rivalry: ${g.rivalry}`,
+  const tags = [meta?.label, meta?.div && 'Division game', meta?.rematch && 'Rematch', g.rivalry && `Rivalry: ${g.rivalry}`,
     home.power && away.power && home.power.rank <= 10 && away.power.rank <= 10 && 'Top-10 clash',
     g.line && Math.abs(g.line.spread) < 3 && 'Coin flip'].filter(Boolean) as string[]
   const team = (s: Side, at: 'home' | 'away') => (
