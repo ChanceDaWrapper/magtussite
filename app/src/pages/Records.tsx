@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { useFiles, type Champion, type RecordsFile } from '../lib/data'
+import { useFiles, type CareersFile, type Champion, type RecordsFile, type Table } from '../lib/data'
 import { rowsOf } from '../lib/data'
 import { useLeague } from '../lib/league'
 import { Card, Loading, Logo, PageHead, SortTable, Tabs, TeamTag } from '../components/ui'
@@ -77,10 +77,10 @@ function Scorigami({ games }: { games: G[] }) {
 
 export default function Records() {
   const { teams } = useLeague()
-  const f = useFiles<{ records: RecordsFile }>({ records: 'records.json' })
+  const f = useFiles<{ records: RecordsFile; careers: CareersFile | null }>({ records: 'records.json', careers: 'careers.json' })
   const [edition, setEdition] = useState<string>('all')
   const [cat, setCat] = useState('pass_yds')
-  const careers = useMemo(() => rowsOf<Career>(f?.records?.careers), [f])
+  const careers = useMemo(() => rowsOf<Career>(f?.careers?.careers ?? f?.records?.careers), [f])
   const editions = useMemo(() => [...new Set((f?.records?.games ?? []).map(g => g.madden))].sort(), [f])
   if (!f?.records) return <Loading />
   const bowls = f.records.champions ?? []
@@ -195,7 +195,7 @@ export default function Records() {
           <table className="t"><tbody>{blow.map((g, i) => <GameLine key={i} g={g} right={`+${Math.abs(g.hs - g.as)}`} />)}</tbody></table>
         </Card>
       </div>
-      <Drafts records={f.records} />
+      <Drafts drafts={f.careers?.drafts ?? f.records.drafts} />
     </div>
   )
 }
@@ -295,8 +295,8 @@ function GameLine({ g, right }: { g: G; right: string }) {
   )
 }
 
-function Drafts({ records }: { records: RecordsFile }) {
-  const rows = rowsOf<Record<string, string | number | null>>(records.drafts)
+function Drafts({ drafts }: { drafts: Table | undefined }) {
+  const rows = rowsOf<Record<string, string | number | null>>(drafts)
   const years = [...new Set(rows.map(r => String(r.Year)))].sort().reverse()
   const [year, setYear] = useState(years[0])
   if (!rows.length) return null

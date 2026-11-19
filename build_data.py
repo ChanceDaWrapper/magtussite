@@ -1121,6 +1121,10 @@ def build_season(season, current):
         print(f"    player cards skipped: {e}")
     write(base + "stats.json", totals)
     write(base + "gamelogs.json", logs)
+    # the latest week's lines on their own (the home page's top performers and players of the week need only these)
+    played_wks = sorted({r[1] for t in logs.values() for r in t["rows"]})
+    last_wk = max([w for w in played_wks if w <= REG_WEEKS] or played_wks or [0])
+    write(base + "lastweek.json", {"week": last_wk, **{k: {"cols": t["cols"], "rows": [r for r in t["rows"] if r[1] == last_wk]} for k, t in logs.items()}})
     write(base + "value.json", value_payload(season))
     dr = drive_payload(season)
     if dr is not None:
@@ -1178,7 +1182,9 @@ def main():
     current = seasons[-1]
     logos(sorted(poster.TEAMS))
     index = [build_season(s, current) for s in seasons]
-    write("records.json", records_payload())
+    rec = records_payload()
+    write("careers.json", {"careers": rec.pop("careers"), "drafts": rec.pop("drafts")})   # player page + record book only
+    write("records.json", rec)
     write("trends.json", trends_payload(index))
     for e in index:                                             # who gets the ball: needs last season's files too
         u = usage_payload(e["season"])

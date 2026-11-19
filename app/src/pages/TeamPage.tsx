@@ -436,19 +436,19 @@ function LeadersCard({ lines, players, roster, mine }: { lines: ReturnType<typeo
   )
 }
 
-function StrengthCard({ rows, compact }: { rows: ReturnType<typeof groupStrength>; color?: string; compact?: boolean }) {
+function StrengthCard({ rows }: { rows: ReturnType<typeof groupStrength>; color?: string }) {
   const lo = 55, hi = 95
   const x = (v: number) => `${Math.max(0, Math.min(1, (v - lo) / (hi - lo))) * 100}%`
   return (
-    <Card className={compact ? 'str-compact' : ''} title="Position strength" sub={compact ? 'Starter OVR · league rank' : 'Average OVR of the projected starters · tick = league average'}>
+    <Card title="Position strength" sub="Average OVR of the projected starters · tick = league average">
       <div className="strength">
         {rows.map(r => (
           <div className="str-row" key={r.g} title={`${GROUP_NAME[r.g]}: ${r.v.toFixed(1)} vs league ${r.lg.toFixed(1)}`}>
-            <span className="ink2">{compact ? r.g : GROUP_NAME[r.g]}</span>
+            <span className="ink2">{GROUP_NAME[r.g]}</span>
             <div className="pbar"><i style={{ width: x(r.v), background: r.rank <= 8 ? 'var(--good)' : r.rank >= 25 ? 'var(--bad)' : 'var(--ink-2)' }} /><b style={{ left: x(r.lg) }} /></div>
             <b className="num">{r.v ? r.v.toFixed(0) : '—'}</b>
             <span className="num rk" style={{ color: rankTone(r.v ? r.rank : null) }}>{r.v ? ordinal(r.rank) : ''}</span>
-            {!compact && <span className="best">{r.best ? <Link to={`/players/${r.best.id}`}>{r.best.last || r.best.name} <small className="muted">{r.best.ovr}</small></Link> : ''}</span>}
+            {<span className="best">{r.best ? <Link to={`/players/${r.best.id}`}>{r.best.last || r.best.name} <small className="muted">{r.best.ovr}</small></Link> : ''}</span>}
           </div>
         ))}
       </div>

@@ -27,7 +27,7 @@ export default function Home() {
     power: sf(season, 'power'), odds: sf(season, 'odds'), awards: sf(season, 'awards'),
     players: sf(season, 'players'), stats: sf(season, 'stats'), news: sf(season, 'news'), weeks: sf(season, 'weeks'),
     clinch: ph.clinch ? sf(season, 'clinch') : null, off: ph.offseason ? sf(season, 'offseason') : null,
-    gotw: sf(season, 'gotw'), usage: sf(season, 'usage'), logs: last > 0 ? sf(season, 'gamelogs') : null,
+    gotw: sf(season, 'gotw'), usage: sf(season, 'usage'), logs: last > 0 ? sf(season, 'lastweek') : null,
     // Before week 1 there is nothing of this season's to lead with: last season's champion, leaders and news stand in.
     prevLeague: pre ? sf(season - 1, 'league') : null, prevStats: pre ? sf(season - 1, 'stats') : null, prevPlayers: pre ? sf(season - 1, 'players') : null,
     prevNews: pre ? sf(season - 1, 'news') : null,

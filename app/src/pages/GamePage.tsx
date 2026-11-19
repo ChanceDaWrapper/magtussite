@@ -35,10 +35,10 @@ export default function GamePage() {
   const { league, teams, recs } = useLeague()
   const g = league.games.find(x => String(x.id) === id)
   const upcoming = !!g && !isPlayed(g)
-  const f = useFiles<{ logs: Logs; players: Player[]; records: RecordsFile; drives: DrivesFile | null; news: NewsWeek[] | null
+  const f = useFiles<{ logs: Logs | null; players: Player[]; records: RecordsFile; drives: DrivesFile | null; news: NewsWeek[] | null
     power: PowerRow[] | null; odds: OddsNow | null; gotw: GotwFile | null; props: PropsFile | null; model: RosterModel | null; prevLeague: League | null; usage: UsageFile | null }>({
-    news: sf(season, 'news'),
-    logs: sf(season, 'gamelogs'), players: sf(season, 'players'), records: 'records.json', drives: sf(season, 'drives'),
+    news: upcoming ? null : sf(season, 'news'),
+    logs: upcoming ? null : sf(season, 'gamelogs'), players: sf(season, 'players'), records: 'records.json', drives: upcoming ? null : sf(season, 'drives'),
     // a preview reads the latest power, odds, Game of the Week slate, props and roster model: every upload refreshes it
     power: upcoming ? sf(season, 'power') : null, odds: upcoming ? sf(season, 'odds') : null, gotw: upcoming ? sf(season, 'gotw') : null,
     props: upcoming ? sf(season, 'props') : null, model: upcoming ? 'roster_model.json' : null, usage: upcoming ? sf(season, 'usage') : null,

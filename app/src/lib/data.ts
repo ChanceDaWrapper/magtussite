@@ -68,14 +68,17 @@ export type TeamStyleFile = { close: number; blowout: number; teams: Record<stri
 export type Matchups = { teams: string[]; pts: ([number, number] | null)[][]; sd: number }
 export type RecordsFile = {
   games: { year: number; week: number; home: string; away: string; hs: number; as: number; madden: string; ho: string | null; ao: string | null; how: string | null }[]
-  careers: Table
-  drafts: Table
+  /** older builds kept these here; now in careers.json */
+  careers?: Table
+  drafts?: Table
   champions?: Champion[]
   brackets?: Bracket[]
   awards?: AwardWin[]
   /** gamertag -> league name (Data/league_records/owners.csv) */
   owners?: Record<string, string>
 }
+/** careers.json: every player-season line and every draft class, kept forever */
+export type CareersFile = { careers: Table; drafts: Table }
 /** One saved season's playoffs (Data/league_records/games.csv + seeds.csv), kept forever */
 export type Bracket = {
   madden: string; year: number; bowl: number | null

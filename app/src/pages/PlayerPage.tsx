@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { sf, useFiles, useSeason, type CardsFile, type Kind, type Player, type RecordsFile, type Stats, type Table, type ValueRow } from '../lib/data'
+import { sf, useFiles, useSeason, type CardsFile, type CareersFile, type Kind, type Player, type Stats, type Table, type ValueRow } from '../lib/data'
 import { playerMap } from '../lib/derive'
 import { useLeague } from '../lib/league'
 import { useHue } from '../lib/hue'
@@ -68,8 +68,8 @@ export default function PlayerPage() {
   const pid = Number(id)
   const { season } = useSeason()
   const { teams } = useLeague()
-  const f = useFiles<{ players: Player[]; stats: Stats; logs: Logs; records: RecordsFile; value: ValueRow[] | null; cards: CardsFile | null }>({
-    players: sf(season, 'players'), stats: sf(season, 'stats'), logs: sf(season, 'gamelogs'), records: 'records.json', value: sf(season, 'value'),
+  const f = useFiles<{ players: Player[]; stats: Stats; logs: Logs; careers: CareersFile | null; value: ValueRow[] | null; cards: CardsFile | null }>({
+    players: sf(season, 'players'), stats: sf(season, 'stats'), logs: sf(season, 'gamelogs'), careers: 'careers.json', value: sf(season, 'value'),
     cards: sf(season, 'cards'),
   })
   const players = useMemo(() => playerMap(f?.players ?? []), [f])
@@ -95,7 +95,8 @@ export default function PlayerPage() {
   const myLogs = logT ? logT.rows.filter(r => r[0] === pid).map(r => Object.fromEntries(logCols.map((c, i) => [c, r[i]]))) : []
   const statCols = logCols.filter(c => !['id', 'week', 'team', 'opp'].includes(c))
   const chartCol = kind ? CHART_COL[kind] : 'yds'
-  const careerRows = f.records ? f.records.careers.rows.filter(r => r[1] === pid).map(r => Object.fromEntries(f.records.careers.cols.map((c, i) => [c, r[i]]))) : []
+  const careerT = f.careers?.careers
+  const careerRows = careerT ? careerT.rows.filter(r => r[1] === pid).map(r => Object.fromEntries(careerT.cols.map((c, i) => [c, r[i]]))) : []
   const careerKey = ['QB', 'HB', 'WR', 'TE', 'K'].includes(p.group) ? p.group : 'DEF'
 
   // ---- the card ----
