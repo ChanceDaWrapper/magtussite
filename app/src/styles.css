@@ -1680,3 +1680,8 @@ a:hover { color: var(--hue); }
 .gp-meet { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 0 18px; }
 .gp-m { display: grid; gap: 1px; padding: 7px 0; border-bottom: 1px solid var(--border); font-size: 12.5px; }
 .gp-m-s { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; }
+.gw2-why, .gp-why { display: block; font-style: normal; font-size: 11px; line-height: 1.3; color: var(--ink-2); white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.gw2-star { align-items: start; }
+.gw2-star em { align-self: center; }
+.gw2-h small { font-size: 11px; }
+.gp-pl { align-items: start; } .gp-pl > .avatar, .gp-pl > img { margin-top: 2px; }

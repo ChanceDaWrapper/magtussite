@@ -7,6 +7,7 @@ import { Avatar, Card, DevPill, Logo } from './ui'
 import { GotwHero } from '../pages/HomeParts'
 import { valuate, type RosterModel } from './RosterPower'
 import { tierOf } from './TeamRoster'
+import { watchList, type UsageFile } from '../lib/usage'
 
 // The preview of a game not played yet. Everything here is read from the site's data files, so every upload
 // (new rosters, a new power week, new odds, new props, the record book) refreshes it on its own.
@@ -14,13 +15,13 @@ import { tierOf } from './TeamRoster'
 type Props = {
   g: Game; league: League; teams: Map<string, Team>; recs: Map<string, TeamRecord>; players: Player[]
   power: PowerRow[] | null; odds: OddsNow | null; gotw: GotwFile | null; props: PropsFile | null; records: RecordsFile | null
-  model: RosterModel | null; prevLeague: League | null
+  model: RosterModel | null; prevLeague: League | null; usage: UsageFile | null
 }
 
 const GROUPS: [string, string][] = [['QB', 'Quarterback'], ['RB', 'Backfield'], ['WR', 'Receivers'], ['TE', 'Tight end'], ['OL', 'Offensive line'],
   ['EDGE', 'Edge rush'], ['DT', 'Interior D-line'], ['LB', 'Linebackers'], ['CB', 'Corners'], ['S', 'Safeties']]
 
-export default function GamePreview({ g, league, teams, recs, players, power, odds, gotw, props, records: book, model, prevLeague }: Props) {
+export default function GamePreview({ g, league, teams, recs, players, power, odds, gotw, props, records: book, model, prevLeague, usage }: Props) {
   const A = teams.get(g.away)!, H = teams.get(g.home)!
   const weeks = [...new Set((power ?? []).map(r => r.week))].sort((a, b) => a - b)
   const now = (power ?? []).filter(r => r.week === weeks.at(-1))
@@ -30,7 +31,8 @@ export default function GamePreview({ g, league, teams, recs, players, power, od
   const live = odds && !odds.done ? odds.teams : null
   const roster = (t: string) => players.filter(p => p.team === t)
   const side = (t: Team) => ({
-    team: t, rec: recs.get(t.name), power: pw.get(t.name), odds: live?.[t.name], stars: roster(t.name).sort((a, b) => b.ovr - a.ovr).slice(0, 3),
+    team: t, rec: recs.get(t.name), power: pw.get(t.name), odds: live?.[t.name], stars: watchList(usage, t.name, players, 3).map(w => w.player),
+    notes: Object.fromEntries(watchList(usage, t.name, players, 3).map(w => [w.player.id, { note: w.note, detail: w.detail }])),
     offRank: offRank.get(t.name) ?? null, defRank: defRank.get(t.name) ?? null, ovrRank: 1 + league.teams.filter(x => x.ovr > t.ovr).length,
   })
   const gw = gotw?.weeks.find(w => w.week === g.week)
@@ -108,11 +110,11 @@ export default function GamePreview({ g, league, teams, recs, players, power, od
                   : <div className="muted">No games yet.</div>}
               </div>
               <div className="gp-sec">
-                <span className="label">Stars</span>
-                {roster(t.name).sort((a, b) => b.ovr - a.ovr).slice(0, 4).map(pl => (
-                  <Link key={pl.id} to={`/players/${pl.id}`} className="gp-pl">
+                <span className="label">Who gets the ball</span>
+                {watchList(usage, t.name, players, 5).map(({ player: pl, note, detail }) => (
+                  <Link key={pl.id} to={`/players/${pl.id}`} className="gp-pl" title={detail}>
                     <Avatar player={pl} size={28} />
-                    <span><b>{pl.name}</b><small>{pl.pos} · {pl.age} yrs</small></span>
+                    <span><b>{pl.name}</b><small>{pl.pos} · {note}</small><i className="gp-why">{detail}</i></span>
                     <DevPill dev={pl.dev} />
                     <span className={`dc-ovr ${tierOf(pl.ovr)}`}>{pl.ovr}</span>
                   </Link>

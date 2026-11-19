@@ -11,6 +11,7 @@ import { Meter, Spark } from '../components/charts'
 import { teamRosters } from '../lib/roster'
 import { GotwHero, PotwBoard, Preview, Scoreboard, Ticker, type Potw } from './HomeParts'
 import { playersOfWeek } from '../lib/potw'
+import { watchList, type UsageFile } from '../lib/usage'
 
 const OFF_POS = new Set(['QB', 'HB', 'FB', 'WR', 'TE', 'LT', 'LG', 'C', 'RG', 'RT'])
 
@@ -21,12 +22,12 @@ export default function Home() {
   const pre = ph.name === 'preseason' && season > 0
   const last = lastPlayedWeek(league)
   const f = useFiles<{ power: PowerRow[]; odds: OddsNow | null; awards: AwardsFile | null; players: Player[]; stats: Stats
-    news: NewsWeek[] | null; weeks: WeekEntry[] | null; clinch: ClinchFile | null; off: OffseasonFile | null; gotw: GotwFile | null; logs: Record<string, Table> | null
+    news: NewsWeek[] | null; weeks: WeekEntry[] | null; clinch: ClinchFile | null; off: OffseasonFile | null; gotw: GotwFile | null; usage: UsageFile | null; logs: Record<string, Table> | null
     prevLeague: League | null; prevStats: Stats | null; prevPlayers: Player[] | null; prevNews: NewsWeek[] | null }>({
     power: sf(season, 'power'), odds: sf(season, 'odds'), awards: sf(season, 'awards'),
     players: sf(season, 'players'), stats: sf(season, 'stats'), news: sf(season, 'news'), weeks: sf(season, 'weeks'),
     clinch: ph.clinch ? sf(season, 'clinch') : null, off: ph.offseason ? sf(season, 'offseason') : null,
-    gotw: sf(season, 'gotw'), logs: last > 0 ? sf(season, 'gamelogs') : null,
+    gotw: sf(season, 'gotw'), usage: sf(season, 'usage'), logs: last > 0 ? sf(season, 'gamelogs') : null,
     // Before week 1 there is nothing of this season's to lead with: last season's champion, leaders and news stand in.
     prevLeague: pre ? sf(season - 1, 'league') : null, prevStats: pre ? sf(season - 1, 'stats') : null, prevPlayers: pre ? sf(season - 1, 'players') : null,
     prevNews: pre ? sf(season - 1, 'news') : null,
@@ -79,8 +80,10 @@ export default function Home() {
     if (g.line && Math.abs(g.line.spread) > 9) return 'Upset watch'
     return 'Featured'
   }
-  const stars = (team: string) => [...players.values()].filter(p => p.team === team).sort((a, b) => b.ovr - a.ovr).slice(0, 3)
-  const side = (team: string) => ({ team: teams.get(team)!, rec: recs.get(team), power: powerMap.get(team), odds: odds?.[team], stars: stars(team), offRank: offRank.get(team) ?? null, defRank: defRank.get(team) ?? null,
+  const watch = (team: string) => watchList(f.usage, team, players, 3)
+  const stars = (team: string) => watch(team).map(w => w.player)
+  const notes = (team: string) => Object.fromEntries(watch(team).map(w => [w.player.id, { note: w.note, detail: w.detail }]))
+  const side = (team: string) => ({ team: teams.get(team)!, rec: recs.get(team), power: powerMap.get(team), odds: odds?.[team], stars: stars(team), notes: notes(team), offRank: offRank.get(team) ?? null, defRank: defRank.get(team) ?? null,
     ovrRank: 1 + league.teams.filter(t => t.ovr > (teams.get(team)?.ovr ?? 0)).length })
 
   // ---- players of the week: the most dominant game for his position, per conference and side (lib/potw.ts),

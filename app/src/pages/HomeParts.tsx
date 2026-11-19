@@ -47,7 +47,7 @@ export function Ticker({ games, label, teams }: { games: Game[]; label: string; 
 }
 
 // ---------- GAME OF THE WEEK ----------
-type Side = { team: Team; rec?: TeamRecord; power?: PowerRow; odds?: OddsNowTeam; stars: Player[]; offRank: number | null; defRank: number | null; ovrRank?: number | null }
+type Side = { team: Team; rec?: TeamRecord; power?: PowerRow; odds?: OddsNowTeam; stars: Player[]; notes?: Record<number, { note: string; detail: string }>; offRank: number | null; defRank: number | null; ovrRank?: number | null }
 
 export function GotwHero({ g, home, away, meta, label, kicker = '★ Game of the Week', onPage = false }: { g: Game; home: Side; away: Side; meta: GotwGame | null; label: string; kicker?: string; onPage?: boolean }) {
   const hwp = g.line?.hwp ?? 0.5
@@ -144,12 +144,13 @@ export function GotwHero({ g, home, away, meta, label, kicker = '★ Game of the
         </div>
       </div>
       <div className="gw2-stars">
-        <div className="gw2-h"><span>Players to watch</span></div>
+        <div className="gw2-h"><span>Players to watch</span><small className="muted">by projected role and usage</small></div>
         <div className="gw2-starrow">
           {[away, home].flatMap(s => s.stars.map(p => (
             <Link key={p.id} to={`/players/${p.id}`} className="gw2-star" style={{ ['--sc' as string]: s.team.bright }}>
               <Avatar player={p} size={42} />
-              <span><b>{p.name}</b><small>{p.pos} · {s.team.abbr}</small></span>
+              <span title={s.notes?.[p.id]?.detail}><b>{p.name}</b><small>{p.pos} · {s.team.abbr}{s.notes?.[p.id] ? ` · ${s.notes[p.id].note}` : ''}</small>
+                {s.notes?.[p.id] && <i className="gw2-why">{s.notes[p.id].detail}</i>}</span>
               <em className="display">{p.ovr}</em>
             </Link>
           )))}

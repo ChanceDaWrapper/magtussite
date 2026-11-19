@@ -946,6 +946,157 @@ def roster_model_payload(index):
             "groups": [{"key": g, "pos": v[0], "n": v[1], "ratings": v[2], "side": v[3], "w": weights[g]} for g, v in ROSTER_GROUPS.items()]}
 
 
+
+# ---------- USAGE: WHO GETS THE BALL ----------
+# Each skill player's projected share of his team's work (dropbacks for QBs, carries + targets for backs, targets for
+# receivers) and a production rate for defenders. Three ways in, best evidence first:
+#   season     he has played this season: his actual share so far
+#   returning  he was on this team last season: last season's share, nudged toward his current depth slot
+#   slot       a rookie or new arrival: the depth slot he now holds (by OVR), and how much this team fed that slot
+#              last season, scaled by how his key trait (speed) compares with the player who had the role
+USAGE_GROUPS = {
+    "QB": (["QB"], "dropbacks", 0.42), "RB": (["HB", "FB"], "touches", 0.62),
+    "WR": (["WR"], "targets", 0.85), "TE": (["TE"], "targets", 0.8),
+}
+USAGE_DEFAULT_VOL = {"dropbacks": 36, "touches": 58, "targets": 33}   # per team game, when a team has no history
+DEF_GROUPS = {"EDGE": ["LEDGE", "REDGE"], "DT": ["DT"], "LB": ["MIKE", "WILL", "SAM"], "CB": ["CB"], "S": ["FS", "SS"]}
+SLOT_NAMES = {"QB": "QB1", "RB": "lead back", "WR": "WR{}", "TE": "TE{}"}
+
+
+def _season_files(season):
+    base = OUT / f"s{season}"
+    try:
+        players = json.loads((base / "players.json").read_text(encoding="utf-8"))
+        stats = json.loads((base / "stats.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None, None
+    return players, stats
+
+
+def _work(stats):
+    """{(team, id): {dropbacks, touches, targets, impact, g}} and team totals, from a season's player totals."""
+    w, team = {}, {}
+    def add(t, pid, k, v, g=0):
+        e = w.setdefault((t, pid), {"dropbacks": 0, "touches": 0, "targets": 0, "impact": 0, "g": 0})
+        e[k] += v
+        e["g"] = max(e["g"], g)
+        tt = team.setdefault(t, {"dropbacks": 0, "touches": 0, "targets": 0, "g": 0})
+        if k in tt:
+            tt[k] += v
+        tt["g"] = max(tt["g"], g)
+    for kind, tab in (stats or {}).items():
+        ci = {c: i for i, c in enumerate(tab["cols"])}
+        for r in tab["rows"]:
+            t, pid, g = r[ci["team"]], r[ci["id"]], r[ci["g"]] or 0
+            v = lambda c: float(r[ci[c]] or 0)                  # noqa: E731
+            if kind == "passing":
+                add(t, pid, "dropbacks", v("att") + v("sk"), g)
+            elif kind == "rushing":
+                add(t, pid, "touches", v("att"), g)
+            elif kind == "receiving":
+                add(t, pid, "targets", v("tgt"), g)
+                add(t, pid, "touches", v("tgt"), g)
+            elif kind == "defense":
+                add(t, pid, "impact", v("tkl") * 0.4 + v("sk") * 4 + v("int") * 5 + v("pd") * 1.2 + v("ff") * 3 + v("fr") * 2 + v("td") * 6, g)
+    return w, team
+
+
+def usage_payload(season):
+    players, stats = _season_files(season)
+    if not players:
+        return None
+    prev_players, prev_stats = _season_files(season - 1) if season > 0 else (None, None)
+    now_w, now_team = _work(stats)
+    old_w, old_team = _work(prev_stats)
+    old_pos = {p["id"]: p for p in (prev_players or [])}
+    by_team = {}
+    for p in players:
+        if p.get("team"):
+            by_team.setdefault(p["team"], []).append(p)
+    out = {}
+    for team, roster in by_team.items():
+        picks = []
+        for grp, (poss, metric, weight) in USAGE_GROUPS.items():
+            depth = sorted((p for p in roster if p["pos"] in poss), key=lambda p: -p["ovr"])
+            # last season's distribution at this group for this team: who had each slot, and how much they got
+            last = sorted(((old_pos.get(pid), e[metric]) for (t, pid), e in old_w.items()
+                           if t == team and old_pos.get(pid) and old_pos[pid]["pos"] in poss and e[metric] > 0), key=lambda x: -x[1])
+            tot_last = old_team.get(team, {}).get(metric, 0) or 1
+            slot_share = [s / tot_last for _, s in last]
+            # the work that left: last season's players at this group who aren't on the roster now, biggest share first.
+            # Newcomers (best OVR first) inherit it in that order, so a rookie WR takes over the departed WR1's targets.
+            here = {p["id"] for p in roster}
+            vacated = [(pp, sh / tot_last) for pp, sh in last if pp["id"] not in here]
+            newcomers = [p for p in depth[:5] if not old_w.get((team, p["id"]))]
+            for k, p in enumerate(depth[:5]):
+                tot_now = now_team.get(team, {}).get(metric, 0)
+                cur = now_w.get((team, p["id"]))
+                ret = old_w.get((team, p["id"]))
+                slot = (SLOT_NAMES[grp].format(k + 1) if "{}" in SLOT_NAMES[grp] else SLOT_NAMES[grp]) if (k == 0 or "{}" in SLOT_NAMES[grp]) else f"{grp}{k + 1}"
+                old_any = next(((t, e) for (t, pid), e in old_w.items() if pid == p["id"] and e[metric] > 0 and t != team), None)
+                if cur and tot_now and cur["g"] >= 2:
+                    share, basis = cur[metric] / tot_now, "season"
+                    reason = f"{share:.0%} of the {metric} this season"
+                elif grp == "QB" and k > 0:
+                    continue                                    # a backup quarterback isn't a player to watch
+                elif ret and ret[metric] > 0:
+                    own = ret[metric] / tot_last
+                    hold = slot_share[k] if k < len(slot_share) else own
+                    share, basis = 0.75 * own + 0.25 * hold, "returning"
+                    reason = f"Back for more: {own:.0%} of the {metric} last season"
+                else:
+                    j = newcomers.index(p) if p in newcomers else len(vacated)
+                    if j < len(vacated):
+                        prior, base_share = vacated[j]
+                    elif k < len(slot_share):
+                        prior, base_share = last[k][0], slot_share[k] * 0.5      # no work left behind: a share of a depth role
+                    else:
+                        continue
+                    if old_any:
+                        ot, oe = old_any
+                        own = oe[metric] / (old_team.get(ot, {}).get(metric) or 1)
+                        share, basis = 0.5 * own + 0.5 * base_share, "slot"
+                        reason = f"New from the {ot} ({own:.0%} of their {metric}): takes over {prior['name']}'s {base_share:.0%} here"
+                        q = 0.7 + 0.3 * max(0, p["ovr"] - 60) / 39
+                        hist = old_team.get(team, {})
+                        vol = (hist.get(metric, 0) / hist["g"]) if hist.get("g") else USAGE_DEFAULT_VOL[metric]
+                        picks.append({"id": p["id"], "grp": grp, "slot": slot, "metric": metric, "share": round(share, 3), "basis": basis,
+                                      "perGame": round(share * vol, 1), "reason": reason, "score": round(share * vol * weight * q, 2)})
+                        continue
+                    spd, pspd = (p.get("ratings") or {}).get("speed"), (prior.get("ratings") or {}).get("speed")
+                    fit = 1.0
+                    if spd and pspd and grp != "QB":
+                        fit = max(0.8, min(1.2, 1 + (spd - pspd) / 50))
+                    share, basis = base_share * fit, "slot"
+                    who = "Rookie" if p.get("yrs") == 0 else "New"
+                    trait = ""
+                    if spd and pspd and grp != "QB":
+                        trait = f" · {spd} speed vs his {pspd}" if abs(spd - pspd) >= 3 else f" · same {spd} speed profile"
+                    reason = f"{who}: takes over {prior['name']}'s role ({base_share:.0%} of the {metric} last season){trait}"
+                q = 0.7 + 0.3 * max(0, p["ovr"] - 60) / 39
+                hist = old_team.get(team, {})
+                vol = (hist.get(metric, 0) / hist["g"]) if hist.get("g") else USAGE_DEFAULT_VOL[metric]
+                picks.append({"id": p["id"], "grp": grp, "slot": slot, "metric": metric, "share": round(share, 3), "basis": basis,
+                              "perGame": round(share * vol, 1), "reason": reason, "score": round(share * vol * weight * q, 2)})
+        # defenders: production per game (this season, else last season with any team, else a slot-weighted guess by OVR)
+        for grp, poss in DEF_GROUPS.items():
+            for p in sorted((p for p in roster if p["pos"] in poss), key=lambda p: -p["ovr"])[:3]:
+                cur = now_w.get((team, p["id"]))
+                old = next((e for (t, pid), e in old_w.items() if pid == p["id"]), None)
+                if cur and cur["g"] >= 2:
+                    rate, basis, reason = cur["impact"] / cur["g"], "season", "Playmaking pace this season"
+                elif old and old["g"]:
+                    rate, basis = old["impact"] / old["g"], "returning"
+                    reason = "Playmaking last season" + ("" if old_pos.get(p["id"], {}).get("team") == team else " (new to the team)")
+                else:
+                    rate, basis, reason = max(0, p["ovr"] - 70) / 10, "slot", "Rookie or new: rated by OVR"
+                picks.append({"id": p["id"], "grp": grp, "slot": grp, "metric": "impact", "share": round(rate, 2), "basis": basis,
+                              "perGame": round(rate, 1), "reason": reason, "score": round(min(rate, 9) * 1.1 * (0.7 + 0.3 * max(0, p["ovr"] - 60) / 39), 2)})
+        picks.sort(key=lambda x: -x["score"])
+        out[team] = picks[:24]
+    return {"season": season, "teams": out}
+
+
 # ---------- MAIN ----------
 def build_season(season, current):
     t0 = time.time()
@@ -1029,6 +1180,10 @@ def main():
     index = [build_season(s, current) for s in seasons]
     write("records.json", records_payload())
     write("trends.json", trends_payload(index))
+    for e in index:                                             # who gets the ball: needs last season's files too
+        u = usage_payload(e["season"])
+        if u:
+            write(f"s{e['season']}/usage.json", u)
     model = roster_model_payload(index)
     if model:
         write("roster_model.json", model)
