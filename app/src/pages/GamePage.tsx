@@ -1,6 +1,8 @@
 import { useMemo } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { sf, useFiles, useSeason, type DrivesFile, type Kind, type NewsWeek, type Player, type RecordsFile, type Table } from '../lib/data'
+import { sf, useFiles, useSeason, type DrivesFile, type GotwFile, type Kind, type League, type NewsWeek, type OddsNow, type Player, type PowerRow, type PropsFile, type RecordsFile, type Table } from '../lib/data'
+import GamePreview from '../components/GamePreview'
+import type { RosterModel } from '../components/RosterPower'
 import { aggregate, driveRows, OUTCOMES, rates } from '../lib/drives'
 import { OutcomeBar } from '../components/DriveBar'
 import { isPlayed, playerMap, recStr } from '../lib/derive'
@@ -31,9 +33,15 @@ export default function GamePage() {
   const { season } = useSeason()
   const { league, teams, recs } = useLeague()
   const g = league.games.find(x => String(x.id) === id)
-  const f = useFiles<{ logs: Logs; players: Player[]; records: RecordsFile; drives: DrivesFile | null; news: NewsWeek[] | null }>({
+  const upcoming = !!g && !isPlayed(g)
+  const f = useFiles<{ logs: Logs; players: Player[]; records: RecordsFile; drives: DrivesFile | null; news: NewsWeek[] | null
+    power: PowerRow[] | null; odds: OddsNow | null; gotw: GotwFile | null; props: PropsFile | null; model: RosterModel | null; prevLeague: League | null }>({
     news: sf(season, 'news'),
-    logs: sf(season, 'gamelogs'), players: sf(season, 'players'), records: 'records.json', drives: sf(season, 'drives') })
+    logs: sf(season, 'gamelogs'), players: sf(season, 'players'), records: 'records.json', drives: sf(season, 'drives'),
+    // a preview reads the latest power, odds, Game of the Week slate, props and roster model: every upload refreshes it
+    power: upcoming ? sf(season, 'power') : null, odds: upcoming ? sf(season, 'odds') : null, gotw: upcoming ? sf(season, 'gotw') : null,
+    props: upcoming ? sf(season, 'props') : null, model: upcoming ? 'roster_model.json' : null,
+    prevLeague: upcoming && season > 0 ? sf(season - 1, 'league') : null })
   const players = useMemo(() => playerMap(f?.players ?? []), [f])
   if (!g) return <div className="empty">Game not found.</div>
   if (!f) return <Loading />
@@ -71,6 +79,16 @@ export default function GamePage() {
       <small className="muted">{recStr(recs.get(team.name))} · {team.owner || 'CPU'}</small>
       <div className="display" style={{ fontSize: 64, color: played ? 'var(--ink)' : 'var(--muted)', borderBottom: `4px solid ${color}`, paddingBottom: 2 }}>{played ? score : '–'}</div>
     </Link>
+  )
+
+  if (!played) return (
+    <div>
+      <GamePreview g={g} league={league} teams={teams} recs={recs} players={f.players ?? []} power={f.power} odds={f.odds} gotw={f.gotw}
+        props={f.props} records={f.records} model={f.model} prevLeague={f.prevLeague} />
+      <div className="section">
+        <SeriesCard records={f.records} a={ao} b={ho} />
+      </div>
+    </div>
   )
 
   return (

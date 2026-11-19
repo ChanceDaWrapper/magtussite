@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { sf, useFiles, useSeason, type CardsFile, type Kind, type Player, type RecordsFile, type Stats, type Table, type ValueRow } from '../lib/data'
 import { playerMap } from '../lib/derive'
 import { useLeague } from '../lib/league'
+import { useHue } from '../lib/hue'
 import { CAT, COL_LABEL, KIND_LABEL, leaders, passerRating, seasonLines, v, type Cat } from '../lib/stats'
 import { height, money, ordinal } from '../lib/format'
 import { Avatar, Card, DevPill, Loading, Logo, PlayerTag, Tabs, TeamTag, slug } from '../components/ui'
@@ -76,6 +77,8 @@ export default function PlayerPage() {
   const ratings = useMemo(() => ratingMap(f?.cards ?? null), [f])
   const [kindPick, setKindPick] = useState<Kind | null>(null)
   const [view, setView] = useState<'pos' | 'all'>('pos')
+  const hueTeam = (() => { const q = playerMap(f?.players ?? []).get(pid); return q?.team ? teams.get(q.team) : undefined })()
+  useHue(hueTeam?.bright, hueTeam?.color2)
   if (!f) return <Loading />
   const p = players.get(pid)
   if (!p) return <div className="empty">That player isn’t on a roster this season. <Link to="/stats">Back to stats</Link></div>
@@ -126,23 +129,41 @@ export default function PlayerPage() {
   const perYear = p.salary && p.years ? p.salary / p.years : null
   const born = info?.born && info.born[0] ? `${info.born[1] ? MONTHS[info.born[1] - 1] + ' ' : ''}${info.born[2] ?? ''}${info.born[2] ? ', ' : ''}${info.born[0]}` : null
 
+  // ---- what makes this player this player: his standout ratings, the soft spot, a fingerprint of all of them ----
+  const keyRatings = sections.filter(x => x.title !== 'Durability & mind').flatMap(x => x.keys)
+  const fingerprint = keyRatings.map(k => ({ k, v: me[k] ?? 0, q: stat(k).q }))
+  const sig = [...fingerprint].sort((a, b) => b.q - a.q || b.v - a.v)
+  const weak = fingerprint.length > 3 ? [...fingerprint].sort((a, b) => a.q - b.q || a.v - b.v)[0] : null
+  const tier = p.ovr >= 95 ? { name: 'Legend', color: '#ffd34d' } : p.ovr >= 90 ? { name: 'Elite', color: '#ffb84d' } : p.ovr >= 85 ? { name: 'Star', color: '#7fd1ff' }
+    : p.ovr >= 80 ? { name: 'Starter', color: '#7be0a8' } : p.ovr >= 74 ? { name: 'Rotation', color: '#c9cbd6' } : { name: 'Depth', color: '#9aa0b4' }
+  const devKey = p.dev === 'X-Factor' ? 'xf' : p.dev === 'Superstar' ? 'ss' : p.dev === 'Star' ? 'st' : 'no'
+  const tagline = [
+    archs[0] ? `${archs[0].name} ${(ROLE_NAME[role] ?? role).replace(/s$/, '').toLowerCase()}` : (ROLE_NAME[role] ?? p.pos),
+    sig[0] && sig[0].q >= 0.75 ? `elite ${label(sig[0].k).toLowerCase()}` : sig[0] ? `best trait: ${label(sig[0].k).toLowerCase()}` : null,
+    p.yrs === 0 ? 'rookie season' : p.age >= 31 ? `veteran at ${p.age}` : p.age <= 23 ? `only ${p.age}` : null,
+  ].filter(Boolean).join(' · ')
+
   return (
     <div>
-      <section className="hero team-hero fade-in" style={{ background: `linear-gradient(125deg, ${team?.color ?? '#333'} 0%, ${team?.color2 ?? '#111'} 100%)` }}>
-        {p.team && <img className="big-logo" src={`/${team?.logo}`} alt="" />}
-        <div className="player-head">
-          <Avatar player={p} size={132} />
-          <div style={{ minWidth: 0, flex: 1 }}>
-            <div className="label">{p.pos} · #{p.num ?? '—'} · {p.team ? `${team?.city} ${p.team}` : 'Free agent'}</div>
-            <h1 className="display" style={{ fontSize: 'clamp(34px, 6vw, 60px)' }}>{p.name}</h1>
-            <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginTop: 8, flexWrap: 'wrap' }}>
+      <section className={`pp-hero fade-in dev-${devKey}`} style={{ ['--tc' as string]: team?.color ?? '#333', ['--tc2' as string]: team?.color2 ?? '#111', ['--tb' as string]: color, ['--tier' as string]: tier.color }}>
+        {p.team && <img className="pp-ghost" src={`/${team?.logo}`} alt="" />}
+        <span className="pp-num display" aria-hidden>{p.num ?? ''}</span>
+        <div className="pp-top">
+          <div className="pp-portrait"><Avatar player={p} size={148} /><span className="pp-pos display">{p.pos}</span></div>
+          <div className="pp-id">
+            <div className="pp-eyebrow">
+              {p.team ? <Link to={`/teams/${slug(p.team)}`}><Logo team={p.team} size={20} />{team?.city} {p.team}</Link> : <span>Free agent</span>}
+              <span>#{p.num ?? '—'}</span><span>{ROLE_NAME[role] ?? p.pos}</span>
+            </div>
+            <h1 className="display"><small>{p.first}</small>{p.last}</h1>
+            <div className="pp-tagline">{tagline}</div>
+            <div className="pp-pills">
               <DevPill dev={p.dev} />
-              {archs[0] && <span className="pill" style={{ background: 'rgba(255,255,255,.16)', color: '#fff' }}>{archs[0].name}</span>}
+              {archs[0] && <span className="pill pp-pill">{archs[0].name}</span>}
               {p.yrs === 0 && <span className="pill gold">Rookie</span>}
               {p.injury && <span className="pill out">{p.injury} · {p.injuryWeeks} wk</span>}
               {info?.ir && <span className="pill out">On IR</span>}
               {info?.block && <span className="pill gold">On the trade block</span>}
-              {p.team && <Link to={`/teams/${slug(p.team)}`} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: '#fff' }}><Logo team={p.team} size={22} />Team page</Link>}
             </div>
             <div className="player-facts">
               <span><b>{p.age}</b> age</span>
@@ -152,14 +173,33 @@ export default function PlayerPage() {
               {perYear && <span><b>{money(perYear)}</b> / yr</span>}
             </div>
           </div>
-          <div className="ovr-badge" style={{ borderColor: color }}>
-            <div className="n">{p.ovr}</div><div className="l">OVR</div>
-            {info?.scheme && info.scheme !== p.ovr && <div className="s">{info.scheme} in scheme</div>}
+          <div className="pp-shield">
+            <div className="pp-tier">{tier.name}</div>
+            <div className="n display">{p.ovr}</div>
+            <div className="l">Overall</div>
             {ovrRank > 0 && <div className="s">{ordinal(ovrRank)} of {peers.length} {ROLE_NAME[role] ?? role}</div>}
+            {info?.scheme && info.scheme !== p.ovr && <div className="s">{info.scheme} in scheme</div>}
           </div>
         </div>
+        {sig.length > 0 && (
+          <div className="pp-sig">
+            <div className="pp-sig-col">
+              <span className="pp-sig-h">Signature traits</span>
+              <div className="pp-sig-row">
+                {sig.slice(0, 3).map(x => <span key={x.k} className="pp-trait" title={`Better than ${Math.round(x.q * 100)}% of ${ROLE_NAME[role] ?? role}`}><b>{x.v}</b><span>{label(x.k)}<small>{ordinal(Math.max(1, Math.round(x.q * 100)))} pct</small></span></span>)}
+                {weak && <span className="pp-trait weak" title="His lowest rating that matters at the position"><b>{weak.v}</b><span>{label(weak.k)}<small>Softest spot</small></span></span>}
+              </div>
+            </div>
+            <div className="pp-sig-col fp">
+              <span className="pp-sig-h">Rating fingerprint <small>height = rating · color = rank at his position</small></span>
+              <div className="pp-fp">
+                {fingerprint.map(x => <i key={x.k} title={`${label(x.k)}: ${x.v} (${ordinal(Math.max(1, Math.round(x.q * 100)))} pct)`} style={{ height: `${Math.max(8, ((x.v - 30) / 69) * 100)}%`, background: pctColor(x.q) }} />)}
+              </div>
+            </div>
+          </div>
+        )}
         {tiles.length > 0 && (
-          <div className="stat-tiles" style={{ position: 'relative' }}>
+          <div className="stat-tiles pp-tiles">
             {tiles.map(cat => {
               const val = cat.get(line)
               const rk = val ? rankOf(lines, players, cat, pid) : null

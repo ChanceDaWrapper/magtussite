@@ -5,7 +5,10 @@ import TeamAdvanced from '../components/TeamAdvanced'
 import TeamIdentity from '../components/TeamIdentity'
 import TeamPerformance from '../components/TeamPerformance'
 import TeamSnapshot from '../components/TeamSnapshot'
+import TeamRoster, { tierOf } from '../components/TeamRoster'
+import type { RosterModel } from '../components/RosterPower'
 import { buildIdentity } from '../lib/identity'
+import { useHue } from '../lib/hue'
 import { aggregate, driveRows, rates } from '../lib/drives'
 import { OutcomeBar } from '../components/DriveBar'
 import { divisions, playerMap, records, POS_GROUPS, recStr, standingsOrder, splitStr, type TeamRecord } from '../lib/derive'
@@ -88,11 +91,12 @@ export default function TeamPage() {
   const { season } = useSeason()
   const { league, recs } = useLeague()
   const team = league.teams.find(t => slug(t.name) === s)
-  const f = useFiles<{ power: PowerRow[]; odds: OddsNow | null; hist: OddsWeek[] | null; players: Player[]; stats: Stats; logs: Logs; drives: DrivesFile | null; value: ValueRow[] | null; style: TeamStyleFile | null }>({
+  const f = useFiles<{ power: PowerRow[]; odds: OddsNow | null; hist: OddsWeek[] | null; players: Player[]; stats: Stats; logs: Logs; drives: DrivesFile | null; value: ValueRow[] | null; style: TeamStyleFile | null; model: RosterModel | null }>({
     power: sf(season, 'power'), odds: sf(season, 'odds'), hist: sf(season, 'odds_history'), players: sf(season, 'players'),
     stats: sf(season, 'stats'), logs: sf(season, 'gamelogs'), drives: sf(season, 'drives'), value: sf(season, 'value'),
-    style: sf(season, 'teams'),
+    style: sf(season, 'teams'), model: 'roster_model.json',
   })
+  useHue(team?.bright, team?.color2)
   const players = useMemo(() => playerMap(f?.players ?? []), [f])
   const lines = useMemo(() => seasonLines(f?.stats ?? null), [f])
   // Before a season's first game, the analytics panels show last season instead.
@@ -262,14 +266,7 @@ export default function TeamPage() {
       )}
 
       {tab === 'roster' && (
-        <div className="tp-stack">
-          <div className="grid g3 tp-row">
-            <ProfileCard roster={roster} />
-            <CapCard team={team} roster={roster} />
-            <StrengthCard rows={strength} color={team.bright} compact />
-          </div>
-          <RosterCard roster={roster} lines={lines} />
-        </div>
+        <TeamRoster team={team} teams={league.teams} roster={roster} all={f.players ?? []} model={f.model} table={<RosterCard roster={roster} lines={lines} />} />
       )}
 
       {tab === 'advanced' && played && (
@@ -596,36 +593,6 @@ function ScheduleCard({ team, sched }: { team: Team; sched: SchedItem[] }) {
 }
 
 // ---------- ROSTER ----------
-function ProfileCard({ roster }: { roster: Player[] }) {
-  const n = roster.length || 1
-  const age = roster.reduce((a, p) => a + p.age, 0) / n
-  const ovr = roster.reduce((a, p) => a + p.ovr, 0) / n
-  const dev = (d: string) => roster.filter(p => p.dev === d).length
-  const hurt = roster.filter(p => p.injury).sort((a, b) => b.ovr - a.ovr)
-  const rookies = roster.filter(p => p.yrs === 0).length
-  const expiring = roster.filter(p => p.left === 0 || p.left === 1).length
-  return (
-    <Card title="Roster profile">
-      <div className="mini-stats three">
-        <div><div className="label">Avg OVR</div><b>{ovr.toFixed(1)}</b></div>
-        <div><div className="label">Avg age</div><b>{age.toFixed(1)}</b></div>
-        <div><div className="label">Rookies</div><b>{rookies}</b></div>
-        <div><div className="label">X-Factor</div><b>{dev('X-Factor')}</b></div>
-        <div><div className="label">Superstar</div><b>{dev('Superstar')}</b></div>
-        <div><div className="label">Star</div><b>{dev('Star')}</b></div>
-      </div>
-      <div className="label" style={{ margin: '12px 0 4px' }}>Injuries</div>
-      {hurt.length ? hurt.slice(0, 4).map(p => (
-        <div className="mini-row" key={p.id}><PlayerTag player={p} size={24} sub={`${p.pos} · ${p.injury}${p.injuryWeeks ? ` · ${p.injuryWeeks} wk` : ''}`} /><span className="v">{p.ovr}</span></div>
-      )) : <div className="muted" style={{ fontSize: 13 }}>Nobody hurt.</div>}
-      <div className="label" style={{ margin: '12px 0 4px' }}>Deals ending soon · {expiring}</div>
-      {roster.filter(p => p.left === 0 || p.left === 1).sort((a, b) => b.ovr - a.ovr).slice(0, 4).map(p => (
-        <div className="mini-row" key={p.id}><PlayerTag player={p} size={24} sub={`${p.pos} · ${p.age} yrs · ${money(p.capHit)} cap hit`} /><span className="v">{p.ovr}</span></div>
-      ))}
-    </Card>
-  )
-}
-
 function CapCard({ team, roster }: { team: Team; roster: Player[] }) {
   const total = team.capRoom || 1
   const top = [...roster].filter(p => p.capHit).sort((a, b) => (b.capHit ?? 0) - (a.capHit ?? 0)).slice(0, 5)
@@ -650,17 +617,17 @@ function RosterCard({ roster, lines }: { roster: Player[]; lines: ReturnType<typ
   const setPos = (p: string) => { const n = new URLSearchParams(sp); if (p === 'All') n.delete('pos'); else n.set('pos', p); setSp(n, { replace: true }) }
   const shown = pos === 'All' ? roster : roster.filter(p => (POS_GROUPS[pos] ?? []).includes(p.pos))
   return (
-    <Card title="Roster" sub={`${shown.length} players`} right={<Tabs value={pos} onChange={setPos} options={['All', ...Object.keys(POS_GROUPS)].map(p => ({ v: p, label: p }))} />} flush>
+    <Card title="Full roster" sub={`${shown.length} players · click a column to sort`} right={<Tabs value={pos} onChange={setPos} options={['All', ...Object.keys(POS_GROUPS)].map(p => ({ v: p, label: p }))} />} flush>
       <SortTable rows={shown} rowKey={p => p.id} initial="ovr" limit={60} cols={[
         { key: 'name', label: 'Player', value: p => p.name, desc: false, render: p => <PlayerTag player={p} size={28} sub={`#${p.num ?? ''} · ${p.pos}${p.injury ? ` · ${p.injury}` : ''}`} /> },
         { key: 'pos', label: 'Pos', value: p => p.pos, desc: false },
-        { key: 'ovr', label: 'OVR', align: 'r', strong: true, value: p => p.ovr },
+        { key: 'ovr', label: 'OVR', align: 'r', strong: true, value: p => p.ovr, render: p => <span className={`dc-ovr ${tierOf(p.ovr)}`}>{p.ovr}</span> },
         { key: 'dev', label: 'Dev', value: p => ['Normal', 'Star', 'Superstar', 'X-Factor'].indexOf(p.dev), render: p => <DevPill dev={p.dev} /> },
         { key: 'age', label: 'Age', align: 'r', value: p => p.age },
         { key: 'yrs', label: 'Exp', align: 'r', value: p => p.yrs, render: p => (p.yrs === 0 ? <span className="pill gold">Rookie</span> : p.yrs) },
         { key: 'sal', label: 'Contract', align: 'r', value: p => p.salary ?? 0, render: p => <span title={p.years ? `${money(p.salary)} total over ${p.years} yrs` : undefined}>{money(p.salary)}{p.years ? <small className="muted"> /{p.years}y</small> : null}</span> },
         { key: 'cap', label: 'Cap hit', align: 'r', value: p => p.capHit ?? 0, render: p => money(p.capHit) },
-        { key: 'left', label: 'Left', align: 'r', value: p => p.left ?? 0 },
+        { key: 'left', label: 'Left', align: 'r', value: p => p.left ?? 0, render: p => (p.left !== null && p.left <= 1 ? <span className="pill out">Final yr</span> : p.left) },
         { key: 'line', label: 'Season', render: p => <span className="muted" style={{ fontSize: 12.5 }}>{lines.has(p.id) ? statLine(p, lines.get(p.id)) : ''}</span> },
       ]} />
     </Card>

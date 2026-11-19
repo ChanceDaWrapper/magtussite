@@ -47,73 +47,113 @@ export function Ticker({ games, label, teams }: { games: Game[]; label: string; 
 }
 
 // ---------- GAME OF THE WEEK ----------
-type Side = { team: Team; rec?: TeamRecord; power?: PowerRow; odds?: OddsNowTeam; stars: Player[]; offRank: number | null; defRank: number | null }
+type Side = { team: Team; rec?: TeamRecord; power?: PowerRow; odds?: OddsNowTeam; stars: Player[]; offRank: number | null; defRank: number | null; ovrRank?: number | null }
 
-export function GotwHero({ g, home, away, meta, label }: { g: Game; home: Side; away: Side; meta: GotwGame | null; label: string }) {
+export function GotwHero({ g, home, away, meta, label, kicker = '★ Game of the Week', onPage = false }: { g: Game; home: Side; away: Side; meta: GotwGame | null; label: string; kicker?: string; onPage?: boolean }) {
   const hwp = g.line?.hwp ?? 0.5
   const hp = g.line?.hp, ap = g.line?.ap
+  const done = played(g)
   const tags = [meta?.label, meta?.div && 'Division game', meta?.rematch && 'Rematch', g.rivalry && `Rivalry: ${g.rivalry}`,
     home.power && away.power && home.power.rank <= 10 && away.power.rank <= 10 && 'Top-10 clash',
     g.line && Math.abs(g.line.spread) < 3 && 'Coin flip'].filter(Boolean) as string[]
   const team = (s: Side, at: 'home' | 'away') => (
-    <Link to={`/teams/${slug(s.team.name)}`} className={`gw-team ${at}`}>
-      <Logo team={s.team.name} size={104} />
-      <div className="gw-city">{s.team.city}</div>
-      <div className="gw-name display">{s.team.name}</div>
-      <div className="gw-sub">{s.rec ? recStr(s.rec) : ''}{s.power ? ` · #${s.power.rank} power` : ''}</div>
-      <div className="gw-owner">{s.team.owner || 'CPU'}</div>
+    <Link to={`/teams/${slug(s.team.name)}`} className={`gw2-team ${at}`}>
+      <img className="gw2-logo" src={`/${s.team.logo}`} alt="" />
+      <span className="gw2-id">
+        <small>{s.team.city}</small>
+        <b className="display">{s.team.name}</b>
+        <em>{s.rec ? recStr(s.rec) : ''}{s.power ? ` · #${s.power.rank} power` : ''} · {s.team.owner || 'CPU'}</em>
+      </span>
     </Link>
   )
-  const row = (label2: string, a: string, h: string, better?: 'a' | 'h' | null) => (
-    <div className="gw-row"><b className={better === 'a' ? 'good' : ''}>{a}</b><span>{label2}</span><b className={better === 'h' ? 'good' : ''}>{h}</b></div>
-  )
-  const cmp = (a?: number | null, h?: number | null, low = false) => (a == null || h == null || a === h ? null : (low ? a < h : a > h) ? 'a' : 'h')
-  return (
-    <section className="gw card" style={{ ['--ca' as string]: away.team.color, ['--ch' as string]: home.team.color, ['--ba' as string]: away.team.bright, ['--bh' as string]: home.team.bright }}>
-      <div className="gw-bg" />
-      <div className="gw-top">
-        <span className="gw-label">★ Game of the Week</span>
-        <span className="muted">{label}</span>
-        <span className="gw-tags">{tags.map(t => <span key={t} className="pill">{t}</span>)}</span>
-      </div>
-      <div className="gw-main">
-        {team(away, 'away')}
-        <div className="gw-center">
-          {played(g) ? <>
-            <div className="gw-score display"><span>{g.as}</span><em>–</em><span>{g.hs}</span></div>
-            <div className="label">Final</div>
-          </> : <>
-            <div className="label">Projected</div>
-            <div className="gw-score display"><span>{ap?.toFixed(0) ?? '—'}</span><em>–</em><span>{hp?.toFixed(0) ?? '—'}</span></div>
-            <div className="gw-line">{g.line ? `${g.line.spread > 0 ? home.team.abbr : away.team.abbr} −${Math.round(Math.abs(g.line.spread) * 2) / 2}` : 'No line'}{meta ? ` · O/U ${meta.total.toFixed(1)}` : ''}</div>
-          </>}
-          <div className="gw-wp">
-            <div className="gw-wpbar"><i style={{ width: `${(1 - hwp) * 100}%`, background: away.team.bright }} /><i style={{ width: `${hwp * 100}%`, background: home.team.bright }} /></div>
-            <div className="gw-wptxt"><span>{pct(1 - hwp)}</span><small>win chance</small><span>{pct(hwp)}</span></div>
-          </div>
-          <Link to={`/games/${g.id}`} className="gw-cta">Full preview →</Link>
+  // tale of the tape: each side's bar is how far up the league it sits (1st = full), the better side lit
+  const rankBar = (r: number | null | undefined) => (r ? (33 - r) / 32 : 0)
+  type Row = { label: string; a: string; h: string; fa: number; fh: number }
+  const rows: Row[] = [
+    { label: 'Power rating', a: away.power ? signed(away.power.power) : '—', h: home.power ? signed(home.power.power) : '—', fa: rankBar(away.power?.rank), fh: rankBar(home.power?.rank) },
+    { label: 'Offense', a: away.offRank ? ordinal(away.offRank) : '—', h: home.offRank ? ordinal(home.offRank) : '—', fa: rankBar(away.offRank), fh: rankBar(home.offRank) },
+    { label: 'Defense', a: away.defRank ? ordinal(away.defRank) : '—', h: home.defRank ? ordinal(home.defRank) : '—', fa: rankBar(away.defRank), fh: rankBar(home.defRank) },
+    { label: 'Roster OVR', a: String(away.team.ovr), h: String(home.team.ovr), fa: rankBar(away.ovrRank), fh: rankBar(home.ovrRank) },
+  ]
+  if (away.odds || home.odds) {
+    rows.push({ label: 'Playoff odds', a: pct(away.odds?.po), h: pct(home.odds?.po), fa: away.odds?.po ?? 0, fh: home.odds?.po ?? 0 })
+    rows.push({ label: 'Projected wins', a: away.odds ? away.odds.wins.toFixed(1) : '—', h: home.odds ? home.odds.wins.toFixed(1) : '—', fa: (away.odds?.wins ?? 0) / 17, fh: (home.odds?.wins ?? 0) / 17 })
+  }
+  // matchup keys: one team's offense against the other's defense
+  const key = (o: Side, d: Side) => {
+    const or = o.offRank, dr = d.defRank
+    const edge = or && dr ? dr - or : 0                         // positive: the offense ranks higher than the defense
+    const who = Math.abs(edge) < 3 ? 'Even' : edge > 0 ? `${o.team.abbr} offense` : `${d.team.abbr} defense`
+    return (
+      <div className="gw2-key" style={{ ['--kc' as string]: Math.abs(edge) < 3 ? 'var(--muted)' : edge > 0 ? o.team.bright : d.team.bright }}>
+        <div className="gw2-key-h">When <b>{o.team.name}</b> have the ball</div>
+        <div className="gw2-key-m">
+          <span><Logo team={o.team.name} size={22} /><b>{or ? ordinal(or) : '—'}</b><small>offense</small></span>
+          <i>vs</i>
+          <span><Logo team={d.team.name} size={22} /><b>{dr ? ordinal(dr) : '—'}</b><small>defense</small></span>
         </div>
-        {team(home, 'home')}
+        <div className="gw2-key-e">Edge: <b>{who}</b></div>
       </div>
-      <div className="gw-tape">
-        {row('Power rating', away.power ? signed(away.power.power) : '—', home.power ? signed(home.power.power) : '—', cmp(away.power?.power, home.power?.power))}
-        {row('Offense rank', away.offRank ? ordinal(away.offRank) : '—', home.offRank ? ordinal(home.offRank) : '—', cmp(away.offRank, home.offRank, true))}
-        {row('Defense rank', away.defRank ? ordinal(away.defRank) : '—', home.defRank ? ordinal(home.defRank) : '—', cmp(away.defRank, home.defRank, true))}
-        {row('Team OVR', String(away.team.ovr), String(home.team.ovr), cmp(away.team.ovr, home.team.ovr))}
-        {(away.odds || home.odds) && row('Playoff odds', pct(away.odds?.po), pct(home.odds?.po), cmp(away.odds?.po, home.odds?.po))}
-      </div>
-      <div className="gw-stars">
-        {[away, home].map((s, i) => (
-          <div key={i} className={`gw-starcol ${i ? 'home' : 'away'}`}>
-            {s.stars.map(p => (
-              <Link key={p.id} to={`/players/${p.id}`} className="gw-star">
-                <Avatar player={p} size={34} />
-                <span><b>{p.name}</b><small>{p.pos} · {p.ovr} OVR</small></span>
-              </Link>
-            ))}
+    )
+  }
+  return (
+    <section className="gw2" style={{ ['--ca' as string]: away.team.color, ['--ch' as string]: home.team.color, ['--ba' as string]: away.team.bright, ['--bh' as string]: home.team.bright }}>
+      <div className="gw2-stage">
+        <img className="gw2-ghost away" src={`/${away.team.logo}`} alt="" />
+        <img className="gw2-ghost home" src={`/${home.team.logo}`} alt="" />
+        <div className="gw2-bar">
+          <span className="gw2-label">{kicker}</span>
+          <span className="gw2-when">{label}</span>
+          <span className="gw2-tags">{tags.map(t => <span key={t}>{t}</span>)}</span>
+        </div>
+        <div className="gw2-face">
+          {team(away, 'away')}
+          <div className="gw2-center">
+            <small>{done ? 'Final' : 'Projected'}</small>
+            <div className="gw2-score display"><span>{done ? g.as : ap?.toFixed(0) ?? '—'}</span><em>–</em><span>{done ? g.hs : hp?.toFixed(0) ?? '—'}</span></div>
+            {!done && <div className="gw2-line">{g.line ? `${g.line.spread > 0 ? home.team.abbr : away.team.abbr} −${Math.round(Math.abs(g.line.spread) * 2) / 2}` : 'No line'}{meta ? ` · O/U ${meta.total.toFixed(1)}` : ''}</div>}
           </div>
-        ))}
-        <div className="gw-starlbl label">Players to watch</div>
+          {team(home, 'home')}
+        </div>
+        <div className="gw2-wp">
+          <b>{pct(1 - hwp)}</b>
+          <div className="gw2-wpbar"><i style={{ width: `${(1 - hwp) * 100}%`, background: away.team.bright }} /><i style={{ width: `${hwp * 100}%`, background: home.team.bright }} /><span>{done ? 'Pregame win chance' : 'Win chance'}</span></div>
+          <b>{pct(hwp)}</b>
+        </div>
+      </div>
+      <div className="gw2-body">
+        <div className="gw2-tape">
+          <div className="gw2-h"><span>Tale of the tape</span>{!onPage && <Link to={`/games/${g.id}`}>Full preview →</Link>}</div>
+          {rows.map(r => {
+            const aw = r.fa > r.fh, hw = r.fh > r.fa
+            return (
+              <div key={r.label} className="gw2-row">
+                <b className={aw ? 'win' : ''}>{r.a}</b>
+                <div className="gw2-track a"><i className={aw ? 'win' : ''} style={{ width: `${Math.max(3, r.fa * 100)}%`, background: away.team.bright }} /></div>
+                <span>{r.label}</span>
+                <div className="gw2-track h"><i className={hw ? 'win' : ''} style={{ width: `${Math.max(3, r.fh * 100)}%`, background: home.team.bright }} /></div>
+                <b className={hw ? 'win' : ''}>{r.h}</b>
+              </div>
+            )
+          })}
+        </div>
+        <div className="gw2-keys">
+          <div className="gw2-h"><span>Matchup keys</span></div>
+          {key(away, home)}
+          {key(home, away)}
+        </div>
+      </div>
+      <div className="gw2-stars">
+        <div className="gw2-h"><span>Players to watch</span></div>
+        <div className="gw2-starrow">
+          {[away, home].flatMap(s => s.stars.map(p => (
+            <Link key={p.id} to={`/players/${p.id}`} className="gw2-star" style={{ ['--sc' as string]: s.team.bright }}>
+              <Avatar player={p} size={42} />
+              <span><b>{p.name}</b><small>{p.pos} · {s.team.abbr}</small></span>
+              <em className="display">{p.ovr}</em>
+            </Link>
+          )))}
+        </div>
       </div>
     </section>
   )
@@ -186,7 +226,7 @@ export function PotwBoard({ cards, title, sub, link }: { cards: Potw[]; title: s
       <div className="card-head"><div><h2 className="display" style={{ fontSize: 26 }}>{title}</h2><div className="sub muted">{sub}</div></div>{link && <Link to={link} className="label">Week hub →</Link>}</div>
       <div className="potw-grid">
         {cards.map(c => (
-          <Link key={c.label} to={c.player ? `/players/${c.player.id}` : '#'} className="potw card">
+          <Link key={c.label} to={c.player ? `/players/${c.player.id}` : '#'} className="potw card" style={{ ['--pc' as string]: c.conf === 'AFC' ? '#ff6b6b' : '#4c9bff' }}>
             <div className="potw-lbl"><span className={`pill ${c.conf === 'AFC' ? 'afc' : 'nfc'}`}>{c.conf}</span>{c.side}</div>
             <div className="potw-body">
               <Avatar player={c.player} size={64} />

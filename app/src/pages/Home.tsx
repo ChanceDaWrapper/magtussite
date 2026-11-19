@@ -80,7 +80,8 @@ export default function Home() {
     return 'Featured'
   }
   const stars = (team: string) => [...players.values()].filter(p => p.team === team).sort((a, b) => b.ovr - a.ovr).slice(0, 3)
-  const side = (team: string) => ({ team: teams.get(team)!, rec: recs.get(team), power: powerMap.get(team), odds: odds?.[team], stars: stars(team), offRank: offRank.get(team) ?? null, defRank: defRank.get(team) ?? null })
+  const side = (team: string) => ({ team: teams.get(team)!, rec: recs.get(team), power: powerMap.get(team), odds: odds?.[team], stars: stars(team), offRank: offRank.get(team) ?? null, defRank: defRank.get(team) ?? null,
+    ovrRank: 1 + league.teams.filter(t => t.ovr > (teams.get(team)?.ovr ?? 0)).length })
 
   // ---- players of the week: the most dominant game for his position, per conference and side (lib/potw.ts),
   //      or (before any games) the stars to watch ----

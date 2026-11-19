@@ -39,9 +39,19 @@ const History = lazy(() => import('./pages/History'))
 const Advanced = lazy(() => import('./pages/Advanced'))
 const ScheduleStrength = lazy(() => import('./pages/ScheduleStrength'))
 
+/** Which part of the site a page belongs to: each section has its own accent color (styles.css, [data-section]),
+ *  matching its column in the All pages menu. */
+function sectionOf(path: string) {
+  if (/^\/(standings|power|playoffs|tank|schedule-strength|drives|trends)/.test(path)) return 'league'
+  if (/^\/(teams|rosters|matchup|owners)/.test(path)) return 'teams'
+  if (/^\/(stats|awards|mvp|compare|players)/.test(path)) return 'players'
+  if (/^\/(history|records|review)/.test(path)) return 'history'
+  return 'week'
+}
+
 function ScrollTop() {
   const { pathname } = useLocation()
-  useEffect(() => { window.scrollTo(0, 0) }, [pathname])
+  useEffect(() => { window.scrollTo(0, 0); document.documentElement.dataset.section = sectionOf(pathname) }, [pathname])
   return null
 }
 

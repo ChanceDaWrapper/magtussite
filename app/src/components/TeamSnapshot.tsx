@@ -14,7 +14,7 @@ type Bar = { label: string; v: number | null; all: number[]; high: boolean; fmt:
 function Gauge({ live, color }: { live: OddsNowTeam; color: string }) {
   const rings = [
     { label: 'Playoffs', p: live.po, lock: live.lock.playoffs, op: 1 },
-    { label: 'Division title', p: live.div, lock: live.lock.division, op: 0.62 },
+    { label: 'Division', p: live.div, lock: live.lock.division, op: 0.62 },
     { label: '#1 seed', p: live.seeds?.[0] ?? 0, lock: undefined, op: 0.34 },
   ]
   const W = 168, cx = W / 2, cy = 84
