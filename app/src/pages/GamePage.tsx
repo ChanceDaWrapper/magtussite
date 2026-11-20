@@ -69,7 +69,7 @@ export default function GamePage() {
   const hasBox = played && box('passing', g.home).length + box('passing', g.away).length > 0
 
   // The owners as this game was played (the record book), else the teams' owners now.
-  const [ho, ao] = gameOwners(f.records?.games ?? [], league.year, g.week, g.home, g.away, [H.owner || null, A.owner || null])
+  const [ho, ao] = gameOwners(f.records?.games ?? [], league.year, g.week, g.home, g.away, [H.ownerTag || H.owner || null, A.ownerTag || A.owner || null])
 
   const homeWon = (g.hs ?? 0) > (g.as ?? 0)
   const exp = g.line

@@ -69,7 +69,7 @@ export default function Owners() {
     return [...m.entries()].sort((a, b) => b[1].n - a[1].n || a[1].bowls[0] - b[1].bowls[0])
   }, [f, madden])
   if (!f?.records) return <Loading />
-  const current = new Map(league.teams.filter(t => t.owner).map(t => [who(t.owner!), t.name]))
+  const current = new Map(league.teams.filter(t => t.owner).map(t => [who(t.ownerTag || t.owner!), t.name]))
   const focus = owners.find(o => o.owner === pick) ?? [...owners].sort((a, b) => b.w - a.w)[0]
   const years = focus ? [...focus.byYear.entries()].sort((a, b) => a[0].localeCompare(b[0])) : []
 

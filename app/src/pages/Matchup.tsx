@@ -152,7 +152,7 @@ export default function Matchup() {
             )) : <tr><td className="muted">They don’t meet this season.</td></tr>}
           </tbody></table>
         </Card>
-        <SeriesCard records={f.records} a={A.owner || null} b={H.owner || null} limit={10} />
+        <SeriesCard records={f.records} a={A.ownerTag || A.owner || null} b={H.ownerTag || H.owner || null} limit={10} />
       </div>
       <div style={{ marginTop: 14 }} className="muted">
         <Link to={`/teams/${slug(away)}`}>{away} page</Link> · <Link to={`/teams/${slug(home)}`}>{home} page</Link>

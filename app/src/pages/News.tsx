@@ -135,7 +135,7 @@ function Lead({ s, players }: { s: Story; players: Map<number, Player> }) {
           <Logo team={s.home} size={30} /> {s.home} {s.hs}
         </div>
       </div>
-      {star?.img && <img className="portrait" src={star.img} alt={star.name} referrerPolicy="no-referrer" />}
+      {star?.img && <img className="portrait" src={star.img} alt={star.name} referrerPolicy="no-referrer" onError={e => { e.currentTarget.style.display = 'none' }} />}
     </Link>
   )
 }

@@ -109,7 +109,7 @@ function TeamProps({ team, props, players }: { team: string; props: Prop[]; play
         <div style={{ marginTop: 10 }}>
           <div className="label" style={{ marginBottom: 4 }}><Term k="anytime">Touchdown scorers</Term></div>
           {scorers.map(p => (
-            <div key={p.id} className="prop-row" style={{ gridTemplateColumns: 'minmax(0, 1.5fr) minmax(70px, 1fr) 64px 64px' }}>
+            <div key={p.id} className="prop-row sc">
               <Link to={`/players/${p.id}`} className="ink2" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.name}</Link>
               <Meter value={p.p ?? 0} max={1} color="var(--s1)" />
               <span className="odds" title="Anytime TD">{p.o}</span>
@@ -144,7 +144,7 @@ function MarketBoard({ market, props, players, teams }: { market: string; props:
   return (
     <Card title={market} sub={scorer ? 'Every price, most likely first' : 'Every line, highest first. The bar is the line; the matchup says how kind this defense is to his position.'}>
       {rows.map(p => (
-        <div key={`${p.id}${p.m}`} className="prop-row" style={{ gridTemplateColumns: 'minmax(0, 1.4fr) minmax(90px, 1.4fr) 64px 64px minmax(90px, 1fr)' }}>
+        <div key={`${p.id}${p.m}`} className="prop-row mk">
           <Link to={`/players/${p.id}`} className="team-tag"><Avatar player={players.get(p.id)} size={26} /><span>{p.name} <small className="muted">{teams.get(p.team)?.abbr} vs {teams.get(p.opp)?.abbr}</small></span></Link>
           <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}><Meter value={scorer ? p.p ?? 0 : p.line ?? 0} max={max} color="var(--s1)" /><b className="num">{scorer ? pct(p.p) : p.line?.toFixed(1)}</b></span>
           <span className="odds">{scorer ? p.o : `O ${p.o}`}</span>

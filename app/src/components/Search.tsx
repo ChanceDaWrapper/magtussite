@@ -36,7 +36,7 @@ export function PlayerSearch({ placeholder = 'Search players & teams', onPick, p
     const out: Hit[] = []
     if (!playersOnly) {
       for (const t of league.teams) {
-        if (norm(`${t.city} ${t.name} ${t.abbr} ${t.owner}`).includes(k)) out.push({ kind: 'team', name: t.name, sub: `${t.city} · ${t.owner || 'CPU'}` })
+        if (norm(`${t.city} ${t.name} ${t.abbr} ${t.owner} ${t.ownerTag ?? ''}`).includes(k)) out.push({ kind: 'team', name: t.name, sub: `${t.city} · ${t.owner || 'CPU'}` })
       }
     }
     const ps = (players ?? []).filter(p => norm(p.name).includes(k))

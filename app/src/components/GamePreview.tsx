@@ -45,6 +45,7 @@ export default function GamePreview({ g, league, teams, recs, players, power, od
 
   // recent form: this season's games, else last season's finish
   const form = (t: string) => (recs.get(t)?.games ?? []).filter(x => !x.playoff).slice(-5)
+  const who = (tag: string | null | undefined) => (tag ? book?.owners?.[tag] ?? tag : 'CPU')     // gamertag -> league name
   const prevRecs = useMemo(() => (prevLeague ? records(prevLeague) : null), [prevLeague])
   const lastYear = (t: string) => prevRecs?.get(t)
 
@@ -170,7 +171,7 @@ export default function GamePreview({ g, league, teams, recs, players, power, od
                   <div key={i} className="gp-m">
                     <span className="muted">{m.year} · {m.madden.replace('Madden ', 'M')} · {m.week > 18 ? 'Playoffs' : `Wk ${m.week}`}</span>
                     <span className="gp-m-s"><Logo team={winner} size={18} /><b>{winner}</b> {Math.max(m.hs, m.as)}–{Math.min(m.hs, m.as)}</span>
-                    <span className="muted">{(hw ? m.ho : m.ao) ?? 'CPU'} over {(hw ? m.ao : m.ho) ?? 'CPU'}</span>
+                    <span className="muted">{who(hw ? m.ho : m.ao)} over {who(hw ? m.ao : m.ho)}</span>
                   </div>
                 )
               })}

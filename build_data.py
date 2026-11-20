@@ -166,13 +166,15 @@ def logos(teams):
 def team_rows(season):
     df = seasondata.teams_df(season)
     df = df[df["seasonIndex"] == df["seasonIndex"].max()] if "seasonIndex" in df else df
+    names = owner_names()                                    # gamertag -> the name the league uses
     rows = []
     for t in df.itertuples():
+        tag = t.userName if isinstance(t.userName, str) else ""
         name = t.displayName
         city, primary, secondary = poster.TEAMS.get(name, poster.DEFAULT_TEAM)
         rows.append({
             "name": name, "abbr": t.abbrName, "city": t.cityName or city, "conf": t.conferenceName,
-            "div": t.divName, "owner": t.userName if isinstance(t.userName, str) else "",
+            "div": t.divName, "owner": names.get(tag, tag), "ownerTag": tag,
             "ovr": num(t.ovrRating), "color": primary, "color2": secondary, "bright": poster.bright(primary, 110),
             "logo": f"logos/{slug(name)}.png", "seed": num(getattr(t, "seed", None)),
             "offYds": num(t.offTotalYds), "offPass": num(t.offPassYds), "offRush": num(t.offRushYds),

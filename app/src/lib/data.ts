@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useState } from 'react'
 
 // ---------- TYPES (web/build_data.py writes these) ----------
 export type Team = {
-  name: string; abbr: string; city: string; conf: string; div: string; owner: string; ovr: number
+  name: string; abbr: string; city: string; conf: string; div: string; owner: string; ownerTag?: string; ovr: number
   color: string; color2: string; bright: string; logo: string; seed: number | null
   offYds: number; offPass: number; offRush: number; defYds: number; defPass: number; defRush: number
   offYdsRank: number; defYdsRank: number; offPassRank: number; offRushRank: number; defPassRank: number; defRushRank: number

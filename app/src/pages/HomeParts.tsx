@@ -61,7 +61,7 @@ export function GotwHero({ g, home, away, meta, label, kicker = '★ Game of the
       <img className="gw2-logo" src={`/${s.team.logo}`} alt="" />
       <span className="gw2-id">
         <small>{s.team.city}</small>
-        <b className="display">{s.team.name}</b>
+        <b className="display" style={{ ['--fit' as string]: (100 / (s.team.name.length * 0.54 + 0.2)).toFixed(1) }}>{s.team.name}</b>
         <em>{s.rec ? recStr(s.rec) : ''}{s.power ? ` · #${s.power.rank} power` : ''} · {s.team.owner || 'CPU'}</em>
       </span>
     </Link>
