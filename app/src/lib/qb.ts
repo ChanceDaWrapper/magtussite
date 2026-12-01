@@ -7,7 +7,7 @@ import { isPlayed } from './derive'
 //
 // The grade (0-100) is a weighted blend of z-scores among qualifying passers:
 //   45%  adjusted yards per play, schedule-adjusted   (passing + rushing, TDs +20, picks and fumbles -45, sacks -6.5)
-//   15%  adjusted completion % (drops count as catches: the throw was there)
+//   15%  completion %
 //   12%  interception rate (fewer is better)
 //   10%  touchdown rate
 //    8%  sack rate (fewer is better)
@@ -38,11 +38,43 @@ export type Metrics = {
 export type Qb = {
   id: number; player: Player | undefined; team: string; line: Line; m: Metrics; games: QbGame[]
   grade: number; rank: number; qualified: boolean; z: Record<string, number>
+  /** what his ratings predict (fit across the league's passers this season) and how far he beat it */
+  exp: Record<OeKey, number>; oe: Record<OeKey, number>
 }
 export type QbSeason = { qbs: Qb[]; qualified: Qb[]; minDb: number; league: { anya: number; ayp: number; cmpPct: number; adjCmp: number; tdPct: number; intPct: number; sackPct: number }
   allowed: Map<string, number>; gameMeans: Record<string, [number, number]> }
 
-const WEIGHTS: [keyof Metrics, number, 1 | -1][] = [['aypAdj', 0.45, 1], ['adjCmp', 0.15, 1], ['intPct', 0.12, -1], ['tdPct', 0.10, 1], ['sackPct', 0.08, -1], ['rushPerG', 0.10, 1]]
+const WEIGHTS: [keyof Metrics, number, 1 | -1][] = [['aypAdj', 0.45, 1], ['cmpPct', 0.15, 1], ['intPct', 0.12, -1], ['tdPct', 0.10, 1], ['sackPct', 0.08, -1], ['rushPerG', 0.10, 1]]
+
+// ---- Ratings vs reality. For each skill, a straight-line fit across the season's passers (weighted by
+// dropbacks) of a stat on the ratings that should drive it. "Over expected" is the stat minus what his
+// ratings predict: completion % over expected (CPOE) is the headline.
+export type OeKey = 'cmp' | 'ypa' | 'sack' | 'int' | 'rush'
+export const OE: { key: OeKey; label: string; stat: string; rating: string; dir: 1 | -1; fmt: (v: number) => string; ofmt: (v: number) => string
+  x: (r: Record<string, number>) => number; y: (m: Metrics) => number }[] = [
+  { key: 'cmp', label: 'Completion % over expected', stat: 'Completion %', rating: 'Accuracy (short 50%, mid 30%, deep 20%)', dir: 1,
+    fmt: v => `${(v * 100).toFixed(1)}%`, ofmt: v => `${v >= 0 ? '+' : '−'}${Math.abs(v * 100).toFixed(1)}%`,
+    x: r => 0.5 * (r.throwAccShort ?? 0) + 0.3 * (r.throwAccMid ?? 0) + 0.2 * (r.throwAccDeep ?? 0), y: m => m.cmpPct },
+  { key: 'ypa', label: 'Yards per attempt over expected', stat: 'Yards / attempt', rating: 'Arm (power 50%, deep accuracy 50%)', dir: 1,
+    fmt: v => v.toFixed(1), ofmt: v => `${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(2)}`,
+    x: r => 0.5 * (r.throwPower ?? 0) + 0.5 * (r.throwAccDeep ?? 0), y: m => m.ypa },
+  { key: 'sack', label: 'Sack rate vs expected', stat: 'Sack rate', rating: 'Pocket (break sack 60%, awareness 40%)', dir: -1,
+    fmt: v => `${(v * 100).toFixed(1)}%`, ofmt: v => `${v >= 0 ? '+' : '−'}${Math.abs(v * 100).toFixed(1)}%`,
+    x: r => 0.6 * (r.breakSack ?? 0) + 0.4 * (r.aware ?? 0), y: m => m.sackPct },
+  { key: 'int', label: 'Interception rate vs expected', stat: 'INT rate', rating: 'Decisions (awareness 60%, under pressure 40%)', dir: -1,
+    fmt: v => `${(v * 100).toFixed(1)}%`, ofmt: v => `${v >= 0 ? '+' : '−'}${Math.abs(v * 100).toFixed(1)}%`,
+    x: r => 0.6 * (r.aware ?? 0) + 0.4 * (r.throwUnderPressure ?? 0), y: m => m.intPct },
+  { key: 'rush', label: 'Rushing value over expected', stat: 'Rush value / game', rating: 'Legs (speed)', dir: 1,
+    fmt: v => v.toFixed(1), ofmt: v => `${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(1)}`,
+    x: r => r.speed ?? 0, y: m => m.rushPerG },
+]
+function fitLine(pts: { x: number; y: number; w: number }[]) {
+  const W = pts.reduce((a, p) => a + p.w, 0) || 1
+  const mx = pts.reduce((a, p) => a + p.w * p.x, 0) / W, my = pts.reduce((a, p) => a + p.w * p.y, 0) / W
+  const sxx = pts.reduce((a, p) => a + p.w * (p.x - mx) ** 2, 0), sxy = pts.reduce((a, p) => a + p.w * (p.x - mx) * (p.y - my), 0)
+  const b = sxx ? sxy / sxx : 0
+  return (x: number) => my + b * (x - mx)
+}
 
 const emptyLine = (): Line => ({ g: 0, att: 0, cmp: 0, yds: 0, td: 0, int: 0, sk: 0, ratt: 0, ryds: 0, rtd: 0, fum: 0, btk: 0, x20: 0, drops: 0, air: 0, yac: 0, oppAdjSum: 0, dbSum: 0, lng: 0, rlng: 0 })
 
@@ -146,8 +178,15 @@ export function buildQbSeason(logs: Logs, players: Player[], league: League, tea
     const line = lineOf(gs), m = metrics(line)
     const teamCount = new Map<string, number>(); gs.forEach(x => teamCount.set(x.team, (teamCount.get(x.team) ?? 0) + x.att))
     const team = pmap.get(id)?.team ?? [...teamCount.entries()].sort((a, b) => b[1] - a[1])[0][0]
-    return { id, player: pmap.get(id), team, line, m, games: gs, grade: 0, rank: 0, qualified: m.db >= minDb, z: {} }
+    return { id, player: pmap.get(id), team, line, m, games: gs, grade: 0, rank: 0, qualified: m.db >= minDb, z: {},
+      exp: { cmp: 0, ypa: 0, sack: 0, int: 0, rush: 0 }, oe: { cmp: 0, ypa: 0, sack: 0, int: 0, rush: 0 } }
   })
+  // ratings vs reality: fit on everyone with half a qualifier's dropbacks and ratings on file
+  const fitPool = qbs.filter(q => q.m.db >= minDb / 2 && q.player?.ratings)
+  for (const o of OE) {
+    const f = fitLine(fitPool.map(q => ({ x: o.x(q.player!.ratings), y: o.y(q.m), w: q.m.db })))
+    for (const q of qbs) { if (!q.player?.ratings) continue; q.exp[o.key] = f(o.x(q.player.ratings)); q.oe[o.key] = o.y(q.m) - q.exp[o.key] }
+  }
   const qualified = qbs.filter(q => q.qualified)
   const sBlend = blend(qualified.map(q => q.m), 70, 11)
   for (const q of qbs) { q.grade = sBlend.grade(q.m); q.z = sBlend.z(q.m) }
