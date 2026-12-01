@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
-import { NavLink, useLocation, useNavigate } from 'react-router-dom'
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import type { PhaseInfo } from '../lib/phase'
 import type { Team } from '../lib/data'
 import { divisions } from '../lib/derive'
 import { logoOf, slug } from './ui'
 
-type Item = { to: string; label: string; sub: string; tag?: string }
+/** `match`: a path prefix that also lights the item up (its other tabs, or its detail pages). */
+type Item = { to: string; label: string; sub: string; tag?: string; match?: string }
 type Menu = { label: string; color: string; items: Item[] }
 
 /** Every page, grouped. What's in them follows the calendar (lib/phase.ts): the offseason pages lead after the
@@ -13,7 +14,7 @@ type Menu = { label: string; color: string; items: Item[] }
 export function menus(ph: PhaseInfo | null): Menu[] {
   const late = !!ph?.late, clinch = !!ph?.clinch, off = !!ph?.offseason
   const offseasonItems: Item[] = [
-    { to: '/draft', label: 'Draft', sub: 'Every class, graded then and now' },
+    { to: '/draft', label: 'Draft', sub: 'Every class, graded then and now', match: '/draft/' },
     { to: '/offseason/trades', label: 'Trades', sub: 'Every deal and who’s winning it' },
     { to: '/offseason/futures', label: 'Futures', sub: 'Preseason odds and how they held up' },
   ]
@@ -27,7 +28,7 @@ export function menus(ph: PhaseInfo | null): Menu[] {
       ] }
     : { label: 'This week', color: '#f2a516', items: [
         { to: '/news', label: 'News', sub: 'Every week’s stories and storylines' },
-        { to: '/schedule', label: 'Scores & schedule', sub: 'Every game, the model’s lines, upsets, scorigami' },
+        { to: '/schedule', label: 'Scores & schedule', sub: 'Every game, the model’s lines, upsets, scorigami', match: '/games/' },
         ...(ph?.inSeason || ph?.name === 'playoffs' ? [{ to: '/props', label: 'Player props', sub: 'Every prop for every game' }] : []),
         ...(ph?.inSeason ? [{ to: '/gotw', label: 'Game of the Week', sub: 'The primetime schedule' }] : []),
         ...(clinch ? [{ to: '/clinch', label: 'Clinch scenarios', sub: 'Who can clinch or be eliminated', tag: 'Late' }] : []),
@@ -40,20 +41,20 @@ export function menus(ph: PhaseInfo | null): Menu[] {
       { to: '/playoffs', label: 'Playoff odds', sub: '10,000 simulated seasons' },
       ...(ph?.inSeason ? [{ to: '/what-if', label: 'What-If Machine', sub: 'Pick the winners, watch the odds move', tag: 'New' }] : []),
       ...(late ? [{ to: '/tank', label: 'Tank-O-Meter', sub: 'The race for the No. 1 pick', tag: 'Late' }] : []),
-      { to: '/schedule-strength/sos', label: 'Schedule strength', sub: 'The road behind and ahead' },
+      { to: '/schedule-strength/sos', label: 'Schedule strength', sub: 'The road behind and ahead', match: '/schedule-strength/' },
       { to: '/drives', label: 'Drives', sub: 'How every possession ends' },
       { to: '/trends', label: 'League trends', sub: 'How the league plays, season by season' },
     ] },
     { label: 'Teams', color: '#1baf7a', items: [
       { to: '/teams', label: 'All teams', sub: 'Every franchise, ranked and mapped' },
-      { to: '/team-stats/ranks', label: 'Team stats', sub: 'League ranks, position strength, style', tag: 'New' },
-      { to: '/rosters/units', label: 'Roster lab', sub: 'What every roster is worth' },
+      { to: '/team-stats/ranks', label: 'Team stats', sub: 'League ranks, position strength, style', tag: 'New', match: '/team-stats/' },
+      { to: '/rosters/units', label: 'Roster lab', sub: 'What every roster is worth', match: '/rosters/' },
       { to: '/matchup', label: 'Matchup machine', sub: 'Any two teams head to head' },
       { to: '/owners', label: 'Owners', sub: 'Every owner’s record and rings' },
     ] },
     { label: 'Players', color: '#e87ba4', items: [
-      { to: '/stats', label: 'Stats', sub: 'Leaders and the full stat explorer' },
-      { to: '/qbs', label: 'QB Annual', sub: 'Every passer graded and ranked', tag: 'New' },
+      { to: '/stats', label: 'Stats', sub: 'Leaders and the full stat explorer', match: '/players/' },
+      { to: '/qbs', label: 'QB Annual', sub: 'Every passer graded and ranked', tag: 'New', match: '/qbs/' },
       { to: '/stats/advanced', label: 'Advanced stats', sub: 'The weekly boards as charts' },
       { to: '/awards', label: 'Award races', sub: 'MVP, OPOY, DPOY, rookies' },
       { to: '/mvp', label: 'MVP value', sub: 'Who carries his team' },
@@ -64,110 +65,153 @@ export function menus(ph: PhaseInfo | null): Menu[] {
       { to: '/history/brackets', label: 'Playoff brackets', sub: 'Every saved bracket' },
       { to: '/history/awards', label: 'Award winners', sub: 'Every season’s winners' },
       { to: '/records', label: 'Record book', sub: 'Magtus Bowls, rings, scorigami' },
-      ...(!off ? [{ to: '/draft', label: 'Draft history', sub: 'Every class, graded then and now', tag: 'New' },
+      ...(!off ? [{ ...offseasonItems[0], label: 'Draft history', tag: 'New' },
         ...offseasonItems.slice(1).map(i => ({ ...i, label: `Last ${i.label.toLowerCase()}` }))] : []),
     ] },
   ]
 }
 
-/** The pages people open most, one click away, by where the season is. */
-function quick(ph: PhaseInfo | null): { to: string; label: string; end?: boolean }[] {
-  const off = !!ph?.offseason
-  return [
-    { to: '/', label: 'Home', end: true },
-    ...(off ? [{ to: '/draft', label: 'Draft' }, { to: '/offseason/trades', label: 'Trades' }]
-      : [{ to: '/schedule', label: 'Scores' }]),
-    { to: '/standings', label: 'Standings' },
-    { to: '/power', label: 'Power' },
-    { to: '/playoffs', label: 'Odds' },
-    { to: '/teams', label: 'Teams' },
-    { to: '/stats', label: 'Stats' },
-    { to: '/news', label: 'News' },
-  ]
-}
+/** What each group shows on the slim rail. */
+const RAIL: Record<string, string> = { 'This week': 'WK', Offseason: 'OFF', League: 'LG', Teams: 'TM', Players: 'PL', History: 'HIS', 'Teams by division': 'DIV' }
 
-export function Nav({ phase, teams }: { phase: PhaseInfo | null; teams?: Team[] }) {
-  const [open, setOpen] = useState(false)
+const isOn = (it: Item, path: string) => path === it.to || (!!it.match && path.startsWith(it.match))
+
+function load(key: string): string[] {
+  try { const v = JSON.parse(localStorage.getItem(key) ?? '[]'); return Array.isArray(v) ? v : [] } catch { return [] }
+}
+function save(key: string, v: string[]) { try { localStorage.setItem(key, JSON.stringify(v)) } catch { /* ignore */ } }
+
+const Chevron = ({ dir }: { dir: 'left' | 'right' | 'down' }) => (
+  <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden style={{ transform: dir === 'right' ? 'rotate(180deg)' : dir === 'down' ? 'rotate(-90deg)' : undefined }}>
+    <path d="M8.5 3L4.5 7l4 4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+)
+
+/** The side navigation: every page grouped, the teams by division, a filter box. On wide screens it sits on the left
+ *  and can be shrunk to a slim rail (`min`); on phones it's a drawer the top bar's menu button opens (`open`). */
+export function Sidebar({ phase, teams, min, setMin, open, setOpen }: {
+  phase: PhaseInfo | null; teams?: Team[]
+  min: boolean; setMin: (v: boolean) => void
+  open: boolean; setOpen: (v: boolean) => void
+}) {
   const [q, setQ] = useState('')
+  const [folded, setFolded] = useState<string[]>(() => load('navFolded'))
   const { pathname } = useLocation()
   const go = useNavigate()
-  const ref = useRef<HTMLElement>(null)
+  const scroller = useRef<HTMLDivElement>(null)
   const list = menus(phase)
 
-  useEffect(() => { setOpen(false); setQ('') }, [pathname])
+  useEffect(() => { setOpen(false); setQ('') }, [pathname]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
-    function away(e: PointerEvent) { if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false) }
-    function key(e: KeyboardEvent) { if (e.key === 'Escape') setOpen(false) }
-    document.addEventListener('pointerdown', away)
+    if (!open) return
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false) }
     document.addEventListener('keydown', key)
-    return () => { document.removeEventListener('pointerdown', away); document.removeEventListener('keydown', key) }
-  }, [])
+    return () => document.removeEventListener('keydown', key)
+  }, [open, setOpen])
 
-  const filter = (it: Item) => !q || `${it.label} ${it.sub}`.toLowerCase().includes(q.toLowerCase())
+  const fold = (label: string, to?: boolean) => {
+    const shut = to ?? !folded.includes(label)
+    const next = shut ? [...new Set([...folded, label])] : folded.filter(f => f !== label)
+    setFolded(next); save('navFolded', next)
+  }
+  /** From the slim rail: open the full sidebar on that group. */
+  const jump = (label: string) => {
+    setMin(false); fold(label, false)
+    requestAnimationFrame(() => scroller.current?.querySelector(`[data-group="${label}"]`)?.scrollIntoView({ block: 'start' }))
+  }
+
+  const ql = q.toLowerCase()
+  const hit = (it: Item) => !q || `${it.label} ${it.sub}`.toLowerCase().includes(ql)
+  const teamHit = (t: Team) => !q || `${t.city} ${t.name} ${t.abbr}`.toLowerCase().includes(ql)
   const divs = teams ? divisions(teams) : []
-  const teamHit = (t: Team) => !q || `${t.city} ${t.name} ${t.abbr}`.toLowerCase().includes(q.toLowerCase())
+  const groups = [...list.map(m => ({ label: m.label, color: m.color })), ...(divs.length ? [{ label: 'Teams by division', color: '#1baf7a' }] : [])]
 
   return (
-    <nav className={`nav2${open ? ' open' : ''}`} ref={ref} aria-label="Main">
-      <div className="nav2-bar">
-        <div className="nav2-links">
-          {quick(phase).map(l => <NavLink key={l.to} to={l.to} end={l.end} className="nav2-link">{l.label}</NavLink>)}
+    <>
+      <div className="side-scrim" onClick={() => setOpen(false)} aria-hidden />
+      <aside className="side" aria-label="Main">
+        <div className="side-head">
+          <Link to="/" className="brand" title="Home">
+            <img className="brand-logo" src="/league-logo.png" alt="Magtus League" width={38} height={38} />
+            <span className="brand-name">MAGTUS</span>
+          </Link>
+          <button className="side-toggle desk" onClick={() => setMin(!min)} title={min ? 'Open the menu' : 'Shrink the menu'} aria-label={min ? 'Open the menu' : 'Shrink the menu'} aria-expanded={!min}>
+            <Chevron dir={min ? 'right' : 'left'} />
+          </button>
+          <button className="side-toggle phone" onClick={() => setOpen(false)} aria-label="Close the menu">
+            <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden><path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
+          </button>
         </div>
-        <button className="nav2-all" aria-expanded={open} onClick={() => setOpen(!open)}>
-          <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden><path d={open ? 'M3 3l8 8M11 3l-8 8' : 'M2 3.5h10M2 7h10M2 10.5h10'} stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
-          {open ? 'Close' : 'All pages'}
-        </button>
-      </div>
-      {open && (
-        <div className="mega" role="dialog" aria-label="Every page">
-          <div className="mega-top">
-            <input className="mega-find" autoFocus placeholder="Jump to a page or team… (Enter opens the first match)" value={q} onChange={e => setQ(e.target.value)}
-              onKeyDown={e => {
-                if (e.key !== 'Enter' || !q) return
-                const page = list.flatMap(m => m.items).find(filter), team = teams?.find(teamHit)
-                if (page) go(page.to); else if (team) go(`/teams/${slug(team.name)}`)
-              }} />
-            <span className="muted">Esc to close</span>
-          </div>
-          <div className="mega-cols">
-            {list.map(m => {
-              const items = m.items.filter(filter)
-              if (!items.length) return null
-              return (
-                <div key={m.label} className="mega-col" style={{ ['--mc' as string]: m.color }}>
-                  <div className="mega-h">{m.label}</div>
-                  {items.map(it => (
-                    <NavLink key={it.to + it.label} to={it.to} end className="mega-item">
-                      <b>{it.label}{it.tag && <span className="pill gold" style={{ marginLeft: 6 }}>{it.tag}</span>}</b>
-                      <small>{it.sub}</small>
-                    </NavLink>
-                  ))}
-                </div>
-              )
-            })}
-          </div>
-          {divs.length > 0 && (
-            <div className="mega-teams">
-              {divs.map(([d, ts]) => {
-                const hits = ts.filter(teamHit)
-                if (!hits.length) return null
-                return (
-                  <div key={d} className="mega-div">
-                    <div className="mega-dh">{d}</div>
-                    <div className="mega-tl">
-                      {hits.map(t => (
-                        <NavLink key={t.name} to={`/teams/${slug(t.name)}`} className="mega-team" title={`${t.city} ${t.name}`}>
-                          <img src={logoOf(t.name)} alt="" width={26} height={26} /><span>{t.abbr}</span>
+
+        <div className="side-rail">
+          <NavLink to="/" end className="rail-btn" title="Home">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" /></svg>
+          </NavLink>
+          {groups.map(g => {
+            const on = list.find(m => m.label === g.label)?.items.some(it => isOn(it, pathname)) || (g.label === 'Teams by division' && pathname.startsWith('/teams/'))
+            return (
+              <button key={g.label} className={`rail-btn${on ? ' on' : ''}`} style={{ ['--mc' as string]: g.color }} title={g.label} onClick={() => jump(g.label)}>
+                {RAIL[g.label] ?? g.label.slice(0, 2)}
+              </button>
+            )
+          })}
+        </div>
+
+        <div className="side-full" ref={scroller}>
+          <input className="side-find" placeholder="Find a page or team…" value={q} onChange={e => setQ(e.target.value)} aria-label="Find a page or team"
+            onKeyDown={e => {
+              if (e.key === 'Escape') { setQ(''); return }
+              if (e.key !== 'Enter' || !q) return
+              const page = list.flatMap(m => m.items).find(hit), team = teams?.find(teamHit)
+              if (page) go(page.to); else if (team) go(`/teams/${slug(team.name)}`)
+            }} />
+          {!q && <NavLink to="/" end className="side-item home">Home</NavLink>}
+
+          {list.map(m => {
+            const items = m.items.filter(hit)
+            if (!items.length) return null
+            const shut = !q && folded.includes(m.label)
+            return (
+              <section key={m.label} className="side-group" data-group={m.label} style={{ ['--mc' as string]: m.color }}>
+                <button className="side-h" onClick={() => fold(m.label)} aria-expanded={!shut}>
+                  <span>{m.label}</span><Chevron dir={shut ? 'right' : 'down'} />
+                </button>
+                {!shut && items.map(it => (
+                  <Link key={it.to + it.label} to={it.to} title={it.sub} className={`side-item${isOn(it, pathname) ? ' active' : ''}`}>
+                    {it.label}{it.tag && <span className="side-tag">{it.tag}</span>}
+                  </Link>
+                ))}
+              </section>
+            )
+          })}
+
+          {divs.length > 0 && (() => {
+            const shut = !q && folded.includes('Teams by division')
+            const shown = divs.map(([d, ts]) => [d, ts.filter(teamHit)] as const).filter(([, ts]) => ts.length)
+            if (!shown.length) return null
+            return (
+              <section className="side-group" data-group="Teams by division" style={{ ['--mc' as string]: '#1baf7a' }}>
+                <button className="side-h" onClick={() => fold('Teams by division')} aria-expanded={!shut}>
+                  <span>Teams by division</span><Chevron dir={shut ? 'right' : 'down'} />
+                </button>
+                {!shut && shown.map(([d, ts]) => (
+                  <div key={d} className="side-div">
+                    <span className="side-dh">{d}</span>
+                    <div className="side-tl">
+                      {ts.map(t => (
+                        <NavLink key={t.name} to={`/teams/${slug(t.name)}`} className="side-team" title={`${t.city} ${t.name}`}>
+                          <img src={logoOf(t.name)} alt={t.abbr} width={24} height={24} loading="lazy" />
                         </NavLink>
                       ))}
                     </div>
                   </div>
-                )
-              })}
-            </div>
-          )}
+                ))}
+              </section>
+            )
+          })()}
+          {q && !list.some(m => m.items.some(hit)) && !teams?.some(teamHit) && <div className="side-none">Nothing matches “{q}”.</div>}
         </div>
-      )}
-    </nav>
+      </aside>
+    </>
   )
 }

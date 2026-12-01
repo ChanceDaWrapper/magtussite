@@ -5,7 +5,7 @@ import { divisions, records, teamMap } from './lib/derive'
 import { LeagueContext, type LeagueCtx } from './lib/league'
 import { Loading, Logo, slug } from './components/ui'
 import { PlayerSearch } from './components/Search'
-import { Nav } from './components/Nav'
+import { Sidebar } from './components/Nav'
 import { phaseInfo } from './lib/phase'
 
 const Home = lazy(() => import('./pages/Home'))
@@ -121,14 +121,22 @@ function Shell({ index }: { index: IndexFile }) {
     return { league: files.league, teams: teamMap(files.league), recs: records(files.league) }
   }, [files])
   const year = index.seasons.find(s => s.season === season)?.year
+  const phase = useMemo(() => { const p = index.seasons.find(s => s.season === index.current)?.phase; return p ? phaseInfo(p) : null }, [index])
+  const [navMin, setNavMinState] = useState(() => { try { return localStorage.getItem('navMin') === '1' } catch { return false } })
+  const setNavMin = (v: boolean) => { setNavMinState(v); try { localStorage.setItem('navMin', v ? '1' : '0') } catch { /* ignore */ } }
+  const [navOpen, setNavOpen] = useState(false)
 
   return (
     <SeasonContext.Provider value={{ season, current: index.current, index, setSeason }}>
-      <div className="shell">
+      <div className={`shell${navMin ? ' nav-min' : ''}${navOpen ? ' nav-open' : ''}`}>
+        <Sidebar phase={phase} teams={ctx?.league.teams} min={navMin} setMin={setNavMin} open={navOpen} setOpen={setNavOpen} />
         <header className="topbar">
           <div className="wrap">
-            <NavLink to="/" className="brand">
-              <img className="brand-logo" src="/league-logo.png" alt="Magtus League" width={44} height={44} />
+            <button className="icon-btn menu-btn" onClick={() => setNavOpen(true)} aria-label="Open the menu">
+              <svg width="16" height="16" viewBox="0 0 14 14" aria-hidden><path d="M2 3.5h10M2 7h10M2 10.5h10" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
+            </button>
+            <NavLink to="/" className="brand top-brand">
+              <img className="brand-logo" src="/league-logo.png" alt="Magtus League" width={36} height={36} />
               <div className="brand-name">MAGTUS</div>
             </NavLink>
             <div className="top-tools">
@@ -138,9 +146,6 @@ function Shell({ index }: { index: IndexFile }) {
               </select>
               <ThemeToggle />
             </div>
-          </div>
-          <div className="wrap">
-            <Nav teams={ctx?.league.teams} phase={(() => { const p = index.seasons.find(s => s.season === index.current)?.phase; return p ? phaseInfo(p) : null })()} />
           </div>
         </header>
         <main className="wrap">
