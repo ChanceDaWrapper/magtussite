@@ -1,3 +1,6 @@
 # Past weeks' playoff odds (rebuilt by build_data.py)
 .cache/
 __pycache__/
+
+# EA Connect raw pulls (never commit)
+ea/_raw/

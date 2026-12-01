@@ -42,6 +42,8 @@ import statsdata  # noqa: E402
 
 PUSH = "--no-push" not in sys.argv
 LOCAL = "--local" in sys.argv          # import and build only: no commit, no push
+EA = "--ea" in sys.argv                # pull straight from EA instead of the Downloads zips (ea/)
+FORCE = "--force" in sys.argv          # with --ea: rebuild even if EA shows nothing new
 LOG = SIDE / "Data" / "history" / "published_zips.json"     # stats zips already used (by content)
 
 
@@ -137,6 +139,77 @@ def import_stats():
     return filed
 
 
+# ---------- 1b. IMPORT FROM EA ----------
+EA_STATE = SIDE / "Data" / "history" / "ea_state.json"      # what EA showed last time (to skip runs with nothing new)
+EA_FLAGS = SIDE / "Data" / "history" / "ea_flags.json"      # per game: human / simmed / force win, from the league hub
+
+
+def import_ea():
+    """Renew the EA token (saved straight away), check whether the league moved, and if it did pull everything
+    and write it as Neon-style files into Side Scripts/Data. Returns a summary, or None when nothing is new."""
+    sys.path.insert(0, str(HERE / "ea"))
+    import ea_client as ea
+    import ea_pull
+    import convert
+    import tempfile
+    tok = ea.load_token()
+    if not tok:
+        sys.exit("STOPPED: EA isn't connected (run python ea/ea_link.py, or set EA_TOKEN_JSON).")
+    tok, renewed = ea.refresh(tok)
+    if renewed:
+        ea.persist_token(tok)
+        say("   EA token renewed and saved")
+    mad = ea.Madden(tok)
+    hub = mad.league_hub(tok["league_id"])
+    si = (hub.get("careerHubInfo") or {}).get("seasonInfo") or {}
+    advanced = int(time.time() - (hub.get("secsSinceLastAdvancedTime") or 0)) // 900      # to the quarter hour
+    state = {"year": si.get("calendarYear"), "week": si.get("seasonWeek"), "type": si.get("seasonWeekType"), "advanced": advanced,
+             "weeks": [[w.get("stageIndex"), w.get("weekIndex"), w.get("gamesPlayedCount"), w.get("gamesPlayerStatsCount")]
+                       for w in hub.get("availableWeekInfoList") or []]}
+    try:
+        last = json.loads(EA_STATE.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        last = None
+    same = last and {k: v for k, v in last.items() if k != "advanced"} == {k: v for k, v in state.items() if k != "advanced"} \
+        and abs((last.get("advanced") or 0) - advanced) <= 1
+    if same and not FORCE:
+        return None
+    with tempfile.TemporaryDirectory() as raw:
+        ea_pull.pull_all(mad, tok["league_id"], raw, hub=hub, log=say)
+        res = convert.convert(raw, SIDE / "Data", EA_FLAGS, log=say)
+    EA_STATE.write_text(json.dumps(state, indent=1), encoding="utf-8")
+    res["label"] = f"{si.get('calendarYear')} season, week {si.get('displayWeek')}"
+    return res
+
+
+def write_bot_exports(season):
+    """Neon-style zips the Discord bot can read for /gotw settle: app/public/data/exports/s<season>_week<WW>.zip
+    (this season's MC_games.csv + MC_teams.csv + that week's stat files) and index.json listing them."""
+    out = HERE / "app" / "public" / "data" / "exports"
+    out.mkdir(parents=True, exist_ok=True)
+    games = pd.read_csv(SIDE / "Data" / "MC_games.csv", dtype=str)
+    games = games[games["seasonIndex"] == str(season)].to_csv(index=False)
+    teams = (SIDE / "Data" / "MC_teams.csv").read_text(encoding="utf-8")
+    weeks = []
+    for w in statsdata.available_weeks(season):
+        folder = Path(statsdata.week_dir(season, w))
+        name = f"s{season}_week{w:02d}.zip"
+        buf = __import__("io").BytesIO()
+        with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
+            zf.writestr("MC_games.csv", games)
+            zf.writestr("MC_teams.csv", teams)
+            for kind in statsdata.KINDS:
+                p = folder / f"MC_{kind}.csv"
+                if p.exists():
+                    zf.writestr(f"MC_{kind}.csv", p.read_bytes())
+        data = buf.getvalue()
+        path = out / name
+        if not path.exists() or path.read_bytes() != data:
+            path.write_bytes(data)
+        weeks.append({"week": w, "file": name})
+    (out / "index.json").write_text(json.dumps({"season": int(season), "weeks": weeks, "updated": time.strftime("%Y-%m-%d %H:%M")}, indent=1), encoding="utf-8")
+
+
 # ---------- 2. SAVE ----------
 def save_season():
     import league_records
@@ -181,14 +254,22 @@ def commit_push(folder, paths, message):
 
 def main():
     t0 = time.time()
-    say("1. Importing from Downloads")
-    basic = import_basic()
-    say(f"   basic export: {'imported' if basic else 'nothing new'}")
-    filed = import_stats()
-    for name, week in filed:
-        say(f"   {name} -> week {week} stats")
-    if not filed:
-        say("   stats: nothing new")
+    if EA:
+        say("1. Importing from EA")
+        res = import_ea()
+        if res is None:
+            say(f"   nothing new in the league since the last run. Done in {time.time() - t0:.0f}s.")
+            return
+        say(f"   {res['label']}")
+    else:
+        say("1. Importing from Downloads")
+        basic = import_basic()
+        say(f"   basic export: {'imported' if basic else 'nothing new'}")
+        filed = import_stats()
+        for name, week in filed:
+            say(f"   {name} -> week {week} stats")
+        if not filed:
+            say("   stats: nothing new")
     season, latest = datafiles.latest_week()
     have = statsdata.available_weeks(season)
     if have and max(have) > latest:
@@ -205,6 +286,7 @@ def main():
     if r.returncode:
         say(r.stdout[-2000:] + r.stderr[-3000:])
         sys.exit("STOPPED: the site build failed (above). Nothing was committed.")
+    write_bot_exports(season)
 
     if LOCAL:
         say(f"Done in {time.time() - t0:.0f}s (local only: nothing committed). The site data runs through week {week}.")

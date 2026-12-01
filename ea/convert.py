@@ -1,0 +1,367 @@
+"""EA's raw franchise data -> the same MC_*.csv files Neon Sportz exports, so the rest of the pipeline
+(Side Scripts, build_data.py, the Discord bot) reads them unchanged.
+
+Basic files (in Side Scripts/Data/):
+  MC_teams.csv    teams export + standings, one row per team
+  MC_games.csv    every week's schedule for the current season; older seasons' rows are kept as they are
+  MC_players.csv  every roster + free agents; players EA no longer lists (retired) are kept as they were
+Weekly stats (Side Scripts/Data/history/season_N/weekly/stats_weekWW/MC_<kind>.csv): one folder per played week.
+
+Columns only Neon has (its spreads, Game of the Week picks, trade values, archetype ratings, Discord ids...)
+are carried over from the current file row by row, so nothing Neon added is lost; new rows leave them blank.
+Neon's own adjustments to EA's numbers are applied the same way here (checked field by field against a Neon
+export of the same week): draft round/pick -1, cap hit/penalty in EA's 10,000s scaled up, rookie years of
+franchise-era players -2, LEDG/REDG spelled LEDGE/REDGE, wrapped negative cap numbers unwrapped.
+"""
+import csv
+import json
+import os
+import re
+from pathlib import Path
+
+# ---------- reading the raw pull ----------
+class Raw:
+    def __init__(self, folder):
+        self.dir = Path(folder)
+
+    def get(self, name, key=None, default=None):
+        p = self.dir / f"{name}.json"
+        if not p.exists():
+            return default
+        js = json.loads(p.read_text(encoding="utf-8"))
+        return js.get(key, default) if key else js
+
+    def weeks(self, kind="passing"):
+        """[(stage, weekIndex)] with a file for this kind."""
+        out = []
+        for f in self.dir.glob(f"s*_w*_{kind}.json"):
+            s, w, _ = f.stem.split("_", 2)
+            out.append((int(s[1:]), int(w[1:])))
+        return sorted(out)
+
+    def rosters(self):
+        out = []
+        for f in sorted(self.dir.glob("roster_*.json")):
+            out += json.loads(f.read_text(encoding="utf-8")).get("rosterInfoList") or []
+        return out
+
+
+def _read(path):
+    if not os.path.exists(path):
+        return [], []
+    with open(path, encoding="utf-8", newline="") as f:
+        r = csv.DictReader(f)
+        rows = list(r)
+        return rows, list(r.fieldnames or [])
+
+
+def _write(path, rows, cols):
+    """Write a CSV, leaving the file alone when nothing in it changed (so the stats totals, which rebuild
+    from file times, and the commit only move when the data does). Returns True when written."""
+    import io
+    buf = io.StringIO(newline="")
+    w = csv.DictWriter(buf, fieldnames=cols, extrasaction="ignore")
+    w.writeheader()
+    for r in rows:
+        w.writerow({c: _fmt(r.get(c, "")) for c in cols})
+    text = buf.getvalue()
+    try:
+        with open(path, encoding="utf-8", newline="") as f:
+            if f.read() == text:
+                return False
+    except OSError:
+        pass
+    tmp = str(path) + ".tmp"
+    with open(tmp, "w", encoding="utf-8", newline="") as f:
+        f.write(text)
+    os.replace(tmp, path)
+    return True
+
+
+def _fmt(v):
+    if isinstance(v, bool):
+        return "True" if v else "False"
+    if v is None:
+        return ""
+    return v
+
+
+def _u32(v):
+    """EA sends some negative numbers wrapped as unsigned 32-bit."""
+    return v - 2 ** 32 if isinstance(v, int) and v >= 2 ** 31 else v
+
+
+POS = {"LEDG": "LEDGE", "REDG": "REDGE"}
+
+
+# ---------- teams ----------
+def teams_rows(raw, old_rows):
+    teams = raw.get("teams", "leagueTeamInfoList", [])
+    st = {s["teamId"]: s for s in raw.get("standings", "teamStandingInfoList", [])}
+    old = {r.get("teamId"): r for r in old_rows}
+    out = []
+    for t in teams:
+        r = dict(old.get(str(t["teamId"]), {}))
+        r.update({k: _u32(v) for k, v in st.get(t["teamId"], {}).items()})
+        r.update(t)
+        if isinstance(r.get("winPct"), float):
+            r["winPct"] = round(r["winPct"], 2)
+        out.append(r)
+    return out
+
+
+def team_names(raw):
+    return {t["teamId"]: t["displayName"] for t in raw.get("teams", "leagueTeamInfoList", [])}
+
+
+# ---------- games ----------
+def games_rows(raw, old_rows, flags):
+    """This season's games from EA; earlier seasons' rows untouched. flags: {scheduleId: {...}} captured from
+    the league hub over time (who was human, force wins, simmed)."""
+    names = team_names(raw)
+    sched = []
+    for stage, week in raw.weeks("schedules"):
+        sched += raw.get(f"s{stage}_w{week:02d}_schedules", "gameScheduleInfoList", []) or []
+    if not sched:
+        return old_rows
+    season = max(g["seasonIndex"] for g in sched)
+    fetched = {(str(g["stageIndex"]), str(g["weekIndex"])) for g in sched}
+    # gameIds repeat across seasons, so rows are matched on (season, gameId); only the weeks pulled are replaced
+    old = {(str(r.get("seasonIndex")), str(r.get("gameId"))): r for r in old_rows}
+    keep = [r for r in old_rows if not (str(r.get("seasonIndex")) == str(season) and (str(r.get("stageIndex")), str(r.get("weekIndex"))) in fetched)]
+    out = []
+    seen = set()
+    for g in sched:
+        if g["scheduleId"] in seen or g.get("homeTeamId") not in names or g.get("awayTeamId") not in names:
+            continue                                   # playoff games whose teams aren't decided yet: Neon leaves them out too
+        seen.add(g["scheduleId"])
+        r = dict(old.get((str(g["seasonIndex"]), str(g["scheduleId"])), {}))
+        played = g["status"] != 1
+        r.update({"gameId": g["scheduleId"], "league": r.get("league") or "Magtus", "homeTeam": names.get(g["homeTeamId"], ""),
+                  "awayTeam": names.get(g["awayTeamId"], ""), "homeScore": g["homeScore"], "awayScore": g["awayScore"],
+                  "seasonIndex": g["seasonIndex"], "stageIndex": g["stageIndex"], "weekIndex": g["weekIndex"], "status": g["status"]})
+        if "isGameOfTheWeek" not in r or r.get("isGameOfTheWeek") in ("", None):
+            r["isGameOfTheWeek"] = g.get("isGameOfTheWeek", False)
+        f = flags.get(str(g["scheduleId"]))
+        if f:
+            r["home_is_user"], r["away_is_user"] = f.get("homeHuman", r.get("home_is_user")), f.get("awayHuman", r.get("away_is_user"))
+            if played and "simmed" in f:
+                r["simmed"] = f["simmed"]
+                r["home_fw"] = f.get("home_fw", False)
+                r["away_fw"] = f.get("away_fw", False)
+        for k, v in (("simmed", False), ("home_fw", False), ("away_fw", False), ("is_superseded", False), ("manual_gotw", False)):
+            if r.get(k) in ("", None):
+                r[k] = v
+        out.append(r)
+    allrows = keep + out
+    allrows.sort(key=lambda r: (int(r.get("seasonIndex") or 0), int(r.get("stageIndex") or 0), int(r.get("weekIndex") or 0)))
+    return allrows
+
+
+def capture_flags(raw, flags):
+    """Remember, per game, what the league hub says while that week is current: who's human, and once
+    played, whether it was simmed or force-won. EA only shows the current week, so this builds up run by run."""
+    hub = raw.get("league_hub") or {}
+    for item in (hub.get("gameScheduleHubInfo") or {}).get("leagueSchedule") or []:
+        gi = item.get("seasonGameInfo") or {}
+        key = str(item.get("seasonGameKey"))
+        f = flags.setdefault(key, {})
+        f.update(homeHuman=bool(gi.get("isHomeHuman")), awayHuman=bool(gi.get("isAwayHuman")), forceWin=gi.get("forceWin"),
+                 timesPlayed=gi.get("numberTimesPlayed"), result=gi.get("result"))
+        if gi.get("isGamePlayed"):
+            fw = gi.get("forceWin") not in (None, 2)            # 2 = no force win (seen on games played normally)
+            f["simmed"] = bool(gi.get("numberTimesPlayed", 1) == 0 and not fw)
+            f["fw"] = fw
+    return flags
+
+
+def resolve_fw(games, flags):
+    """A force-won game's winner is the side that was given the win."""
+    for r in games:
+        f = flags.get(str(r.get("gameId")))
+        if f and f.get("fw") and str(r.get("status")) != "1":
+            home_won = int(r.get("homeScore") or 0) > int(r.get("awayScore") or 0)
+            r["home_fw"], r["away_fw"], r["simmed"] = home_won, not home_won, False
+    return games
+
+
+# ---------- players ----------
+def players_rows(raw, old_rows):
+    names = team_names(raw)
+    old = {r.get("rosterId"): r for r in old_rows}
+    injuries = {}
+    for r in old_rows:                       # injury names Neon used, by EA's injury type
+        if r.get("injury") and r.get("injuryType"):
+            injuries.setdefault(str(r["injuryType"]), r["injury"])
+    seen = set()
+    out = []
+    for p in raw.rosters():
+        rid = str(p["rosterId"])
+        if rid in seen:
+            continue
+        seen.add(rid)
+        r = dict(old.get(rid, {}))
+        q = {k: v for k, v in p.items() if k not in ("signatureSlotList", "rosterGoalList")}
+        q["position"] = POS.get(p.get("position"), p.get("position"))
+        for k in ("draftRound", "draftPick"):
+            if isinstance(p.get(k), int):
+                q[k] = p[k] - 1
+        for k in ("capHit", "capReleasePenalty"):
+            v = p.get(k)
+            if isinstance(v, int) and 0 < v < 100000:
+                q[k] = v * 10000
+        if isinstance(p.get("rookieYear"), int) and p["rookieYear"] >= 2026:
+            q["rookieYear"] = p["rookieYear"] - 2
+        r.update(q)
+        r["rosterId"] = rid
+        r["team"] = names.get(p.get("teamId"), "") if not p.get("isFreeAgent") else ""
+        r["fullName"] = f"{p.get('firstName', '')} {p.get('lastName', '')}".strip()
+        r["cleanName"] = re.sub(r"[^A-Za-z0-9 ]", "", r["fullName"])          # Neon drops punctuation: "Dumas-Johnson" -> "DumasJohnson"
+        r["isRetired"] = False
+        r["signatureSlotList"] = repr(p.get("signatureSlotList") or [])
+        r["rosterGoalList"] = repr(p.get("rosterGoalList") or [])
+        r["injury"] = injuries.get(str(p.get("injuryType")), r.get("injury", "")) if p.get("injuryLength") else ""
+        r["league"] = r.get("league") or "Magtus"
+        out.append(r)
+    for rid, r in old.items():               # players EA no longer lists: retired
+        if rid not in seen:
+            out.append(r)
+    return out
+
+
+# ---------- weekly stats ----------
+META = ["team__displayName", "team__abbrName", "team__logoId", "team__logo", "player__position", "player__rosterId",
+        "player__fullName", "player__yearsPro", "player__injuryLength", "player__portraitId", "player__custom_portrait_url", "player__jerseyNum"]
+STATS = {
+    "passing": ("playerPassingStatInfoList", "passPts", [("passTotalAtt", "passAtt"), ("passTotalComp", "passComp"), ("passAvgCompPct", "passCompPct"),
+                ("passTotalInts", "passInts"), ("passTotalLongest", "passLongest"), ("passerAvgRating", "passerRating"), ("passTotalSacks", "passSacks"),
+                ("passTotalTDs", "passTDs"), ("passTotalYds", "passYds"), ("passAvgYdsPerAtt", "passYdsPerAtt"), ("passAvgYdsPerGame", "passYdsPerGame")]),
+    "rushing": ("playerRushingStatInfoList", "rushPts", [("rushTotalAtt", "rushAtt"), ("rushTotalBrokenTackles", "rushBrokenTackles"), ("rushTotalFum", "rushFum"),
+                ("rushTotalLongest", "rushLongest"), ("rushTotalTDs", "rushTDs"), ("rushTotal20PlusYds", "rush20PlusYds"), ("rushTotalYdsAfterContact", "rushYdsAfterContact"),
+                ("rushTotalYds", "rushYds"), ("rushAvgYdsAfterContact", None), ("rushAvgYdsPerAtt", "rushYdsPerAtt"), ("rushAvgYdsPerGame", "rushYdsPerGame")]),
+    "receiving": ("playerReceivingStatInfoList", "recPts", [("recTotalCatches", "recCatches"), ("recAvgCatchPct", "recCatchPct"), ("recTotalDrops", "recDrops"),
+                  ("recTotalLongest", "recLongest"), ("recTotalTDs", "recTDs"), ("recTotalYdsAfterCatch", "recYdsAfterCatch"), ("recTotalYds", "recYds"),
+                  ("recAvgYacPerCatch", "recYacPerCatch"), ("recAvgYdsPerCatch", "recYdsPerCatch"), ("recAvgYdsPerGame", "recYdsPerGame")]),
+    "defense": ("playerDefensiveStatInfoList", "defPts", [("defTotalCatchAllowed", "defCatchAllowed"), ("defTotalDeflections", "defDeflections"),
+                ("defTotalForcedFum", "defForcedFum"), ("defTotalFumRec", "defFumRec"), ("defTotalInts", "defInts"), ("defTotalIntReturnYds", "defIntReturnYds"),
+                ("defTotalSacks", "defSacks"), ("defTotalSafeties", "defSafeties"), ("defTotalTDs", "defTDs"), ("defTotalTackles", "defTotalTackles")]),
+    "kicking": ("playerKickingStatInfoList", "kickPts", [("fGTotalAtt", "fGAtt"), ("fGTotal50PlusAtt", "fG50PlusAtt"), ("fGTotal50PlusMade", "fG50PlusMade"),
+                ("fGTotalLongest", "fGLongest"), ("fGTotalMade", "fGMade"), ("fGAvgCompPct", "fGCompPct"), ("kickoffTotalAtt", "kickoffAtt"),
+                ("kickoffTotalTBs", "kickoffTBs"), ("xPTotalAtt", "xPAtt"), ("xPTotalMade", "xPMade"), ("xPAvgCompPct", "xPCompPct")]),
+    "punting": ("playerPuntingStatInfoList", None, [("puntsTotalBlocked", "puntsBlocked"), ("puntsTotalIn20", "puntsIn20"), ("puntTotalLongest", "puntLongest"),
+                ("puntTotalTBs", "puntTBs"), ("puntAvgNetYdsPerAtt", "puntNetYdsPerAtt"), ("puntTotalNetYds", "puntNetYds"), ("puntTotalAtt", "puntAtt"),
+                ("puntAvgYdsPerAtt", "puntYdsPerAtt"), ("puntTotalYds", "puntYds")]),
+}
+
+
+# Neon's fantasy scoring (fitted exactly on 4,720 player-weeks of its exports): one total per player per week,
+# repeated on each of his stat rows. Receptions and extra points score nothing.
+FANTASY = {"passing": {"passYds": 0.04, "passTDs": 4, "passInts": -2}, "rushing": {"rushYds": 0.1, "rushTDs": 6, "rushFum": -2},
+           "receiving": {"recYds": 0.1, "recTDs": 6}, "kicking": {"fGMade": 3, "fG50PlusMade": 2},
+           "defense": {"defTotalTackles": 1, "defSacks": 2, "defInts": 3, "defForcedFum": 3, "defTDs": 6, "defSafeties": 2}}
+
+
+def fantasy_points(raw, stage, week):
+    pts = {}
+    for kind, weights in FANTASY.items():
+        for s in raw.get(f"s{stage}_w{week:02d}_{kind}", STATS[kind][0], []) or []:
+            rid = str(s.get("rosterId"))
+            pts[rid] = pts.get(rid, 0) + sum(w * float(s.get(k) or 0) for k, w in weights.items())
+    return {k: round(v, 2) for k, v in pts.items()}
+
+
+def _r(x, n):
+    v = round(x, n)
+    return int(v) if v == int(v) and n == 0 else v
+
+
+def _averages(kind, r):
+    """Per-game and rate columns for one game, worked out the way Neon writes them."""
+    f = lambda c: float(r.get(c) or 0)
+    if kind == "passing":
+        a, c, y, td, i = f("passTotalAtt"), f("passTotalComp"), f("passTotalYds"), f("passTotalTDs"), f("passTotalInts")
+        r["passAvgCompPct"] = round(100 * c / a, 2) if a else 0.0
+        r["passAvgYdsPerAtt"] = round(y / a, 2) if a else 0.0
+        r["passAvgYdsPerGame"] = round(y, 1)
+        if a:
+            k = lambda v: max(0.0, min(2.375, v))
+            r["passerAvgRating"] = round((k((c / a - 0.3) * 5) + k((y / a - 3) * 0.25) + k(td / a * 20) + k(2.375 - i / a * 25)) / 6 * 100, 2)
+    elif kind == "rushing":
+        r["rushAvgYdsPerGame"] = round(f("rushTotalYds"), 1)
+        r["rushAvgYdsAfterContact"] = f("rushTotalYdsAfterContact")
+    elif kind == "receiving":
+        r["recAvgYdsPerGame"] = round(f("recTotalYds"), 1)
+
+
+def stat_rows(raw, kind, stage, week, players, teams, fp):
+    """One kind of one week's stats in Neon's layout. players: the merged MC_players rows by rosterId."""
+    key, pts, cols = STATS[kind]
+    out = []
+    for s in raw.get(f"s{stage}_w{week:02d}_{kind}", key, []) or []:
+        t = teams.get(s.get("teamId"), {})
+        rid = str(s.get("rosterId"))
+        p = players.get(rid, {})
+        r = {"team__displayName": t.get("displayName", ""), "team__abbrName": t.get("abbrName", ""), "team__logoId": t.get("logoId", ""), "team__logo": "",
+             "player__position": p.get("position", ""), "player__rosterId": s.get("rosterId"),
+             "player__fullName": p.get("fullName") or s.get("fullName", ""),
+             "player__yearsPro": p.get("yearsPro", ""), "player__injuryLength": p.get("injuryLength", ""), "player__portraitId": p.get("portraitId", ""),
+             "player__custom_portrait_url": p.get("custom_portrait_url", ""), "player__jerseyNum": p.get("jerseyNum", ""), "gamesPlayed": 1}
+        if pts:
+            r["fantasy_points"] = fp.get(rid, 0)
+        for neon, ea in cols:
+            r[neon] = s.get(ea, "") if ea else ""
+        _averages(kind, r)
+        out.append(r)
+    head = META + ["gamesPlayed"] + (["fantasy_points"] if pts else []) + [c for c, _ in cols]
+    return out, head
+
+
+# ---------- the whole conversion ----------
+def convert(raw_dir, data_dir, flags_path=None, log=print):
+    raw, data = Raw(raw_dir), Path(data_dir)
+    flags = {}
+    if flags_path and os.path.exists(flags_path):
+        flags = json.loads(Path(flags_path).read_text(encoding="utf-8"))
+    flags = capture_flags(raw, flags)
+
+    rows, cols = _read(data / "MC_teams.csv")
+    new = teams_rows(raw, rows)
+    _write(data / "MC_teams.csv", new, cols or list(new[0].keys()))
+    log(f"  MC_teams.csv: {len(new)} teams")
+
+    rows, cols = _read(data / "MC_games.csv")
+    new = resolve_fw(games_rows(raw, rows, flags), flags)
+    _write(data / "MC_games.csv", new, cols or list(new[0].keys()))
+    log(f"  MC_games.csv: {len(new)} games")
+
+    rows, cols = _read(data / "MC_players.csv")
+    new = players_rows(raw, rows)
+    _write(data / "MC_players.csv", new, cols or list(new[0].keys()))
+    log(f"  MC_players.csv: {len(new)} players")
+
+    players = {str(p["rosterId"]): p for p in new}
+    teams = {t["teamId"]: t for t in raw.get("teams", "leagueTeamInfoList", [])}
+    season = None
+    filed, updated = [], []
+    for stage, week in raw.weeks("passing"):
+        if stage != 1:
+            continue                                   # preseason stats aren't kept
+        games = raw.get(f"s{stage}_w{week:02d}_schedules", "gameScheduleInfoList", []) or []
+        if not games:
+            continue
+        season = games[0]["seasonIndex"]
+        dest = data / "history" / f"season_{season}" / "weekly" / f"stats_week{week + 1:02d}"
+        dest.mkdir(parents=True, exist_ok=True)
+        fp = fantasy_points(raw, stage, week)
+        changed = False
+        for kind in STATS:
+            out, head = stat_rows(raw, kind, stage, week, players, teams, fp)
+            changed |= _write(dest / f"MC_{kind}.csv", out, head)
+        filed.append(week + 1)
+        if changed:
+            updated.append(week + 1)
+    if filed:
+        log(f"  stats for season {season}, weeks {filed[0]}-{filed[-1]}" + (f" (new or changed: {', '.join(map(str, updated))})" if updated else " (no changes)"))
+    if flags_path:
+        Path(flags_path).write_text(json.dumps(flags, indent=1), encoding="utf-8")
+    return {"season": season, "weeks": filed, "updated": updated}

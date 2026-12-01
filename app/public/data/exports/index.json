@@ -1,0 +1,38 @@
+{
+ "season": 2,
+ "weeks": [
+  {
+   "week": 1,
+   "file": "s2_week01.zip"
+  },
+  {
+   "week": 2,
+   "file": "s2_week02.zip"
+  },
+  {
+   "week": 3,
+   "file": "s2_week03.zip"
+  },
+  {
+   "week": 4,
+   "file": "s2_week04.zip"
+  },
+  {
+   "week": 5,
+   "file": "s2_week05.zip"
+  },
+  {
+   "week": 6,
+   "file": "s2_week06.zip"
+  },
+  {
+   "week": 7,
+   "file": "s2_week07.zip"
+  },
+  {
+   "week": 8,
+   "file": "s2_week08.zip"
+  }
+ ],
+ "updated": "2026-12-01 07:57"
+}
