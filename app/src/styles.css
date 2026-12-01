@@ -1772,6 +1772,7 @@ a:hover { color: var(--hue); }
 .qp-sec-t p { margin: 0; max-width: 78ch; font-size: 14px; line-height: 1.5; color: var(--ink-2); padding: 8px 14px; border-left: 3px solid var(--tcb); background: color-mix(in srgb, var(--tcb) 8%, transparent); border-radius: 0 8px 8px 0; }
 .qp-sec-head > .tabs { align-self: center; }
 .qp-ring { position: relative; flex: none; }
+.qp-ring svg { overflow: visible; }   /* the arc's glow reaches past the svg edge; don't clip it */
 .qp-ring-in { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
 .qp-ring-in b { font: 400 32px/1 Anton, sans-serif; }
 .qp-ring-in span { font: 700 13px "Barlow Condensed", sans-serif; color: var(--muted); }
