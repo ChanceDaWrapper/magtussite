@@ -165,7 +165,7 @@ export function Sidebar({ phase, teams, min, setMin, open, setOpen }: {
               const page = list.flatMap(m => m.items).find(hit), team = teams?.find(teamHit)
               if (page) go(page.to); else if (team) go(`/teams/${slug(team.name)}`)
             }} />
-          {!q && <NavLink to="/" end className="side-item home">Home</NavLink>}
+          {!q && <NavLink to="/" end className="side-item side-home">Home</NavLink>}
 
           {list.map(m => {
             const items = m.items.filter(hit)
