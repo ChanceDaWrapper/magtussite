@@ -290,9 +290,13 @@ export function Heatmap({ rows, cols, value, cellText, tip, rowHead, cell = 34 }
 }) {
   const [hover, setHover] = useState<{ r: number; c: number; x: number; y: number } | null>(null)
   const [ref, width] = useWidth<HTMLDivElement>()
+  // narrow screens: a slimmer name column and cells shrunk to fit, instead of running off the card
+  const tight = width > 0 && width < 120 + cols.length * (cell + 2)
+  const headMin = tight ? 64 : 120
+  const cellMin = tight ? Math.max(22, Math.floor((width - headMin - 2 * cols.length) / cols.length)) : cell
   return (
     <div className="chart" ref={ref}>
-      <div style={{ display: 'grid', gridTemplateColumns: `minmax(120px, max-content) repeat(${cols.length}, minmax(${cell}px, 1fr))`, gap: 2 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: `minmax(${headMin}px, max-content) repeat(${cols.length}, minmax(${cellMin}px, 1fr))`, gap: 2 }}>
         <div />
         {cols.map(c => <div key={c} className="label" style={{ textAlign: 'center', padding: '2px 0' }}>{c}</div>)}
         {rows.map((r, ri) => (

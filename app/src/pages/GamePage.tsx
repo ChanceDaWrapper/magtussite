@@ -163,7 +163,7 @@ export default function GamePage() {
               {[g.away, g.home].map(t => {
                 const a = agg.get(t), r = rates(a)
                 return (
-                  <div key={t} style={{ display: 'grid', gridTemplateColumns: '130px 1fr 220px', gap: 12, alignItems: 'center', padding: '6px 0' }}>
+                  <div key={t} className="ob-row" style={{ ['--ob-stat' as string]: '220px', padding: '6px 0' }}>
                     <TeamTag team={t} size={22} />
                     <OutcomeBar r={r} height={26} />
                     <span className="muted num" style={{ fontSize: 13, textAlign: 'right' }}>

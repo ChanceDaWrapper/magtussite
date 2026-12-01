@@ -65,7 +65,7 @@ export default function Drives() {
           {OUTCOMES.map(o => <span key={o.key} className="item"><span className="sw" style={{ background: o.color, height: 10, width: 10, borderRadius: 3 }} />{o.label}</span>)}
         </div>
         {sorted.map(({ t, r }) => (
-          <div key={t.name} style={{ display: 'grid', gridTemplateColumns: '130px 1fr 92px', gap: 12, alignItems: 'center', padding: '4px 0' }}>
+          <div key={t.name} className="ob-row" style={{ ['--ob-stat' as string]: '92px' }}>
             <TeamTag team={t} size={22} />
             <OutcomeBar r={r} />
             <div style={{ textAlign: 'right' }} className="num"><b>{r.ppd.toFixed(2)}</b> <small className="muted">pts/dr</small></div>

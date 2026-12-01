@@ -2101,3 +2101,15 @@ a:hover { color: var(--hue); }
   .topbar .wrap { gap: 10px; }
 }
 @media (prefers-reduced-motion: reduce) { .shell, .sn, .sn-scrim { transition: none; } }
+
+/* ---------- ROWS THAT REFLOW ON PHONES ---------- */
+/* team · drive-outcome bar · stat (Drives page, game page); --ob-stat sets the stat column */
+.ob-row { display: grid; grid-template-columns: 130px minmax(0, 1fr) var(--ob-stat, 92px); gap: 12px; align-items: center; padding: 4px 0; }
+/* award race: rank · face · name · odds bar · price */
+.race-row { display: grid; grid-template-columns: 22px 52px minmax(0, 1fr) 120px 56px; gap: 12px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--border); }
+@media (max-width: 560px) {
+  .ob-row { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; padding: 7px 0; }
+  .ob-row > :nth-child(2) { grid-column: 1 / -1; grid-row: 2; }
+  .race-row { grid-template-columns: 22px auto minmax(0, 1fr) auto; gap: 10px; }
+  .race-row > :nth-child(4) { display: none; }
+}

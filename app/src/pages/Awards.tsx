@@ -52,7 +52,7 @@ export default function Awards() {
           {odds.slice(0, 12).map((o, i) => {
             const p = players.get(Number(o.id))
             return (
-              <Link to={`/players/${o.id}`} key={o.id} style={{ display: 'grid', gridTemplateColumns: '22px 52px minmax(0,1fr) 120px 56px', gap: 12, alignItems: 'center', padding: '9px 0', borderBottom: '1px solid var(--border)' }}>
+              <Link to={`/players/${o.id}`} key={o.id} className="race-row">
                 <span className="display muted" style={{ fontSize: 18, textAlign: 'center' }}>{i + 1}</span>
                 <Avatar player={p} size={i < 3 ? 52 : 42} />
                 <div style={{ minWidth: 0 }}>
