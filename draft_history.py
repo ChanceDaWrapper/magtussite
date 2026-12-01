@@ -326,13 +326,22 @@ def payload():
     log = load_log()
     if not len(log):
         return None
+    # The log's rosterId is the pick's id in his draft year only: EA hands it to a rookie once he's gone. So every
+    # pick is followed through the permanent id (player_ids.py) into each later roster, snapshot and careers row.
+    import player_ids
+    look = player_ids.uid_lookup()
+    rid_in = {}                                     # (madden, year) -> {uid: that season's rosterId}
+    for (m, y, r), u in look.items():
+        rid_in.setdefault((m, y), {})[u] = r
     now = pd.read_csv(PLAYERS, low_memory=False)
     now = active(now).copy()
     now["grp"] = now["position"].map(GROUP)
     now["ovr_pct"] = now.groupby("grp")["playerBestOvr"].transform(pct_rank)
     now = now.set_index("rosterId")
+    now_year = {m: max(y for mm, y in rid_in if mm == m) for m, _ in rid_in}
     careers = pd.read_csv(CAREERS) if CAREERS.exists() else pd.DataFrame()
     if len(careers):
+        careers["uid"] = [look.get((m, int(y), int(r))) for m, y, r in zip(careers["madden"], careers["year"], careers["rosterId"])]
         careers["grp"] = careers["position"].map(GROUP)
         careers["pts"] = 0.0
         for grp in set(GROUP.values()):
@@ -346,8 +355,10 @@ def payload():
         f = RATINGS / s["file"]
         if f.exists():
             d = pd.read_csv(f, low_memory=False)
-            snap_ovr[s["file"]] = dict(zip(d["rosterId"], d["playerBestOvr"]))
-            snap_rows[s["file"]] = d.set_index("rosterId")[[c for c in key_cols if c in d]]
+            d["uid"] = [look.get((s["madden"], int(s["year"]), int(r))) for r in d["rosterId"]]
+            d = d[d["uid"].notna()].drop_duplicates("uid")
+            snap_ovr[s["file"]] = dict(zip(d["uid"], d["playerBestOvr"]))
+            snap_rows[s["file"]] = d.set_index("uid")[[c for c in key_cols if c in d]]
     classes, all_picks = [], []
     for (madden, year), cls in log.groupby(["madden", "year"], sort=True):
         cls = cls.sort_values(["round", "pick"]).reset_index(drop=True).copy()
@@ -358,16 +369,18 @@ def payload():
         stage_labels = ["Draft"] + [f"{s['year']} {s['stage']}" for s in stages] + ["Now"]
         rows = []
         for _, d in cls.iterrows():
-            rid = int(d["rosterId"]) if pd.notna(d["rosterId"]) else None
+            rid0 = int(d["rosterId"]) if pd.notna(d["rosterId"]) else None
+            uid = look.get((madden, int(year), rid0)) if rid0 is not None else None
+            rid = rid_in.get((madden, now_year.get(madden)), {}).get(uid) if uid else None   # his id today, if he's here
             cur = now.loc[rid] if rid is not None and rid in now.index else None
             if isinstance(cur, pd.DataFrame):
                 cur = cur.iloc[0]
             grp = d["grp"] if isinstance(d["grp"], str) else (cur["grp"] if cur is not None else None)
-            mine = careers[(careers["rosterId"] == rid) & (careers["madden"] == madden) & (careers["year"] >= year)] \
-                if rid is not None and len(careers) else pd.DataFrame()
+            mine = careers[(careers["uid"] == uid) & (careers["madden"] == madden) & (careers["year"] >= year)] \
+                if uid and len(careers) else pd.DataFrame()
             games = int(mine["games"].sum()) if len(mine) else 0
             prod = float(np.average(mine["pct"], weights=mine["games"])) if games else None
-            totals = mine.drop(columns=["madden", "year", "season_index", "rosterId", "name", "position", "team", "grp", "pts", "pct"],
+            totals = mine.drop(columns=["madden", "year", "season_index", "rosterId", "uid", "name", "position", "team", "grp", "pts", "pct"],
                                errors="ignore").sum(numeric_only=True).to_dict() if len(mine) else {}
             rate = float(cur["ovr_pct"]) if cur is not None and pd.notna(cur["ovr_pct"]) else 0.0
             w = min(1.0, games / FULL_SAMPLE) * PROD_SHARE.get(grp, PROD_MAX) if prod is not None else 0.0
@@ -375,20 +388,21 @@ def payload():
             keys = KEYS.get(grp, [])
             had_ratings = any(pd.notna(d.get(f"{k}Rating")) for k in keys)
             base = None                                     # no draft-day ratings: his first season snapshot instead
-            if not had_ratings and stages and rid is not None:
+            if not had_ratings and stages and uid:
                 first = snap_rows.get(stages[0]["file"])
-                if first is not None and rid in first.index:
-                    row = first.loc[rid]
+                if first is not None and uid in first.index:
+                    row = first.loc[uid]
                     row = row.iloc[0] if isinstance(row, pd.DataFrame) else row
                     base = [num(row.get(f"{k}Rating")) for k in keys]
-            path = [num(d["ovr"])] + [num(snap_ovr.get(s["file"], {}).get(rid)) if rid is not None else None for s in stages] \
+            path = [num(d["ovr"])] + [num(snap_ovr.get(s["file"], {}).get(uid)) if uid else None for s in stages] \
                 + [num(cur["playerBestOvr"]) if cur is not None else None]
             dev0 = d["dev"] if isinstance(d["dev"], str) else "Normal"
             status = "Gone" if cur is None else ("FA" if int(cur.get("isFreeAgent", 0) or 0) else "Active")
             rows.append({
                 "rnd": int(d["round"]), "pick": int(d["pick"]), "overall": int(d["overall"]), "team": d["team"],
                 "now": (cur["team"] if cur is not None and isinstance(cur["team"], str) else None), "status": status,
-                "name": clean(d["name"]), "pos": d["position"], "grp": grp, "id": rid,
+                # id: his rosterId this season (None once he's gone); uid: the same person forever (links use it)
+                "name": clean(d["name"]), "pos": d["position"], "grp": grp, "id": rid, "uid": uid,
                 "age0": num(d["age"]), "dev0": dev0, "ovr0": num(d["ovr"]),
                 "dev": DEV.get(int(cur["devTrait"]), "Normal") if cur is not None and pd.notna(cur["devTrait"]) else None,
                 "ovr": num(cur["playerBestOvr"]) if cur is not None else None,
@@ -458,7 +472,7 @@ def all_time(picks):
     df = pd.DataFrame(picks)
     if not len(df):
         return None
-    lite = lambda r: {k: r[k] for k in ("madden", "year", "rnd", "pick", "overall", "team", "name", "pos", "id",  # noqa: E731
+    lite = lambda r: {k: r[k] for k in ("madden", "year", "rnd", "pick", "overall", "team", "name", "pos", "id", "uid",  # noqa: E731
                                         "ovr0", "ovr", "live", "z", "grade", "tier", "line")}
     seen = df[df["g"] >= 8]                                     # half a season before anyone's a steal or a bust
     steals = seen[seen["rnd"] >= 2].sort_values("z", ascending=False).head(12)

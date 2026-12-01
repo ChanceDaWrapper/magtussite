@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { sf, useFiles, useSeason, type DraftsFile, type HistClass, type HistLite, type HistPick, type Player } from '../lib/data'
-import { playerMap } from '../lib/derive'
+import { playerHref, sf, useFiles, useSeason, type DraftsFile, type HistClass, type HistLite, type HistPick, type Player } from '../lib/data'
 import { useLeague } from '../lib/league'
 import { gradeColor, gradeRank } from '../lib/look'
 import { Avatar, Card, DevPill, Loading, Logo, PageHead, SortTable, Tabs, TeamTag, slug } from '../components/ui'
@@ -36,7 +35,8 @@ export default function Drafts() {
   const { key } = useParams()
   const nav = useNavigate()
   const f = useFiles<{ drafts: DraftsFile | null; players: Player[] }>({ drafts: 'drafts.json', players: sf(current, 'players') })
-  const players = useMemo(() => playerMap(f?.players ?? []), [f])
+  // by permanent id: a pick's rosterId may belong to someone else by now, and this works in any picked season
+  const players = useMemo(() => new Map((f?.players ?? []).filter(p => p.uid).map(p => [p.uid!, p])), [f])
   if (!f) return <Loading what="Loading every draft" />
   const d = f.drafts
   if (!d?.classes.length) return <div className="empty">No draft classes logged yet.</div>
@@ -67,14 +67,14 @@ export default function Drafts() {
 }
 
 // ---------- ONE CLASS ----------
-function ClassView({ c, keys, players }: { c: HistClass; keys: Record<string, string[]>; players: Map<number, Player> }) {
+function ClassView({ c, keys, players }: { c: HistClass; keys: Record<string, string[]>; players: Map<string, Player> }) {
   const { teams } = useLeague()
   const [team, setTeam] = useState('')
   const [rnd, setRnd] = useState(0)
   const [grp, setGrp] = useState('')
   const [when, setWhen] = useState<'now' | 'day'>(c.games ? 'now' : 'day')
   const [sel, setSel] = useState<number | null>(null)
-  const pt = (p: { id: number | null }) => (p.id ? players.get(p.id) : undefined)
+  const pt = (p: { uid?: string | null }) => (p.uid ? players.get(p.uid) : undefined)
   const mix = c.picks.reduce((s, p) => s + p.w, 0) / c.picks.length
   const byGain = [...c.picks].filter(p => p.ovr !== null && p.ovr0 !== null && p.grp).sort((a, b) => (b.ovr! - b.ovr0!) - (a.ovr! - a.ovr0!))
   const redraft = [...c.picks].sort((a, b) => a.redraft - b.redraft)
@@ -162,7 +162,7 @@ function ClassView({ c, keys, players }: { c: HistClass; keys: Record<string, st
         <SortTable rows={shown} rowKey={p => p.overall} initial="overall" initialDesc={false} limit={40} rowClass={p => (p.overall === sel ? 'hl' : '')} cols={[
           { key: 'overall', label: 'Pick', value: p => p.overall, render: p => <span className="num">{p.rnd}.{String(p.pick).padStart(2, '0')} <small className="muted">#{p.overall}</small></span>, desc: false },
           { key: 'team', label: 'Team', value: p => p.team, render: p => <TeamTag team={p.team} abbr size={20} /> },
-          { key: 'name', label: 'Player', value: p => p.name, render: p => p.id ? <Link to={`/players/${p.id}`} className="team-tag"><Avatar player={pt(p)} size={24} /><span>{p.name}</span></Link> : p.name },
+          { key: 'name', label: 'Player', value: p => p.name, render: p => p.uid ? <Link to={playerHref(p)} className="team-tag"><Avatar player={pt(p)} size={24} /><span>{p.name}</span></Link> : p.name },
           { key: 'pos', label: 'Pos', value: p => p.pos },
           { key: 'ovr', label: 'OVR', value: p => p.ovr ?? -1, align: 'r', render: p => p.ovr === null ? <span className="muted">{p.ovr0} · gone</span>
             : <span>{p.ovr} {p.ovr0 !== null && p.ovr !== p.ovr0 && <small className={p.ovr > p.ovr0 ? 'good' : 'bad'}>{signed(p.ovr - p.ovr0, 0)}</small>}</span> },
@@ -194,7 +194,7 @@ function PickDetail({ p, c, keys, pl, onClose }: { p: HistPick; c: HistClass; ke
   return (
     <div ref={ref} style={{ scrollMarginTop: 90 }}>
     <Card className="section fade-in" title={<span className="team-tag" style={{ gap: 10 }}><Avatar player={pl} size={40} />
-      <span>{p.id ? <Link to={`/players/${p.id}`}>{p.name}</Link> : p.name}<small className="muted" style={{ display: 'block', fontSize: 13, fontWeight: 500 }}>
+      <span>{p.uid ? <Link to={playerHref(p)}>{p.name}</Link> : p.name}<small className="muted" style={{ display: 'block', fontSize: 13, fontWeight: 500 }}>
         {p.pos} · round {p.rnd}, pick {p.pick} (No. {p.overall}) by the {p.team}{p.status === 'Gone' ? ' · out of the league' : p.status === 'FA' ? ' · free agent' : p.now && p.now !== p.team ? ` · now with the ${p.now}` : ''}</small></span></span>}
       right={<button className="select" style={{ cursor: 'pointer' }} onClick={onClose}>Close</button>}>
       <div className="pick-detail">
@@ -250,7 +250,7 @@ function LiteRow({ p, pl, right }: { p: HistLite; pl?: Player; right: ReactNode 
     <div className="leader-row">
       <Avatar player={pl} size={32} />
       <div className="who">
-        {p.id ? <Link to={`/players/${p.id}`}><b>{p.name}</b></Link> : <b>{p.name}</b>}
+        {p.uid ? <Link to={playerHref(p)}><b>{p.name}</b></Link> : <b>{p.name}</b>}
         <small style={{ display: 'block' }}>{p.pos} · {p.year} round {p.rnd}, No. {p.overall} · {p.team}</small>
         {p.line && <small className="muted" style={{ display: 'block' }}>{p.line}</small>}
       </div>
@@ -259,9 +259,9 @@ function LiteRow({ p, pl, right }: { p: HistLite; pl?: Player; right: ReactNode 
   )
 }
 
-function AllTime({ a, players }: { a: NonNullable<DraftsFile['allTime']>; players: Map<number, Player> }) {
+function AllTime({ a, players }: { a: NonNullable<DraftsFile['allTime']>; players: Map<string, Player> }) {
   const { teams } = useLeague()
-  const pt = (p: { id: number | null }) => (p.id ? players.get(p.id) : undefined)
+  const pt = (p: { uid?: string | null }) => (p.uid ? players.get(p.uid) : undefined)
   return (
     <>
       <div className="grid g2 section">

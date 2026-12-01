@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
-import { sf, useFiles, useSeason, type CardsFile, type CareersFile, type Kind, type Player, type Stats, type Table, type ValueRow } from '../lib/data'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import { careerRowsOf, sf, useFiles, useSeason, type CardsFile, type CareersFile, type Kind, type Player, type Stats, type Table, type ValueRow } from '../lib/data'
 import { playerMap } from '../lib/derive'
 import { useLeague } from '../lib/league'
 import { useHue } from '../lib/hue'
@@ -70,15 +70,19 @@ function RatingDial({ k, x, avg, q }: { k: string; x: number; avg: number; q: nu
 }
 
 export default function PlayerPage() {
+  // /players/P000123 is a person (permanent id: the same player in any season); /players/555223330 is a rosterId,
+  // which only means someone within the season that's picked.
   const { id } = useParams()
-  const pid = Number(id)
-  const { season } = useSeason()
+  const urlUid = id && /^P\d+$/.test(id) ? id : null
+  const nav = useNavigate()
+  const { season, setSeason } = useSeason()
   const { teams, league } = useLeague()
   const f = useFiles<{ players: Player[]; stats: Stats; logs: Logs; careers: CareersFile | null; value: ValueRow[] | null; cards: CardsFile | null }>({
     players: sf(season, 'players'), stats: sf(season, 'stats'), logs: sf(season, 'gamelogs'), careers: 'careers.json', value: sf(season, 'value'),
     cards: sf(season, 'cards'),
   })
   const players = useMemo(() => playerMap(f?.players ?? []), [f])
+  const pid = urlUid ? (f?.players.find(q => q.uid === urlUid)?.id ?? NaN) : Number(id)
   const lines = useMemo(() => seasonLines(f?.stats ?? null), [f])
   const ratings = useMemo(() => ratingMap(f?.cards ?? null), [f])
   const [kindPick, setKindPick] = useState<Kind | null>(null)
@@ -88,13 +92,15 @@ export default function PlayerPage() {
   useHue(hueTeam?.bright, hueTeam?.color2)
   if (!f) return <Loading />
   const p = players.get(pid)
-  const careerT = f.careers?.careers
-  const careerRows = careerT ? careerT.rows.filter(r => r[1] === pid).map(r => Object.fromEntries(careerT.cols.map((c, i) => [c, r[i]]))) : []
+  const uid = p?.uid ?? urlUid
+  const careerRows = careerRowsOf(f.careers?.careers, uid, uid ? undefined : pid)
   const playedYears = [...new Set(careerRows.map(r => Number(r.year)))]
+  // Switching years follows the person: the page moves to his permanent id, which finds him in the new season.
+  const pickYear = (s: number) => { if (uid && uid !== id) nav(`/players/${uid}`, { replace: true }); setSeason(s) }
   if (!p) return (
     <div className="empty">
       That player isn’t on a roster this season.
-      {playedYears.length > 0 && <div style={{ margin: '12px 0 4px' }}><div className="label" style={{ marginBottom: 6 }}>He played in</div><div style={{ display: 'flex', justifyContent: 'center' }}><SeasonSwitch years={playedYears} min={1} /></div></div>}
+      {playedYears.length > 0 && <div style={{ margin: '12px 0 4px' }}><div className="label" style={{ marginBottom: 6 }}>He played in</div><div style={{ display: 'flex', justifyContent: 'center' }}><SeasonSwitch years={playedYears} min={1} onPick={pickYear} /></div></div>}
       <div style={{ marginTop: 8 }}><Link to="/stats">Back to stats</Link></div>
     </div>
   )
@@ -356,7 +362,7 @@ export default function PlayerPage() {
       <div className="grid g-main section">
         <Card title="Game log" sub={kind ? `${KIND_LABEL[kind]} · ${COL_LABEL[chartCol] ?? chartCol} by week` : ''}
           right={<div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
-            <SeasonSwitch years={playedYears} />
+            <SeasonSwitch years={playedYears} onPick={pickYear} />
             {allKinds.length > 1 && <Tabs value={kind} onChange={k => setKindPick(k)} options={allKinds.map(k => ({ v: k, label: KIND_LABEL[k] }))} />}
           </div>}>
           {myLogs.length ? (

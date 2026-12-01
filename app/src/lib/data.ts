@@ -26,8 +26,10 @@ export type DraftOdds = { p1: number; p3: number; p5: number; p10: number; avg: 
 export type OddsNowTeam = OddsTeam & { sb: number; conf: number; rd2: number; rd3?: number; seeds: number[]; winDist: Record<string, number>; draft?: DraftOdds | null }
 /** playoffs: true once the regular season is over (site_extras.playoff_odds: the bracket with played games locked in) */
 export type OddsNow = { done: boolean; sims?: number; playoffs?: boolean; played?: number; teams: Record<string, OddsNowTeam> }
+/** id: EA's rosterId, unique within one season only (EA hands it to a rookie once its player is gone).
+ *  uid: the same person in every season and Madden (player_ids.py); join seasons on it, link by it across seasons. */
 export type Player = {
-  id: number; name: string; first: string; last: string; team: string | null; pos: string; group: string
+  id: number; uid?: string | null; name: string; first: string; last: string; team: string | null; pos: string; group: string
   ovr: number; dev: string; age: number; yrs: number; num: number; ht: number; wt: number; college: string | null
   draft: [number | null, number | null]; rookieYear: number | null; salary: number | null; years: number | null
   left: number | null; capHit: number | null; injury: string | null; injuryWeeks: number | null
@@ -132,7 +134,7 @@ export type DraftPick = { rnd: number; pick: number; overall: number; team: stri
   parts?: Record<'ovr' | 'dev' | 'ath' | 'sit', [number, string]>; need?: number; fit?: number; ath?: number }
 /** drafts.json: every league draft class, kept forever (draft_history.py) */
 export type HistPick = { rnd: number; pick: number; overall: number; team: string; now: string | null; status: 'Active' | 'FA' | 'Gone'
-  name: string; pos: string; grp: string | null; id: number | null; age0: number | null; dev0: string; ovr0: number | null
+  name: string; pos: string; grp: string | null; id: number | null; uid?: string | null; age0: number | null; dev0: string; ovr0: number | null
   dev: string | null; ovr: number | null
   /** OVR at each of the class's stages (draft, season starts/ends, now) */
   path: (number | null)[]
@@ -145,7 +147,7 @@ export type HistClassTeam = { team: string; picks: number; score0: number; rank0
   best: string; worst: string | null; hits: number; ovr0: number | null; ovr: number | null }
 /** ratings: draft-day ratings were logged; base: what r0 holds ('Draft', or the first season snapshot when they weren't) */
 export type HistClass = { key: string; madden: string; year: number; stages: string[]; ratings: boolean; base: string | null; games: number; picks: HistPick[]; teams: HistClassTeam[] }
-export type HistLite = { madden: string; year: number; rnd: number; pick: number; overall: number; team: string; name: string; pos: string; id: number | null
+export type HistLite = { madden: string; year: number; rnd: number; pick: number; overall: number; team: string; name: string; pos: string; id: number | null; uid?: string | null
   ovr0: number | null; ovr: number | null; live: number | null; z: number | null; grade: string; tier: string | null; line: string | null; gain?: number }
 export type DraftsFile = { classes: HistClass[]; keys: Record<string, string[]>
   allTime: { steals: HistLite[]; busts: HistLite[]; risers: HistLite[]
@@ -199,6 +201,18 @@ export const SeasonContext = createContext<{ season: number; current: number; in
 
 export function useSeason() {
   return useContext(SeasonContext)
+}
+
+/** A player page link: by permanent id when known (it means the same person in whatever season is picked),
+ *  else by this season's rosterId. */
+export const playerHref = (p: { id?: number | null; uid?: string | null }) => `/players/${p.uid ?? p.id}`
+
+/** careers.json rows of one person: by uid (the column at the end), or for a row-set without uids, by rosterId. */
+export function careerRowsOf(t: Table | undefined, uid: string | null | undefined, rid?: number) {
+  if (!t) return []
+  const ui = t.cols.indexOf('uid'), ri = t.cols.indexOf('rosterId')
+  const rows = uid && ui >= 0 ? t.rows.filter(r => r[ui] === uid) : rid !== undefined ? t.rows.filter(r => r[ri] === rid && (ui < 0 || r[ui] == null)) : []
+  return rows.map(r => Object.fromEntries(t.cols.map((c, i) => [c, r[i]])) as Record<string, number | string | null>)
 }
 
 /** A file of the selected season: s<N>/<name>.json */

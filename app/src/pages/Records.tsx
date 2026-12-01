@@ -108,10 +108,11 @@ export default function Records() {
   const big = [...games].sort((a, b) => b.hs + b.as - (a.hs + a.as)).slice(0, 10)
   const blow = [...games].sort((a, b) => Math.abs(b.hs - b.as) - Math.abs(a.hs - a.as)).slice(0, 10)
 
-  // Career totals (this Madden's records file keeps one row per player per season).
-  const totals = new Map<number, Career & { seasons: number }>()
+  // Career totals (the records file keeps one row per player per season), one per person: by permanent id, since
+  // EA hands a departed player's rosterId to a rookie (rows from before the id registry fall back to edition + id).
+  const totals = new Map<string, Career & { seasons: number }>()
   for (const r of careers) {
-    const id = Number(r.rosterId)
+    const id = (r as Career & { uid?: string | null }).uid ?? `${r.madden}|${r.rosterId}`
     if (!totals.has(id)) totals.set(id, { ...r, seasons: 0 } as Career & { seasons: number })
     const t = totals.get(id)!
     t.seasons++

@@ -222,14 +222,18 @@ export function tierOf(g: number): GradeTier {
 
 /** Earlier seasons from careers.json: season totals only (no sacks, drops or schedule), same blend on what's there. */
 export type HistSeason = { year: number; team: string; grade: number; rank: number; n: number; ayA: number; lgAyA: number; att: number }
-export function careerGrades(careers: Table | undefined, pid: number, name: string): HistSeason[] {
+export function careerGrades(careers: Table | undefined, uid: string | null | undefined, pid: number, name: string): HistSeason[] {
   if (!careers) return []
   const ci = Object.fromEntries(careers.cols.map((c, i) => [c, i]))
   const rows = careers.rows.filter(r => r[ci.position] === 'QB' && Number(r[ci.pass_att] || 0) > 0)
-  const byYear = new Map<number, typeof rows>()
-  for (const r of rows) { const y = Number(r[ci.year]); (byYear.get(y) ?? byYear.set(y, []).get(y)!).push(r) }
+  // one league-season at a time (two Maddens can share a calendar year)
+  const byYear = new Map<string, typeof rows>()
+  for (const r of rows) { const y = `${r[ci.madden] ?? ''}|${r[ci.year]}`; (byYear.get(y) ?? byYear.set(y, []).get(y)!).push(r) }
+  // him: by permanent id (EA reuses rosterIds; names repeat too). Rows without one fall back to rosterId, then name.
+  const isMe = (r: (typeof rows)[number]) => uid && ci.uid !== undefined && r[ci.uid] != null ? r[ci.uid] === uid : null
   const out: HistSeason[] = []
-  for (const [year, rs] of byYear) {
+  for (const [key, rs] of byYear) {
+    const year = Number(key.split('|')[1])
     const v = (r: (typeof rs)[number], k: string) => Number(r[ci[k]] || 0)
     const m = (r: (typeof rs)[number]) => {
       const att = v(r, 'pass_att'), g = Math.max(1, v(r, 'games')), plays = att + v(r, 'rush_att')
@@ -239,7 +243,8 @@ export function careerGrades(careers: Table | undefined, pid: number, name: stri
     }
     const maxAtt = Math.max(...rs.map(r => v(r, 'pass_att')))
     const q = rs.filter(r => v(r, 'pass_att') >= Math.min(200, maxAtt * 0.4))
-    const me = rs.find(r => Number(r[ci.rosterId]) === pid) ?? rs.find(r => r[ci.name] === name)
+    const me = rs.some(r => isMe(r) !== null) ? rs.find(r => isMe(r) === true)
+      : rs.find(r => Number(r[ci.rosterId]) === pid) ?? rs.find(r => r[ci.name] === name)
     if (!me || q.length < 4) continue
     const ms = q.map(m), W: [keyof ReturnType<typeof m>, number, number][] = [['ayp', 0.5, 1], ['cmp', 0.18, 1], ['int', 0.14, -1], ['td', 0.1, 1], ['rush', 0.08, 1]]
     const st = W.map(([k]) => { const xs = ms.map(x => x[k]); return [mean(xs), sd(xs)] })

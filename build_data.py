@@ -37,6 +37,7 @@ import poster
 import predictmadden as pm
 import rankings
 import seasondata
+import player_ids  # noqa: E402  (League Website/player_ids.py: one id per person across seasons and Maddens)
 import site_extras  # noqa: E402  (League Website/site_extras.py)
 import statsdata
 import team_value
@@ -456,13 +457,16 @@ def portrait(p):
 def player_rows(season, stat_ids):
     roster = seasondata.players_df(season)
     roster = roster[roster["team"].notna() | roster["rosterId"].isin(stat_ids)]
+    uids = player_ids.uid_map(vegas.season_year(season))
     out = []
     for p in roster.to_dict("records"):
         pos = p["position"]
         group = GROUP.get(pos, "")
         ratings = {c.replace("Rating", ""): num(p.get(c)) for c in RATINGS.get(group, []) if c in p}
         out.append({
-            "id": int(p["rosterId"]), "name": p["fullName"], "first": p.get("firstName"), "last": p.get("lastName"),
+            # id: EA's rosterId, unique within this season only (it's handed to a rookie after he leaves).
+            # uid: the same person in every season and every Madden (player_ids.py); join seasons on this.
+            "id": int(p["rosterId"]), "uid": uids.get(int(p["rosterId"])), "name": p["fullName"], "first": p.get("firstName"), "last": p.get("lastName"),
             "team": p["team"] if isinstance(p["team"], str) else None, "pos": pos, "group": group,
             "ovr": num(p.get("playerBestOvr")), "dev": DEV.get(num(p.get("devTrait")), "Normal"),
             "age": num(p.get("age")), "yrs": num(p.get("yearsPro")), "num": num(p.get("jerseyNum")),
@@ -633,8 +637,13 @@ def records_payload():
           "hs": num(r.get("home_score")), "as": num(r.get("away_score")), "madden": r.get("madden"),
           "ho": own(r.get("home_owner")), "ao": own(r.get("away_owner")), "how": r.get("how")}
          for r in games.to_dict("records")]
-    # madden goes last so the columns readers find by position (year, rosterId first) stay put
-    keep = [c for c in careers.columns if c not in ("madden", "season_index")] + (["madden"] if "madden" in careers.columns else [])
+    # uid: the permanent id (player_ids.py). The page joins a player's seasons on it, not on rosterId, which EA
+    # hands to a rookie once its player is gone. Seasons from before the registry have none (null).
+    if "madden" in careers.columns and len(careers):
+        look = player_ids.uid_lookup()
+        careers = careers.assign(uid=[look.get((m, int(y), int(r))) for m, y, r in zip(careers["madden"], careers["year"], careers["rosterId"])])
+    # madden and uid go last so the columns readers find by position (year, rosterId first) stay put
+    keep = [c for c in careers.columns if c not in ("madden", "season_index", "uid")] + [c for c in ("madden", "uid") if c in careers.columns]
     c = {"cols": keep, "rows": [[num(v, 1) if isinstance(v, (int, float, np.number)) else v for v in row]
                                 for row in careers[keep].itertuples(index=False)]}
     d = {"cols": list(drafts.columns),
@@ -1011,7 +1020,13 @@ def usage_payload(season):
     prev_players, prev_stats = _season_files(season - 1) if season > 0 else (None, None)
     now_w, now_team = _work(stats)
     old_w, old_team = _work(prev_stats)
-    old_pos = {p["id"]: p for p in (prev_players or [])}
+    # Last season's ids say who that was *last season*; EA may have handed a departed player's id to a rookie since.
+    # So last season's players are re-keyed to this season's id of the same person (by uid), and anyone who isn't
+    # here any more gets an id no current player has (minus his old one).
+    now_by_uid = {p["uid"]: p["id"] for p in players if p.get("uid")}
+    to_now = {p["id"]: now_by_uid.get(p.get("uid"), -p["id"]) for p in (prev_players or [])}
+    old_w = {(t, to_now.get(pid, -pid)): e for (t, pid), e in old_w.items()}
+    old_pos = {to_now[p["id"]]: {**p, "id": to_now[p["id"]]} for p in (prev_players or [])}
     by_team = {}
     for p in players:
         if p.get("team"):
@@ -1184,6 +1199,7 @@ def main():
     seasons = sorted(int(s) for s in games["seasonIndex"].unique())
     current = seasons[-1]
     logos(sorted(poster.TEAMS))
+    player_ids.update(log=lambda m: print(m))                   # permanent ids first: everything below joins seasons on them
     index = [build_season(s, current) for s in seasons]
     rec = records_payload()
     write("careers.json", {"careers": rec.pop("careers"), "drafts": rec.pop("drafts")})   # player page + record book only

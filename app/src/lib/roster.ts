@@ -60,12 +60,14 @@ export type Move = { p: Player; was: number; d: number; devWas: string; teamWas:
 const DEV = ['Normal', 'Star', 'Superstar', 'X-Factor']
 export const devRank = (d: string) => Math.max(0, DEV.indexOf(d))
 
-/** How every player still in the league changed since the earlier players file. */
+/** How every player still in the league changed since the earlier players file. Matched by permanent id: EA hands a
+ *  departed player's rosterId to a rookie, who'd otherwise show up as "88 → 62". */
 export function progression(now: Player[], before: Player[]): Move[] {
-  const was = new Map(before.map(p => [p.id, p]))
+  const key = (p: Player) => p.uid ?? null
+  const was = new Map(before.filter(key).map(p => [key(p), p]))
   const out: Move[] = []
   for (const p of now) {
-    const b = was.get(p.id)
+    const b = key(p) ? was.get(key(p)) : undefined
     if (b) out.push({ p, was: b.ovr, d: p.ovr - b.ovr, devWas: b.dev, teamWas: b.team })
   }
   return out

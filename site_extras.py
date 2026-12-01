@@ -425,7 +425,9 @@ def cards_payload(season, ids):
     roster = roster[roster["rosterId"].isin(ids)]
     cols = [c for c in roster.columns if c.endswith("Rating") and roster[c].notna().any()]   # archetypes export empty
     keys = [c[:-len("Rating")] for c in cols]
-    # OVR and dev in every saved season up to this one (the progression line).
+    # OVR and dev in every saved season up to this one (the progression line), by permanent id: EA hands a
+    # departed player's rosterId to a rookie, so matching seasons on rosterId gave rookies someone else's past.
+    import player_ids
     history = {}
     for s in range(0, season + 1):
         try:
@@ -433,9 +435,13 @@ def cards_payload(season, ids):
         except Exception:                                       # noqa: BLE001
             continue
         year = vegas.season_year(s)
+        uids = player_ids.uid_map(year)
         for r in df[["rosterId", "playerBestOvr", "devTrait", "team"]].itertuples(index=False):
-            history.setdefault(int(r.rosterId), []).append([year, num(r.playerBestOvr), num(r.devTrait),
-                                                            r.team if isinstance(r.team, str) else None])
+            uid = uids.get(int(r.rosterId))
+            if uid:
+                history.setdefault(uid, []).append([year, num(r.playerBestOvr), num(r.devTrait),
+                                                    r.team if isinstance(r.team, str) else None])
+    my_uid = player_ids.uid_map(vegas.season_year(season))
     library, rows, info = {}, {}, {}
     for p in roster.to_dict("records"):
         rid = int(p["rosterId"])
@@ -451,7 +457,7 @@ def cards_payload(season, ids):
             "home": p.get("homeTown") if isinstance(p.get("homeTown"), str) else None,
             "ir": bool(p.get("isOnIR")), "ps": bool(p.get("isOnPracticeSquad")), "block": bool(p.get("trade_block")),
             "abilities": _abilities(p.get("signatureSlotList"), library),
-            "history": history.get(rid, []),
+            "history": history.get(my_uid.get(rid), []),
         }
     return {"cols": keys, "rows": rows, "info": info, "abilities": library}
 

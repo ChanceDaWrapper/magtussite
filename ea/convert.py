@@ -188,6 +188,15 @@ def resolve_fw(games, flags):
 
 
 # ---------- players ----------
+def _who(first, last, born):
+    """Who a row is, loosely: name (case and punctuation ignored) and birth year."""
+    try:
+        born = int(float(born))
+    except (TypeError, ValueError):
+        born = None
+    return re.sub(r"[^a-z]", "", f"{first or ''}{last or ''}".lower()), born
+
+
 def players_rows(raw, old_rows):
     names = team_names(raw)
     old = {r.get("rosterId"): r for r in old_rows}
@@ -202,7 +211,12 @@ def players_rows(raw, old_rows):
         if rid in seen:
             continue
         seen.add(rid)
-        r = dict(old.get(rid, {}))
+        # Fields EA doesn't send carry over from the saved row, but only if it's the same person: EA hands a departed
+        # player's rosterId to a new rookie, who'd otherwise inherit his trade value, custom photo, notes and so on.
+        prev = old.get(rid, {})
+        same = (_who(prev.get("firstName"), prev.get("lastName"), prev.get("birthYear"))
+                == _who(p.get("firstName"), p.get("lastName"), p.get("birthYear")))
+        r = dict(prev) if same else {}
         q = {k: v for k, v in p.items() if k not in ("signatureSlotList", "rosterGoalList")}
         q["position"] = POS.get(p.get("position"), p.get("position"))
         for k in ("draftRound", "draftPick"):

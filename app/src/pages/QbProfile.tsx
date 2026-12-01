@@ -94,7 +94,7 @@ export default function QbProfile() {
   const best = [...withRank].sort((a, b) => a.rank! / a.n - b.rank! / b.n)[0], worst = [...withRank].sort((a, b) => b.rank! / b.n - a.rank! / a.n)[0]
 
   // ---- history
-  const hist = careerGrades(cf.careers?.careers, q.id, p?.name ?? '').filter(h => h.year < league.year)
+  const hist = careerGrades(cf.careers?.careers, p?.uid, q.id, p?.name ?? '').filter(h => h.year < league.year)
   const lgPass = S.qbs.reduce((a, x) => ({ n: a.n + x.line.yds + 20 * x.line.td - 45 * x.line.int, d: a.d + x.line.att }), { n: 0, d: 0 })
   const nowAyA = q.line.att ? (q.line.yds + 20 * q.line.td - 45 * q.line.int) / q.line.att : 0
   const seasons = [...hist.map(h => ({ year: h.year, grade: h.grade, rank: h.rank, n: h.n, ayA: h.ayA, lgAyA: h.lgAyA, team: h.team, att: h.att })),
