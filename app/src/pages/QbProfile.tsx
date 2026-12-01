@@ -278,7 +278,7 @@ export default function QbProfile() {
         <Scatter height={400} highlight={String(q.id)} onPick={pid => nav(`/qbs/${pid}`)}
           xLabel={scat === 'tdint' ? 'Touchdown rate' : 'Completion %'} yLabel={scat === 'tdint' ? 'Interception rate (fewer is higher)' : 'Yards per attempt'}
           xFmt={v => `${(v * 100).toFixed(scat === 'tdint' ? 1 : 0)}%`} yFmt={v => (scat === 'tdint' ? `${(-v * 100).toFixed(1)}%` : v.toFixed(1))}
-          quadrants={scat === 'tdint' ? ['Aggressive and careful', 'Careful', 'Struggling', 'Gunslinger'] : ['Accurate and explosive', 'Dink and dunk', 'Struggling', 'Boom or bust']}
+          quadrants={scat === 'tdint' ? ['Aggressive and careful', 'Careful', 'Struggling', 'Gunslinger'] : ['Accurate and explosive', 'Boom or bust', 'Struggling', 'Dink and dunk']}
           points={pool.map(x => ({ id: String(x.id), x: scat === 'tdint' ? x.m.tdPct : x.m.cmpPct, y: scat === 'tdint' ? -x.m.intPct : x.m.ypa, color: teams.get(x.team)?.bright ?? '#888', logo: logoOf(x.team), label: x.player?.last ?? '', size: x.id === q.id ? 34 : 22, tag: x.id === q.id ? x.player?.last : undefined }))}
           tip={pt => { const x = pool.find(z => String(z.id) === pt.id)!; return <><div className="tip-title">{x.player?.name} · {x.team}</div><TipRow label="Grade" value={x.grade.toFixed(1)} bold /><TipRow label="TD / INT" value={`${p1(x.m.tdPct)} / ${p1(x.m.intPct)}`} /><TipRow label="Comp / Y/A" value={`${p1(x.m.cmpPct)} / ${x.m.ypa.toFixed(1)}`} /></> }} />
       </Section>

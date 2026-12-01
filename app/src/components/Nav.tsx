@@ -128,57 +128,57 @@ export function Sidebar({ phase, teams, min, setMin, open, setOpen }: {
 
   return (
     <>
-      <div className="side-scrim" onClick={() => setOpen(false)} aria-hidden />
-      <aside className="side" aria-label="Main">
-        <div className="side-head">
+      <div className="sn-scrim" onClick={() => setOpen(false)} aria-hidden />
+      <aside className="sn" aria-label="Main">
+        <div className="sn-head">
           <Link to="/" className="brand" title="Home">
             <img className="brand-logo" src="/league-logo.png" alt="Magtus League" width={38} height={38} />
             <span className="brand-name">MAGTUS</span>
           </Link>
-          <button className="side-toggle desk" onClick={() => setMin(!min)} title={min ? 'Open the menu' : 'Shrink the menu'} aria-label={min ? 'Open the menu' : 'Shrink the menu'} aria-expanded={!min}>
+          <button className="sn-toggle sn-desk" onClick={() => setMin(!min)} title={min ? 'Open the menu' : 'Shrink the menu'} aria-label={min ? 'Open the menu' : 'Shrink the menu'} aria-expanded={!min}>
             <Chevron dir={min ? 'right' : 'left'} />
           </button>
-          <button className="side-toggle phone" onClick={() => setOpen(false)} aria-label="Close the menu">
+          <button className="sn-toggle sn-phone" onClick={() => setOpen(false)} aria-label="Close the menu">
             <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden><path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
           </button>
         </div>
 
-        <div className="side-rail">
-          <NavLink to="/" end className="rail-btn" title="Home">
+        <div className="sn-rail">
+          <NavLink to="/" end className="sn-rail-btn" title="Home">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" /></svg>
           </NavLink>
           {groups.map(g => {
             const on = list.find(m => m.label === g.label)?.items.some(it => isOn(it, pathname)) || (g.label === 'Teams by division' && pathname.startsWith('/teams/'))
             return (
-              <button key={g.label} className={`rail-btn${on ? ' on' : ''}`} style={{ ['--mc' as string]: g.color }} title={g.label} onClick={() => jump(g.label)}>
+              <button key={g.label} className={`sn-rail-btn${on ? ' on' : ''}`} style={{ ['--mc' as string]: g.color }} title={g.label} onClick={() => jump(g.label)}>
                 {RAIL[g.label] ?? g.label.slice(0, 2)}
               </button>
             )
           })}
         </div>
 
-        <div className="side-full" ref={scroller}>
-          <input className="side-find" placeholder="Find a page or team…" value={q} onChange={e => setQ(e.target.value)} aria-label="Find a page or team"
+        <div className="sn-full" ref={scroller}>
+          <input className="sn-find" placeholder="Find a page or team…" value={q} onChange={e => setQ(e.target.value)} aria-label="Find a page or team"
             onKeyDown={e => {
               if (e.key === 'Escape') { setQ(''); return }
               if (e.key !== 'Enter' || !q) return
               const page = list.flatMap(m => m.items).find(hit), team = teams?.find(teamHit)
               if (page) go(page.to); else if (team) go(`/teams/${slug(team.name)}`)
             }} />
-          {!q && <NavLink to="/" end className="side-item side-home">Home</NavLink>}
+          {!q && <NavLink to="/" end className="sn-item sn-home">Home</NavLink>}
 
           {list.map(m => {
             const items = m.items.filter(hit)
             if (!items.length) return null
             const shut = !q && folded.includes(m.label)
             return (
-              <section key={m.label} className="side-group" data-group={m.label} style={{ ['--mc' as string]: m.color }}>
-                <button className="side-h" onClick={() => fold(m.label)} aria-expanded={!shut}>
+              <section key={m.label} className="sn-group" data-group={m.label} style={{ ['--mc' as string]: m.color }}>
+                <button className="sn-h" onClick={() => fold(m.label)} aria-expanded={!shut}>
                   <span>{m.label}</span><Chevron dir={shut ? 'right' : 'down'} />
                 </button>
                 {!shut && items.map(it => (
-                  <Link key={it.to + it.label} to={it.to} title={it.sub} className={`side-item${isOn(it, pathname) ? ' active' : ''}`}>
-                    {it.label}{it.tag && <span className="side-tag">{it.tag}</span>}
+                  <Link key={it.to + it.label} to={it.to} title={it.sub} className={`sn-item${isOn(it, pathname) ? ' active' : ''}`}>
+                    {it.label}{it.tag && <span className="sn-tag">{it.tag}</span>}
                   </Link>
                 ))}
               </section>
@@ -190,16 +190,16 @@ export function Sidebar({ phase, teams, min, setMin, open, setOpen }: {
             const shown = divs.map(([d, ts]) => [d, ts.filter(teamHit)] as const).filter(([, ts]) => ts.length)
             if (!shown.length) return null
             return (
-              <section className="side-group" data-group="Teams by division" style={{ ['--mc' as string]: '#1baf7a' }}>
-                <button className="side-h" onClick={() => fold('Teams by division')} aria-expanded={!shut}>
+              <section className="sn-group" data-group="Teams by division" style={{ ['--mc' as string]: '#1baf7a' }}>
+                <button className="sn-h" onClick={() => fold('Teams by division')} aria-expanded={!shut}>
                   <span>Teams by division</span><Chevron dir={shut ? 'right' : 'down'} />
                 </button>
                 {!shut && shown.map(([d, ts]) => (
-                  <div key={d} className="side-div">
-                    <span className="side-dh">{d}</span>
-                    <div className="side-tl">
+                  <div key={d} className="sn-div">
+                    <span className="sn-dh">{d}</span>
+                    <div className="sn-tl">
                       {ts.map(t => (
-                        <NavLink key={t.name} to={`/teams/${slug(t.name)}`} className="side-team" title={`${t.city} ${t.name}`}>
+                        <NavLink key={t.name} to={`/teams/${slug(t.name)}`} className="sn-team" title={`${t.city} ${t.name}`}>
                           <img src={logoOf(t.name)} alt={t.abbr} width={24} height={24} loading="lazy" />
                         </NavLink>
                       ))}
@@ -209,7 +209,7 @@ export function Sidebar({ phase, teams, min, setMin, open, setOpen }: {
               </section>
             )
           })()}
-          {q && !list.some(m => m.items.some(hit)) && !teams?.some(teamHit) && <div className="side-none">Nothing matches “{q}”.</div>}
+          {q && !list.some(m => m.items.some(hit)) && !teams?.some(teamHit) && <div className="sn-none">Nothing matches “{q}”.</div>}
         </div>
       </aside>
     </>

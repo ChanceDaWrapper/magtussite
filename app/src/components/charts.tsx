@@ -168,6 +168,7 @@ export type SPoint = { id: string; x: number; y: number; color: string; logo?: s
 
 export function Scatter({ points, height = 380, xLabel, yLabel, xFmt = String, yFmt = String, tip, onPick, quadrants, highlight, round, avgLines = true, diagonal }: {
   points: SPoint[]; height?: number; xLabel: string; yLabel: string; xFmt?: (v: number) => string; yFmt?: (v: number) => string
+  /** Corner labels, in this order: top right, top left, bottom left, bottom right (up and right = high x, high y). */
   tip: (p: SPoint) => ReactNode; onPick?: (id: string) => void; quadrants?: [string, string, string, string]; highlight?: string | null
   round?: boolean; avgLines?: boolean; diagonal?: boolean   // diagonal: the y = x line (e.g. actual = expected)
 }) {

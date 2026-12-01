@@ -132,10 +132,10 @@ function Shell({ index }: { index: IndexFile }) {
         <Sidebar phase={phase} teams={ctx?.league.teams} min={navMin} setMin={setNavMin} open={navOpen} setOpen={setNavOpen} />
         <header className="topbar">
           <div className="wrap">
-            <button className="icon-btn menu-btn" onClick={() => setNavOpen(true)} aria-label="Open the menu">
+            <button className="icon-btn sn-menu" onClick={() => setNavOpen(true)} aria-label="Open the menu">
               <svg width="16" height="16" viewBox="0 0 14 14" aria-hidden><path d="M2 3.5h10M2 7h10M2 10.5h10" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
             </button>
-            <NavLink to="/" className="brand top-brand">
+            <NavLink to="/" className="brand sn-brand">
               <img className="brand-logo" src="/league-logo.png" alt="Magtus League" width={36} height={36} />
               <div className="brand-name">MAGTUS</div>
             </NavLink>
