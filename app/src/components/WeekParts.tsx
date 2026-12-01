@@ -22,7 +22,7 @@ export function PotwCard({ kind, pick, players }: { kind: 'offense' | 'defense' 
         <Avatar player={p} size={74} />
         <div style={{ minWidth: 0 }}>
           <Link to={`/players/${pick.id}`} className="display" style={{ fontSize: 26, display: 'block' }}>{pick.name}</Link>
-          <div className="muted" style={{ fontSize: 13 }}>{pick.pos} Â· {pick.team}</div>
+          <div className="muted" style={{ fontSize: 13 }}>{pick.pos} · {pick.team}</div>
         </div>
       </div>
       <div style={{ marginTop: 'auto', paddingTop: 14, display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 10 }}>
@@ -31,7 +31,7 @@ export function PotwCard({ kind, pick, players }: { kind: 'offense' | 'defense' 
       </div>
       {pick.next.length > 0 && (
         <div className="muted" style={{ fontSize: 12.5, marginTop: 10, borderTop: '1px solid rgba(255,255,255,.18)', paddingTop: 8 }}>
-          Next: {pick.next.slice(0, 3).map(n => `${players.get(n.id)?.name ?? '?'} ${n.pts.toFixed(1)}`).join(' Â· ')}
+          Next: {pick.next.slice(0, 3).map(n => `${players.get(n.id)?.name ?? '?'} ${n.pts.toFixed(1)}`).join(' · ')}
         </div>
       )}
     </div>
@@ -51,7 +51,7 @@ export function AllWeek({ picks, units, players }: { picks: AllWeekPick[]; units
     return (
       <Link key={`${slot}${i}`} to={p.id ? `/players/${p.id}` : '#'} className="chip-player" title={p.line}>
         <Avatar player={p.id ? players.get(p.id) : undefined} size={34} />
-        <span className="who"><span className="spot">{slot}</span><b>{p.name}</b><small>{teams.get(p.team)?.abbr ?? p.team} Â· {p.line}</small></span>
+        <span className="who"><span className="spot">{slot}</span><b>{p.name}</b><small>{teams.get(p.team)?.abbr ?? p.team} · {p.line}</small></span>
         <span className="pts">{p.pts.toFixed(0)}</span>
       </Link>
     )
@@ -75,7 +75,7 @@ export function AllWeek({ picks, units, players }: { picks: AllWeekPick[]; units
       {unit && (
         <div className="callout" style={{ marginTop: 12, display: 'flex', alignItems: 'center', gap: 10 }}>
           <Logo team={unit[0]} size={28} />
-          <span><b>{side === 'off' ? 'O-line of the week' : 'Defense of the week'}: {unit[0]}</b> Â· {unit[1]}</span>
+          <span><b>{side === 'off' ? 'O-line of the week' : 'Defense of the week'}: {unit[0]}</b> · {unit[1]}</span>
         </div>
       )}
     </section>
@@ -103,7 +103,7 @@ export function Report({ cards }: { cards: ReportCard[] }) {
               <Logo team={c.team} size={34} />
               <div style={{ minWidth: 0 }}>
                 <Link to={`/teams/${slug(c.team)}`}><b>{c.team}</b></Link>
-                <div className="muted" style={{ fontSize: 12.5 }}>{c.res} {c.pf}-{c.pa} {c.home ? 'vs' : 'at'} {teams.get(c.opp)?.abbr ?? c.opp} Â· projected {c.pf_p.toFixed(0)}-{c.pa_p.toFixed(0)}</div>
+                <div className="muted" style={{ fontSize: 12.5 }}>{c.res} {c.pf}-{c.pa} {c.home ? 'vs' : 'at'} {teams.get(c.opp)?.abbr ?? c.opp} · projected {c.pf_p.toFixed(0)}-{c.pa_p.toFixed(0)}</div>
               </div>
               <GradeChip g={c.g} />
               <div className="sides">
@@ -120,7 +120,7 @@ export function Report({ cards }: { cards: ReportCard[] }) {
             points={cards.map(c => ({ id: c.team, x: c.off, y: c.def, color: teams.get(c.team)?.bright ?? 'var(--s1)', logo: `/logos/${slug(c.team)}.png`, label: c.team }))}
             tip={p => {
               const c = cards.find(x => x.team === p.id)!
-              return <><div className="tip-title">{c.team} Â· {c.g}</div><TipRow label={`${c.res} ${c.pf}-${c.pa} vs ${c.opp}`} /><TipRow label="Offense" value={`${c.og} (${signed(c.off)})`} /><TipRow label="Defense" value={`${c.dg} (${signed(c.def)})`} /></>
+              return <><div className="tip-title">{c.team} · {c.g}</div><TipRow label={`${c.res} ${c.pf}-${c.pa} vs ${c.opp}`} /><TipRow label="Offense" value={`${c.og} (${signed(c.off)})`} /><TipRow label="Defense" value={`${c.dg} (${signed(c.def)})`} /></>
             }} />
         </Card>
       )}
@@ -135,8 +135,8 @@ export function ScoreTile({ v }: { v: Verdict }) {
   return (
     <div className="game-card" style={{ borderColor: v.times === 0 ? 'var(--accent)' : undefined, cursor: 'default' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-        <Logo team={w} size={22} /><b>{v.hi}</b><span className="muted">â€“</span><b>{v.lo}</b><Logo team={l} size={22} />
-        {v.times === 0 ? <span className="pill gold" style={{ marginLeft: 'auto' }}>Scorigami!</span> : <span className="muted" style={{ marginLeft: 'auto', fontSize: 12.5 }}>{v.times}Ã— before</span>}
+        <Logo team={w} size={22} /><b>{v.hi}</b><span className="muted">–</span><b>{v.lo}</b><Logo team={l} size={22} />
+        {v.times === 0 ? <span className="pill gold" style={{ marginLeft: 'auto' }}>Scorigami!</span> : <span className="muted" style={{ marginLeft: 'auto', fontSize: 12.5 }}>{v.times}× before</span>}
       </div>
       <div className="muted" style={{ fontSize: 12.5, marginTop: 6 }}>
         {v.times === 0 ? `The ${ordinal(v.unique + 1)} different final score in league history` : v.last ? `Last: ${v.last.year} week ${v.last.week}, ${v.last.home} vs ${v.last.away}` : ''}
@@ -154,11 +154,11 @@ export function NextWeek({ clinch, showGames = true }: { clinch: ClinchFile | nu
   return (
     <section id="next" className="section">
       <div className="card-head"><h2 className="display" style={{ fontSize: 26 }}>{league.games.find(g => g.week === next)?.label ?? `Week ${next}`}: up next</h2>
-        <span className="label"><Link to="/props">Props â†’</Link> Â· <Link to="/gotw">GOTW slate â†’</Link></span></div>
-      {gotw && <div className="callout" style={{ marginBottom: 12 }}>Game of the Week: <b>{gotw.away} at {gotw.home}</b>{gotw.line ? ` Â· ${Math.round(gotw.line.hwp * 100)}% ${gotw.home}` : ''}</div>}
+        <span className="label"><Link to="/props">Props →</Link> · <Link to="/gotw">GOTW slate →</Link></span></div>
+      {gotw && <div className="callout" style={{ marginBottom: 12 }}>Game of the Week: <b>{gotw.away} at {gotw.home}</b>{gotw.line ? ` · ${Math.round(gotw.line.hwp * 100)}% ${gotw.home}` : ''}</div>}
       {showGames && <div className="scores">{games.map(g => <GameCard key={g.id} g={g} />)}</div>}
       {clinch && clinch.rows.length > 0 && (
-        <Card title="What this week can decide" sub={<Term k="clinch">Clinch and elimination scenarios</Term>} right={<Link to="/clinch" className="label">Every scenario â†’</Link>} className="section">
+        <Card title="What this week can decide" sub={<Term k="clinch">Clinch and elimination scenarios</Term>} right={<Link to="/clinch" className="label">Every scenario →</Link>} className="section">
           <div className="grid g2">
             {clinch.rows.slice(0, 8).map(r => (
               <div key={r.team + r.goal + r.elim} style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
