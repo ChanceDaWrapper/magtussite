@@ -79,7 +79,7 @@ export default function Standings() {
 
   return (
     <div>
-      <PageHead eyebrow={`${league.year} season · through week ${league.week}`} title="Standings"
+      <PageHead eyebrow={`${league.year} season · through week ${league.week}`} title="Standings" seasons
         right={<Tabs value={view} onChange={setView} options={[{ v: 'div', label: 'Division' }, { v: 'conf', label: 'Conference' }, { v: 'league', label: 'League' }]} />}>
         Ordered by record, division record, then point margin. Playoff and division odds come from the simulations on the Playoff Odds page.
       </PageHead>

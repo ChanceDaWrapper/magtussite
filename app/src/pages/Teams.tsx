@@ -108,7 +108,7 @@ export default function Teams() {
 
   return (
     <div>
-      <PageHead eyebrow={`${league.year} season`} title="Teams" right={<Tabs value={view} onChange={setView} options={[{ v: 'divisions', label: 'Divisions' }, { v: 'ranked', label: 'Ranked' }, { v: 'map', label: 'League map' }]} />}>
+      <PageHead eyebrow={`${league.year} season`} title="Teams" seasons right={<Tabs value={view} onChange={setView} options={[{ v: 'divisions', label: 'Divisions' }, { v: 'ranked', label: 'Ranked' }, { v: 'map', label: 'League map' }]} />}>
         All 32 franchises: where they rank, which way they’re moving, and their odds. Pick one for its full page.
       </PageHead>
 

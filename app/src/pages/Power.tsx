@@ -56,7 +56,7 @@ export default function Power() {
 
   return (
     <div>
-      <PageHead eyebrow={`After week ${now}`} title="Power rankings">
+      <PageHead eyebrow={`After week ${now}`} title="Power rankings" seasons>
         Every team gets an offense and defense rating in points per game against an average team, solved together from every score so beating good teams counts more.
         Power = offense + defense, plus a small bump for record. Simmed and force-win games count for less.
       </PageHead>

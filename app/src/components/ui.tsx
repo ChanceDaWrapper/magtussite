@@ -1,6 +1,6 @@
 import { useMemo, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import type { Game, Player, Team } from '../lib/data'
+import { useSeason, type Game, type Player, type Team } from '../lib/data'
 import { pct } from '../lib/format'
 import { useLeague } from '../lib/league'
 
@@ -61,7 +61,16 @@ export function Loading({ what = 'Loading' }: { what?: string }) {
   return <div className="loading"><div className="spinner" />{what}…</div>
 }
 
-export function PageHead({ eyebrow, title, children, right }: { eyebrow?: ReactNode; title: ReactNode; children?: ReactNode; right?: ReactNode }) {
+/** Year tabs that switch the whole site's season (the same as the picker in the top bar), for pages that follow it.
+ *  `years` limits it to those years (a player's seasons, say); with fewer than two to pick from it shows nothing. */
+export function SeasonSwitch({ years, min = 2 }: { years?: number[]; min?: number }) {
+  const { season, index, setSeason } = useSeason()
+  const opts = [...(index?.seasons ?? [])].filter(s => !years || years.includes(s.year)).reverse()
+  if (opts.length < min) return null
+  return <Tabs value={String(season)} onChange={v => setSeason(Number(v))} options={opts.map(s => ({ v: String(s.season), label: String(s.year) }))} />
+}
+
+export function PageHead({ eyebrow, title, children, right, seasons }: { eyebrow?: ReactNode; title: ReactNode; children?: ReactNode; right?: ReactNode; seasons?: boolean }) {
   return (
     <div className="page-head fade-in" style={{ display: 'flex', gap: 16, alignItems: 'flex-end', justifyContent: 'space-between', flexWrap: 'wrap' }}>
       <div>
@@ -69,7 +78,7 @@ export function PageHead({ eyebrow, title, children, right }: { eyebrow?: ReactN
         <h1 className="display">{title}</h1>
         {children && <p>{children}</p>}
       </div>
-      {right}
+      {(right || seasons) && <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap', justifyContent: 'flex-end' }}>{seasons && <SeasonSwitch />}{right}</div>}
     </div>
   )
 }

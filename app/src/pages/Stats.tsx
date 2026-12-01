@@ -64,7 +64,7 @@ export default function Stats() {
 
   return (
     <div>
-      <PageHead eyebrow={`${league.year} season · weeks ${league.statWeeks[0] ?? 1}–${league.statWeeks.at(-1) ?? league.week}`} title="Stats">
+      <PageHead eyebrow={`${league.year} season · weeks ${league.statWeeks[0] ?? 1}–${league.statWeeks.at(-1) ?? league.week}`} title="Stats" seasons>
         Season leaders, the advanced numbers from the weekly boards, and every stat line in the league. Rate leaders need {MIN_SHARE * 100}% of the
         leader’s volume (attempts, carries, targets, kicks). <Link to="/stats/advanced" style={{ fontWeight: 700 }}>Advanced charts →</Link>
       </PageHead>

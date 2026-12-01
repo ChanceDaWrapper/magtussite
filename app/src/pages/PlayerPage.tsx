@@ -6,7 +6,7 @@ import { useLeague } from '../lib/league'
 import { useHue } from '../lib/hue'
 import { CAT, COL_LABEL, KIND_LABEL, leaders, passerRating, seasonLines, v, type Cat } from '../lib/stats'
 import { height, money, ordinal } from '../lib/format'
-import { Avatar, Card, DevPill, Loading, Logo, PlayerTag, Tabs, TeamTag, slug } from '../components/ui'
+import { Avatar, Card, DevPill, Loading, Logo, PlayerTag, SeasonSwitch, Tabs, TeamTag, slug } from '../components/ui'
 import { Columns, LineChart, Meter, Radar, TipRow } from '../components/charts'
 import {
   ABILITY_COLOR, ARCHETYPES, ROLE, ROLE_NAME, archScore, label, pctTier, peersOf, percentile, ratingMap, sectionsFor, similar, tierColor,
@@ -88,7 +88,16 @@ export default function PlayerPage() {
   useHue(hueTeam?.bright, hueTeam?.color2)
   if (!f) return <Loading />
   const p = players.get(pid)
-  if (!p) return <div className="empty">That player isn’t on a roster this season. <Link to="/stats">Back to stats</Link></div>
+  const careerT = f.careers?.careers
+  const careerRows = careerT ? careerT.rows.filter(r => r[1] === pid).map(r => Object.fromEntries(careerT.cols.map((c, i) => [c, r[i]]))) : []
+  const playedYears = [...new Set(careerRows.map(r => Number(r.year)))]
+  if (!p) return (
+    <div className="empty">
+      That player isn’t on a roster this season.
+      {playedYears.length > 0 && <div style={{ margin: '12px 0 4px' }}><div className="label" style={{ marginBottom: 6 }}>He played in</div><div style={{ display: 'flex', justifyContent: 'center' }}><SeasonSwitch years={playedYears} min={1} /></div></div>}
+      <div style={{ marginTop: 8 }}><Link to="/stats">Back to stats</Link></div>
+    </div>
+  )
 
   const team = p.team ? teams.get(p.team) : undefined
   const color = team?.bright ?? 'var(--s1)'
@@ -102,8 +111,6 @@ export default function PlayerPage() {
   const myLogs = logT ? logT.rows.filter(r => r[0] === pid).map(r => Object.fromEntries(logCols.map((c, i) => [c, r[i]]))) : []
   const statCols = logCols.filter(c => !['id', 'week', 'team', 'opp'].includes(c))
   const chartCol = kind ? CHART_COL[kind] : 'yds'
-  const careerT = f.careers?.careers
-  const careerRows = careerT ? careerT.rows.filter(r => r[1] === pid).map(r => Object.fromEntries(careerT.cols.map((c, i) => [c, r[i]]))) : []
   const careerKey = ['QB', 'HB', 'WR', 'TE', 'K'].includes(p.group) ? p.group : 'DEF'
 
   // ---- the card ----
@@ -348,7 +355,10 @@ export default function PlayerPage() {
 
       <div className="grid g-main section">
         <Card title="Game log" sub={kind ? `${KIND_LABEL[kind]} · ${COL_LABEL[chartCol] ?? chartCol} by week` : ''}
-          right={allKinds.length > 1 ? <Tabs value={kind} onChange={k => setKindPick(k)} options={allKinds.map(k => ({ v: k, label: KIND_LABEL[k] }))} /> : undefined}>
+          right={<div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+            <SeasonSwitch years={playedYears} />
+            {allKinds.length > 1 && <Tabs value={kind} onChange={k => setKindPick(k)} options={allKinds.map(k => ({ v: k, label: KIND_LABEL[k] }))} />}
+          </div>}>
           {myLogs.length ? (
             <>
               <Columns height={200} cols={myLogs.map(r => ({ key: String(r.week), label: `W${r.week}`, value: Number(r[chartCol] ?? 0), color }))}

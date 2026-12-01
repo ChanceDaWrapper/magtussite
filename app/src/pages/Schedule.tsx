@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { useFiles, type Game, type RecordsFile } from '../lib/data'
+import { useFiles, useSeason, type Game, type RecordsFile } from '../lib/data'
 import { scorigamiWeek } from '../lib/look'
 import { ScoreTile } from '../components/WeekParts'
 import { isPlayed, nextWeek } from '../lib/derive'
@@ -31,7 +31,12 @@ function GameRow({ g, right }: { g: Game; right: React.ReactNode }) {
   )
 }
 
+/** Keyed by season so the selected week starts over (the last week of an older year, the next one of this one) when the year changes. */
 export default function Schedule() {
+  return <ScheduleYear key={useSeason().season} />
+}
+
+function ScheduleYear() {
   const { league } = useLeague()
   const weeks = useMemo(() => [...new Set(league.games.map(g => g.week))].sort((a, b) => a - b), [league])
   const [sp] = useSearchParams()
@@ -58,7 +63,7 @@ export default function Schedule() {
 
   return (
     <div>
-      <PageHead eyebrow={`${league.year} season`} title="Schedule & scores">
+      <PageHead eyebrow={`${league.year} season`} title="Schedule & scores" seasons>
         Every game with the model’s pregame line. Click a game for the box score.
       </PageHead>
       <div className="controls" style={{ overflowX: 'auto', flexWrap: 'nowrap', paddingBottom: 4 }}>
