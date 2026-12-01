@@ -6,6 +6,8 @@ Basic files (in Side Scripts/Data/):
   MC_games.csv    every week's schedule for the current season; older seasons' rows are kept as they are
   MC_players.csv  every roster + free agents; players EA no longer lists (retired) are kept as they were
 Weekly stats (Side Scripts/Data/history/season_N/weekly/stats_weekWW/MC_<kind>.csv): one folder per played week.
+Everything else EA sends is kept as well (see "keeping everything EA sends" below), and week_status() is the
+current week for the Discord bot (exports/week.json).
 
 Columns only Neon has (its spreads, Game of the Week picks, trade values, archetype ratings, Discord ids...)
 are carried over from the current file row by row, so nothing Neon added is lost; new rows leave them blank.
@@ -316,6 +318,227 @@ def stat_rows(raw, kind, stage, week, players, teams, fp):
     return out, head
 
 
+# ---------- keeping everything EA sends ----------
+# The CSVs above keep Neon's columns. Everything else EA sends is kept here too, so nothing is lost:
+#   history/season_N/weekly/stats_weekWW/ea/<kind>.json   that week's raw rows, every field, one row per game
+#   history/season_N/weekly/stats_weekWW/MC_teamstats.csv that week's team box scores (3rd/4th downs, red zone,
+#                                                         penalties, turnovers...), one row per team per game
+#   history/season_N/ea_weeks/<week>/                     the league as it stood that week: hub.json (schedule
+#                                                         status, who's human, force wins, users), standings.json,
+#                                                         teams.json, and rosters.json.gz (every player: ratings,
+#                                                         contract, XP, skill points; written once, at the start
+#                                                         of that week)
+# EA's weekly stats are per game, never season totals, so no week is worked out by subtracting another.
+RAW_KINDS = ("passing", "rushing", "receiving", "defense", "kicking", "punting", "teamstats", "schedules")
+RAW_KEYS = {"passing": "playerPassingStatInfoList", "rushing": "playerRushingStatInfoList",
+            "receiving": "playerReceivingStatInfoList", "defense": "playerDefensiveStatInfoList",
+            "kicking": "playerKickingStatInfoList", "punting": "playerPuntingStatInfoList",
+            "teamstats": "teamStatInfoList", "schedules": "gameScheduleInfoList"}
+WEEK_TYPES = {0: "pre", 1: "reg", 2: "post", 3: "off"}
+# The logged-in account's own notifications: not league data.
+HUB_PRIVATE = ("requestInfoList",)
+
+
+def _rows_text(rows):
+    """One row per line, keys sorted: small diffs in git when only a few rows change."""
+    return "[\n" + ",\n".join(json.dumps(r, sort_keys=True, ensure_ascii=False) for r in rows) + "\n]\n"
+
+
+def _save_text(path, text):
+    """Write when different; True when written."""
+    path = Path(path)
+    try:
+        if path.read_text(encoding="utf-8") == text:
+            return False
+    except OSError:
+        pass
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(text, encoding="utf-8")
+    os.replace(tmp, path)
+    return True
+
+
+def season_info(raw):
+    hub = raw.get("league_hub") or {}
+    return (hub.get("careerHubInfo") or {}).get("seasonInfo") or {}
+
+
+def week_tag(si):
+    """"reg_w08": the week EA is on, as a folder name (numbered the way the league counts weeks)."""
+    kind = WEEK_TYPES.get(si.get("seasonWeekType"), f"t{si.get('seasonWeekType')}")
+    return f"{kind}_w{int(si.get('seasonWeek') or 0) + 1:02d}"
+
+
+def teamstats_rows(raw, stage, week):
+    names = team_names(raw)
+    rows = raw.get(f"s{stage}_w{week:02d}_teamstats", RAW_KEYS["teamstats"], []) or []
+    out = [{"team__displayName": names.get(r.get("teamId"), ""), **r} for r in rows]
+    cols = ["team__displayName"] + sorted({k for r in rows for k in r})
+    return out, cols
+
+
+def archive_week_stats(raw, dest, stage, week):
+    """Every raw kind for one played week, plus its team box scores as MC_teamstats.csv. True if anything changed."""
+    changed = False
+    for kind in RAW_KINDS:
+        rows = raw.get(f"s{stage}_w{week:02d}_{kind}", RAW_KEYS[kind])
+        if rows:
+            changed |= _save_text(Path(dest) / "ea" / f"{kind}.json", _rows_text(rows))
+    out, cols = teamstats_rows(raw, stage, week)
+    if out:
+        changed |= _write(Path(dest) / "MC_teamstats.csv", out, cols)
+    return changed
+
+
+def archive_current_week(raw, data, log=print):
+    """The league as EA shows it right now, filed under the week it's on. The hub, standings and teams are
+    refreshed every pull while the week is current; rosters are written once, at the week's first full pull
+    (a roster snapshot is 700 KB, so rewriting it every pull would bloat the repo)."""
+    import gzip
+    si = season_info(raw)
+    if not si:
+        return None
+    data = Path(data)
+    hub = dict(raw.get("league_hub") or {})
+    hub["careerHubInfo"] = {k: v for k, v in (hub.get("careerHubInfo") or {}).items() if k not in HUB_PRIVATE}
+    hub.pop("exportSizeEstimateInfo", None)
+    folder = data / "history" / f"season_{si.get('currentYear')}" / "ea_weeks" / week_tag(si)
+    saved = []
+    if _save_text(folder / "hub.json", json.dumps(hub, indent=1, sort_keys=True, ensure_ascii=False) + "\n"):
+        saved.append("hub")
+    for name in ("standings", "teams"):
+        js = raw.get(name)
+        if js and _save_text(folder / f"{name}.json", json.dumps(js, indent=1, sort_keys=True, ensure_ascii=False) + "\n"):
+            saved.append(name)
+    rosters = folder / "rosters.json.gz"
+    players = raw.rosters()
+    if players and not rosters.exists():
+        body = json.dumps(sorted(players, key=lambda p: p.get("rosterId") or 0), sort_keys=True, separators=(",", ":"))
+        rosters.write_bytes(gzip.compress(body.encode("utf-8"), mtime=0))
+        saved.append(f"rosters ({len(players)} players)")
+    if saved:
+        log(f"  kept {folder.relative_to(data).as_posix()}: {', '.join(saved)}")
+    return folder
+
+
+# ---------- the week, for the Discord bot ----------
+_RESULT = re.compile(r"(\d+)\s*-\s*(\d+)")
+PHASE_FLAGS = {"reSign": "isReSignPeriodActive", "freeAgency": "isFreeAgentPeriodActive", "draftScouting": "isDraftScoutingActive",
+               "draft": "isDraftActive", "practiceSquad": "isPracticeSquadPeriodActive", "goals": "isGoalsPeriodActive",
+               "trading": "isTradingActive", "weeklyAwards": "isWeeklyAwardsPeriodActive", "annualAwards": "isAnnualAwardsPeriodActive"}
+
+
+def how_played(gi, away_score=None, home_score=None):
+    """How a played game was decided: "played", "sim" (nobody played it), "fw_home" / "fw_away" (a force win,
+    to the side that won). None while it's unplayed."""
+    if not gi.get("isGamePlayed"):
+        return None
+    if gi.get("forceWin") not in (None, 2):                  # 2 = no force win
+        if away_score is not None and home_score is not None and away_score != home_score:
+            return "fw_home" if home_score > away_score else "fw_away"
+        return "fw"
+    return "sim" if not gi.get("numberTimesPlayed") else "played"
+
+
+def week_status(raw, now=None):
+    """The current week as the bot reads it (exports/week.json): every game, who's human, played or not, how it
+    was decided, and whether it's ready to advance (a game with a CPU side always is; user vs user once it's
+    played or force-won). None when the pull has no league hub."""
+    import time as _time
+    now = int(now or _time.time())
+    hub = raw.get("league_hub") or {}
+    si = season_info(raw)
+    if not si:
+        return None
+    week_type, week = si.get("seasonWeekType"), int(si.get("seasonWeek") or 0)
+    stage = 0 if week_type == 0 else 1
+    sched = {g.get("scheduleId"): g for g in raw.get(f"s{stage}_w{week:02d}_schedules", "gameScheduleInfoList", []) or []}
+    title = (si.get("weekTitle") or "Week").strip()
+    label = f"{title} {si.get('displayWeek')}" if title.lower() == "week" else title
+    if week_type == 0:
+        label = f"Preseason {label}"
+    games = []
+    for item in (hub.get("gameScheduleHubInfo") or {}).get("leagueSchedule") or []:
+        gi = item.get("seasonGameInfo") or {}
+        if gi.get("isByeWeek"):
+            continue
+        sid = item.get("seasonGameKey")
+        s = sched.get(sid, {})
+        away_h, home_h = bool(gi.get("isAwayHuman")), bool(gi.get("isHomeHuman"))
+        kind = "uvu" if away_h and home_h else "cvc" if not (away_h or home_h) else "uvc"
+        a = h = None
+        if gi.get("isGamePlayed"):
+            m = _RESULT.search(gi.get("result") or "")
+            a, h = (int(m.group(1)), int(m.group(2))) if m else (s.get("awayScore"), s.get("homeScore"))
+        games.append({
+            "id": sid, "away": gi.get("awayName") or "", "home": gi.get("homeName") or "",
+            "awayTeamId": gi.get("awayTeam"), "homeTeamId": gi.get("homeTeam"),
+            "awayUser": (gi.get("awayUserName") or "") if away_h else "",
+            "homeUser": (gi.get("homeUserName") or "") if home_h else "",
+            "awayHuman": away_h, "homeHuman": home_h, "kind": kind,
+            "played": bool(gi.get("isGamePlayed")), "awayScore": a, "homeScore": h, "how": how_played(gi, a, h),
+            "forceWin": gi.get("forceWin"), "timesPlayed": gi.get("numberTimesPlayed"),
+            "gameTime": " ".join((gi.get("gameTime") or "").split()),
+            "gotw": bool(s.get("isGameOfTheWeek")), "ready": kind != "uvu" or bool(gi.get("isGamePlayed")),
+        })
+    users = []
+    for u in ((hub.get("userAdminHubInfo") or {}).get("userInfoMap") or {}).values():
+        users.append({"team": u.get("teamName") or "", "user": u.get("userName") or "", "readyToAdvance": bool(u.get("readyToAdvance")),
+                      "online": bool(u.get("isOnline")), "autoPilot": bool(u.get("autoPilot")), "game": u.get("gameInfo") or ""})
+    nxt = next_week(raw, si, {u.get("team") for u in ((hub.get("userAdminHubInfo") or {}).get("userInfoMap") or {}).values()})
+    career = hub.get("careerHubInfo") or {}
+    phase = {k: bool(si.get(v)) for k, v in PHASE_FLAGS.items()}
+    phase.update(advancing=bool(career.get("isLeagueAdvancing")), autoSimming=bool(career.get("isLeagueAutoSimming")))
+    return {
+        "version": 1, "pulled": now, "advancedAt": now - int(hub.get("secsSinceLastAdvancedTime") or 0),
+        "id": f"{si.get('currentYear')}-{week_type}-{week}", "season": si.get("currentYear"), "year": si.get("calendarYear"),
+        "weekType": week_type, "week": week, "display": si.get("displayWeek"), "label": label,
+        "phase": phase, "games": games, "users": sorted(users, key=lambda u: u["team"]),
+        "ready": {"games": len(games), "ready": sum(g["ready"] for g in games)},
+        "next": nxt,
+    }
+
+
+PLAYOFF_LABELS = {18: "Wild Card", 19: "Divisional", 20: "Conference Championship", 22: "Super Bowl"}
+
+
+def next_week(raw, si, human_team_ids):
+    """The week after the current one, from the season schedule, so the bot can set it up before EA's
+    hub shows it (/advance right after a sim). Who's human comes from the league's users today.
+    None when there's no next week with games (the offseason, or playoff teams not decided yet)."""
+    week_type, week = si.get("seasonWeekType"), int(si.get("seasonWeek") or 0)
+    if week_type == 0:
+        stage, idx, ntype = (0, week + 1, 0) if week + 1 < int(si.get("preseasonWeekCount") or 4) else (1, 0, 1)
+    elif week_type == 1:
+        stage, idx, ntype = 1, week + 1, 1
+        if idx == 21:                                   # the Pro Bowl week has no league games
+            idx = 22
+    else:
+        return None
+    names = team_names(raw)
+    rows = raw.get(f"s{stage}_w{idx:02d}_schedules", "gameScheduleInfoList", []) or []
+    games = []
+    for g in rows:
+        a, h = g.get("awayTeamId"), g.get("homeTeamId")
+        if a not in names or h not in names:
+            continue
+        away_h, home_h = a in human_team_ids, h in human_team_ids
+        kind = "uvu" if away_h and home_h else "cvc" if not (away_h or home_h) else "uvc"
+        games.append({"id": g.get("scheduleId"), "away": names[a], "home": names[h], "awayTeamId": a, "homeTeamId": h,
+                      "awayUser": "", "homeUser": "", "awayHuman": away_h, "homeHuman": home_h, "kind": kind,
+                      "played": False, "awayScore": None, "homeScore": None, "how": None, "forceWin": None,
+                      "timesPlayed": 0, "gameTime": "", "gotw": bool(g.get("isGameOfTheWeek")), "ready": kind != "uvu"})
+    if not games:
+        return None
+    if stage == 0:
+        label = f"Preseason Week {idx + 1}"
+    else:
+        label = PLAYOFF_LABELS.get(idx, f"Week {idx + 1}")
+    return {"id": f"{si.get('currentYear')}-{ntype}-{idx}", "season": si.get("currentYear"), "year": si.get("calendarYear"),
+            "weekType": ntype, "week": idx, "display": idx + 1, "label": label, "games": games}
+
+
 # ---------- the whole conversion ----------
 def convert(raw_dir, data_dir, flags_path=None, log=print):
     raw, data = Raw(raw_dir), Path(data_dir)
@@ -357,11 +580,13 @@ def convert(raw_dir, data_dir, flags_path=None, log=print):
         for kind in STATS:
             out, head = stat_rows(raw, kind, stage, week, players, teams, fp)
             changed |= _write(dest / f"MC_{kind}.csv", out, head)
+        changed |= archive_week_stats(raw, dest, stage, week)
         filed.append(week + 1)
         if changed:
             updated.append(week + 1)
     if filed:
         log(f"  stats for season {season}, weeks {filed[0]}-{filed[-1]}" + (f" (new or changed: {', '.join(map(str, updated))})" if updated else " (no changes)"))
+    archive_current_week(raw, data, log=log)
     if flags_path:
         Path(flags_path).write_text(json.dumps(flags, indent=1), encoding="utf-8")
-    return {"season": season, "weeks": filed, "updated": updated}
+    return {"season": season, "weeks": filed, "updated": updated, "week_status": week_status(raw)}

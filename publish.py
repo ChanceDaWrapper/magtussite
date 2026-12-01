@@ -203,7 +203,7 @@ def write_bot_exports(season):
         with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
             zf.writestr("MC_games.csv", games)
             zf.writestr("MC_teams.csv", teams)
-            for kind in statsdata.KINDS:
+            for kind in (*statsdata.KINDS, "teamstats"):
                 p = folder / f"MC_{kind}.csv"
                 if p.exists():
                     zf.writestr(f"MC_{kind}.csv", p.read_bytes())
@@ -213,6 +213,18 @@ def write_bot_exports(season):
             path.write_bytes(data)
         weeks.append({"week": w, "file": name})
     (out / "index.json").write_text(json.dumps({"season": int(season), "weeks": weeks, "updated": time.strftime("%Y-%m-%d %H:%M")}, indent=1), encoding="utf-8")
+
+
+def write_week_status(status):
+    """app/public/data/exports/week.json: the week EA is on and every game's status (who's human, played,
+    force win, sim, ready to advance). The Discord bot reads it to run the game channels."""
+    if not status:
+        return
+    out = HERE / "app" / "public" / "data" / "exports"
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "week.json").write_text(json.dumps(status, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    ready = status.get("ready") or {}
+    say(f"   week status: {status.get('label')}, {ready.get('ready')}/{ready.get('games')} games ready to advance")
 
 
 # ---------- 2. SAVE ----------
@@ -294,6 +306,8 @@ def main():
         say(r.stdout[-2000:] + r.stderr[-3000:])
         sys.exit("STOPPED: the site build failed (above). Nothing was committed.")
     write_bot_exports(season)
+    if EA:
+        write_week_status(res.get("week_status"))
 
     if LOCAL:
         say(f"Done in {time.time() - t0:.0f}s (local only: nothing committed). The site data runs through week {week}.")
