@@ -4,6 +4,7 @@ import { useLeague } from '../lib/league'
 import { Card, Loading, Logo, PageHead, SortTable, TeamTag } from '../components/ui'
 import { Columns, TipRow } from '../components/charts'
 import { roman } from './History'
+import RivalryWeb from '../components/RivalryWeb'
 
 const num = (m: string) => Number(m.match(/\d+/)?.[0] ?? 0)
 
@@ -13,7 +14,7 @@ type O = {
 }
 
 export default function Owners() {
-  const { league } = useLeague()
+  const { league, teams } = useLeague()
   const f = useFiles<{ records: RecordsFile }>({ records: 'records.json' })
   const [pick, setPick] = useState<string>('')
   const names = f?.records?.owners ?? {}
@@ -79,7 +80,12 @@ export default function Owners() {
         Every owner’s record in games they actually played this Madden (simmed and force-win games left out). Earlier Maddens only kept
         their title games, so they count toward the all-time rings below and nothing else.
       </PageHead>
-      <Card title="Owner standings" sub={<><span className="pill era-now">{madden}</span> Click a column to sort · click an owner for their history</>} flush>
+      <Card title="Rivalry web" sub={<><span className="pill era-now">{madden}</span> Every owner-vs-owner series · click an owner to see their history below</>}>
+        <RivalryWeb owners={owners} current={current} teams={teams} selected={focus?.owner ?? null}
+          onPick={o => { setPick(o); requestAnimationFrame(() => document.getElementById('owner-focus')?.scrollIntoView({ behavior: 'smooth', block: 'start' })) }} />
+      </Card>
+
+      <Card className="section" title="Owner standings" sub={<><span className="pill era-now">{madden}</span> Click a column to sort · click an owner for their history</>} flush>
         <SortTable rows={owners} rowKey={o => o.owner} initial="w" rank cols={[
           { key: 'owner', label: 'Owner', value: o => o.owner.toLowerCase(), desc: false,
             render: o => <button onClick={() => setPick(o.owner)} style={{ border: 0, background: 'none', cursor: 'pointer', padding: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -110,7 +116,7 @@ export default function Owners() {
       </Card>
 
       {focus && (
-        <div className="grid g-main section">
+        <div className="grid g-main section" id="owner-focus" style={{ scrollMarginTop: 80 }}>
           <Card title={focus.owner} sub={`${focus.w}-${focus.l}${focus.t ? `-${focus.t}` : ''} in the regular season · ${focus.pw}-${focus.pl} in the playoffs`}
             right={<select className="select" value={focus.owner} onChange={e => setPick(e.target.value)}>{[...owners].sort((a, b) => a.owner.localeCompare(b.owner)).map(o => <option key={o.owner}>{o.owner}</option>)}</select>}>
             <Columns height={220} cols={years.map(([y, r]) => ({ key: y, label: y.split(' ')[0].slice(2), value: r[0] - r[1], color: r[0] >= r[1] ? 'var(--win)' : 'var(--loss)' }))}

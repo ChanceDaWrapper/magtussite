@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { sf, useFiles, useSeason, type DrivesFile, type GotwFile, type Kind, type League, type NewsWeek, type OddsNow, type Player, type PowerRow, type PropsFile, type RecordsFile, type Table } from '../lib/data'
+import { sf, useFiles, useSeason, type DrivesFile, type GotwFile, type Kind, type League, type NewsWeek, type OddsNow, type OddsWeek, type Player, type PowerRow, type PropsFile, type RecordsFile, type Table } from '../lib/data'
 import GamePreview from '../components/GamePreview'
 import type { RosterModel } from '../components/RosterPower'
 import type { UsageFile } from '../lib/usage'
@@ -12,6 +12,7 @@ import { COL_LABEL, passerRating, type Row } from '../lib/stats'
 import { pct } from '../lib/format'
 import { Card, Loading, Logo, PlayerTag, TeamTag, slug } from '../components/ui'
 import SeriesCard from '../components/SeriesCard'
+import OddsImpact from '../components/OddsImpact'
 import { gameOwners } from '../lib/series'
 
 type Logs = Record<Kind, Table>
@@ -36,7 +37,8 @@ export default function GamePage() {
   const g = league.games.find(x => String(x.id) === id)
   const upcoming = !!g && !isPlayed(g)
   const f = useFiles<{ logs: Logs | null; players: Player[]; records: RecordsFile; drives: DrivesFile | null; news: NewsWeek[] | null
-    power: PowerRow[] | null; odds: OddsNow | null; gotw: GotwFile | null; props: PropsFile | null; model: RosterModel | null; prevLeague: League | null; usage: UsageFile | null }>({
+    power: PowerRow[] | null; odds: OddsNow | null; gotw: GotwFile | null; props: PropsFile | null; model: RosterModel | null; prevLeague: League | null; usage: UsageFile | null; hist: OddsWeek[] | null }>({
+    hist: upcoming ? null : sf(season, 'odds_history'),
     news: upcoming ? null : sf(season, 'news'),
     logs: upcoming ? null : sf(season, 'gamelogs'), players: sf(season, 'players'), records: 'records.json', drives: upcoming ? null : sf(season, 'drives'),
     // a preview reads the latest power, odds, Game of the Week slate, props and roster model: every upload refreshes it
@@ -86,6 +88,7 @@ export default function GamePage() {
     <div>
       <GamePreview g={g} league={league} teams={teams} recs={recs} players={f.players ?? []} power={f.power} odds={f.odds} gotw={f.gotw}
         props={f.props} records={f.records} model={f.model} prevLeague={f.prevLeague} usage={f.usage} />
+      <OddsImpact g={g} league={league} teams={teams} />
       <div className="section">
         <SeriesCard records={f.records} a={ao} b={ho} />
       </div>
@@ -116,6 +119,8 @@ export default function GamePage() {
           </div>
         )}
       </section>
+
+      <OddsImpact g={g} league={league} teams={teams} hist={f.hist} />
 
       {(() => {
         const st = f.news?.find(w => w.week === g.week)?.stories.find(x => x.gameId === g.id)

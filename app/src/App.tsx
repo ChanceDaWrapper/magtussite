@@ -38,13 +38,17 @@ const Review = lazy(() => import('./pages/Review'))
 const History = lazy(() => import('./pages/History'))
 const Advanced = lazy(() => import('./pages/Advanced'))
 const ScheduleStrength = lazy(() => import('./pages/ScheduleStrength'))
+const TeamStats = lazy(() => import('./pages/TeamStats'))
+const WhatIf = lazy(() => import('./pages/WhatIf'))
+const QbAnnual = lazy(() => import('./pages/QbAnnual'))
+const QbProfile = lazy(() => import('./pages/QbProfile'))
 
 /** Which part of the site a page belongs to: each section has its own accent color (styles.css, [data-section]),
  *  matching its column in the All pages menu. */
 function sectionOf(path: string) {
-  if (/^\/(standings|power|playoffs|tank|schedule-strength|drives|trends)/.test(path)) return 'league'
-  if (/^\/(teams|rosters|matchup|owners)/.test(path)) return 'teams'
-  if (/^\/(stats|awards|mvp|compare|players)/.test(path)) return 'players'
+  if (/^\/(standings|power|playoffs|tank|schedule-strength|drives|trends|what-if)/.test(path)) return 'league'
+  if (/^\/(teams|team-stats|rosters|matchup|owners)/.test(path)) return 'teams'
+  if (/^\/(stats|awards|mvp|compare|players|qbs)/.test(path)) return 'players'
   if (/^\/(history|records|review)/.test(path)) return 'history'
   return 'week'
 }
@@ -155,6 +159,11 @@ function Shell({ index }: { index: IndexFile }) {
                   <Route path="/stats/advanced" element={<Advanced />} />
                   <Route path="/schedule-strength" element={<Navigate to="/schedule-strength/sos" replace />} />
                   <Route path="/schedule-strength/:tab" element={<ScheduleStrength />} />
+                  <Route path="/team-stats" element={<Navigate to="/team-stats/ranks" replace />} />
+                  <Route path="/team-stats/:tab" element={<TeamStats />} />
+                  <Route path="/what-if" element={<WhatIf />} />
+                  <Route path="/qbs" element={<QbAnnual />} />
+                  <Route path="/qbs/:id" element={<QbProfile />} />
                   <Route path="*" element={<div className="empty">That page doesn’t exist.</div>} />
                 </Routes>
               </Suspense>

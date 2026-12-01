@@ -14,6 +14,7 @@ import { OutcomeBar } from '../components/DriveBar'
 import { divisions, playerMap, records, POS_GROUPS, recStr, standingsOrder, splitStr, type TeamRecord } from '../lib/derive'
 import { useLeague } from '../lib/league'
 import { CAT, fmtCat, leaders, seasonLines, statLine } from '../lib/stats'
+import { DEFENSE, GROUP_NAME, OFFENSE, SPECIAL, groupAverages, lineup, rostersByTeam, type Slot } from '../lib/lineup'
 import { money, ordinal, pct, signed } from '../lib/format'
 import { Card, DevPill, Loading, Logo, Odds, PlayerTag, SortTable, Tabs, TeamTag, slug } from '../components/ui'
 import { Columns, LineChart, Meter, TipRow } from '../components/charts'
@@ -21,49 +22,10 @@ import { Columns, LineChart, Meter, TipRow } from '../components/charts'
 type Logs = Record<string, Table>
 type TabKey = 'overview' | 'season' | 'roster' | 'advanced'
 
-// The lineup: the best OVR at each spot (we don't get the real depth chart). core = counts toward the
-// position group's strength (a fullback would drag the backfield's number down).
-type Slot = { pos: string; n: number; core?: boolean }
-const OFFENSE: Slot[] = [{ pos: 'QB', n: 1, core: true }, { pos: 'HB', n: 1, core: true }, { pos: 'FB', n: 1 }, { pos: 'WR', n: 3, core: true }, { pos: 'TE', n: 1, core: true },
-  { pos: 'LT', n: 1, core: true }, { pos: 'LG', n: 1, core: true }, { pos: 'C', n: 1, core: true }, { pos: 'RG', n: 1, core: true }, { pos: 'RT', n: 1, core: true }]
-const DEFENSE: Slot[] = [{ pos: 'LEDGE', n: 1, core: true }, { pos: 'DT', n: 2, core: true }, { pos: 'REDGE', n: 1, core: true }, { pos: 'SAM', n: 1, core: true },
-  { pos: 'MIKE', n: 1, core: true }, { pos: 'WILL', n: 1, core: true }, { pos: 'CB', n: 3, core: true }, { pos: 'FS', n: 1, core: true }, { pos: 'SS', n: 1, core: true }]
-const SPECIAL: Slot[] = [{ pos: 'K', n: 1, core: true }, { pos: 'P', n: 1, core: true }]
-const GROUP_NAME: Record<string, string> = { QB: 'Quarterback', RB: 'Backfield', WR: 'Receivers', TE: 'Tight end', OL: 'Offensive line', DL: 'Defensive line', LB: 'Linebackers', DB: 'Secondary', K: 'Specialists' }
-
-type Starter = { pos: string; player: Player | null; core: boolean }
-// Same-group stand-ins when a team has nobody listed at a spot (an OLB filling in at SAM, say).
-const FILL: Record<string, string[]> = { SAM: ['WILL', 'MIKE'], WILL: ['SAM', 'MIKE'], MIKE: ['WILL', 'SAM'], LEDGE: ['REDGE', 'DT'], REDGE: ['LEDGE', 'DT'], DT: ['LEDGE', 'REDGE'],
-  FS: ['SS', 'CB'], SS: ['FS', 'CB'], CB: ['FS', 'SS'], LT: ['RT', 'LG'], RT: ['LT', 'RG'], LG: ['RG', 'C'], RG: ['LG', 'C'], C: ['LG', 'RG'], WR: ['TE', 'HB'], TE: ['WR'], HB: ['FB'] }
-function lineup(roster: Player[], slots: Slot[]): Starter[] {
-  const out: Starter[] = []
-  const used = new Set<number>()
-  for (const s of slots) {
-    const at = roster.filter(p => p.pos === s.pos).sort((a, b) => b.ovr - a.ovr)
-    if (s.pos === 'FB' && !at.length) continue
-    for (let i = 0; i < s.n; i++) if (at[i]) { out.push({ pos: s.pos, player: at[i], core: !!s.core }); used.add(at[i].id) } else out.push({ pos: s.pos, player: null, core: !!s.core })
-  }
-  for (const st of out) {
-    if (st.player) continue
-    const sub = roster.filter(p => (FILL[st.pos] ?? []).includes(p.pos) && !used.has(p.id)).sort((a, b) => b.ovr - a.ovr)[0]
-    if (sub) { st.player = sub; used.add(sub.id) }
-  }
-  return out
-}
-const allSlots = [...OFFENSE, ...DEFENSE, ...SPECIAL]
-
 /** Each team's starter average per position group, then this team's number and rank. */
 function groupStrength(players: Player[], teams: Team[], team: string) {
-  const byTeam = new Map<string, Player[]>()
-  for (const p of players) if (p.team) (byTeam.get(p.team) ?? byTeam.set(p.team, []).get(p.team)!).push(p)
-  const avg = (roster: Player[]) => {
-    const st = lineup(roster, allSlots).filter(s => s.core && s.player)
-    return Object.fromEntries(Object.entries(POS_GROUPS).map(([g, poss]) => {
-      const xs = st.filter(s => poss.includes(s.pos)).map(s => s.player!.ovr)
-      return [g, xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0]
-    }))
-  }
-  const all = teams.map(t => ({ t: t.name, g: avg(byTeam.get(t.name) ?? []) }))
+  const byTeam = rostersByTeam(players)
+  const all = teams.map(t => ({ t: t.name, g: groupAverages(byTeam.get(t.name) ?? []) }))
   const mine = all.find(x => x.t === team)?.g ?? {}
   return Object.keys(POS_GROUPS).map(g => {
     const vals = all.map(x => x.g[g]), v = mine[g] ?? 0
@@ -238,7 +200,7 @@ export default function TeamPage() {
             <LeadersCard lines={lines} players={players} roster={roster} mine={mine} />
           </div>
           <div className="grid g2 tp-row">
-            <StrengthCard rows={strength} color={team.bright} />
+            <StrengthCard rows={strength} color={team.bright} team={team.name} />
             {played ? <RanksCard team={team} teams={league.teams} recs={recs} /> : <CapCard team={team} roster={roster} />}
           </div>
           <LineupCard roster={roster} />
@@ -436,11 +398,17 @@ function LeadersCard({ lines, players, roster, mine }: { lines: ReturnType<typeo
   )
 }
 
-function StrengthCard({ rows }: { rows: ReturnType<typeof groupStrength>; color?: string }) {
+/** A card title that opens the league-wide version of the card, with this team highlighted. */
+function LeagueLink({ to, team, children }: { to: string; team: string; children: ReactNode }) {
+  return <Link to={`/team-stats/${to}?team=${slug(team)}`} className="card-link" title="See all 32 teams">{children}</Link>
+}
+const AllTeams = ({ to, team }: { to: string; team: string }) => <Link to={`/team-stats/${to}?team=${slug(team)}`} className="card-more">All 32 teams →</Link>
+
+function StrengthCard({ rows, team }: { rows: ReturnType<typeof groupStrength>; color?: string; team: string }) {
   const lo = 55, hi = 95
   const x = (v: number) => `${Math.max(0, Math.min(1, (v - lo) / (hi - lo))) * 100}%`
   return (
-    <Card title="Position strength" sub="Average OVR of the projected starters · tick = league average">
+    <Card title={<LeagueLink to="positions" team={team}>Position strength</LeagueLink>} sub="Average OVR of the projected starters · tick = league average" right={<AllTeams to="positions" team={team} />}>
       <div className="strength">
         {rows.map(r => (
           <div className="str-row" key={r.g} title={`${GROUP_NAME[r.g]}: ${r.v.toFixed(1)} vs league ${r.lg.toFixed(1)}`}>
@@ -457,24 +425,24 @@ function StrengthCard({ rows }: { rows: ReturnType<typeof groupStrength>; color?
 }
 
 function RanksCard({ team, teams, recs }: { team: Team; teams: Team[]; recs: Map<string, TeamRecord> }) {
+  // Per game, so a team that has had its bye isn't ranked down for playing one game fewer (same as /team-stats/ranks).
+  const gp = (t: Team) => Math.max(1, recs.get(t.name)?.gp ?? 0)
   const per = (t: Team, k: 'pf' | 'pa') => { const r = recs.get(t.name)!; return r.gp ? r[k] / r.gp : 0 }
+  const yd = (k: 'offYds' | 'offPass' | 'offRush' | 'defYds' | 'defPass' | 'defRush') => (t: Team) => (t[k] ?? 0) / gp(t)
   const rk = (get: (t: Team) => number, low = false) => {
     const v = get(team)
     return 1 + teams.filter(t => (low ? get(t) < v : get(t) > v)).length
   }
+  const ydRow = (label: string, k: Parameters<typeof yd>[0], low = false): [string, number, string] => [label, rk(yd(k), low), team[k] ? `${Math.round(yd(k)(team))} yds/g` : '']
   const rows: [string, number, string][] = [
     ['Scoring offense', rk(t => per(t, 'pf')), `${per(team, 'pf').toFixed(1)} ppg`],
-    ['Total offense', team.offYdsRank, team.offYds ? `${Math.round(team.offYds)} yds` : ''],
-    ['Passing', team.offPassRank, team.offPass ? `${Math.round(team.offPass)} yds` : ''],
-    ['Rushing', team.offRushRank, team.offRush ? `${Math.round(team.offRush)} yds` : ''],
+    ydRow('Total offense', 'offYds'), ydRow('Passing', 'offPass'), ydRow('Rushing', 'offRush'),
     ['Scoring defense', rk(t => per(t, 'pa'), true), `${per(team, 'pa').toFixed(1)} ppg`],
-    ['Total defense', team.defYdsRank, team.defYds ? `${Math.round(team.defYds)} yds` : ''],
-    ['Pass defense', team.defPassRank, team.defPass ? `${Math.round(team.defPass)} yds` : ''],
-    ['Run defense', team.defRushRank, team.defRush ? `${Math.round(team.defRush)} yds` : ''],
+    ydRow('Total defense', 'defYds', true), ydRow('Pass defense', 'defPass', true), ydRow('Run defense', 'defRush', true),
     ['Turnover margin', rk(t => t.toDiff ?? 0), signed(team.toDiff ?? 0, 0)],
   ]
   return (
-    <Card title="League ranks" sub="Of 32 · yardage is the season total">
+    <Card title={<LeagueLink to="ranks" team={team.name}>League ranks</LeagueLink>} sub="Of 32 · per game, turnovers for the season" right={<AllTeams to="ranks" team={team.name} />}>
       <div className="strength">
         {rows.map(([label, r, v]) => (
           <div className="str-row ranks" key={label}>

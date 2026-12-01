@@ -39,6 +39,7 @@ export function menus(ph: PhaseInfo | null): Menu[] {
       { to: '/standings', label: 'Standings', sub: 'Divisions, conferences, the playoff line' },
       { to: '/power', label: 'Power rankings', sub: 'The ranking race, offense vs defense, luck' },
       { to: '/playoffs', label: 'Playoff odds', sub: '10,000 simulated seasons' },
+      ...(ph?.inSeason ? [{ to: '/what-if', label: 'What-If Machine', sub: 'Pick the winners, watch the odds move', tag: 'New' }] : []),
       ...(late ? [{ to: '/tank', label: 'Tank-O-Meter', sub: 'The race for the No. 1 pick', tag: 'Late' }] : []),
       { to: '/schedule-strength/sos', label: 'Schedule strength', sub: 'The road behind and ahead' },
       { to: '/drives', label: 'Drives', sub: 'How every possession ends' },
@@ -46,12 +47,14 @@ export function menus(ph: PhaseInfo | null): Menu[] {
     ] },
     { label: 'Teams', color: '#1baf7a', items: [
       { to: '/teams', label: 'All teams', sub: 'Every franchise, ranked and mapped' },
+      { to: '/team-stats/ranks', label: 'Team stats', sub: 'League ranks, position strength, style', tag: 'New' },
       { to: '/rosters/units', label: 'Roster lab', sub: 'What every roster is worth' },
       { to: '/matchup', label: 'Matchup machine', sub: 'Any two teams head to head' },
       { to: '/owners', label: 'Owners', sub: 'Every owner’s record and rings' },
     ] },
     { label: 'Players', color: '#e87ba4', items: [
       { to: '/stats', label: 'Stats', sub: 'Leaders and the full stat explorer' },
+      { to: '/qbs', label: 'QB Annual', sub: 'Every passer graded and ranked', tag: 'New' },
       { to: '/stats/advanced', label: 'Advanced stats', sub: 'The weekly boards as charts' },
       { to: '/awards', label: 'Award races', sub: 'MVP, OPOY, DPOY, rookies' },
       { to: '/mvp', label: 'MVP value', sub: 'Who carries his team' },
