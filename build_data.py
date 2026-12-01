@@ -1188,6 +1188,13 @@ def main():
     rec = records_payload()
     write("careers.json", {"careers": rec.pop("careers"), "drafts": rec.pop("drafts")})   # player page + record book only
     write("records.json", rec)
+    try:
+        import draft_history                                    # every draft class, graded then and now
+        drafts = draft_history.payload()
+        if drafts:
+            write("drafts.json", drafts)
+    except Exception as e:                                      # noqa: BLE001
+        print(f"    drafts skipped: {e}")
     write("trends.json", trends_payload(index))
     for e in index:                                             # who gets the ball: needs last season's files too
         u = usage_payload(e["season"])

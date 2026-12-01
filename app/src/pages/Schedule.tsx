@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
-import type { Game } from '../lib/data'
+import { Link, useSearchParams } from 'react-router-dom'
+import { useFiles, type Game, type RecordsFile } from '../lib/data'
+import { scorigamiWeek } from '../lib/look'
+import { ScoreTile } from '../components/WeekParts'
 import { isPlayed, nextWeek } from '../lib/derive'
 import { useLeague } from '../lib/league'
 import { pct } from '../lib/format'
@@ -32,7 +34,10 @@ function GameRow({ g, right }: { g: Game; right: React.ReactNode }) {
 export default function Schedule() {
   const { league } = useLeague()
   const weeks = useMemo(() => [...new Set(league.games.map(g => g.week))].sort((a, b) => a - b), [league])
-  const [week, setWeek] = useState<number>(() => nextWeek(league) ?? weeks[weeks.length - 1])
+  const [sp] = useSearchParams()
+  const [week, setWeek] = useState<number>(() => (sp.get('w') && weeks.includes(Number(sp.get('w'))) ? Number(sp.get('w')) : nextWeek(league) ?? weeks[weeks.length - 1]))
+  const f = useFiles<{ records: RecordsFile }>({ records: 'records.json' })
+  const verdicts = useMemo(() => (f?.records ? scorigamiWeek(f.records.games, league.year, week) : []), [f, week, league.year])
   const games = league.games.filter(g => g.week === week)
   const label = games[0]?.label ?? `Week ${week}`
   const played = league.games.filter(g => isPlayed(g) && g.status === 'final')
@@ -67,6 +72,15 @@ export default function Schedule() {
       <h2 className="display" style={{ fontSize: 26, marginBottom: 12 }}>{label}</h2>
       <div className="scores">{games.map(g => <GameCard key={g.id} g={g} />)}</div>
 
+      {verdicts.length > 0 && (
+        <section id="scorigami" className="section">
+          <Card title={<><Term k="scorigami">Scorigami</Term> watch</>} sub={`Every ${label.toLowerCase().startsWith('week') ? label.toLowerCase() : label} final checked against all ${f!.records.games.length.toLocaleString()} saved games, every Madden`}>
+            <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(230px, 1fr))', gap: 10 }}>
+              {verdicts.map(v => <ScoreTile key={`${v.g.home}${v.g.away}`} v={v} />)}
+            </div>
+          </Card>
+        </section>
+      )}
       <div className="grid g4 section" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))' }}>
         <div className="card"><div className="label">Games played</div><div className="display" style={{ fontSize: 34 }}>{played.length}</div><div className="muted">played to the end</div></div>
         <div className="card"><div className="label">Points per game</div><div className="display" style={{ fontSize: 34 }}>{ppg.toFixed(1)}</div><div className="muted">both teams combined</div></div>

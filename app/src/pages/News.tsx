@@ -38,7 +38,7 @@ export default function News() {
     <div>
       <PageHead eyebrow={`${league.year} season · the newsroom`} title={`Week ${wk.week} news`}>
         {wk.written ? 'Some stories written by the commissioner’s desk; the rest from the box scores.' : 'Written from the league data: the box scores, the lines, the standings, the playoff race and league history. The biggest stories lead.'}{' '}
-        <Link to={`/week/${wk.week}`} style={{ fontWeight: 700 }}>Week {wk.week} in numbers →</Link>
+        <Link to={`/schedule?w=${wk.week}`} style={{ fontWeight: 700 }}>Week {wk.week} scores →</Link>
       </PageHead>
 
       <div className="jump">

@@ -130,6 +130,27 @@ export type DraftPick = { rnd: number; pick: number; overall: number; team: stri
   ovr0: number; ovr: number; dev: string; dev0: string; age: number; exp: number; value: number; grade: string
   /** the four parts of the full grade: [std devs vs the slot, letter] */
   parts?: Record<'ovr' | 'dev' | 'ath' | 'sit', [number, string]>; need?: number; fit?: number; ath?: number }
+/** drafts.json: every league draft class, kept forever (draft_history.py) */
+export type HistPick = { rnd: number; pick: number; overall: number; team: string; now: string | null; status: 'Active' | 'FA' | 'Gone'
+  name: string; pos: string; grp: string | null; id: number | null; age0: number | null; dev0: string; ovr0: number | null
+  dev: string | null; ovr: number | null
+  /** OVR at each of the class's stages (draft, season starts/ends, now) */
+  path: (number | null)[]
+  g: number; line: string | null
+  /** production and rating percentiles (0-100) and the live mix of them; w = production's share */
+  prod: number | null; rate: number | null; live: number | null; w: number
+  r0: (number | null)[] | null; r: (number | null)[] | null
+  z0: number | null; grade0: string; z: number | null; grade: string; tier: string | null; redraft: number }
+export type HistClassTeam = { team: string; picks: number; score0: number; rank0: number; grade0: string; score: number; rank: number; grade: string
+  best: string; worst: string | null; hits: number; ovr0: number | null; ovr: number | null }
+/** ratings: draft-day ratings were logged; base: what r0 holds ('Draft', or the first season snapshot when they weren't) */
+export type HistClass = { key: string; madden: string; year: number; stages: string[]; ratings: boolean; base: string | null; games: number; picks: HistPick[]; teams: HistClassTeam[] }
+export type HistLite = { madden: string; year: number; rnd: number; pick: number; overall: number; team: string; name: string; pos: string; id: number | null
+  ovr0: number | null; ovr: number | null; live: number | null; z: number | null; grade: string; tier: string | null; line: string | null; gain?: number }
+export type DraftsFile = { classes: HistClass[]; keys: Record<string, string[]>
+  allTime: { steals: HistLite[]; busts: HistLite[]; risers: HistLite[]
+    teams: { team: string; picks: number; classes: number; z: number; hits: number; stars: number; hit: number; gain: number | null }[]
+    rounds: { rnd: number; picks: number; hit: number; star: number; ovr0: number; ovr: number; gone: number }[] } | null }
 export type TradeItem = { kind: 'player' | 'pick' | 'mc' | 'unknown'; impact: number; now: number; id?: number | null; name?: string; pos?: string; ovr?: number
   rank?: [number, number] | null; year?: number; rnd?: number; slot?: number | null; player?: string | null; mc?: number }
 export type TradeSide = { team: string; items: TradeItem[]; then: number; now: number; impact: number; prod: number; talent: number }

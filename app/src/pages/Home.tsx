@@ -12,6 +12,8 @@ import { teamRosters } from '../lib/roster'
 import { GotwHero, PotwBoard, Preview, Scoreboard, Ticker, type Potw } from './HomeParts'
 import { playersOfWeek } from '../lib/potw'
 import { watchList, type UsageFile } from '../lib/usage'
+import { AllWeek, NextWeek, PotwCard, Report } from '../components/WeekParts'
+import { Term } from '../components/Term'
 
 const OFF_POS = new Set(['QB', 'HB', 'FB', 'WR', 'TE', 'LT', 'LG', 'C', 'RG', 'RT'])
 
@@ -40,6 +42,7 @@ export default function Home() {
   if (!f) return <Loading />
 
   const next = nextWeek(league)
+  const weekEntry = f.weeks?.find(w => w.week === last)
   const lastGames = league.games.filter(g => g.week === last && isPlayed(g))
   const nextGames = next ? league.games.filter(g => g.week === next) : []
   const weeks = [...new Set((f.power ?? []).map(r => r.week))].sort((a, b) => a - b)
@@ -141,9 +144,17 @@ export default function Home() {
         </div>
       )}
 
-      <PotwBoard cards={potw} title={hasPotw ? `Week ${last} players of the week` : 'Stars to watch'}
-        sub={hasPotw ? 'The most dominant game for his position on each side of the ball, by conference · the number is his game score' : 'The highest-rated player on each side of the ball, by conference'}
-        link={hasPotw ? `/week/${last}` : undefined} />
+      {weekEntry?.potw ? (
+        <section className="section">
+          <div className="card-head"><h2 className="display" style={{ fontSize: 26 }}><Term k="potw">{`Week ${last} players of the week`}</Term></h2></div>
+          <div className="grid g3">
+            {(['offense', 'defense', 'rookie'] as const).map(k => weekEntry.potw?.[k] && <PotwCard key={k} kind={k} pick={weekEntry.potw[k]!} players={players} />)}
+          </div>
+        </section>
+      ) : (
+        <PotwBoard cards={potw} title={hasPotw ? `Week ${last} players of the week` : 'Stars to watch'}
+          sub={hasPotw ? 'The most dominant game for his position on each side of the ball, by conference · the number is his game score' : 'The highest-rated player on each side of the ball, by conference'} />
+      )}
 
       <div className="home-trio section">
         <Card title={f.news?.length ? 'Latest news' : `${league.year - 1} news`} right={<Link to="/news" className="label">All news →</Link>}>
@@ -161,7 +172,7 @@ export default function Home() {
           )}
         </Card>
         {perf.length > 0 ? (
-          <Card title={`Week ${last} top performers`} right={<Link to={`/week/${last}`} className="label">Week hub →</Link>}>
+          <Card title={`Week ${last} top performers`} right={<Link to="/schedule" className="label">Scores →</Link>}>
             {perf.map(p => (
               <div key={p.label} className="leader-row">
                 <span className="label" style={{ width: 84 }}>{p.label}</span>
@@ -235,9 +246,13 @@ export default function Home() {
         </Card>
       </div>
 
+      {weekEntry?.allWeek && <AllWeek picks={weekEntry.allWeek} units={weekEntry.units} players={players} />}
+      {weekEntry?.cards && <Report cards={weekEntry.cards} />}
+      {(ph.inSeason || ph.name === 'playoffs') && next && <NextWeek clinch={ph.clinch ? f.clinch : null} showGames={slate !== nextGames} />}
+
       <div className="section">
         <div className="card-head"><h2 className="display" style={{ fontSize: 26 }}>Around the league</h2></div>
-        <Features ph={ph} f={f} players={players} last={last} roster={bestRoster ? { team: bestRoster.team, ovr: bestRoster.all } : null} />
+        <Features ph={ph} f={f} last={last} roster={bestRoster ? { team: bestRoster.team, ovr: bestRoster.all } : null} />
       </div>
     </div>
   )
@@ -246,12 +261,10 @@ export default function Home() {
 type HomeFiles = { odds: OddsNow | null; news: NewsWeek[] | null; weeks: WeekEntry[] | null; clinch: ClinchFile | null; off: OffseasonFile | null }
 
 /** The front door's feature cards: what matters right now, by where the season is (lib/phase.ts). */
-function Features({ ph, f, players, last, roster }: { ph: ReturnType<typeof phaseOf>; f: HomeFiles; players: Map<number, Player>; last: number; roster: { team: string; ovr: number } | null }) {
+function Features({ ph, f, last, roster }: { ph: ReturnType<typeof phaseOf>; f: HomeFiles; last: number; roster: { team: string; ovr: number } | null }) {
   const { league } = useLeague()
   const news = f.news ? [...f.news].sort((a, b) => b.week - a.week)[0] : null
   const lead = news?.stories.find(x => x.body)
-  const wk = f.weeks?.find(w => w.week === last)
-  const potw = wk?.potw?.offense
   const next = ph.next
   const gotw = next ? league.games.find(g => g.week === next && g.gotw) : undefined
   const odds = f.odds && !f.odds.done ? f.odds.teams : null
@@ -265,12 +278,12 @@ function Features({ ph, f, players, last, roster }: { ph: ReturnType<typeof phas
   const cards: F[] = []
   if (ph.review) cards.push({ to: '/review', title: 'Season review', sub: 'The champion, the races, the record book', big: champ ? <><Logo team={champ} size={28} />{champ}</> : undefined })
   if (ph.offseason) {
-    cards.push({ to: '/offseason/draft', title: 'The draft', sub: 'Every pick graded', big: bestClass ? <><Logo team={bestClass.team} size={28} />{bestClass.grade} class</> : undefined })
+    cards.push({ to: '/draft', title: 'The draft', sub: 'Every pick graded', big: bestClass ? <><Logo team={bestClass.team} size={28} />{bestClass.grade} class</> : undefined })
     cards.push({ to: '/offseason/trades', title: 'Trades', sub: 'Who’s winning every deal', big: heist ? <>Heist: {heist.winner}</> : undefined })
     cards.push({ to: '/offseason/futures', title: 'Futures', sub: ph.name === 'preseason' ? 'Win totals and Super Bowl odds' : 'Preseason odds, and how they held up', big: fut ? <><Logo team={fut[0]} size={28} />{fut[1].wins.toFixed(1)} wins</> : undefined })
     cards.push({ to: '/rosters/units', title: 'Roster lab', sub: 'What every roster is worth, group by group', big: roster ? <><Logo team={roster.team} size={28} />{roster.ovr.toFixed(1)} OVR</> : undefined })
   }
-  if (last > 0 && !ph.review) cards.push({ to: `/week/${last}`, title: `Week ${last} hub`, sub: 'All-Week Team, report cards, scorigami', big: potw ? <><Avatar player={players.get(potw.id)} size={28} />{potw.name.split(' ').slice(-1)[0]} {potw.pts.toFixed(0)} pts</> : undefined })
+  if (last > 0 && !ph.review) cards.push({ to: `/schedule?w=${last}`, title: `Week ${last} scores`, sub: 'Every result, the upsets and the scorigami check' })
   if (lead) cards.push({ to: `/news?w=${news!.week}`, title: `Week ${news!.week} news`, sub: lead.head })
   const nextLabel = next ? (league.games.find(g => g.week === next)?.label ?? `week ${next}`) : ''
   if (ph.name === 'playoffs' && odds) {

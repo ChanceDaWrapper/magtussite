@@ -2034,3 +2034,39 @@ a:hover { color: var(--hue); }
 .pp-trait[style*="--pt"] small { color: var(--pt); }
 
 .pp-hero { --pt-elite: #7ab4ff; --pt-strong: #5ee08f; --pt-mid: #ffd84d; --pt-low: #ffa05a; --pt-weak: #ff8080; }
+
+/* ---------- FOOTER: every team by division ---------- */
+.footer-teams { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 14px 12px; padding: 18px 0 16px; margin-bottom: 12px; border-bottom: 1px solid var(--border); }
+.ft-div { display: grid; gap: 7px; justify-items: center; min-width: 0; }
+.ft-name { font: 700 11px "Barlow Condensed", sans-serif; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+.ft-logos { display: grid; grid-template-columns: repeat(2, 34px); gap: 6px; }
+.ft-logos a { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 8px; transition: background .15s, transform .15s; }
+.ft-logos a:hover { background: var(--surface-2); transform: translateY(-2px); }
+@media (max-width: 900px) { .footer-teams { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 460px) { .footer-teams { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* ---------- DRAFT HISTORY ---------- */
+.draft-teams { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.draft-team { display: flex; align-items: center; gap: 6px; padding: 6px 8px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); color: var(--ink); font: inherit; cursor: pointer; }
+.draft-team .abbr { font-weight: 700; margin-right: auto; }
+.draft-team.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.spark-btn { background: none; border: 0; padding: 2px; cursor: pointer; border-radius: 6px; display: inline-flex; }
+.spark-btn:hover { background: var(--surface-2); }
+.t tbody tr.hl td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.tier-pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 700; white-space: nowrap; background: var(--surface-2); color: var(--muted); }
+.tier-pill.t-star { background: color-mix(in srgb, #2a78d6 22%, transparent); color: #3987e5; }
+.tier-pill.t-starter { background: color-mix(in srgb, #1baf7a 22%, transparent); color: var(--good); }
+.tier-pill.t-role { background: color-mix(in srgb, #eda100 18%, transparent); color: #c98500; }
+.tier-pill.t-bust { background: color-mix(in srgb, #c42b2b 18%, transparent); color: var(--bad); }
+.pick-detail { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 22px; }
+.ovr-path { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.ovr-path .step { display: grid; justify-items: center; min-width: 72px; padding: 6px 10px; border-radius: 10px; background: var(--surface-2); }
+.ovr-path .step b { font: 700 22px "Barlow Condensed", sans-serif; }
+.rating-deltas { display: grid; gap: 5px; margin-top: 6px; }
+.rd { display: grid; grid-template-columns: 38px minmax(0, 1fr) 28px 30px; align-items: center; gap: 8px; font-size: 13px; }
+.rd .k { font-weight: 700; color: var(--muted); font-size: 11.5px; letter-spacing: .04em; }
+.rd .bar { position: relative; height: 8px; border-radius: 4px; background: var(--surface-2); overflow: visible; }
+.rd .bar span { position: absolute; inset: 0 auto 0 0; border-radius: 4px; background: var(--s1); }
+.rd .bar i { position: absolute; top: -3px; width: 2px; height: 14px; background: var(--ink); opacity: .55; transform: translateX(-1px); }
+.rd b { text-align: right; }
+@media (max-width: 760px) { .pick-detail { grid-template-columns: 1fr; } }

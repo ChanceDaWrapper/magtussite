@@ -1,155 +1,39 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { sf, useFiles, useSeason, type DraftPick, type OddsNow, type OddsWeek, type OffseasonFile, type Player, type PowerRow, type TradeItem, type TradeSide } from '../lib/data'
-import { playerMap, recStr } from '../lib/derive'
+import { sf, useFiles, useSeason, type OddsNow, type OddsWeek, type OffseasonFile, type PowerRow, type TradeItem, type TradeSide } from '../lib/data'
+import { recStr } from '../lib/derive'
 import { useLeague } from '../lib/league'
 import { phaseOf } from '../lib/phase'
-import { gradeColor, gradeRank } from '../lib/look'
-import { Avatar, Card, DevPill, Loading, Logo, PageHead, SortTable, Tabs, TeamTag, slug } from '../components/ui'
+import { Card, Loading, Logo, PageHead, SortTable, Tabs, TeamTag, slug } from '../components/ui'
 import { Columns, Scatter, TipRow } from '../components/charts'
 import { Term } from '../components/Term'
 import { american, pct, signed } from '../lib/format'
 
 type Tab = 'draft' | 'trades' | 'futures'
 
-// The offseason: the newest draft class graded, every trade since last season and who's winning it, and the
-// preseason futures (with how they've held up once games are played).
+// The offseason: every trade since last season and who's winning it, and the preseason futures (with how they've
+// held up once games are played). The draft has its own page now (Drafts.tsx, every class kept forever).
 export default function Offseason() {
   const { season } = useSeason()
   const { league } = useLeague()
   const ph = phaseOf(league)
-  const tab = (useParams().tab ?? 'draft') as Tab
+  const tab = (useParams().tab ?? 'trades') as Tab
   const nav = useNavigate()
-  const f = useFiles<{ off: OffseasonFile | null; players: Player[]; hist: OddsWeek[] | null; odds: OddsNow | null; power: PowerRow[] }>({
-    off: sf(season, 'offseason'), players: sf(season, 'players'), hist: sf(season, 'odds_history'), odds: sf(season, 'odds'), power: sf(season, 'power'),
+  const f = useFiles<{ off: OffseasonFile | null; hist: OddsWeek[] | null; odds: OddsNow | null; power: PowerRow[] }>({
+    off: sf(season, 'offseason'), hist: sf(season, 'odds_history'), odds: sf(season, 'odds'), power: sf(season, 'power'),
   })
-  const players = useMemo(() => playerMap(f?.players ?? []), [f])
   if (!f) return <Loading />
   return (
     <div>
-      <PageHead eyebrow={ph.offseason ? `The ${league.year} offseason` : `Before the ${league.year} season`} title={tab === 'draft' ? 'The draft' : tab === 'trades' ? 'Trades' : 'Futures'}
-        right={<Tabs value={tab} onChange={t => nav(`/offseason/${t}`)} options={[{ v: 'draft', label: 'Draft' }, { v: 'trades', label: 'Trades' }, { v: 'futures', label: 'Futures' }]} />}>
-        {tab === 'draft' && <>Every pick given a <Term k="pickGrade">full grade</Term> (overall, dev, raw athleticism and team need) against what its slot usually gets, and every class <Term k="classGrade">on a curve</Term>.</>}
+      <PageHead eyebrow={ph.offseason ? `The ${league.year} offseason` : `Before the ${league.year} season`} title={tab === 'trades' ? 'Trades' : 'Futures'}
+        right={<Tabs value={tab} onChange={t => nav(t === 'draft' ? '/draft' : `/offseason/${t}`)} options={[{ v: 'draft', label: 'Draft' }, { v: 'trades', label: 'Trades' }, { v: 'futures', label: 'Futures' }]} />}>
         {tab === 'trades' && <>Every deal since last season ended, and who’s winning it so far by <Term k="impact">impact</Term>: what the players have done for their new team.</>}
         {tab === 'futures' && <>The preseason odds from simulating the whole schedule{ph.name !== 'preseason' ? ', and how they’ve held up' : ''}.</>}
       </PageHead>
       {!f.off && tab !== 'futures' && <div className="empty">Not built for this season.</div>}
-      {tab === 'draft' && f.off?.draft && <Draft d={f.off.draft} players={players} />}
-      {tab === 'draft' && f.off && !f.off.draft && <div className="empty">No draft export yet.</div>}
       {tab === 'trades' && f.off?.trades && <Trades t={f.off.trades} />}
       {tab === 'trades' && f.off && !f.off.trades && <div className="empty">No trades since last season ended.</div>}
       {tab === 'futures' && <Futures hist={f.hist} odds={f.odds} power={f.power} preseason={ph.name === 'preseason'} />}
-    </div>
-  )
-}
-
-function GradeChip({ g }: { g: string }) {
-  return <span className="grade sm" style={{ background: gradeColor(g) }}>{g}</span>
-}
-
-const PARTS = [
-  { key: 'ovr', label: 'Overall', short: 'OVR' },
-  { key: 'dev', label: 'Dev trait', short: 'Dev' },
-  { key: 'ath', label: 'Athleticism', short: 'Ath' },
-  { key: 'sit', label: 'Situation', short: 'Fit' },
-] as const
-
-/** The four letters behind a pick's full grade, small. */
-function PartChips({ p }: { p: DraftPick }) {
-  if (!p.parts) return null
-  return (
-    <span style={{ display: 'inline-flex', gap: 4 }}>
-      {PARTS.map(k => <span key={k.key} title={`${k.label}: ${p.parts![k.key][1]} (${signed(p.parts![k.key][0], 1)} vs the slot)`}
-        className="grade sm" style={{ background: gradeColor(p.parts![k.key][1]), opacity: 0.85, fontSize: 10.5, minWidth: 24 }}>{p.parts![k.key][1]}</span>)}
-    </span>
-  )
-}
-
-function situationText(p: DraftPick) {
-  if (p.need === undefined || p.fit === undefined) return ''
-  const need = p.need > 0.75 ? 'a big need' : p.need > 0.2 ? 'a need' : p.need < -0.75 ? 'already loaded' : 'a so-so room'
-  return `${need}${p.fit > 0 ? `, starts now (+${p.fit} over the weakest starter)` : `, ${-p.fit} OVR off a starting job`}`
-}
-
-// ---------- DRAFT ----------
-function Draft({ d, players }: { d: NonNullable<OffseasonFile['draft']>; players: Map<number, Player> }) {
-  const { teams } = useLeague()
-  const [team, setTeam] = useState('')
-  const [rnd, setRnd] = useState(0)
-  const r1 = d.picks.filter(p => p.rnd === 1)
-  const steals = [...d.picks].sort((a, b) => b.value - a.value).slice(0, 5)
-  const reaches = [...d.picks].filter(p => p.rnd <= 3).sort((a, b) => a.value - b.value).slice(0, 5)
-  const shown = d.picks.filter(p => (!team || p.team === team) && (!rnd || p.rnd === rnd))
-  const pt = (p: DraftPick) => (p.id ? players.get(p.id) : undefined)
-  return (
-    <>
-      <div className="summary">
-        <div className="tile"><div className="label">{d.year} class</div><div className="v">{d.picks.length} picks</div><div className="d">{d.picks.filter(p => p.dev !== 'Normal').length} with a dev trait</div></div>
-        <div className="tile"><div className="label">Best class</div><div className="v" style={{ display: 'flex', alignItems: 'center', gap: 8 }}><Logo team={d.teams[0].team} size={28} />{d.teams[0].grade}</div><div className="d">{d.teams[0].team} · best pick {d.teams[0].best}</div></div>
-        <div className="tile"><div className="label">Biggest steal</div><div className="v">{signed(steals[0].value)}</div><div className="d">{steals[0].name} · pick {steals[0].overall}</div></div>
-        <div className="tile"><div className="label">No. 1 pick</div><div className="v">{r1[0]?.ovr ?? '—'} OVR</div><div className="d">{r1[0]?.name} · {r1[0]?.team}</div></div>
-      </div>
-
-      <Card title="Class grades" sub="Each team’s picks added up, early rounds counting more" className="section">
-        <Columns height={240} yFmt={v => v.toFixed(0)}
-          cols={d.teams.map(t => ({ key: t.team, label: teams.get(t.team)?.abbr ?? t.team, value: t.score, color: teams.get(t.team)?.bright ?? 'var(--s1)' }))}
-          tip={c => { const t = d.teams.find(x => x.team === c.key)!; return <><div className="tip-title">{t.team} · {t.grade}</div><TipRow label="Score" value={t.score.toFixed(1)} /><TipRow label="Picks" value={t.picks} /><TipRow label="Avg OVR" value={t.avg.toFixed(1)} /><TipRow label="Best value" value={t.best ?? '—'} /></> }} />
-        <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: 8, marginTop: 14 }}>
-          {d.teams.map(t => (
-            <button key={t.team} className="chip" style={{ justifyContent: 'space-between', padding: '4px 8px', borderRadius: 10 }} onClick={() => setTeam(team === t.team ? '' : t.team)}>
-              <span className="team-tag" style={{ gap: 6 }}><Logo team={t.team} size={20} />{teams.get(t.team)?.abbr}</span><GradeChip g={t.grade} />
-            </button>
-          ))}
-        </div>
-      </Card>
-
-      <Card title="Grade vs the slot" sub="Every pick’s full grade (overall, dev, athleticism and team need, each against what that slot usually gets). Above the line = a steal, below = a reach." className="section">
-        <Scatter height={380} round xLabel="Overall pick" yLabel="Points over the slot" yFmt={v => signed(v, 0)}
-          points={d.picks.map(p => ({ id: String(p.overall), x: p.overall, y: p.value, color: teams.get(p.team)?.bright ?? 'var(--s1)', logo: pt(p)?.img ?? `/logos/${slug(p.team)}.png`, label: p.name, size: 16 }))}
-          tip={pp => { const p = d.picks.find(x => String(x.overall) === pp.id)!; return <><div className="tip-title">Pick {p.overall} · {p.team}</div><TipRow label={`${p.name} (${p.pos})`} bold /><TipRow label="OVR now" value={`${p.ovr} (drafted ${p.ovr0})`} /><TipRow label="Grade" value={`${p.grade} (${signed(p.value)})`} bold />
-            {p.parts && PARTS.map(k => <TipRow key={k.key} color={gradeColor(p.parts![k.key][1])} label={k.label} value={`${p.parts![k.key][1]} · ${signed(p.parts![k.key][0], 1)}`} />)}
-            {situationText(p) && <TipRow label="Team" value={situationText(p)} />}</> }} />
-      </Card>
-
-      <div className="grid g2 section">
-        <Card title="Steals" sub="Best full grades for the slot · OVR · Dev · Ath · Fit">{steals.map(p => <PickLine key={p.overall} p={p} pl={pt(p)} />)}</Card>
-        <Card title="Reaches" sub="Rounds 1-3, worst full grades for the slot">{reaches.map(p => <PickLine key={p.overall} p={p} pl={pt(p)} />)}</Card>
-      </div>
-
-      <Card title="Every pick" className="section" flush
-        right={<div className="controls" style={{ margin: 0 }}>
-          <select className="select" value={team} onChange={e => setTeam(e.target.value)} aria-label="Team"><option value="">Every team</option>{d.teams.map(t => t.team).sort().map(t => <option key={t}>{t}</option>)}</select>
-          <select className="select" value={rnd} onChange={e => setRnd(Number(e.target.value))} aria-label="Round"><option value={0}>Every round</option>{[1, 2, 3, 4, 5, 6, 7].map(r => <option key={r} value={r}>Round {r}</option>)}</select>
-        </div>}>
-        <SortTable rows={shown} rowKey={p => p.overall} initial="overall" initialDesc={false} limit={40} cols={[
-          { key: 'overall', label: 'Pick', value: p => p.overall, render: p => <span className="num">{p.rnd}.{String(p.pick).padStart(2, '0')} <small className="muted">#{p.overall}</small></span>, desc: false },
-          { key: 'team', label: 'Team', value: p => p.team, render: p => <TeamTag team={p.team} abbr size={20} /> },
-          { key: 'name', label: 'Player', value: p => p.name, render: p => p.id ? <Link to={`/players/${p.id}`} className="team-tag"><Avatar player={pt(p)} size={24} /><span>{p.name}</span></Link> : p.name },
-          { key: 'pos', label: 'Pos', value: p => p.pos },
-          { key: 'ovr', label: 'OVR', value: p => p.ovr, align: 'r', render: p => <span>{p.ovr} {p.ovr !== p.ovr0 && <small className={p.ovr > p.ovr0 ? 'good' : 'bad'}>{signed(p.ovr - p.ovr0, 0)}</small>}</span> },
-          { key: 'dev', label: 'Dev', value: p => ['Normal', 'Star', 'Superstar', 'X-Factor'].indexOf(p.dev), render: p => <DevPill dev={p.dev} /> },
-          { key: 'value', label: <Term k="pickGrade">Value</Term>, value: p => p.value, align: 'r', render: p => signed(p.value) },
-          ...PARTS.map(k => ({ key: `part_${k.key}`, label: k.short, value: (p: DraftPick) => p.parts?.[k.key][0] ?? 0, align: 'c' as const,
-            render: (p: DraftPick) => p.parts ? <span title={`${k.label}: ${signed(p.parts[k.key][0], 1)} vs the slot`} style={{ color: gradeColor(p.parts[k.key][1]), fontWeight: 700 }}>{p.parts[k.key][1]}</span> : '—' })),
-          { key: 'grade', label: 'Grade', value: p => -gradeRank(p.grade), render: p => <GradeChip g={p.grade} />, align: 'c' },
-          { key: 'now', label: 'Now with', value: p => p.now ?? '', render: p => p.now && p.now !== p.team ? <TeamTag team={p.now} abbr size={18} /> : <span className="muted">—</span> },
-        ]} />
-      </Card>
-    </>
-  )
-}
-
-function PickLine({ p, pl }: { p: DraftPick; pl?: Player }) {
-  return (
-    <div className="leader-row">
-      <Avatar player={pl} size={34} />
-      <div className="who">
-        {p.id ? <Link to={`/players/${p.id}`}><b>{p.name}</b></Link> : <b>{p.name}</b>}
-        <small>{p.pos} · {p.team} · pick {p.overall} · {p.ovr} OVR <DevPill dev={p.dev} /></small>
-        <small className="muted">{situationText(p)}</small>
-      </div>
-      <PartChips p={p} />
-      <span className="v" style={{ display: 'flex', alignItems: 'center', gap: 8 }}><GradeChip g={p.grade} />{signed(p.value)}</span>
     </div>
   )
 }

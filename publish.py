@@ -236,6 +236,8 @@ def save_season():
         say(f"   power rankings saved through week {latest}")
     weekly.snapshot_seeding(games, latest)
     league_records.update()
+    import draft_history                               # draft picks and season ratings, logged for good
+    draft_history.update(log=say)
     return latest
 
 

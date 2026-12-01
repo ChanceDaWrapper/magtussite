@@ -1,9 +1,9 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
-import { BrowserRouter, NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { BrowserRouter, Link, NavLink, Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom'
 import { SeasonContext, fetchJson, sf, useFiles, type IndexFile, type League } from './lib/data'
-import { records, teamMap } from './lib/derive'
+import { divisions, records, teamMap } from './lib/derive'
 import { LeagueContext, type LeagueCtx } from './lib/league'
-import { Loading } from './components/ui'
+import { Loading, Logo, slug } from './components/ui'
 import { PlayerSearch } from './components/Search'
 import { Nav } from './components/Nav'
 import { phaseInfo } from './lib/phase'
@@ -27,7 +27,6 @@ const Drives = lazy(() => import('./pages/Drives'))
 const Matchup = lazy(() => import('./pages/Matchup'))
 const Compare = lazy(() => import('./pages/Compare'))
 const Owners = lazy(() => import('./pages/Owners'))
-const Week = lazy(() => import('./pages/Week'))
 const News = lazy(() => import('./pages/News'))
 const Props = lazy(() => import('./pages/Props'))
 const Gotw = lazy(() => import('./pages/Gotw'))
@@ -42,6 +41,7 @@ const TeamStats = lazy(() => import('./pages/TeamStats'))
 const WhatIf = lazy(() => import('./pages/WhatIf'))
 const QbAnnual = lazy(() => import('./pages/QbAnnual'))
 const QbProfile = lazy(() => import('./pages/QbProfile'))
+const Drafts = lazy(() => import('./pages/Drafts'))
 
 /** Which part of the site a page belongs to: each section has its own accent color (styles.css, [data-section]),
  *  matching its column in the All pages menu. */
@@ -49,8 +49,32 @@ function sectionOf(path: string) {
   if (/^\/(standings|power|playoffs|tank|schedule-strength|drives|trends|what-if)/.test(path)) return 'league'
   if (/^\/(teams|team-stats|rosters|matchup|owners)/.test(path)) return 'teams'
   if (/^\/(stats|awards|mvp|compare|players|qbs)/.test(path)) return 'players'
-  if (/^\/(history|records|review)/.test(path)) return 'history'
+  if (/^\/(history|records|review|draft)/.test(path)) return 'history'
   return 'week'
+}
+
+/** Old week-hub links (/week/7) go to that week on the Scores page. */
+function WeekRedirect() {
+  const { n } = useParams()
+  return <Navigate to={`/schedule?w=${n ?? ''}`} replace />
+}
+
+/** Every team's logo, a division per column (AFC then NFC), for one-click jumps from the footer. */
+function TeamFooter({ teams }: { teams: League['teams'] }) {
+  return (
+    <nav className="footer-teams" aria-label="Teams">
+      {divisions(teams).sort(([a], [b]) => a.localeCompare(b)).map(([div, ts]) => (
+        <div key={div} className="ft-div">
+          <span className="ft-name">{div}</span>
+          <div className="ft-logos">
+            {[...ts].sort((a, b) => a.name.localeCompare(b.name)).map(t => (
+              <Link key={t.name} to={`/teams/${slug(t.name)}`} title={`${t.city} ${t.name}`} aria-label={`${t.city} ${t.name}`}><Logo team={t.name} size={30} /></Link>
+            ))}
+          </div>
+        </div>
+      ))}
+    </nav>
+  )
 }
 
 function ScrollTop() {
@@ -144,14 +168,17 @@ function Shell({ index }: { index: IndexFile }) {
                   <Route path="/matchup" element={<Matchup />} />
                   <Route path="/compare" element={<Compare />} />
                   <Route path="/owners" element={<Owners />} />
-                  <Route path="/week" element={<Week />} />
-                  <Route path="/week/:n" element={<Week />} />
+                  <Route path="/week" element={<Navigate to="/" replace />} />
+                  <Route path="/week/:n" element={<WeekRedirect />} />
                   <Route path="/news" element={<News />} />
                   <Route path="/props" element={<Props />} />
                   <Route path="/gotw" element={<Gotw />} />
                   <Route path="/clinch" element={<Clinch />} />
                   <Route path="/tank" element={<Tank />} />
-                  <Route path="/offseason" element={<Navigate to="/offseason/draft" replace />} />
+                  <Route path="/draft" element={<Drafts />} />
+                  <Route path="/draft/:key" element={<Drafts />} />
+                  <Route path="/offseason" element={<Navigate to="/offseason/trades" replace />} />
+                  <Route path="/offseason/draft" element={<Navigate to="/draft" replace />} />
                   <Route path="/offseason/:tab" element={<Offseason />} />
                   <Route path="/review" element={<Review />} />
                   <Route path="/history" element={<Navigate to="/history/brackets" replace />} />
@@ -171,6 +198,7 @@ function Shell({ index }: { index: IndexFile }) {
           )}
         </main>
         <footer className="footer">
+          {ctx && <div className="wrap"><TeamFooter teams={ctx.league.teams} /></div>}
           <div className="wrap" style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
             <span>Magtus franchise league · {year} season{ctx ? ` · through week ${ctx.league.week}` : ''}</span>
             <span>Updated {index.built} · odds are simulations, not promises</span>

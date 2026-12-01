@@ -13,7 +13,7 @@ type Menu = { label: string; color: string; items: Item[] }
 export function menus(ph: PhaseInfo | null): Menu[] {
   const late = !!ph?.late, clinch = !!ph?.clinch, off = !!ph?.offseason
   const offseasonItems: Item[] = [
-    { to: '/offseason/draft', label: 'Draft', sub: 'The newest class, every pick graded' },
+    { to: '/draft', label: 'Draft', sub: 'Every class, graded then and now' },
     { to: '/offseason/trades', label: 'Trades', sub: 'Every deal and who’s winning it' },
     { to: '/offseason/futures', label: 'Futures', sub: 'Preseason odds and how they held up' },
   ]
@@ -26,9 +26,8 @@ export function menus(ph: PhaseInfo | null): Menu[] {
         ...(ph?.inSeason ? [{ to: '/gotw', label: 'Game of the Week', sub: 'The primetime schedule' }] : []),
       ] }
     : { label: 'This week', color: '#f2a516', items: [
-        { to: '/week', label: 'Week hub', sub: 'Results, All-Week Team, report cards, scorigami' },
         { to: '/news', label: 'News', sub: 'Every week’s stories and storylines' },
-        { to: '/schedule', label: 'Schedule & lines', sub: 'Every game, the model’s picks, upsets' },
+        { to: '/schedule', label: 'Scores & schedule', sub: 'Every game, the model’s lines, upsets, scorigami' },
         ...(ph?.inSeason || ph?.name === 'playoffs' ? [{ to: '/props', label: 'Player props', sub: 'Every prop for every game' }] : []),
         ...(ph?.inSeason ? [{ to: '/gotw', label: 'Game of the Week', sub: 'The primetime schedule' }] : []),
         ...(clinch ? [{ to: '/clinch', label: 'Clinch scenarios', sub: 'Who can clinch or be eliminated', tag: 'Late' }] : []),
@@ -65,7 +64,8 @@ export function menus(ph: PhaseInfo | null): Menu[] {
       { to: '/history/brackets', label: 'Playoff brackets', sub: 'Every saved bracket' },
       { to: '/history/awards', label: 'Award winners', sub: 'Every season’s winners' },
       { to: '/records', label: 'Record book', sub: 'Magtus Bowls, rings, scorigami' },
-      ...(!off ? offseasonItems.map(i => ({ ...i, label: `Last ${i.label.toLowerCase()}` })) : []),
+      ...(!off ? [{ to: '/draft', label: 'Draft history', sub: 'Every class, graded then and now', tag: 'New' },
+        ...offseasonItems.slice(1).map(i => ({ ...i, label: `Last ${i.label.toLowerCase()}` }))] : []),
     ] },
   ]
 }
@@ -75,8 +75,8 @@ function quick(ph: PhaseInfo | null): { to: string; label: string; end?: boolean
   const off = !!ph?.offseason
   return [
     { to: '/', label: 'Home', end: true },
-    ...(off ? [{ to: '/offseason/draft', label: 'Draft' }, { to: '/offseason/trades', label: 'Trades' }]
-      : [{ to: '/week', label: 'This week' }, { to: '/schedule', label: 'Scores' }]),
+    ...(off ? [{ to: '/draft', label: 'Draft' }, { to: '/offseason/trades', label: 'Trades' }]
+      : [{ to: '/schedule', label: 'Scores' }]),
     { to: '/standings', label: 'Standings' },
     { to: '/power', label: 'Power' },
     { to: '/playoffs', label: 'Odds' },
