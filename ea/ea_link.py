@@ -1,11 +1,14 @@
-"""One-time EA Connect: run this yourself, in your own terminal.
+"""EA Connect: link (or re-link, if EA ever drops it) the league's EA account. Run it yourself, in your own terminal.
 
-    python ea/ea_link.py
+    python ea/ea_link.py               # link, then hand the connection to the GitHub job
+    python ea/ea_link.py --keep-local  # link for local runs only (python publish.py --ea on this PC)
 
 1. It opens EA's sign-in page in your browser.
 2. Sign in. You land on a blank "can't be reached" page: copy that whole http://127.0.0.1/success?code=... address.
 3. Paste it here. Pick your console account and your league.
-4. The connection is saved to %APPDATA%\\MagtusEA\\token.json (never in the repo). Nothing secret is printed.
+4. It copies the connection to your clipboard and opens the EA_TOKEN_JSON secret on GitHub: paste it there and save.
+   The local copy is then deleted (EA replaces the token on every renewal, so only one place can use it).
+Nothing secret is printed. When re-linking because the job failed, run the EA sync workflow again afterwards.
 
 The code in that address works once and only for a few minutes, so paste it straight away.
 """
@@ -53,7 +56,38 @@ def main():
     tok.update(league_id=lg["leagueId"], league_name=lg.get("leagueName"), team=lg.get("userTeamName"), linked_at=time.strftime("%Y-%m-%d %H:%M:%S"))
     ea.save_token(tok)
     print(f"\nConnected: {tok['persona']} on {tok['console']}, league \"{tok['league_name']}\" ({tok['team']}).")
-    print(f"Saved to {ea.home() / 'token.json'}. Keep that file private. You can close this window.")
+    if "--keep-local" in sys.argv:
+        print(f"Saved to {ea.home() / 'token.json'} for local runs. Keep that file private.")
+        return
+    to_github(tok)
+
+
+def to_github(tok):
+    """Hand the new connection to the GitHub job: copy it to the clipboard (never printed), open the
+    EA_TOKEN_JSON secret's page, and once it's pasted remove the local copy, since EA replaces the token on
+    every renewal and only one place can hold it."""
+    import json
+    import subprocess
+    path = ea.home() / "token.json"
+    print("\nNow give it to the website's GitHub job:")
+    try:
+        subprocess.run("clip", input=json.dumps(tok), text=True, check=True, shell=True)
+    except (OSError, subprocess.CalledProcessError):
+        print(f"  Couldn't copy it automatically. Open {path} and copy everything in it.")
+    else:
+        print("  1. The connection is copied to your clipboard (it isn't shown here).")
+    webbrowser.open(SECRET_PAGE)
+    print(f"  2. On the page that opened ({SECRET_PAGE}), click in the Value box, paste, then Update secret.")
+    input("  3. Press Enter here once it's saved. ")
+    try:
+        subprocess.run("echo off | clip", shell=True)          # clear the clipboard
+    except OSError:
+        pass
+    path.unlink(missing_ok=True)
+    print("Done. The GitHub job takes it from here (run it now from the Actions page, or wait for the next scheduled run).")
+
+
+SECRET_PAGE = "https://github.com/ChanceDaWrapper/magtussite/settings/secrets/actions/EA_TOKEN_JSON"
 
 
 if __name__ == "__main__":

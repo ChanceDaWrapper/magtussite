@@ -155,7 +155,12 @@ def import_ea():
     tok = ea.load_token()
     if not tok:
         sys.exit("STOPPED: EA isn't connected (run python ea/ea_link.py, or set EA_TOKEN_JSON).")
-    tok, renewed = ea.refresh(tok)
+    try:
+        tok, renewed = ea.refresh(tok)
+    except ea.EAError as e:
+        sys.exit(f"STOPPED: EA refused to renew the connection ({str(e)[:200]}).\n"
+                 "   Re-link it: run python ea/ea_link.py on your PC, paste the result into the EA_TOKEN_JSON secret, "
+                 "then run the EA sync workflow again (or /sitepull in Discord).")
     if renewed:
         ea.persist_token(tok)
         say("   EA token renewed and saved")
