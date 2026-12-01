@@ -633,7 +633,8 @@ def records_payload():
           "hs": num(r.get("home_score")), "as": num(r.get("away_score")), "madden": r.get("madden"),
           "ho": own(r.get("home_owner")), "ao": own(r.get("away_owner")), "how": r.get("how")}
          for r in games.to_dict("records")]
-    keep = [c for c in careers.columns if c not in ("madden", "season_index")]
+    # madden goes last so the columns readers find by position (year, rosterId first) stay put
+    keep = [c for c in careers.columns if c not in ("madden", "season_index")] + (["madden"] if "madden" in careers.columns else [])
     c = {"cols": keep, "rows": [[num(v, 1) if isinstance(v, (int, float, np.number)) else v for v in row]
                                 for row in careers[keep].itertuples(index=False)]}
     d = {"cols": list(drafts.columns),

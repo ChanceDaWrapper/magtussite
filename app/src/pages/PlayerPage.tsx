@@ -9,7 +9,7 @@ import { height, money, ordinal } from '../lib/format'
 import { Avatar, Card, DevPill, Loading, Logo, PlayerTag, Tabs, TeamTag, slug } from '../components/ui'
 import { Columns, LineChart, Meter, Radar, TipRow } from '../components/charts'
 import {
-  ABILITY_COLOR, ARCHETYPES, ROLE, ROLE_NAME, archScore, label, pctColor, peersOf, percentile, ratingMap, sectionsFor, similar, tierColor,
+  ABILITY_COLOR, ARCHETYPES, ROLE, ROLE_NAME, archScore, label, pctTier, peersOf, percentile, ratingMap, sectionsFor, similar, tierColor,
   type Ratings,
 } from '../lib/card'
 
@@ -49,16 +49,22 @@ function rankOf(lines: ReturnType<typeof seasonLines>, players: Map<number, Play
 }
 
 /** One rating: bar to 99 with the position's average marked, the number, and his percentile at the position. */
-function RatingBar({ k, x, avg, q }: { k: string; x: number; avg: number; q: number }) {
+/** One rating as a dial: a 300° arc from bottom left, over the top, to bottom right, filled to the rating
+ *  (out of 99) and coloured by his percentile at the position. */
+const DIAL_R = 40, DIAL_C = 2 * Math.PI * DIAL_R, DIAL_ARC = (DIAL_C * 300) / 360
+function RatingDial({ k, x, avg, q }: { k: string; x: number; avg: number; q: number }) {
+  const p = Math.max(1, Math.round(q * 100)), c = pctTier(q)
   return (
-    <div className="card-rating" title={`${label(k)}: ${x} · position average ${avg.toFixed(0)} · better than ${Math.round(q * 100)}% of starters-and-backups at his position`}>
-      <span className="ink2">{label(k)}</span>
-      <div className="bar">
-        <i style={{ width: `${(x / 99) * 100}%`, background: tierColor(x) }} />
-        <b style={{ left: `${(avg / 99) * 100}%` }} />
+    <div className="dial" title={`${label(k)}: ${x} · position average ${avg.toFixed(0)} · better than ${p}% at his position`}>
+      <div className="dial-ring">
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <circle cx="50" cy="50" r={DIAL_R} className="dial-track" strokeDasharray={`${DIAL_ARC} ${DIAL_C}`} transform="rotate(120 50 50)" />
+          <circle cx="50" cy="50" r={DIAL_R} stroke={c} strokeDasharray={`${Math.max(0.5, (DIAL_ARC * Math.min(99, x)) / 99)} ${DIAL_C}`} transform="rotate(120 50 50)" />
+        </svg>
+        <b className="num">{x}</b>
       </div>
-      <span className="v">{x}</span>
-      <span className="q" style={{ color: pctColor(q) }}>{ordinal(Math.max(1, Math.round(q * 100)))}</span>
+      <span className="dial-l">{label(k)}</span>
+      <span className="dial-q" style={{ color: c }}>{ordinal(p)}</span>
     </div>
   )
 }
@@ -67,7 +73,7 @@ export default function PlayerPage() {
   const { id } = useParams()
   const pid = Number(id)
   const { season } = useSeason()
-  const { teams } = useLeague()
+  const { teams, league } = useLeague()
   const f = useFiles<{ players: Player[]; stats: Stats; logs: Logs; careers: CareersFile | null; value: ValueRow[] | null; cards: CardsFile | null }>({
     players: sf(season, 'players'), stats: sf(season, 'stats'), logs: sf(season, 'gamelogs'), careers: 'careers.json', value: sf(season, 'value'),
     cards: sf(season, 'cards'),
@@ -77,6 +83,7 @@ export default function PlayerPage() {
   const ratings = useMemo(() => ratingMap(f?.cards ?? null), [f])
   const [kindPick, setKindPick] = useState<Kind | null>(null)
   const [view, setView] = useState<'pos' | 'all'>('pos')
+  const [maddenPick, setMaddenPick] = useState<string | null>(null)
   const hueTeam = (() => { const q = playerMap(f?.players ?? []).get(pid); return q?.team ? teams.get(q.team) : undefined })()
   useHue(hueTeam?.bright, hueTeam?.color2)
   if (!f) return <Loading />
@@ -162,7 +169,7 @@ export default function PlayerPage() {
               <DevPill dev={p.dev} />
               {archs[0] && <span className="pill pp-pill">{archs[0].name}</span>}
               {p.yrs === 0 && <span className="pill gold">Rookie</span>}
-              {p.injury && <span className="pill out">{p.injury} · {p.injuryWeeks} wk</span>}
+              {(p.injury || p.injuryWeeks) && <span className="pill out">Injured{p.injuryWeeks ? ` · ${p.injuryWeeks} wk` : ''}</span>}
               {info?.ir && <span className="pill out">On IR</span>}
               {info?.block && <span className="pill gold">On the trade block</span>}
             </div>
@@ -187,14 +194,8 @@ export default function PlayerPage() {
             <div className="pp-sig-col">
               <span className="pp-sig-h">Signature traits</span>
               <div className="pp-sig-row">
-                {sig.slice(0, 3).map(x => <span key={x.k} className="pp-trait" title={`Better than ${Math.round(x.q * 100)}% of ${ROLE_NAME[role] ?? role}`}><b>{x.v}</b><span>{label(x.k)}<small>{ordinal(Math.max(1, Math.round(x.q * 100)))} pct</small></span></span>)}
-                {weak && <span className="pp-trait weak" title="His lowest rating that matters at the position"><b>{weak.v}</b><span>{label(weak.k)}<small>Softest spot</small></span></span>}
-              </div>
-            </div>
-            <div className="pp-sig-col fp">
-              <span className="pp-sig-h">Rating fingerprint <small>height = rating · color = rank at his position</small></span>
-              <div className="pp-fp">
-                {fingerprint.map(x => <i key={x.k} title={`${label(x.k)}: ${x.v} (${ordinal(Math.max(1, Math.round(x.q * 100)))} pct)`} style={{ height: `${Math.max(8, ((x.v - 30) / 69) * 100)}%`, background: pctColor(x.q) }} />)}
+                {sig.slice(0, 3).map(x => <span key={x.k} className="pp-trait" style={{ ['--pt' as string]: pctTier(x.q) }} title={`Better than ${Math.round(x.q * 100)}% of ${ROLE_NAME[role] ?? role}`}><b>{x.v}</b><span>{label(x.k)}<small>{ordinal(Math.max(1, Math.round(x.q * 100)))} pct</small></span></span>)}
+                {weak && <span className="pp-trait weak" style={{ ['--pt' as string]: pctTier(weak.q) }} title="His lowest rating that matters at the position"><b>{weak.v}</b><span>{label(weak.k)}<small>Softest spot · {ordinal(Math.max(1, Math.round(weak.q * 100)))} pct</small></span></span>}
               </div>
             </div>
           </div>
@@ -219,7 +220,7 @@ export default function PlayerPage() {
       {Object.keys(me).length > 0 && (
         <div className="grid g-main">
           <Card title={view === 'pos' ? `What matters for ${ROLE_NAME[role] ?? role}` : 'Every rating'}
-            sub={view === 'pos' ? `Bar to 99 · tick = average of the league’s ${peers.length} ${ROLE_NAME[role] ?? role} · right = his percentile among them` : 'Highest first, against his position'}
+            sub={view === 'pos' ? `Dial fills to the rating · colour and small number = his percentile among the league’s ${peers.length} ${ROLE_NAME[role] ?? role}` : 'Highest first, against his position'}
             right={<Tabs value={view} onChange={setView} options={[{ v: 'pos', label: 'Position' }, { v: 'all', label: 'All' }]} />}>
             {view === 'pos' ? (
               <div className="card-sections">
@@ -227,15 +228,16 @@ export default function PlayerPage() {
                   const avgQ = mean(s.keys.map(k => stat(k).q))
                   return (
                     <div key={s.title}>
-                      <div className="card-section-head"><span className="label">{s.title}</span><span className="label" style={{ color: pctColor(avgQ) }}>{ordinal(Math.max(1, Math.round(avgQ * 100)))} pct</span></div>
-                      {s.keys.map(k => { const st = stat(k); return <RatingBar key={k} k={k} x={me[k]} avg={st.avg} q={st.q} /> })}
+                      <div className="card-section-head"><span className="label">{s.title}</span><span className="label" style={{ color: pctTier(avgQ) }}>{ordinal(Math.max(1, Math.round(avgQ * 100)))} pct</span></div>
+                      <div className="dial-grid">{s.keys.map(k => { const st = stat(k); return <RatingDial key={k} k={k} x={me[k]} avg={st.avg} q={st.q} /> })}</div>
                     </div>
                   )
                 })}
+                <div className="dial-legend">{([['90th+', 0.95], ['70th', 0.75], ['50th', 0.55], ['40th', 0.45], ['under 40th', 0.2]] as [string, number][]).map(([l, q]) => <span key={l}><i style={{ background: pctTier(q) }} />{l}</span>)}</div>
               </div>
             ) : (
-              <div className="card-all">
-                {allRatings.map(([k, x]) => { const st = stat(k); return <RatingBar key={k} k={k} x={x} avg={st.avg} q={st.q} /> })}
+              <div className="dial-grid all">
+                {allRatings.map(([k, x]) => { const st = stat(k); return <RatingDial key={k} k={k} x={x} avg={st.avg} q={st.q} /> })}
               </div>
             )}
           </Card>
@@ -396,23 +398,38 @@ export default function PlayerPage() {
         })()}
       </div>
 
-      {careerRows.length > 0 && (
-        <div className="section">
-          <Card title="Career in the league" sub="Every season with this franchise league, regular season" flush>
-            <div className="table-wrap">
-              <table className="t">
-                <thead><tr><th>Year</th><th>Team</th><th className="r">G</th>{CAREER_COLS[careerKey].map(([, l]) => <th key={l} className="r">{l}</th>)}</tr></thead>
-                <tbody>
-                  {careerRows.map(r => (
-                    <tr key={String(r.year)}><td>{String(r.year)}</td><td>{r.team ? <TeamTag team={String(r.team)} size={18} /> : '—'}</td><td className="r">{String(r.games ?? '')}</td>
-                      {CAREER_COLS[careerKey].map(([c]) => <td key={c} className="r">{Number(r[c] ?? 0).toLocaleString()}</td>)}</tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </Card>
-        </div>
-      )}
+      {careerRows.length > 0 && (() => {
+        // Which Madden each season was (older builds had no column: the league's current one)
+        const maddenOf = (r: Record<string, unknown>) => String(r.madden ?? league.madden ?? '')
+        const maddens = [...new Set(careerRows.map(maddenOf))].filter(Boolean).sort((a, b) => Number(a.replace(/\D/g, '')) - Number(b.replace(/\D/g, '')))
+        const pick = maddenPick && (maddenPick === 'all' || maddens.includes(maddenPick)) ? maddenPick : (maddens.includes(league.madden ?? '') ? league.madden! : maddens.at(-1) ?? 'all')
+        const shown = pick === 'all' ? careerRows : careerRows.filter(r => maddenOf(r) === pick)
+        const cols = CAREER_COLS[careerKey]
+        const total = (c: string) => shown.reduce((a, r) => a + Number(r[c] ?? 0), 0)
+        return (
+          <div className="section">
+            <Card title="Career in the league" flush
+              sub={pick === 'all' ? 'Every season in every Madden the league has played, regular season' : `${pick} seasons with this franchise league, regular season`}
+              right={maddens.length ? <Tabs value={pick} onChange={setMaddenPick} options={[...maddens.map(m => ({ v: m, label: m })), { v: 'all', label: 'All' }]} /> : undefined}>
+              <div className="table-wrap">
+                <table className="t">
+                  <thead><tr><th>Year</th>{pick === 'all' && <th>Madden</th>}<th>Team</th><th className="r">G</th>{cols.map(([, l]) => <th key={l} className="r">{l}</th>)}</tr></thead>
+                  <tbody>
+                    {shown.map(r => (
+                      <tr key={`${maddenOf(r)}-${String(r.year)}-${String(r.team)}`}><td>{String(r.year)}</td>{pick === 'all' && <td className="muted">{maddenOf(r)}</td>}<td>{r.team ? <TeamTag team={String(r.team)} size={18} /> : '—'}</td><td className="r">{String(r.games ?? '')}</td>
+                        {cols.map(([c]) => <td key={c} className="r">{Number(r[c] ?? 0).toLocaleString()}</td>)}</tr>
+                    ))}
+                    {shown.length > 1 && (
+                      <tr style={{ fontWeight: 700 }}><td>Total</td>{pick === 'all' && <td className="muted">{new Set(shown.map(maddenOf)).size} Madden{new Set(shown.map(maddenOf)).size > 1 ? 's' : ''}</td>}<td className="muted">{shown.length} seasons</td>
+                        <td className="r">{total('games')}</td>{cols.map(([c]) => <td key={c} className="r">{total(c).toLocaleString()}</td>)}</tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </Card>
+          </div>
+        )
+      })()}
     </div>
   )
 }

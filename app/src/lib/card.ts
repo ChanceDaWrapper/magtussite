@@ -191,5 +191,7 @@ export function similar(p: Player, role: string, peers: Player[], ratings: Map<n
 }
 
 export const tierColor = (x: number) => (x >= 90 ? 'var(--s3)' : x >= 80 ? 'var(--s1)' : x >= 70 ? 'var(--s4)' : 'var(--s8)')
+/** Percentile tiers: blue elite (90th+), green strong (70th+), yellow above the middle (50th+), orange (40th+), red below. */
+export const pctTier = (q: number) => (q >= 0.9 ? 'var(--pt-elite)' : q >= 0.7 ? 'var(--pt-strong)' : q >= 0.5 ? 'var(--pt-mid)' : q >= 0.4 ? 'var(--pt-low)' : 'var(--pt-weak)')
 export const pctColor = (q: number) => (q >= 0.9 ? 'var(--s3)' : q >= 0.7 ? 'var(--s1)' : q >= 0.4 ? 'var(--muted)' : 'var(--s8)')
 export const ABILITY_COLOR: Record<string, string> = { Bronze: '#c98a52', Silver: '#b8c2cc', Gold: '#f2c84b', Platinum: '#8fd3ff', 'X-Factor': '#ff5a5a' }
