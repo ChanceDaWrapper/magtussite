@@ -6,6 +6,7 @@ import { LeagueContext, type LeagueCtx } from './lib/league'
 import { Loading, Logo, slug } from './components/ui'
 import { PlayerSearch } from './components/Search'
 import { Sidebar } from './components/Nav'
+import { updatedAt } from './lib/format'
 import { phaseInfo } from './lib/phase'
 
 const Home = lazy(() => import('./pages/Home'))
@@ -206,7 +207,7 @@ function Shell({ index }: { index: IndexFile }) {
           {ctx && <div className="wrap"><TeamFooter teams={ctx.league.teams} /></div>}
           <div className="wrap" style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
             <span>Magtus franchise league · {year} season{ctx ? ` · through week ${ctx.league.week}` : ''}</span>
-            <span>Updated {index.built} · odds are simulations, not promises</span>
+            <span>Updated {updatedAt(index.built)} · odds are simulations, not promises</span>
           </div>
         </footer>
       </div>

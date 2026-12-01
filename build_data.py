@@ -1115,7 +1115,7 @@ def build_season(season, current):
     phase = site_extras.phase_of(games_out)
     write(base + "league.json", {"season": season, "year": year, "madden": league_records.MADDEN, "week": week,
                                  "statWeeks": weeks, "phase": phase,
-                                 "teams": teams, "games": games_out, "built": time.strftime("%Y-%m-%d %H:%M")})
+                                 "teams": teams, "games": games_out, "built": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())})
     write(base + "power.json", power_rows(season, games))
     write(base + "players.json", players)
     try:
@@ -1203,7 +1203,7 @@ def main():
     model = roster_model_payload(index)
     if model:
         write("roster_model.json", model)
-    write("index.json", {"seasons": index, "current": current, "built": time.strftime("%Y-%m-%d %H:%M"),
+    write("index.json", {"seasons": index, "current": current, "built": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
                          "league": "Magtus"})
 
 

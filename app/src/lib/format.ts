@@ -1,3 +1,14 @@
+/** When the data was built, in Eastern time and plain words: "Dec 1, 3:47 PM EST · 2 hours ago". Builds are stamped in UTC
+ *  (older ones, without the trailing Z, were too: the automatic sync runs there). */
+export function updatedAt(built: string, now = Date.now()) {
+  const t = Date.parse(/Z$|[+-]\d\d:?\d\d$/.test(built) ? built : `${built.replace(' ', 'T')}Z`)
+  if (isNaN(t)) return built
+  const when = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' }).format(t).replace(' at ', ', ')
+  const mins = Math.max(0, Math.round((now - t) / 60000)), hrs = Math.round(mins / 60), days = Math.round(mins / 1440)
+  const ago = mins < 2 ? 'just now' : mins < 60 ? `${mins} minutes ago` : hrs < 24 ? `${hrs} hour${hrs === 1 ? '' : 's'} ago` : `${days} day${days === 1 ? '' : 's'} ago`
+  return `${when} · ${ago}`
+}
+
 export function pct(p: number | null | undefined, lock?: number) {
   if (lock === 1) return 'IN'
   if (lock === -1) return 'OUT'
