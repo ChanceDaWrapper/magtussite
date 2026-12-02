@@ -89,8 +89,10 @@ function Account() {
   )
   return (
     <div className="sn-acct">
-      {me.avatar ? <img className="sn-avatar" src={me.avatar} alt="" width={32} height={32} /> : <span className="sn-avatar">{me.username[0]?.toUpperCase()}</span>}
-      <div className="sn-who"><b title={me.username}>{me.username}</b><small>{me.team ?? (me.role === 'admin' ? 'Admin' : 'Member')}</small></div>
+      <Link to="/account" className="sn-me" title="Your account">
+        {me.avatar ? <img className="sn-avatar" src={me.avatar} alt="" width={32} height={32} /> : <span className="sn-avatar">{me.username[0]?.toUpperCase()}</span>}
+        <div className="sn-who"><b title={me.username}>{me.username}</b><small>{me.team ?? (me.role === 'admin' ? 'Admin' : 'Member')}</small></div>
+      </Link>
       <div className="sn-acct-links">{admin && <Link to="/admin">Admin</Link>}<button onClick={signOut}>Sign out</button></div>
     </div>
   )

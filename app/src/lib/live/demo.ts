@@ -5,12 +5,13 @@
 // works here works the same against the real thing. Other tabs of the same browser see changes live.
 //
 // Who you are signed in as: localStorage "liveDemoAs" = "u-admin" (default), "u-owner" or "u-fan".
-import type { Activity, Backend, DraftStatus, LiveDraft, Member, Perm } from './types'
+import type { Activity, Backend, DraftStatus, LiveDraft, Member, Perm, TeamLink } from './types'
 
-type Store = { members: Member[]; me: string | null; watch: Record<string, string[]>; drafts: Record<string, LiveDraft>; activity: Activity[] }
+type Store = { links: TeamLink[]; members: Member[]; me: string | null; watch: Record<string, string[]>; drafts: Record<string, LiveDraft>; activity: Activity[] }
 const KEY = 'liveDemo'
 const seed = (): Store => ({
   me: null, watch: {}, drafts: {}, activity: [],
+  links: [{ discordId: '370370401722826752', team: '49ers', ownerName: 'Playboi_Kadi', source: 'league file', member: null }],
   members: [
     { id: 'u-admin', username: 'Commissioner (demo)', avatar: null, team: 'Broncos', role: 'admin', perms: [], lastSeen: null },
     { id: 'u-owner', username: 'Faz (demo)', avatar: null, team: 'Falcons', role: 'member', perms: [], lastSeen: null },
@@ -31,7 +32,7 @@ export function demoBackend(): Backend {
     if (!m || !(m.role === 'admin' || m.perms.includes(p))) throw new Error(`You are not allowed to ${what}`)
     return m
   }
-  const log = (s: Store, area: string, what: string) => { s.activity.unshift({ id: Date.now() + Math.random(), at: new Date().toISOString(), who: me(s)?.username ?? null, area, what }) }
+  const log = (s: Store, area: string, what: string, details: unknown = null) => { s.activity.unshift({ id: Date.now() + Math.random(), at: new Date().toISOString(), who: me(s)?.username ?? null, area, what, level: 'info', source: 'site', details }) }
   const draftOf = (s: Store, key: string) => { const d = s.drafts[key]; if (!d) throw new Error('No such draft'); return d }
   const secondsFor = (d: LiveDraft, slot: number) => { const r = d.slots.find(x => x.slot === slot)?.round ?? 1; return d.clockByRound[Math.min(r, d.clockByRound.length) - 1] ?? 60 }
   const leftNow = (d: LiveDraft) => d.clockLeft ?? Math.max(0, d.clockSeconds - (Date.now() - Date.parse(d.clockStartedAt ?? new Date().toISOString())) / 1000)
@@ -133,6 +134,16 @@ export function demoBackend(): Backend {
       const d = draftOf(s, key); d.picks = []; d.status = 'scouting'; d.clockStartedAt = null; d.clockLeft = null
       log(s, 'draft', `${key}: reset (all picks removed)`)
     }),
+
+    teamLinks: async () => read().links,
+    setTeamLink: (discordId, team) => act(s => {
+      need(s, 'members.manage', 'manage members')
+      if (!/^[0-9]{15,22}$/.test(discordId)) throw new Error('A Discord ID is the long number from Copy User ID')
+      const before = s.links.find(l => l.discordId === discordId)?.team ?? null
+      s.links = [...s.links.filter(l => l.discordId !== discordId), { discordId, team, ownerName: null, source: 'admin', member: null }]
+      log(s, 'members', `Discord account ${discordId} linked to the ${team}`, { before, after: team })
+    }),
+    deleteTeamLink: discordId => act(s => { need(s, 'members.manage', 'manage members'); s.links = s.links.filter(l => l.discordId !== discordId); log(s, 'members', `Discord link ${discordId} removed`) }),
 
     activity: async (limit = 80) => read().activity.slice(0, limit),
     eaImport: async force => {

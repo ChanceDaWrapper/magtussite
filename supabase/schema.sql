@@ -12,7 +12,8 @@
 --   watchlist     each member's starred players (private to them)
 --   drafts        one row per draft class: is it live, the pick order, the clock
 --   draft_picks   the picks entered so far
---   activity      who changed what (members, draft, EA import), for the Admin page
+--   team_links    Discord account -> team, so an owner lands on their team the first time they sign in
+--   activity      who changed what, and everything the EA sync did, for the Admin page
 --
 -- THE SECURITY MODEL, in one paragraph: every table has row level security on, and no table can be written
 -- by a browser directly (except a member's own watchlist). Every change goes through one of the functions
@@ -79,7 +80,20 @@ create table if not exists public.activity (
   area        text not null,                         -- 'draft' | 'members' | 'ea'
   what        text not null
 );
+alter table public.activity add column if not exists level   text not null default 'info';   -- info | warn | error
+alter table public.activity add column if not exists source  text not null default 'site';   -- site | sync | database
+alter table public.activity add column if not exists details jsonb;                           -- shown under the line
 create index if not exists activity_at on public.activity (at desc);
+
+-- Discord account -> team. "league file" rows come from Side Scripts/Data/discord_ids.csv (the EA sync sends it
+-- every run); "admin" rows were made on the Admin page and are never overwritten by the file.
+create table if not exists public.team_links (
+  discord_id  text primary key,
+  team        text not null,
+  owner_name  text,
+  source      text not null default 'admin' check (source in ('admin', 'league file')),
+  updated_at  timestamptz not null default now()
+);
 
 -- ---------- permission check (used by every rule and function below) ----------
 create or replace function public.has_perm(p text) returns boolean
@@ -100,6 +114,30 @@ begin
   values (auth.uid(), (select username from members where id = auth.uid()), p_area, p_what);
 end $$;
 
+-- the same, with details (shown under the line on the Admin page), a level and a name when nobody is signed in
+create or replace function public._log2(p_area text, p_what text, p_details jsonb, p_level text default 'info', p_name text default null) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  insert into activity (actor, actor_name, area, what, details, level, source)
+  values (auth.uid(), coalesce(p_name, (select username from members where id = auth.uid())), p_area, p_what, p_details, p_level,
+          case when auth.uid() is null then 'database' else 'site' end);
+end $$;
+
+-- internal: give a member the team their Discord account is linked to (if they have none yet). Returns the team.
+create or replace function public._apply_link(p_id uuid) returns text
+language plpgsql security definer set search_path = public as $$
+declare m members; t text;
+begin
+  select * into m from members where id = p_id;
+  if not found or m.team is not null or m.discord_id is null then return null; end if;
+  select team into t from team_links where discord_id = m.discord_id;
+  if t is null then return null; end if;
+  update members set team = t where id = p_id;
+  perform _log2('members', format('%s was linked to the %s (their Discord account is on file)', m.username, t),
+                jsonb_build_object('discord id', m.discord_id, 'team', t), 'info', m.username);
+  return t;
+end $$;
+
 -- ---------- members ----------
 -- A new sign-in gets a members row. The very first person to sign in becomes the admin (that should be you:
 -- sign in before sharing the site), everyone after is a plain member until an admin changes that.
@@ -115,6 +153,11 @@ begin
           meta ->> 'avatar_url',
           case when exists (select 1 from members where role = 'admin') then 'member' else 'admin' end)
   on conflict (id) do nothing;
+  perform _log2('members', format('%s joined the site', coalesce(nullif(meta -> 'custom_claims' ->> 'global_name', ''), nullif(meta ->> 'full_name', ''), meta ->> 'name', 'Someone')),
+                jsonb_build_object('discord id', meta ->> 'provider_id',
+                                   'role', (select role from members where id = new.id)), 'info',
+                coalesce(nullif(meta -> 'custom_claims' ->> 'global_name', ''), nullif(meta ->> 'full_name', ''), meta ->> 'name'));
+  perform _apply_link(new.id);
   return new;
 end $$;
 
@@ -139,6 +182,9 @@ begin
     set username = excluded.username, avatar_url = excluded.avatar_url,
         discord_id = coalesce(excluded.discord_id, members.discord_id), last_seen = now()
   returning * into me;
+  if me.team is null and _apply_link(me.id) is not null then
+    select * into me from members where id = me.id;
+  end if;
   return me;
 end $$;
 
@@ -160,9 +206,11 @@ begin
   end if;
   update members set team = nullif(p_team, ''), role = p_role, perms = coalesce(p_perms, '{}') where id = p_id
   returning * into new_row;
-  perform _log('members', format('%s: team %s, role %s, permissions %s', new_row.username,
+  perform _log2('members', format('%s: team %s, role %s, permissions %s', new_row.username,
                                  coalesce(new_row.team, 'none'), new_row.role,
-                                 case when cardinality(new_row.perms) = 0 then 'none' else array_to_string(new_row.perms, ', ') end));
+                                 case when cardinality(new_row.perms) = 0 then 'none' else array_to_string(new_row.perms, ', ') end),
+                jsonb_build_object('before', jsonb_build_object('team', old.team, 'role', old.role, 'permissions', old.perms),
+                                   'after', jsonb_build_object('team', new_row.team, 'role', new_row.role, 'permissions', new_row.perms)));
   return new_row;
 end $$;
 
@@ -323,6 +371,60 @@ begin
   perform _log('draft', format('%s: reset (all picks removed)', p_key));
 end $$;
 
+-- ---------- Discord links ----------
+-- Link a Discord account to a team by hand (Admin page). Gives the team to that member now if they've signed in.
+create or replace function public.team_link_set(p_discord_id text, p_team text) returns void
+language plpgsql security definer set search_path = public as $$
+declare who uuid; before text;
+begin
+  if not has_perm('members.manage') then raise exception 'You are not allowed to manage members'; end if;
+  if p_discord_id !~ '^[0-9]{15,22}$' then raise exception 'A Discord ID is the long number from Copy User ID'; end if;
+  select team into before from team_links where discord_id = p_discord_id;
+  insert into team_links (discord_id, team, source) values (p_discord_id, p_team, 'admin')
+  on conflict (discord_id) do update set team = excluded.team, source = 'admin', updated_at = now();
+  select id into who from members where discord_id = p_discord_id;
+  if who is not null then update members set team = p_team where id = who; end if;
+  perform _log2('members', format('Discord account %s linked to the %s', p_discord_id, p_team),
+                jsonb_build_object('before', before, 'after', p_team, 'member', (select username from members where id = who)));
+end $$;
+
+create or replace function public.team_link_delete(p_discord_id text) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not has_perm('members.manage') then raise exception 'You are not allowed to manage members'; end if;
+  delete from team_links where discord_id = p_discord_id;
+  perform _log2('members', format('Discord link %s removed (the member keeps their current team)', p_discord_id), null);
+end $$;
+
+-- The EA sync sends Side Scripts/Data/discord_ids.csv here every run (with the secret key; not callable from the
+-- website). Replaces the "league file" links, never touches links made by hand, gives teams to members who have
+-- signed in without one, and logs what changed. Returns a one-line summary.
+create or replace function public.sync_league_links(p_links jsonb) returns text
+language plpgsql security definer set search_path = public as $$
+declare added int; changed int; removed int; linked int := 0; m record;
+begin
+  create temp table _in on commit drop as
+    select distinct on (e ->> 'discord_id') e ->> 'discord_id' as discord_id, e ->> 'team' as team, e ->> 'owner_name' as owner_name
+    from jsonb_array_elements(p_links) e where (e ->> 'discord_id') ~ '^[0-9]{15,22}$' and coalesce(e ->> 'team', '') <> '';
+  select count(*) into added from _in i where not exists (select 1 from team_links l where l.discord_id = i.discord_id);
+  select count(*) into changed from _in i join team_links l using (discord_id) where l.source = 'league file' and l.team <> i.team;
+  select count(*) into removed from team_links l where l.source = 'league file' and not exists (select 1 from _in i where i.discord_id = l.discord_id);
+  delete from team_links l where l.source = 'league file' and not exists (select 1 from _in i where i.discord_id = l.discord_id);
+  insert into team_links (discord_id, team, owner_name, source)
+    select discord_id, team, owner_name, 'league file' from _in
+  on conflict (discord_id) do update set team = excluded.team, owner_name = excluded.owner_name, updated_at = now()
+    where team_links.source = 'league file';
+  for m in select id from members where team is null and discord_id in (select discord_id from team_links) loop
+    if _apply_link(m.id) is not null then linked := linked + 1; end if;
+  end loop;
+  if added + changed + removed + linked > 0 then
+    perform _log2('members', format('Discord links updated from the league file: %s new, %s changed, %s removed, %s member(s) given their team',
+                                    added, changed, removed, linked),
+                  jsonb_build_object('links in the file', (select count(*) from _in)), 'info', 'EA sync');
+  end if;
+  return format('%s links (%s new, %s changed, %s removed), %s member(s) given their team', (select count(*) from _in), added, changed, removed, linked);
+end $$;
+
 -- ---------- EA import (the website's server function calls these with the member's own sign-in) ----------
 create or replace function public.ea_import_log(p_what text) returns void
 language plpgsql security definer set search_path = public as $$
@@ -356,6 +458,11 @@ create policy "draft_picks: public once the draft is live" on public.draft_picks
   using (exists (select 1 from drafts d where d.key = draft_key and d.status <> 'scouting')
          or has_perm('draft.run') or has_perm('draft.manage'));
 
+alter table public.team_links enable row level security;
+drop policy if exists "team_links: people who manage members can read" on public.team_links;
+create policy "team_links: people who manage members can read" on public.team_links for select to authenticated
+  using (has_perm('members.manage'));
+
 drop policy if exists "activity: people who run things can read" on public.activity;
 create policy "activity: people who run things can read" on public.activity for select to authenticated
   using (has_perm('members.manage') or has_perm('draft.run') or has_perm('draft.manage') or has_perm('ea.import'));
@@ -372,6 +479,9 @@ grant select, insert, update, delete on public.watchlist   to authenticated;
 grant select                         on public.drafts      to anon, authenticated;
 grant select                         on public.draft_picks to anon, authenticated;
 grant select                         on public.activity    to authenticated;
+revoke all on public.team_links from anon, authenticated;
+grant select                         on public.team_links  to authenticated;
+grant all                            on public.team_links  to service_role;
 -- the secret key (server-side only, for example the Discord bot later); the website never uses it
 grant all on public.members, public.watchlist, public.drafts, public.draft_picks, public.activity to service_role;
 
@@ -390,11 +500,18 @@ grant execute on function
   public.draft_fix(text, int, text, text),
   public.draft_trade(text, int, text),
   public.draft_reset(text),
-  public.ea_import_log(text)
+  public.ea_import_log(text),
+  public.team_link_set(text, text),
+  public.team_link_delete(text)
 to authenticated;
+-- the EA sync only (secret key)
+revoke execute on function public.sync_league_links(jsonb) from public, anon, authenticated;
+grant execute on function public.sync_league_links(jsonb) to service_role;
 
 -- the log writer is for the functions above only
 revoke execute on function public._log(text, text) from public, anon, authenticated;
+revoke execute on function public._log2(text, text, jsonb, text, text) from public, anon, authenticated;
+revoke execute on function public._apply_link(uuid) from public, anon, authenticated;
 
 -- ---------- live updates: push changes to these tables to every open page ----------
 do $$

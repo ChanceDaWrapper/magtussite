@@ -38,6 +38,7 @@ import project  # noqa: E402,F401
 import pandas as pd  # noqa: E402
 
 import datafiles  # noqa: E402
+import live_log  # noqa: E402  (the Admin page's Activity log; does nothing without its settings)
 import statsdata  # noqa: E402
 
 PUSH = "--no-push" not in sys.argv
@@ -144,6 +145,9 @@ EA_STATE = SIDE / "Data" / "history" / "ea_state.json"      # what EA showed las
 EA_FLAGS = SIDE / "Data" / "history" / "ea_flags.json"      # per game: human / simmed / force win, from the league hub
 
 
+SEEN = None      # what EA showed on a run that found nothing new (logged by run())
+
+
 def import_ea():
     """Renew the EA token (saved straight away), check whether the league moved, and if it did pull everything
     and write it as Neon-style files into Side Scripts/Data. Returns a summary, or None when nothing is new."""
@@ -180,6 +184,8 @@ def import_ea():
     same = last and {k: v for k, v in last.items() if k != "advanced"} == {k: v for k, v in state.items() if k != "advanced"} \
         and abs((last.get("advanced") or 0) - advanced) <= 1
     if same and not FORCE:
+        global SEEN
+        SEEN = state                                   # for the activity log's "nothing new" line
         return None
     import edition
     with tempfile.TemporaryDirectory() as raw:
@@ -332,8 +338,18 @@ def main():
         res = import_ea()
         if res is None:
             say(f"   nothing new in the league since the last run. Done in {time.time() - t0:.0f}s.")
+            st = SEEN or {}
+            wk = next((w for w in st.get("weeks", []) if w[0] == 1 and w[1] == st.get("week")), None)
+            live_log.log("Checked EA: nothing new", {"season": st.get("year"), "week": (st.get("week") or 0) + 1,
+                         "games played this week": f"{wk[2]} (stats for {wk[3]})" if wk else None, "seconds": round(time.time() - t0)})
             return
         say(f"   {res['label']}")
+        ws = res.get("week_status") or {}
+        games = ws.get("games") or []
+        live_log.log(f"Imported from EA: {res['label']}", {
+            "stats weeks saved": res.get("weeks"), "stats weeks new or changed": res.get("updated"),
+            "this week": ws.get("label"), "games this week": len(games), "games played": sum(1 for g in games if g.get("played")),
+            "seconds so far": round(time.time() - t0)})
     else:
         say("1. Importing from Downloads")
         basic = import_basic()
@@ -362,7 +378,9 @@ def main():
     r = subprocess.run([sys.executable, str(HERE / "build_data.py")], cwd=HERE, capture_output=True, text=True)
     if r.returncode:
         say(r.stdout[-2000:] + r.stderr[-3000:])
+        live_log.log("Site build failed", {"output (end)": (r.stdout[-600:] + r.stderr[-1400:]).strip()}, level="error")
         sys.exit("STOPPED: the site build failed (above). Nothing was committed.")
+    live_log.log(f"Built the site's data through week {week}", {"seconds so far": round(time.time() - t0)})
     write_bot_exports(season)
     if EA:
         write_week_status(res.get("week_status"))
@@ -378,19 +396,45 @@ def main():
     # if the site push fails, the marker is never written, so the next run sees the same news and tries again
     # instead of deciding there's nothing new and leaving the site a week behind.
     try:
-        say(f"   site:         {commit_push(HERE, ['-A'], f'{label}: site data')}")
+        site_result = commit_push(HERE, ['-A'], f'{label}: site data')
+        say(f"   site:         {site_result}")
     except PublishError as e:
         sys.exit(f"STOPPED: the site wasn't published ({e}).\n"
                  "   Nothing was marked as done, so the next run will pick this week up again.")
     if EA and res.get("ea_state"):
         EA_STATE.write_text(json.dumps(res["ea_state"], indent=1), encoding="utf-8")
     try:
-        say(f"   Side Scripts: {commit_push(SIDE, ['Data'], f'{label}: league data')}")
+        side_result = commit_push(SIDE, ['Data'], f'{label}: league data')
+        say(f"   Side Scripts: {side_result}")
     except PublishError as e:
         sys.exit(f"STOPPED: the site is published, but Side Scripts' data wasn't pushed ({e}).\n"
                  "   The next run will redo this week's import (harmless) and push it again.")
     say(f"Done in {time.time() - t0:.0f}s. The site now runs through week {week}.")
+    live_log.log(f"Saved and pushed: the site now runs through week {week}", {
+        "site": site_result, "site commit": git(HERE, "rev-parse", "--short", "HEAD").stdout.strip(),
+        "Side Scripts": side_result, "seconds": round(time.time() - t0)})
+
+
+def run():
+    """main(), with the start, any stop and any crash written to the Admin page's Activity log."""
+    how = {"schedule": "scheduled run", "workflow_dispatch": "started by hand"}.get(os.environ.get("GITHUB_EVENT_NAME", ""), "run on a PC")
+    who = os.environ.get("REQUESTED_BY", "").strip()
+    if EA:
+        live_log.log(f"EA sync started ({how}{f' by {who}' if who else ''}{', forced rebuild' if FORCE else ''})", level="info")
+        n = live_log.sync_team_links(str(SIDE / "Data" / "discord_ids.csv"))
+        if n:
+            say(f"   Discord links: {n}")
+    try:
+        main()
+    except SystemExit as e:
+        if e.code not in (None, 0):
+            live_log.log(str(e.code).splitlines()[0][:300], {"full message": str(e.code)}, level="error")
+        raise
+    except Exception as e:                             # an unexpected crash: log it, then fail the run as before
+        import traceback
+        live_log.log(f"EA sync crashed: {type(e).__name__}: {str(e)[:200]}", {"traceback (end)": traceback.format_exc()[-1800:]}, level="error")
+        raise
 
 
 if __name__ == "__main__":
-    main()
+    run()

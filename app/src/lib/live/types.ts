@@ -19,7 +19,7 @@ export const PERMS = [
 export type Perm = (typeof PERMS)[number]['key']
 
 export type Member = {
-  id: string; username: string; avatar: string | null; team: string | null
+  id: string; discordId?: string | null; username: string; avatar: string | null; team: string | null
   role: 'member' | 'admin'; perms: string[]; lastSeen: string | null
 }
 
@@ -33,14 +33,20 @@ export type LiveDraft = {
   clockStartedAt: string | null; clockSeconds: number; clockLeft: number | null
   picks: DraftPick[]
 }
-export type Activity = { id: number; at: string; who: string | null; area: string; what: string }
+/** One line of the Activity log. `source`: site (someone on the Admin page), sync (the EA sync), database (automatic,
+ *  e.g. a new member). `details`: anything extra, shown under the line. */
+export type Activity = { id: number; at: string; who: string | null; area: string; what: string; level: 'info' | 'warn' | 'error'; source: string; details: unknown }
+/** A Discord account linked to a team: an owner signing in with it lands on that team. */
+export type TeamLink = { discordId: string; team: string; ownerName: string | null; source: 'admin' | 'league file'; member: string | null }
 export type ClockAction = 'start' | 'pause' | 'resume' | 'add'
 
 export interface Backend {
   /** 'demo' shows a banner so nobody mistakes it for the real thing. */
   kind: 'supabase' | 'demo'
-  /** Calls back now and on every sign-in / sign-out with the signed-in member (or null). Returns "stop". */
-  onAuth(cb: (me: Member | null) => void): () => void
+  /** Calls back now and on every sign-in / sign-out with the signed-in member (or null). `problem` explains a sign-in
+   *  that didn't work (Discord or the database said no), so the page can say so instead of quietly looking signed out.
+   *  Returns "stop". */
+  onAuth(cb: (me: Member | null, problem?: string) => void): () => void
   signIn(): Promise<void>
   signOut(): Promise<void>
   /** The signed-in member's access token, for the site's own server functions (api/). */
@@ -66,6 +72,10 @@ export interface Backend {
   draftFix(key: string, slot: number, prospect: string, label: string): Promise<void>
   draftTrade(key: string, slot: number, team: string): Promise<void>
   draftReset(key: string): Promise<void>
+
+  teamLinks(): Promise<TeamLink[]>
+  setTeamLink(discordId: string, team: string): Promise<void>
+  deleteTeamLink(discordId: string): Promise<void>
 
   activity(limit?: number): Promise<Activity[]>
   /** Ask the site's server to start the EA sync. Resolves with a message to show. */

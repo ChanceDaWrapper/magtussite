@@ -68,7 +68,17 @@ Then redeploy (Deployments → the latest → Redeploy). The sidebar now has **S
 **The first person to sign in becomes the admin.** Sign in yourself before telling anyone. Check `/admin` opens.
 After that, everyone who signs in is a plain member until an admin changes it.
 
-### 6. The "Import from EA" button (optional)
+### 6. Detailed EA sync logging and automatic team links (recommended)
+Add the Supabase **secret key** (`sb_secret_…`, Project Settings → API Keys) to the site repo's GitHub secrets as
+`SUPABASE_SECRET_KEY`. With it, every EA sync run:
+- writes each step to the Admin page's **Activity** tab (started by whom, nothing new or what was imported, the
+  build, the push, the publish to Vercel, and any error with its message);
+- sends `Side Scripts/Data/discord_ids.csv` to the database, so an owner listed there gets their team the moment they
+  first sign in. Links can also be added or changed by hand on Admin → Members → Discord links (those always win).
+
+The secret key stays in GitHub. Never put it in Vercel or anywhere with `VITE_` in the name.
+
+### 7. The "Import from EA" button (optional)
 The button starts the same GitHub job that runs every two hours. It needs a GitHub token that only the server sees:
 1. GitHub → Settings → Developer settings → **Fine-grained tokens** → generate one for the `magtussite` repository
    only, with **Actions: Read and write**. Nothing else.

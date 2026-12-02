@@ -11,6 +11,8 @@
 #   GH_SECRETS_TOKEN  a fine-grained token: this repo "Secrets: read and write", and the Side Scripts repo
 #                     "Contents: read and write". Nothing else.
 #   VERCEL_TOKEN      a Vercel token (Vercel -> Account Settings -> Tokens), used only to publish the site
+#   SUPABASE_SECRET_KEY  the Supabase project's secret key (sb_secret_...): writes the Admin page's Activity log
+#                     and the Discord ID -> team links. Optional: without it the sync works, just unlogged.
 name: EA sync
 
 on:
@@ -22,6 +24,10 @@ on:
         description: "Rebuild even if EA shows nothing new"
         type: boolean
         default: false
+      requested_by:
+        description: "Who asked for this run (filled in by the site's Admin page)"
+        type: string
+        default: ""
 
 # One run at a time: two runs renewing the same token at once would lock the connection out.
 concurrency:
@@ -65,6 +71,9 @@ jobs:
           GH_SECRETS_TOKEN: ${{ secrets.GH_SECRETS_TOKEN }}
           MAGTUS_EA_HOME: ${{ runner.temp }}/ea
           MADDEN_SIDE_SCRIPTS: ${{ github.workspace }}/Side Scripts
+          SUPABASE_URL: https://ramwmjzdrizkzdpxedif.supabase.co      # not secret: the site's own database address
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          REQUESTED_BY: ${{ inputs.requested_by }}
         run: |
           git config --global user.name "Magtus EA sync"
           git config --global user.email "magtus-ea-sync@users.noreply.github.com"
@@ -82,9 +91,19 @@ jobs:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           VERCEL_ORG_ID: team_LRADxHz620wxc4FXTtevAOGt          # not secret: which Vercel team and project to publish
           VERCEL_PROJECT_ID: prj_I41C9RrjMOhzUEueW5OkUm9BpK71
+          SUPABASE_URL: https://ramwmjzdrizkzdpxedif.supabase.co
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
         run: |
+          logline() { python -c 'import sys, live_log; live_log.log(sys.argv[1], {"detail": sys.argv[2]} if sys.argv[2] else None, level=sys.argv[3])' "$1" "$2" "$3"; }
           if [ -z "$VERCEL_TOKEN" ]; then
+            logline "Site not published: the VERCEL_TOKEN secret is missing" "" error
             echo "::error::There's no VERCEL_TOKEN secret, so the site wasn't published. Add one (see the top of this file)."
             exit 1
           fi
-          npx --yes vercel@39 deploy --prod --yes --token "$VERCEL_TOKEN" --build-env MAGTUS_SYNC_CHECK=1
+          start=$(date +%s)
+          if url=$(npx --yes vercel@39 deploy --prod --yes --token "$VERCEL_TOKEN" --build-env MAGTUS_SYNC_CHECK=1); then
+            logline "Site published to Vercel ($(( $(date +%s) - start ))s)" "$url" info
+          else
+            logline "Publishing the site to Vercel failed" "See the EA sync run's log on GitHub (Actions)." error
+            exit 1
+          fi

@@ -9,7 +9,7 @@ import { PlayerSearch } from './components/Search'
 import { Sidebar } from './components/Nav'
 import { ago, updatedAt } from './lib/format'
 import { phaseInfo } from './lib/phase'
-import { AuthProvider } from './lib/live/auth'
+import { AuthProvider, useAuth } from './lib/live/auth'
 
 const Home = lazy(() => import('./pages/Home'))
 const Standings = lazy(() => import('./pages/Standings'))
@@ -47,11 +47,12 @@ const QbProfile = lazy(() => import('./pages/QbProfile'))
 const Drafts = lazy(() => import('./pages/Drafts'))
 const DraftRoom = lazy(() => import('./pages/DraftRoom'))
 const Admin = lazy(() => import('./pages/Admin'))
+const Account = lazy(() => import('./pages/Account'))
 
 /** Which part of the site a page belongs to: each section has its own accent color (styles.css, [data-section]),
  *  matching its column in the All pages menu. */
 function sectionOf(path: string) {
-  if (/^\/(draft-room|admin)/.test(path)) return 'week'
+  if (/^\/(draft-room|admin|account)/.test(path)) return 'week'
   if (/^\/(standings|power|playoffs|tank|schedule-strength|drives|trends|what-if)/.test(path)) return 'league'
   if (/^\/(teams|team-stats|rosters|matchup|owners)/.test(path)) return 'teams'
   if (/^\/(stats|awards|mvp|compare|players|qbs)/.test(path)) return 'players'
@@ -87,6 +88,19 @@ function ScrollTop() {
   const { pathname } = useLocation()
   useEffect(() => { window.scrollTo(0, 0); document.documentElement.dataset.section = sectionOf(pathname) }, [pathname])
   return null
+}
+
+/** The top bar's account button: your Discord picture (to your Account page), or "Sign in" when signed out.
+ *  Nothing at all when the site has no sign-in set up. */
+function AccountButton() {
+  const { configured, loading, me, signIn } = useAuth()
+  if (!configured || loading) return null
+  if (!me) return <button className="btn top-signin" onClick={signIn}>Sign in</button>
+  return (
+    <NavLink to="/account" className="top-avatar" title={`${me.username}: your account`} aria-label="Your account">
+      {me.avatar ? <img src={me.avatar} alt="" width={34} height={34} /> : <span>{me.username[0]?.toUpperCase()}</span>}
+    </NavLink>
+  )
 }
 
 function ThemeToggle() {
@@ -168,6 +182,7 @@ function Shell({ index, checked }: { index: IndexFile; checked: string | null })
                 {[...index.seasons].reverse().map(s => <option key={s.season} value={s.season}>{seasonLabel(s, index)} season</option>)}
               </select>
               <ThemeToggle />
+              <AccountButton />
             </div>
           </div>
         </header>
@@ -220,6 +235,7 @@ function Shell({ index, checked }: { index: IndexFile; checked: string | null })
                   <Route path="/draft-room/:tab" element={<DraftRoom />} />
                   <Route path="/admin" element={<Admin />} />
                   <Route path="/admin/:tab" element={<Admin />} />
+                  <Route path="/account" element={<Account />} />
                   <Route path="/offseason" element={<Navigate to="/offseason/trades" replace />} />
                   <Route path="/offseason/draft" element={<Navigate to="/draft" replace />} />
                   <Route path="/offseason/:tab" element={<Offseason />} />

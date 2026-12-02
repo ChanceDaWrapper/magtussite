@@ -22,6 +22,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [backend, setBackend] = useState<Backend | null>(null)
   const [me, setMe] = useState<Member | null>(null)
   const [loading, setLoading] = useState(liveConfigured)
+  const [problem, setProblem] = useState<string | null>(null)
   useEffect(() => {
     if (!liveConfigured) return
     let stop = () => {}, alive = true
@@ -29,8 +30,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (!alive) return
       if (!b) { setLoading(false); return }
       setBackend(b)
-      stop = b.onAuth(m => { setMe(m); setLoading(false) })
-    }).catch(() => setLoading(false))
+      stop = b.onAuth((m, why) => { setMe(m); setLoading(false); if (why) setProblem(why); else if (m) setProblem(null) })
+    }).catch(e => { setLoading(false); setProblem(`Sign-in couldn’t start: ${e instanceof Error ? e.message : String(e)}`) })
     return () => { alive = false; stop() }
   }, [])
   const value = useMemo<Auth>(() => ({
@@ -39,7 +40,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     signIn: () => { void backend?.signIn() },
     signOut: () => { void backend?.signOut() },
   }), [backend, me, loading])
-  return <Ctx.Provider value={value}>{children}</Ctx.Provider>
+  return (
+    <Ctx.Provider value={value}>
+      {children}
+      {problem && <div className="dr-toast bad" role="alert" style={{ cursor: 'pointer' }} title="Dismiss" onClick={() => setProblem(null)}>{problem}</div>}
+    </Ctx.Provider>
+  )
 }
 
 export function useAuth(): Auth {

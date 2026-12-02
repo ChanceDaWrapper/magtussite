@@ -34,10 +34,12 @@ export default async function handler(req, res) {
     if ((await check.json()) !== true) return say(403, 'You are not allowed to start an EA import.')
 
     const force = !!(req.body && req.body.force)
+    // who asked, for the run's first line in the Activity log (read as THEM, so it can't be faked)
+    const me = await db('sync_me', {}).then(r => (r.ok ? r.json() : null)).catch(() => null)
     const start = await fetch(`https://api.github.com/repos/${REPO}/actions/workflows/${WORKFLOW}/dispatches`, {
       method: 'POST',
       headers: { Authorization: `Bearer ${gh}`, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', 'User-Agent': 'league-site' },
-      body: JSON.stringify({ ref: 'main', inputs: { force: String(force) } }),
+      body: JSON.stringify({ ref: 'main', inputs: { force: String(force), requested_by: (me && me.username) || '' } }),
     })
     if (start.status !== 204) {
       const why = start.status === 401 || start.status === 403 ? 'GitHub refused the server’s token (expired, or missing the Actions permission).' : start.status === 404 ? 'GitHub could not find the workflow (check GITHUB_REPO / GITHUB_WORKFLOW and the token’s repository).' : `GitHub answered ${start.status}.`

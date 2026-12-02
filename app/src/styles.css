@@ -2385,3 +2385,53 @@ a:hover { color: var(--hue); }
 .dr-toast.bad { background: var(--bad); color: #fff; }
 .btn[disabled] { opacity: .5; cursor: not-allowed; }
 @media (prefers-reduced-motion: reduce) { .dr-card.enter, .dr-card.enter .dr-stamp, .dr-dialog[open], .dr-bc-clock.live small::before { animation: none; } }
+
+/* ---- draft room cards: one top line for rank, name and grade; even spacing below ---- */
+.dr-pcard { align-items: start; padding: 14px 14px 13px; row-gap: 0; }
+.dr-pcard .dr-rank { font-size: 28px; line-height: 1; padding-top: 1px; }
+.dr-pcard .dr-who { gap: 5px; }
+.dr-pcard .dr-who > b { font-size: 15.5px; line-height: 20px; }
+.dr-pcard .dr-who small { display: flex; align-items: center; flex-wrap: wrap; gap: 0 6px; line-height: 18px; }
+.dr-pcard .dr-who small .dr-pos { vertical-align: 0; line-height: 16px; }
+.dr-pcard .dr-tags { margin-top: 2px; }
+.dr-pcard .dr-tags:empty { display: none; }
+.dr-pgrade { line-height: 1; gap: 3px; min-width: 56px; }
+.dr-pgrade b { font-size: 26px; line-height: 1; }
+.dr-pgrade small { margin-top: 1px; }
+
+/* ---- account: top-bar picture, sidebar link, the Account page ---- */
+.top-avatar { width: 34px; height: 34px; border-radius: 50%; flex: none; display: grid; place-items: center; overflow: hidden; background: #5865f2; color: #fff; font: 700 14px Barlow, sans-serif; box-shadow: 0 0 0 2px var(--border); }
+.top-avatar:hover, .top-avatar.active { box-shadow: 0 0 0 2px var(--accent); text-decoration: none; color: #fff; }
+.top-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.top-signin { padding: 6px 12px; font-size: 13px; background: #5865f2; color: #fff; }
+.top-signin:hover { color: #fff; }
+.sn-me { display: flex; align-items: center; gap: 9px; min-width: 0; flex: 1; color: inherit; border-radius: 9px; }
+.sn-me:hover { text-decoration: none; color: var(--ink); }
+.sn-me:hover b { text-decoration: underline; }
+@media (min-width: 901px) { .nav-min .sn-me { flex: none; } }
+.acct-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 16px; align-items: center; padding: 18px 20px; }
+.acct-avatar { width: 72px; height: 72px; border-radius: 50%; display: grid; place-items: center; object-fit: cover; background: #5865f2; color: #fff; font: 400 30px Anton, sans-serif; }
+.acct-id { display: grid; gap: 4px; min-width: 0; }
+.acct-id b { font-size: clamp(24px, 4vw, 34px); line-height: 1; overflow-wrap: anywhere; }
+.acct-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+@media (max-width: 640px) { .acct-head { grid-template-columns: auto minmax(0, 1fr); } .acct-actions { grid-column: 1 / -1; justify-content: flex-start; } }
+.acct-team { display: flex; gap: 12px; align-items: center; }
+.acct-team span { display: grid; }
+.acct-list { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.acct-row { grid-template-columns: 50px minmax(0, 1fr) auto; text-decoration: none; }
+.acct-row:hover { text-decoration: none; }
+
+/* ---- activity log: levels and details ---- */
+.dr-act { grid-template-columns: 120px auto minmax(0, 1fr); }
+.dr-act-body { min-width: 0; }
+.dr-act.lv-error { box-shadow: inset 3px 0 0 var(--bad); padding-left: 8px; }
+.dr-act.lv-warn { box-shadow: inset 3px 0 0 var(--accent); padding-left: 8px; }
+.dr-act-lv { color: var(--bad); }
+.dr-act.lv-warn .dr-act-lv { color: var(--accent-ink, var(--accent)); }
+.dr-act-more { margin-left: 8px; font-size: 12.5px; }
+.dr-act-dl { margin: 6px 0 2px; display: grid; gap: 2px; font-size: 13px; }
+.dr-act-dl div { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 10px; }
+.dr-act-dl dt { color: var(--muted); }
+.dr-act-dl dd { margin: 0; overflow-wrap: anywhere; }
+.dr-act-pre { margin: 4px 0; padding: 8px 10px; border-radius: 8px; background: var(--surface-2); font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 220px; overflow-y: auto; }
+@media (max-width: 560px) { .dr-act-dl div { grid-template-columns: minmax(0, 1fr); gap: 0; } }

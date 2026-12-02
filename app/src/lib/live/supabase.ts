@@ -4,17 +4,31 @@
 // Reads go straight to the tables (row level security decides what comes back). Every change calls one of the
 // database functions in supabase/schema.sql, which check the caller's permissions themselves.
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
-import type { Activity, Backend, ClockAction, DraftStatus, LiveDraft, Member, Slot } from './types'
+import type { Activity, Backend, ClockAction, DraftStatus, LiveDraft, Member, Slot, TeamLink } from './types'
 
-type MemberRow = { id: string; username: string; avatar_url: string | null; team: string | null; role: 'member' | 'admin'; perms: string[] | null; last_seen: string | null }
-const member = (r: MemberRow): Member => ({ id: r.id, username: r.username, avatar: r.avatar_url, team: r.team, role: r.role, perms: r.perms ?? [], lastSeen: r.last_seen })
+type MemberRow = { id: string; discord_id?: string | null; username: string; avatar_url: string | null; team: string | null; role: 'member' | 'admin'; perms: string[] | null; last_seen: string | null }
+const member = (r: MemberRow): Member => ({ id: r.id, discordId: r.discord_id ?? null, username: r.username, avatar: r.avatar_url, team: r.team, role: r.role, perms: r.perms ?? [], lastSeen: r.last_seen })
 
 /** A database error, in words a person can act on (the functions raise plain sentences). */
 function fail(error: { message: string } | null): void {
   if (error) throw new Error(error.message)
 }
 
+/** An error Supabase or Discord sent back in the address after sign-in (?error_description=... or #error_description=...),
+ *  read before the client tidies the address. */
+function returnedError(): string | null {
+  const read = (s: string) => { const p = new URLSearchParams(s); return p.get('error_description') ?? p.get('error') }
+  const why = read(window.location.search) ?? read(window.location.hash.replace(/^#/, ''))
+  if (!why) return null
+  // take the error out of the address, so a reload or a shared link doesn't show it again
+  const q = new URLSearchParams(window.location.search)
+  for (const k of ['error', 'error_code', 'error_description']) q.delete(k)
+  window.history.replaceState(window.history.state, '', window.location.pathname + (q.size ? `?${q}` : ''))
+  return why.replace(/\+/g, ' ')
+}
+
 export function supabaseBackend(url: string, anonKey: string): Backend {
+  const signInError = returnedError()
   const db: SupabaseClient = createClient(url, anonKey, { auth: { flowType: 'pkce', detectSessionInUrl: true, persistSession: true } })
   const rpc = async (fn: string, args: Record<string, unknown> = {}) => { const { data, error } = await db.rpc(fn, args); fail(error); return data }
   let offset: Promise<number> | null = null
@@ -25,12 +39,17 @@ export function supabaseBackend(url: string, anonKey: string): Backend {
     onAuth(cb) {
       let alive = true, last: string | null | undefined
       // sync_me refreshes the name/avatar from Discord and returns the member row (team, role, permissions)
+      let told = false                       // the returned sign-in error is reported once, with the first answer
+      const problem = () => { if (told || !signInError) return undefined; told = true; return `Sign-in didn’t finish: ${signInError}` }
       const load = async (signedIn: boolean) => {
-        if (!signedIn) { last = null; if (alive) cb(null); return }
+        if (!signedIn) { last = null; if (alive) cb(null, problem()); return }
         try {
           const row = await rpc('sync_me') as MemberRow
           if (alive) cb(member(row))
-        } catch { if (alive) cb(null) }
+        } catch (e) {
+          console.error('Signed in, but loading the member failed:', e)
+          if (alive) cb(null, `You signed in with Discord, but the site couldn’t load your account: ${e instanceof Error ? e.message : String(e)}`)
+        }
       }
       const { data } = db.auth.onAuthStateChange((event, session) => {
         // token refreshes fire this too; only a change of person (or sign-out) needs a reload
@@ -64,7 +83,7 @@ export function supabaseBackend(url: string, anonKey: string): Backend {
     },
 
     async members() {
-      const { data, error } = await db.from('members').select('id, username, avatar_url, team, role, perms, last_seen').order('username')
+      const { data, error } = await db.from('members').select('id, discord_id, username, avatar_url, team, role, perms, last_seen').order('username')
       fail(error)
       return (data as MemberRow[]).map(member)
     },
@@ -111,10 +130,21 @@ export function supabaseBackend(url: string, anonKey: string): Backend {
     async draftTrade(key, slot, team) { await rpc('draft_trade', { p_key: key, p_slot: slot, p_team: team }) },
     async draftReset(key) { await rpc('draft_reset', { p_key: key }) },
 
+    async teamLinks() {
+      const [l, m] = await Promise.all([db.from('team_links').select('discord_id, team, owner_name, source').order('team'), db.from('members').select('discord_id, username')])
+      fail(l.error); fail(m.error)
+      const who = new Map((m.data as { discord_id: string | null; username: string }[]).map(x => [x.discord_id, x.username]))
+      return (l.data as { discord_id: string; team: string; owner_name: string | null; source: TeamLink['source'] }[])
+        .map((r): TeamLink => ({ discordId: r.discord_id, team: r.team, ownerName: r.owner_name, source: r.source, member: who.get(r.discord_id) ?? null }))
+    },
+    async setTeamLink(discordId, team) { await rpc('team_link_set', { p_discord_id: discordId, p_team: team }) },
+    async deleteTeamLink(discordId) { await rpc('team_link_delete', { p_discord_id: discordId }) },
+
     async activity(limit = 80) {
-      const { data, error } = await db.from('activity').select('id, at, actor_name, area, what').order('at', { ascending: false }).limit(limit)
+      const { data, error } = await db.from('activity').select('id, at, actor_name, area, what, level, source, details').order('at', { ascending: false }).limit(limit)
       fail(error)
-      return (data as { id: number; at: string; actor_name: string | null; area: string; what: string }[]).map((r): Activity => ({ id: r.id, at: r.at, who: r.actor_name, area: r.area, what: r.what }))
+      return (data as { id: number; at: string; actor_name: string | null; area: string; what: string; level: Activity['level']; source: string; details: unknown }[])
+        .map((r): Activity => ({ id: r.id, at: r.at, who: r.actor_name, area: r.area, what: r.what, level: r.level ?? 'info', source: r.source ?? 'site', details: r.details }))
     },
     async eaImport(force) {
       const token = (await db.auth.getSession()).data.session?.access_token

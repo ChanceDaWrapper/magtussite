@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useLeague } from '../lib/league'
 import { useAuth } from '../lib/live/auth'
 import { grade2, useClassIndex, useDraftClass, useLiveDraft, useNow, type DraftClass, type Prospect } from '../lib/live/draft'
-import { clockLeft, onTheClock, PERMS, type Activity, type Backend, type LiveDraft, type Member, type Slot } from '../lib/live/types'
+import { clockLeft, onTheClock, PERMS, type Activity, type Backend, type LiveDraft, type Member, type Slot, type TeamLink } from '../lib/live/types'
 import { ago } from '../lib/format'
 import { Card, Loading, Logo, PageHead, Tabs } from '../components/ui'
 
@@ -268,11 +268,50 @@ function Members({ backend, me, say }: Ctx) {
         </div>
         {!shown.length && <div className="empty">Nobody matches.</div>}
       </Card>
+      <TeamLinks backend={backend} say={say} names={names} onChange={load} />
       <Card title="What each permission allows">
         <ul className="dr-permlist">{PERMS.map(p => <li key={p.key}><b>{p.label}</b> <span className="muted">{p.about}</span></li>)}<li><b>Admin</b> <span className="muted">All of the above, plus changing roles and permissions. The last admin can’t be demoted.</span></li></ul>
         {unowned.length > 0 && <p className="muted">No member yet for: {unowned.join(', ')}.</p>}
       </Card>
     </div>
+  )
+}
+
+/** Discord accounts linked to teams: an owner who signs in with a linked account lands on their team automatically.
+ *  The league's own list (Side Scripts/Data/discord_ids.csv) arrives with every EA sync; links added here win over it. */
+function TeamLinks({ backend, say, names, onChange }: { backend: Backend; say: Ctx['say']; names: string[]; onChange: () => void }) {
+  const [links, setLinks] = useState<TeamLink[] | null>(null)
+  const [id, setId] = useState('')
+  const [team, setTeam] = useState(names[0] ?? '')
+  const { busy, run } = useAction(say)
+  const load = useCallback(() => { backend.teamLinks().then(setLinks).catch(e => say(String(e?.message ?? e), true)) }, [backend, say])
+  useEffect(load, [load])
+  const done = () => { load(); onChange() }
+  const unlinked = links ? names.filter(n => !links.some(l => l.team === n)) : []
+  return (
+    <Card title="Discord links" sub={links ? `${links.length} linked · ${links.filter(l => l.member).length} of them have signed in · ${unlinked.length} team(s) with no Discord ID` : undefined}>
+      <p className="muted" style={{ maxWidth: '78ch' }}>An owner whose Discord account is listed here gets their team the moment they first sign in; nobody has to join them by hand. The league’s list (<code>Side Scripts/Data/discord_ids.csv</code>) comes in with every EA sync. Add or change one here and it stays, whatever the file says.</p>
+      <div className="dr-row" style={{ margin: '10px 0 14px' }}>
+        <input className="input" value={id} onChange={e => setId(e.target.value.trim())} placeholder="Discord ID (right-click a user → Copy User ID)" aria-label="Discord ID" style={{ width: 300, maxWidth: '100%' }} />
+        <select className="select" value={team} onChange={e => setTeam(e.target.value)} aria-label="Team">{names.map(n => <option key={n}>{n}</option>)}</select>
+        <button type="button" className="btn" disabled={busy || !id} onClick={() => run(async () => { await backend.setTeamLink(id, team); setId(''); done() }, `Linked to the ${team}.`)}>Link</button>
+      </div>
+      {!links ? <Loading /> : (
+        <div className="table-wrap">
+          <table className="t">
+            <thead><tr><th>Team</th><th>Owner</th><th>Discord ID</th><th>Signed in as</th><th>From</th><th /></tr></thead>
+            <tbody>{links.map(l => (
+              <tr key={l.discordId}>
+                <td><span className="dr-row"><Logo team={l.team} size={20} />{l.team}</span></td><td>{l.ownerName ?? '—'}</td><td className="num muted">{l.discordId}</td>
+                <td>{l.member ?? <span className="muted">not yet</span>}</td><td><span className="pill">{l.source === 'admin' ? 'Admin page' : 'League file'}</span></td>
+                <td style={{ textAlign: 'right' }}><Confirm label="Remove" ask="Remove this link?" yes="Remove" disabled={busy} onYes={() => run(async () => { await backend.deleteTeamLink(l.discordId); done() }, 'Link removed.')} /></td>
+              </tr>))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      {unlinked.length > 0 && <p className="muted" style={{ marginTop: 10 }}>No Discord ID yet: {unlinked.join(', ')}.</p>}
+    </Card>
   )
 }
 
@@ -290,17 +329,50 @@ function LeagueData({ backend, say }: Ctx) {
 }
 
 // ============================================================ ACTIVITY ============================================================
+const AREA_LABEL: Record<string, string> = { all: 'All', ea: 'EA sync', draft: 'Draft', members: 'Members' }
+const SOURCE_LABEL: Record<string, string> = { site: 'Admin page', sync: 'EA sync', database: 'Automatic' }
+
+/** Details as readable lines: a sentence stays a sentence, nested values become "key: value" rows. */
+function Details({ value }: { value: unknown }) {
+  if (value === null || value === undefined) return null
+  const show = (v: unknown): string => (v === null || v === undefined ? '—' : Array.isArray(v) ? (v.length ? v.join(', ') : 'none') : typeof v === 'object' ? Object.entries(v as object).map(([k, x]) => `${k} ${show(x)}`).join(' · ') : String(v))
+  if (typeof value !== 'object' || Array.isArray(value)) return <pre className="dr-act-pre">{show(value)}</pre>
+  return <dl className="dr-act-dl">{Object.entries(value as object).map(([k, v]) => (
+    <div key={k}><dt>{k}</dt>{typeof v === 'string' && v.length > 120 ? <dd><pre className="dr-act-pre">{v}</pre></dd> : <dd>{show(v)}</dd>}</div>))}</dl>
+}
+
 function ActivityLog({ backend, say }: Ctx) {
   const [rows, setRows] = useState<Activity[] | null>(null)
   const [area, setArea] = useState('all')
-  const load = useCallback(() => { backend.activity(150).then(setRows).catch(e => say(String(e?.message ?? e), true)) }, [backend, say])
-  useEffect(load, [load])
+  const [problems, setProblems] = useState(false)
+  const [open, setOpen] = useState<Set<number>>(new Set())
+  const load = useCallback(() => { backend.activity(300).then(setRows).catch(e => say(String(e?.message ?? e), true)) }, [backend, say])
+  useEffect(() => { load(); const t = setInterval(() => { if (!document.hidden) load() }, 30_000); return () => clearInterval(t) }, [load])
   if (!rows) return <Loading what="Loading activity" />
   const areas = ['all', ...new Set(rows.map(r => r.area))]
+  const shown = rows.filter(r => (area === 'all' || r.area === area) && (!problems || r.level !== 'info'))
+  const lastSync = rows.find(r => r.source === 'sync')
+  const toggle = (id: number) => setOpen(o => { const n = new Set(o); if (n.has(id)) n.delete(id); else n.add(id); return n })
   return (
-    <Card title="Activity" sub="Every change made through the Admin page, newest first." right={<span className="dr-row"><Tabs value={area} options={areas.map(a => ({ v: a, label: a === 'all' ? 'All' : a === 'ea' ? 'EA' : a[0].toUpperCase() + a.slice(1) }))} onChange={setArea} /><button type="button" className="btn ghost" onClick={load}>Refresh</button></span>}>
-      {rows.filter(r => area === 'all' || r.area === area).map(r => <div key={r.id} className="dr-act"><time className="muted num">{new Date(r.at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</time><span className="pill">{r.area === 'ea' ? 'EA' : r.area}</span><span><b>{r.who ?? 'Someone'}</b> {r.what}</span></div>)}
-      {!rows.length && <div className="empty">Nothing yet.</div>}
+    <Card title="Activity" sub={<>Every change made here, every sign-up, and every step of the EA sync, newest first. {lastSync ? <>Last word from the EA sync: {ago(Date.parse(lastSync.at))}.</> : 'Nothing from the EA sync yet.'}</>}
+      right={<span className="dr-row"><Tabs value={area} options={areas.map(a => ({ v: a, label: AREA_LABEL[a] ?? a }))} onChange={setArea} />
+        <label className="dr-row muted"><input type="checkbox" checked={problems} onChange={e => setProblems(e.target.checked)} /> Problems only</label>
+        <button type="button" className="btn ghost" onClick={load}>Refresh</button></span>}>
+      {shown.map(r => {
+        const has = r.details !== null && r.details !== undefined, on = open.has(r.id)
+        return (
+          <div key={r.id} className={`dr-act lv-${r.level}`}>
+            <time className="muted num" title={new Date(r.at).toLocaleString()}>{new Date(r.at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</time>
+            <span className="pill">{AREA_LABEL[r.area] ?? r.area}</span>
+            <div className="dr-act-body">
+              <div>{r.level !== 'info' && <b className="dr-act-lv">{r.level === 'error' ? 'Error' : 'Warning'}: </b>}<b>{r.who ?? SOURCE_LABEL[r.source] ?? 'Someone'}</b> {r.what}
+                {has && <button type="button" className="dr-link dr-act-more" onClick={() => toggle(r.id)} aria-expanded={on}>{on ? 'Hide details' : 'Details'}</button>}</div>
+              {has && on && <Details value={r.details} />}
+            </div>
+          </div>
+        )
+      })}
+      {!shown.length && <div className="empty">{problems ? 'No problems logged.' : 'Nothing yet.'}</div>}
     </Card>
   )
 }

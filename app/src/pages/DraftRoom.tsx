@@ -119,7 +119,7 @@ function BigBoard({ cls, draft, watch, onOpen, signedIn, canSignIn }: { cls: Dra
           <button key={p.id} type="button" className={`dr-pcard${taken.has(p.id) ? ' gone' : ''}`} onClick={() => onOpen(p.id)}>
             <span className="dr-rank display num">{p.rank}</span>
             <span className="dr-who"><b>{watch.has(p.id) && <span className="dr-star">★ </span>}{p.name}</b><Taken id={p.id} draft={draft} />
-              <small><span className="dr-pos">{p.posLabel}</span> {p.posLabel}{p.posRank} · {p.school} · {p.htText}, {p.wt} · {p.combine.forty.toFixed(2)}s</small>
+              <small><span className="dr-pos">{p.posLabel}{p.posRank}</span>{p.school} · {p.htText}, {p.wt} · {p.combine.forty.toFixed(2)}s</small>
               <span className="dr-tags">{p.tags.filter(id => cls.meta.tags[id]?.[1] !== 'meta').slice(0, 3).map(id => <Tag key={id} id={id} cls={cls} />)}</span></span>
             <span className="dr-pgrade">Grade<b className="display num">{grade2(p.grade)}</b><small>{p.proj}</small></span>
           </button>
