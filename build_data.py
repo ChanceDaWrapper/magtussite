@@ -224,7 +224,7 @@ def game_rows(season):
                "playoff": week > REG_WEEKS, "home": g.homeTeam, "away": g.awayTeam, "status": status,
                "hs": int(g.homeScore) if status != "upcoming" else None,
                "as": int(g.awayScore) if status != "upcoming" else None,
-               "gotw": bool(getattr(g, "isGameOfTheWeek", False)),
+               "gotw": site_extras.is_gotw(g),
                "rivalry": g.rivalry_label if isinstance(getattr(g, "rivalry_label", None), str) else None}
         if p is not None:
             row["line"] = {"spread": round(float(p["spread"]), 1), "hp": round(float(p["home_pts"]), 1),

@@ -129,7 +129,7 @@ export default function Home() {
   const leaderCats = ['passYds', 'rushYds', 'recYds', 'sacks', 'ints', 'tds']
 
   return (
-    <div className="home">
+    <div className="home-page">
       <Ticker games={lastGames.length ? lastGames : nextGames} label={lastGames.length ? `${lastGames[0].label} · Final` : `${nextGames[0]?.label ?? ''} · Lines`} teams={teams} />
 
       <div className="home-top">

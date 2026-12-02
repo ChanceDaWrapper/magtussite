@@ -117,6 +117,11 @@ def team_names(raw):
 
 
 # ---------- games ----------
+def truthy(v):
+    """A flag read back from a CSV: True / "True" / "true" / 1 / "1" (not "False", which bool() calls true)."""
+    return v is True or str(v).strip().lower() in ("true", "1", "1.0")
+
+
 def games_rows(raw, old_rows, flags):
     """This season's games from EA; earlier seasons' rows untouched. flags: {scheduleId: {...}} captured from
     the league hub over time (who was human, force wins, simmed)."""
@@ -142,8 +147,9 @@ def games_rows(raw, old_rows, flags):
         r.update({"gameId": g["scheduleId"], "league": r.get("league") or "Magtus", "homeTeam": names.get(g["homeTeamId"], ""),
                   "awayTeam": names.get(g["awayTeamId"], ""), "homeScore": g["homeScore"], "awayScore": g["awayScore"],
                   "seasonIndex": g["seasonIndex"], "stageIndex": g["stageIndex"], "weekIndex": g["weekIndex"], "status": g["status"]})
-        if "isGameOfTheWeek" not in r or r.get("isGameOfTheWeek") in ("", None):
-            r["isGameOfTheWeek"] = g.get("isGameOfTheWeek", False)
+        # once a Game of the Week, always (a saved True is kept even if EA's flag drops), and EA's flag going on
+        # later is picked up (it used to be read once and never again, so a week could never become "posted")
+        r["isGameOfTheWeek"] = truthy(r.get("isGameOfTheWeek")) or bool(g.get("isGameOfTheWeek"))
         f = flags.get(str(g["scheduleId"]))
         if f:
             r["home_is_user"], r["away_is_user"] = f.get("homeHuman", r.get("home_is_user")), f.get("awayHuman", r.get("away_is_user"))

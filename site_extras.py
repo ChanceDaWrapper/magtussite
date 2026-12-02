@@ -242,6 +242,13 @@ def props_payload(season):
 GOTW_PICKS = os.path.join("Data", "gotw_picks.csv")
 
 
+def is_gotw(g):
+    """A game posted as its week's Game of the Week: flagged in Madden (isGameOfTheWeek) or marked by hand / by the
+    bot (manual_gotw), in Data/MC_games.csv. Works on a row tuple or dict; CSV text "False" counts as false."""
+    get = g.get if isinstance(g, dict) else (lambda k, d=None: getattr(g, k, d))
+    return any(v is True or str(v).strip().lower() in ("true", "1", "1.0") for v in (get("isGameOfTheWeek"), get("manual_gotw")))
+
+
 def gotw_picks(year):
     """The league's chosen Games of the Week (Data/gotw_picks.csv, kept by hand): {(week, home, away): label}.
     A week can have more than one (a Thanksgiving doubleheader); label is '' when the game has no billing."""
@@ -268,11 +275,9 @@ def gotw_score(cands, wins):
 def gotw_payload(season):
     """Every week left, its games ranked by gotw_score, and the Game of the Week for each.
 
-    A week whose Game of the Week is already set in Madden keeps it. Every other week gets the best-scoring games
-    (as many as Data/gotw_picks.csv gives that week: a Thanksgiving doubleheader is two); the one rule is that
-    no team is featured two weeks in a row. The hand-made list's
-    games aren't used for those weeks (it was made before the season, from projections); only its holiday billings
-    are kept ("Thanksgiving doubleheader"), not ones about the game itself ("Playoff rematch")."""
+    A week whose Game of the Week has been posted (is_gotw: set in Madden, or marked by the bot) keeps it. Every
+    other week gets the one best-scoring game; the one rule is that no team is featured two weeks in a row.
+    Data/gotw_picks.csv (the list made before the season) isn't used for weeks still to come."""
     import gotw_schedule as gs
     import predictmadden as pm
     import vegas
@@ -294,10 +299,8 @@ def gotw_payload(season):
     weeks = sorted(int(w) + 1 for w in left["weekIndex"].unique())
     cands = quiet(gs.candidates, games, weeks, league, proj_pct, gs.playoff_pairs(season))
     cands["score"], cands["wins"] = gotw_score(cands, wins)
-    set_now = {(int(g.weekIndex) + 1, g.homeTeam) for g in reg.itertuples() if bool(getattr(g, "isGameOfTheWeek", False))}
-    hand = gotw_picks(vegas.season_year(season))
-    slots = {w: sum(1 for k in hand if k[0] == w) or 1 for w in weeks}
-    billing = {w: next((lab for k, lab in hand.items() if k[0] == w and lab and "rematch" not in lab.lower()), None) for w in weeks}
+    set_now = {(int(g.weekIndex) + 1, g.homeTeam) for g in reg.itertuples() if is_gotw(g)}
+    slots = {w: 1 for w in weeks}
 
     chosen, featured = {}, {}                          # week -> [cands index]; team -> weeks featured from here on
 
@@ -330,7 +333,7 @@ def gotw_payload(season):
         wk = cands[cands["week"] == week].sort_values("score", ascending=False)
         order = list(wk.index)
         picks = sorted(order.index(i) for i in chosen.get(week, []))
-        label = None if week in posted else billing[week]
+        label = None
         out.append({"week": week, "pick": picks[0] if picks else None, "picks": picks, "recommended": picks[0] if picks else None,
                     "label": label, "posted": week in posted,
                     "games": [{"home": r.home, "away": r.away, "score": num(r.score, 3), "spread": num(r.spread),

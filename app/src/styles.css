@@ -881,7 +881,7 @@ table.heat td { border-bottom-color: transparent; }
 .brand-logo { width: 44px; height: 44px; object-fit: contain; filter: drop-shadow(0 2px 4px rgba(0,0,0,.35)); }
 
 /* ---------- HOME ---------- */
-.home { margin-top: -24px; }
+.home-page { margin-top: -24px; }   /* not ".home": that also matched every home team (.pt-side.home, .gw2-team.home) */
 .ticker { display: flex; align-items: stretch; height: 40px; width: calc(100vw - var(--side-space, 0px)); margin-left: calc(50% - (100vw - var(--side-space, 0px)) / 2); margin-bottom: 18px;
   background: var(--surface); border-bottom: 1px solid var(--border); overflow: hidden; }
 .tk-label { flex: none; display: flex; align-items: center; padding: 0 16px; background: linear-gradient(135deg, #ffc93c, #f2a516); color: #0a0d1c;
