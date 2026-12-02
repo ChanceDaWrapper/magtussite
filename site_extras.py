@@ -34,12 +34,6 @@ REG_WEEKS = 18
 SUPER_BOWL_WEEK = 23
 TANK_FROM = 12          # the tank-o-meter shows once this week is next up
 CLINCH_FROM = 15        # clinch scenarios show once this week is next up
-NEWS_IMAGES = [         # a few of each week's graphics on the news page: (glob in the week's pictures folder, title)
-    ("*/*potw_week*_banner.png", "Players of the Week"), ("*/*power_card_board.png", "Power rankings"),
-    ("*/*gotw_hype_week*.png", "Game of the Week"), ("*/*scorigami_alert_*.png", "Scorigami"),
-    ("*/*mvp_race.png", "The MVP race"), ("*/*playoff_ticker.png", "The playoff picture"),
-]
-IMAGE_WIDTH = 1600
 
 
 def quiet(fn, *args, **kwargs):
@@ -180,32 +174,6 @@ def _week_news(desk, week):
             "written": any(s_.get("written") for s_ in stories)}
 
 
-def news_images(year, week, season, public):
-    """The week's chosen graphics, shrunk to WebP under public/news/: [{src, title}]."""
-    from PIL import Image
-    src_dir = Path("graphs") / str(year) / f"week_{week:02d}" / "pictures"
-    if not src_dir.exists():
-        return []
-    out = []
-    for pattern, title in NEWS_IMAGES:
-        for src in sorted(glob.glob(str(src_dir / pattern))):
-            src = Path(src)
-            name = src.stem.split("_", 1)[1] if src.stem[:2].isdigit() else src.stem
-            dest = public / "news" / f"s{season}" / f"w{week:02d}" / f"{name}.webp"
-            if not dest.exists() or dest.stat().st_mtime < src.stat().st_mtime:
-                dest.parent.mkdir(parents=True, exist_ok=True)
-                im = Image.open(src).convert("RGB")
-                if im.width > IMAGE_WIDTH:
-                    im = im.resize((IMAGE_WIDTH, round(im.height * IMAGE_WIDTH / im.width)), Image.LANCZOS)
-                im.save(dest, "WEBP", quality=80, method=5)
-            if "scorigami_alert_" in name:
-                title = "Scorigami: " + " vs ".join(name.split("scorigami_alert_", 1)[1].split("_"))
-            elif "gotw_hype_" in name:
-                title = "Game of the Week: " + name.split("_", 3)[-1].replace("_at_", " at ").replace("_", " ")
-            out.append({"src": dest.relative_to(public).as_posix(), "title": title})
-    return out
-
-
 def news_payload(season, year, stat_weeks, public, cache_dir, cache_version, odds=None):
     """Every played week's news (newest season only: the writer reads the current exports).
     odds: {week: {team: {po, div, bye, wins, lock}}} (the playoff odds after each week), so stories can
@@ -231,7 +199,7 @@ def news_payload(season, year, stat_weeks, public, cache_dir, cache_version, odd
             for old in cache_dir.glob(f"news_s{season}_w{week:02d}_*.json"):
                 old.unlink()
             path.write_text(json.dumps(entry), encoding="utf-8")
-        entry["images"] = news_images(year, week, season, public)
+        entry.pop("images", None)                               # the week's graphics aren't shown on the site any more
         out.append(entry)
     return out
 
@@ -279,8 +247,12 @@ def gotw_picks(year):
     A week can have more than one (a Thanksgiving doubleheader); label is '' when the game has no billing."""
     if not os.path.exists(GOTW_PICKS):
         return {}
+    import league_records
     df = pd.read_csv(GOTW_PICKS, dtype=str).fillna("")
-    df = df[df["year"] == str(year)]
+    # a "madden" column says which edition a pick is for (a new Madden plays the same years again); rows without
+    # one are from before the column existed: Madden 27
+    which = df["madden"].replace("", "Madden 27") if "madden" in df else pd.Series("Madden 27", index=df.index)
+    df = df[(df["year"] == str(year)) & (which == league_records.MADDEN)]
     return {(int(r.week), r.home, r.away): r.label for r in df.itertuples()}
 
 

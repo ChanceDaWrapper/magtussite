@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { BrowserRouter, Link, NavLink, Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom'
-import { SeasonContext, fetchJson, sf, useFiles, type IndexFile, type League } from './lib/data'
+import { SeasonContext, clearCache, fetchFresh, fetchJson, seasonLabel, setSeasons, sf, type IndexFile, type League } from './lib/data'
+import { ErrorBoundary } from './components/ErrorBoundary'
 import { divisions, records, teamMap } from './lib/derive'
 import { LeagueContext, type LeagueCtx } from './lib/league'
 import { Loading, Logo, slug } from './components/ui'
@@ -105,23 +106,40 @@ function ThemeToggle() {
 }
 
 function Shell({ index }: { index: IndexFile }) {
+  // The picked season is remembered by its key ("m27s2"), which means the same season forever; its number on the
+  // site shifts when an older Madden's seasons are added in front of it.
+  const keyOf = (s: number) => index.seasons.find(x => x.season === s)?.key ?? String(s)
   const [season, setSeasonState] = useState<number>(() => {
     try {
-      const s = Number(sessionStorage.getItem('season'))
-      if (index.seasons.some(x => x.season === s) && sessionStorage.getItem('season') !== null) return s
+      const saved = sessionStorage.getItem('season')
+      const hit = saved !== null ? index.seasons.find(x => (x.key ?? String(x.season)) === saved) : undefined
+      if (hit) return hit.season
     } catch { /* ignore */ }
     return index.current
   })
   const setSeason = (s: number) => {
     setSeasonState(s)
-    try { sessionStorage.setItem('season', String(s)) } catch { /* ignore */ }
+    try { sessionStorage.setItem('season', keyOf(s)) } catch { /* ignore */ }
   }
-  const files = useFiles<{ league: League }>({ league: sf(season, 'league') })
+  // The season's league file, with "couldn't load it" told apart from "still loading" (which used to spin forever).
+  const [got, setGot] = useState<{ season: number; league: League | null } | null>(null)
+  const [attempt, setAttempt] = useState(0)
+  useEffect(() => {
+    let alive = true
+    fetchJson<League>(sf(season, 'league'))
+      .then(league => { if (alive) setGot({ season, league }) })
+      .catch(() => { if (alive) setGot({ season, league: null }) })
+    return () => { alive = false }
+  }, [season, attempt])
+  const loaded = got && got.season === season ? got : null
   const ctx = useMemo<LeagueCtx | null>(() => {
-    if (!files?.league) return null
-    return { league: files.league, teams: teamMap(files.league), recs: records(files.league) }
-  }, [files])
-  const year = index.seasons.find(s => s.season === season)?.year
+    if (!loaded?.league) return null
+    return { league: loaded.league, teams: teamMap(loaded.league), recs: records(loaded.league) }
+  }, [loaded])
+  const failed = !!loaded && !loaded.league
+  const entry = index.seasons.find(s => s.season === season)
+  const year = entry?.year
+  const { pathname } = useLocation()
   const phase = useMemo(() => { const p = index.seasons.find(s => s.season === index.current)?.phase; return p ? phaseInfo(p) : null }, [index])
   const [navMin, setNavMinState] = useState(() => { try { return localStorage.getItem('navMin') === '1' } catch { return false } })
   const setNavMin = (v: boolean) => { setNavMinState(v); try { localStorage.setItem('navMin', v ? '1' : '0') } catch { /* ignore */ } }
@@ -143,15 +161,26 @@ function Shell({ index }: { index: IndexFile }) {
             <div className="top-tools">
               {ctx && <LeagueContext.Provider value={ctx}><div className="search-slot"><PlayerSearch /></div></LeagueContext.Provider>}
               <select className="select" value={season} onChange={e => setSeason(Number(e.target.value))} aria-label="Season">
-                {[...index.seasons].reverse().map(s => <option key={s.season} value={s.season}>{s.year} season</option>)}
+                {[...index.seasons].reverse().map(s => <option key={s.season} value={s.season}>{seasonLabel(s, index)} season</option>)}
               </select>
               <ThemeToggle />
             </div>
           </div>
         </header>
         <main className="wrap">
-          {!ctx ? <Loading what={`Loading the ${year ?? ''} season`} /> : (
+          {failed ? (
+            <div className="crash" role="alert">
+              <div className="label eyebrow">Couldn’t load</div>
+              <h2 className="display">The {entry ? seasonLabel(entry, index) : ''} season didn’t load</h2>
+              <p className="muted">Its data file didn’t arrive. That’s usually the connection; if it keeps happening, that season’s data may be missing.</p>
+              <div className="crash-actions">
+                <button className="btn" onClick={() => { setGot(null); setAttempt(a => a + 1) }}>Try again</button>
+                {season !== index.current && <button className="btn ghost" onClick={() => setSeason(index.current)}>Go to the current season</button>}
+              </div>
+            </div>
+          ) : !ctx ? <Loading what={`Loading the ${year ?? ''} season`} /> : (
             <LeagueContext.Provider value={ctx}>
+              <ErrorBoundary key={`${pathname}|${season}`}>
               <Suspense fallback={<Loading />}>
                 <Routes>
                   <Route path="/" element={<Home />} />
@@ -200,6 +229,7 @@ function Shell({ index }: { index: IndexFile }) {
                   <Route path="*" element={<div className="empty">That page doesn’t exist.</div>} />
                 </Routes>
               </Suspense>
+              </ErrorBoundary>
             </LeagueContext.Provider>
           )}
         </main>
@@ -215,16 +245,56 @@ function Shell({ index }: { index: IndexFile }) {
   )
 }
 
+const CHECK_EVERY = 5 * 60 * 1000      // how often an open tab asks whether new league data has been published
+
 export default function App() {
   const [index, setIndex] = useState<IndexFile | null>(null)
   const [err, setErr] = useState<string | null>(null)
-  useEffect(() => { fetchJson<IndexFile>('index.json').then(setIndex).catch(e => setErr(String(e))) }, [])
-  if (err) return <div className="empty">Couldn’t load the league data ({err}).</div>
+  const [fresh, setFresh] = useState<IndexFile | null>(null)      // newer data that's waiting to be shown
+  const [attempt, setAttempt] = useState(0)
+  const use = (ix: IndexFile) => { setSeasons(ix); setIndex(ix); setFresh(null); setErr(null) }
+  useEffect(() => { fetchFresh<IndexFile>('index.json').then(use).catch(e => setErr(String(e?.message ?? e))) }, [attempt])
+
+  // A tab left open would otherwise show the data it loaded forever. Every few minutes, and whenever the tab comes
+  // back into view, ask for the index again. New data is swapped in straight away if nobody was looking (the tab
+  // was in the background); if someone is reading, a small bar offers it instead of yanking the page.
+  useEffect(() => {
+    if (!index) return
+    let alive = true
+    const check = (silent: boolean) => fetchFresh<IndexFile>('index.json').then(ix => {
+      if (!alive || ix.built === index.built) return
+      if (silent) { clearCache(); use(ix) } else setFresh(ix)
+    }).catch(() => { /* offline or mid-deploy: try again next time */ })
+    const timer = setInterval(() => check(document.hidden), CHECK_EVERY)
+    const seen = () => { if (!document.hidden) check(true) }
+    document.addEventListener('visibilitychange', seen)
+    return () => { alive = false; clearInterval(timer); document.removeEventListener('visibilitychange', seen) }
+  }, [index])
+
+  if (err && !index) return (
+    <div className="crash" role="alert" style={{ margin: '12vh auto', maxWidth: 560 }}>
+      <div className="label eyebrow">Couldn’t load</div>
+      <h2 className="display">The league data didn’t load</h2>
+      <p className="muted">Check your connection and try again.</p>
+      <div className="crash-actions"><button className="btn" onClick={() => { setErr(null); setAttempt(a => a + 1) }}>Try again</button></div>
+      <details><summary>What broke</summary><pre>{err}</pre></details>
+    </div>
+  )
   if (!index) return <Loading what="Loading the league" />
   return (
-    <BrowserRouter>
-      <ScrollTop />
-      <Shell index={index} />
-    </BrowserRouter>
+    <ErrorBoundary whole>
+      <BrowserRouter>
+        <ScrollTop />
+        {/* keyed by the build: new data remounts the pages so every one of them reads the new files */}
+        <Shell key={index.built} index={index} />
+        {fresh && (
+          <div className="fresh-bar" role="status">
+            <span>New league data is in.</span>
+            <button className="btn" onClick={() => { clearCache(); use(fresh) }}>Show it</button>
+            <button className="btn ghost" onClick={() => setFresh(null)} aria-label="Dismiss">Later</button>
+          </div>
+        )}
+      </BrowserRouter>
+    </ErrorBoundary>
   )
 }

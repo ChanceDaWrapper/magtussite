@@ -1,6 +1,6 @@
 import { useMemo, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { playerHref, useSeason, type Game, type Player, type Team } from '../lib/data'
+import { playerHref, seasonLabel, useSeason, type Game, type Player, type Team } from '../lib/data'
 import { pct } from '../lib/format'
 import { useLeague } from '../lib/league'
 
@@ -62,12 +62,13 @@ export function Loading({ what = 'Loading' }: { what?: string }) {
 }
 
 /** Year tabs that switch the whole site's season (the same as the picker in the top bar), for pages that follow it.
- *  `years` limits it to those years (a player's seasons, say); with fewer than two to pick from it shows nothing. */
-export function SeasonSwitch({ years, min = 2, onPick }: { years?: number[]; min?: number; onPick?: (season: number) => void }) {
+ *  `only` limits it to those seasons (a player's, say: by season number, since two Maddens can share a year); with
+ *  fewer than `min` to pick from it shows nothing. */
+export function SeasonSwitch({ only, min = 2, onPick }: { only?: number[]; min?: number; onPick?: (season: number) => void }) {
   const { season, index, setSeason } = useSeason()
-  const opts = [...(index?.seasons ?? [])].filter(s => !years || years.includes(s.year)).reverse()
+  const opts = [...(index?.seasons ?? [])].filter(s => !only || only.includes(s.season)).reverse()
   if (opts.length < min) return null
-  return <Tabs value={String(season)} onChange={v => (onPick ?? setSeason)(Number(v))} options={opts.map(s => ({ v: String(s.season), label: String(s.year) }))} />
+  return <Tabs value={String(season)} onChange={v => (onPick ?? setSeason)(Number(v))} options={opts.map(s => ({ v: String(s.season), label: seasonLabel(s, index) }))} />
 }
 
 export function PageHead({ eyebrow, title, children, right, seasons }: { eyebrow?: ReactNode; title: ReactNode; children?: ReactNode; right?: ReactNode; seasons?: boolean }) {

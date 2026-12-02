@@ -1,6 +1,6 @@
 import { useMemo, type ReactNode } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
-import { sf, useFiles, useSeason, type DrivesFile, type League, type OddsNow, type OddsWeek, type Player, type PowerRow, type Stats, type Table, type Team, type TeamStyleFile, type ValueRow } from '../lib/data'
+import { prevSeason as lastSeasonOf, sf, useFiles, useSeason, type DrivesFile, type League, type OddsNow, type OddsWeek, type Player, type PowerRow, type Stats, type Table, type Team, type TeamStyleFile, type ValueRow } from '../lib/data'
 import TeamAdvanced from '../components/TeamAdvanced'
 import TeamIdentity from '../components/TeamIdentity'
 import TeamPerformance from '../components/TeamPerformance'
@@ -63,7 +63,7 @@ export default function TeamPage() {
   const lines = useMemo(() => seasonLines(f?.stats ?? null), [f])
   // Before a season's first game, the analytics panels show last season instead.
   const preRec = team ? recs.get(team.name) : undefined
-  const prevSeason = preRec && preRec.gp === 0 && season > 0 ? season - 1 : null
+  const prevSeason = preRec && preRec.gp === 0 ? lastSeasonOf(season) : null
   const pf = useFiles<{ league: League | null; logs: Logs | null; players: Player[] | null; drives: DrivesFile | null; power: PowerRow[] | null; style: TeamStyleFile | null }>(
     prevSeason === null ? { league: null, logs: null, players: null, drives: null, power: null, style: null } : {
       league: sf(prevSeason, 'league'), logs: sf(prevSeason, 'gamelogs'), players: sf(prevSeason, 'players'),

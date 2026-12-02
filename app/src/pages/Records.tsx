@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useFiles, type CareersFile, type Champion, type RecordsFile, type Table } from '../lib/data'
-import { rowsOf } from '../lib/data'
+import { editionTag, rowsOf } from '../lib/data'
 import { useLeague } from '../lib/league'
 import { Card, Loading, Logo, PageHead, SortTable, Tabs, TeamTag } from '../components/ui'
 import { Tip, TipRow, seqColor, useWidth } from '../components/charts'
@@ -65,7 +65,7 @@ function Scorigami({ games }: { games: G[] }) {
             <Tip x={hover.x} y={hover.y} width={width}>
               <div className="tip-title">{hover.w}–{hover.l}</div>
               <TipRow label={list.length ? `Happened ${list.length}×` : 'Scorigami! Never happened'} bold />
-              {last && <TipRow label={`Last: ${last.year} wk ${last.week}`} value={`${last.as > last.hs ? last.away : last.home}`} />}
+              {last && <TipRow label={`Last: ${editionTag(last.madden)} ${last.year} wk ${last.week}`} value={`${last.as > last.hs ? last.away : last.home}`} />}
             </Tip>
           )
         })()}
@@ -111,8 +111,12 @@ export default function Records() {
   // Career totals (the records file keeps one row per player per season), one per person: by permanent id, since
   // EA hands a departed player's rosterId to a rookie (rows from before the id registry fall back to edition + id).
   const totals = new Map<string, Career & { seasons: number }>()
-  for (const r of careers) {
-    const id = (r as Career & { uid?: string | null }).uid ?? `${r.madden}|${r.rosterId}`
+  const idOf = (r: Career) => (r as Career & { uid?: string | null }).uid ?? `${r.madden}|${r.rosterId}`
+  // the edition picker at the top applies here too (a player is one person within one Madden)
+  const mine = careers.filter(r => edition === 'all' || r.madden === edition)
+  const manyEditions = edition === 'all' && new Set(careers.map(r => r.madden)).size > 1
+  for (const r of mine) {
+    const id = idOf(r)
     if (!totals.has(id)) totals.set(id, { ...r, seasons: 0 } as Career & { seasons: number })
     const t = totals.get(id)!
     t.seasons++
@@ -120,7 +124,7 @@ export default function Records() {
     t.team = r.team
   }
   const careerTop = [...totals.values()].sort((a, b) => Number(b[cat] ?? 0) - Number(a[cat] ?? 0)).slice(0, 15)
-  const seasonTop = [...careers].sort((a, b) => Number(b[cat] ?? 0) - Number(a[cat] ?? 0)).slice(0, 15)
+  const seasonTop = [...mine].sort((a, b) => Number(b[cat] ?? 0) - Number(a[cat] ?? 0)).slice(0, 15)
   const catLabel = CAREER_CATS.find(c => c[0] === cat)?.[1]
 
   return (
@@ -169,18 +173,20 @@ export default function Records() {
           <select className="select" value={cat} onChange={e => setCat(e.target.value)}>{CAREER_CATS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
         </div>
         <div className="grid g2">
-          <Card title="Career (this Madden)" flush>
+          <Card title="Career" sub={edition === 'all' ? 'Every Madden with player stats saved · a player is one person within one Madden' : edition} flush>
             <table className="t"><tbody>
+              {!careerTop.length && <tr><td className="muted">No player stats saved for {edition === 'all' ? 'any edition' : edition}.</td></tr>}
               {careerTop.map((r, i) => (
-                <tr key={String(r.rosterId)}><td className="rank">{i + 1}</td><td><b>{String(r.name)}</b> <small className="muted">{String(r.position)} · {r.seasons} season{r.seasons > 1 ? 's' : ''}</small></td>
+                <tr key={idOf(r)}><td className="rank">{i + 1}</td><td><b>{String(r.name)}</b> <small className="muted">{String(r.position)} · {r.seasons} season{r.seasons > 1 ? 's' : ''}{manyEditions ? ` · ${editionTag(String(r.madden))}` : ''}</small></td>
                   <td>{r.team ? <Logo team={String(r.team)} size={20} /> : null}</td><td className="r strong">{Number(r[cat] ?? 0).toLocaleString()}</td></tr>
               ))}
             </tbody></table>
           </Card>
-          <Card title="Single season" flush>
+          <Card title="Single season" sub={edition === 'all' ? undefined : edition} flush>
             <table className="t"><tbody>
+              {!seasonTop.length && <tr><td className="muted">No player stats saved for {edition === 'all' ? 'any edition' : edition}.</td></tr>}
               {seasonTop.map((r, i) => (
-                <tr key={`${r.rosterId}${r.year}`}><td className="rank">{i + 1}</td><td><b>{String(r.name)}</b> <small className="muted">{String(r.year)}</small></td>
+                <tr key={`${idOf(r)}|${r.year}`}><td className="rank">{i + 1}</td><td><b>{String(r.name)}</b> <small className="muted">{manyEditions ? `${editionTag(String(r.madden))} · ` : ''}{String(r.year)}</small></td>
                   <td>{r.team ? <Logo team={String(r.team)} size={20} /> : null}</td><td className="r strong">{Number(r[cat] ?? 0).toLocaleString()}</td></tr>
               ))}
             </tbody></table>

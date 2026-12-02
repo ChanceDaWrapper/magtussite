@@ -2,27 +2,28 @@
 
 EA's rosterId is only unique inside one season. When a player leaves, EA hands his rosterId to a new rookie the
 next year (419 times going into 2028: Derrick Henry's id went to a rookie DT, Cooper Rush's to rookie HB Jahiem
-White), and a new Madden starts everyone over. So every person gets one `uid` (P000123) for good, across seasons and
-across Maddens, kept in Side Scripts/Data/league_records/:
+White). So every player gets one `uid` (P000123) for as long as he's in a Madden's franchise, kept in
+Side Scripts/Data/league_records/:
+
+A new Madden is a new franchise and everyone in it is a new player: Madden 27's Justin Jefferson and Madden 28's
+are two different uids on purpose (their stats start over, and nothing is carried across). uids are never reused.
 
     player_ids.csv            one row per player per season: uid, madden, year, season_index, rosterId and the
                               identity fields the match used. A uid, once given, never changes or moves.
     player_id_overrides.csv   fixes by hand: madden, year, rosterId, uid (a uid to force, or "new" for a fresh one)
     player_id_review.csv      the calls worth a look, rewritten every run: close matches and near misses
 
-How a season's roster is matched against everyone already known (the latest row of each uid):
+How a season's roster is matched against everyone already known in the SAME Madden (the latest row of each uid):
     name        the same name (case, punctuation, Jr/Sr/II/III ignored) +4; same last name and first initial +2
                 (Cam / Cameron); anything else is never a match
-    rosterId    the same id in the same Madden, seen the season before +3 (EA keeps it while he stays)
+    rosterId    the same id, seen the season before +3 (EA keeps it while he stays)
     birthday    the same date +4; a different date vetoes. Dates EA leaves as a placeholder (1973, generated
                 rookies) count for nothing
     face        the same presentationId +2 (EA reuses these too, so never enough alone)
     college     the same +1, different -2
-    career      same Madden: yearsPro up by the years between +1; yearsPro going down vetoes (an unsigned free
+    career      yearsPro up by the years between +1; yearsPro going down vetoes (an unsigned free
                 agent can sit at 0, frozen, so 0 -> 0 is fine). A different draft round/pick vetoes too
     age         has to have gone up by the years between, give or take one; more than two off vetoes
-    new Madden  a player from an earlier Madden also needs the same real birthday (fictional draft classes don't
-                carry over, real players do)
 A match needs 6+ points and a 2-point lead over the next candidate; one uid per player per season. Anyone else is
 new. Seasons already in the file keep their uids as long as the person on that rosterId is still the same person.
 
@@ -138,7 +139,9 @@ def score(r, c):
             pts = 2
         else:
             return VETO
-    same_madden = r["madden"] == c["madden"]
+    if r["madden"] != c["madden"]:
+        return VETO                                    # a new Madden is a new franchise: nobody carries over
+    same_madden = True
     gap = int(r["year"]) - int(c["year"])
     if gap <= 0:
         return VETO
@@ -146,8 +149,6 @@ def score(r, c):
         if r["born"] != c["born"]:
             return VETO
         pts += 4
-    elif not same_madden:
-        return VETO                                    # across Maddens only a real birthday carries a player over
     if same_madden and int(r["rosterId"]) == int(c["rosterId"]) and gap == 1:
         pts += 3
     if pd.notna(r["presentationId"]) and pd.notna(c["presentationId"]) and int(r["presentationId"]) == int(c["presentationId"]):
@@ -203,7 +204,7 @@ def assign(rows, reg, overrides, uids, review):
         if norm(old["name"]) == norm(r.name) and (not old["born"] or not r.born or old["born"] == r.born):
             out[r.rosterId] = old["uid"]
     # 3. everyone else against the latest row of every uid from earlier seasons, best scores first
-    earlier = reg[reg["year"].astype(int) < year]
+    earlier = reg[(reg["madden"] == madden) & (reg["year"].astype(int) < year)]      # this Madden only
     latest = earlier.sort_values(["year", "season_index"]).drop_duplicates("uid", keep="last")
     taken = set(out.values())
     latest = latest[~latest["uid"].isin(taken)]

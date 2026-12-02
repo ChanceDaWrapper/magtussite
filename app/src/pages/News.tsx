@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { sf, useFiles, useSeason, type NewsWeek, type Player, type Story } from '../lib/data'
 import { playerMap } from '../lib/derive'
@@ -6,19 +6,13 @@ import { useLeague } from '../lib/league'
 import { teamWash } from '../lib/look'
 import { Avatar, Card, Loading, Logo, PageHead, slug } from '../components/ui'
 
-// Every week's stories: the lead, the featured three, every other headline, the storylines and the week's graphics.
+// Every week's stories: the lead, the featured three, every other headline and the storylines.
 export default function News() {
   const { season } = useSeason()
   const { league } = useLeague()
   const f = useFiles<{ news: NewsWeek[] | null; players: Player[] }>({ news: sf(season, 'news'), players: sf(season, 'players') })
   const players = useMemo(() => playerMap(f?.players ?? []), [f])
   const [params, setParams] = useSearchParams()
-  const [zoom, setZoom] = useState<{ src: string; title: string } | null>(null)
-  useEffect(() => {
-    const esc = (e: KeyboardEvent) => e.key === 'Escape' && setZoom(null)
-    window.addEventListener('keydown', esc)
-    return () => window.removeEventListener('keydown', esc)
-  }, [])
   if (!f) return <Loading />
   const weeks = [...(f.news ?? [])].sort((a, b) => b.week - a.week)
   if (!weeks.length) return (
@@ -90,25 +84,6 @@ export default function News() {
         </Card>
       </div>
 
-      {wk.images.length > 0 && (
-        <div className="section">
-          <div className="card-head"><h2 className="display" style={{ fontSize: 26 }}>The week in graphics</h2><span className="sub muted">Tap one to see it full size</span></div>
-          <div className="gallery">
-            {wk.images.map(im => (
-              <button key={im.src} onClick={() => setZoom(im)}>
-                <img src={`/${im.src}`} alt={im.title} loading="lazy" />
-                <span>{im.title}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {zoom && (
-        <div className="lightbox" onClick={() => setZoom(null)} role="dialog" aria-label={zoom.title}>
-          <div><img src={`/${zoom.src}`} alt={zoom.title} /><div className="cap">{zoom.title}</div></div>
-        </div>
-      )}
     </div>
   )
 }

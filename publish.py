@@ -179,10 +179,16 @@ def import_ea():
         and abs((last.get("advanced") or 0) - advanced) <= 1
     if same and not FORCE:
         return None
+    import edition
     with tempfile.TemporaryDirectory() as raw:
         ea_pull.pull_all(mad, tok["league_id"], raw, hub=hub, log=say)
-        res = convert.convert(raw, SIDE / "Data", EA_FLAGS, log=say)
-    EA_STATE.write_text(json.dumps(state, indent=1), encoding="utf-8")
+        try:
+            res = convert.convert(raw, SIDE / "Data", EA_FLAGS, log=say)
+        except edition.NewLeague as e:
+            sys.exit(f"STOPPED: {e}")
+    # The state file ("what EA showed last time") is only written once this run has been published (main()):
+    # written here, a run that then failed to build or push would make every later run say "nothing new".
+    res["ea_state"] = state
     res["label"] = f"{si.get('calendarYear')} season, week {si.get('displayWeek')}"
     return res
 
@@ -227,6 +233,24 @@ def write_week_status(status):
     say(f"   week status: {status.get('label')}, {ready.get('ready')}/{ready.get('games')} games ready to advance")
 
 
+def wrong_edition_guard():
+    """Stop when the games in hand aren't the saved edition's (a Neon export from a new Madden dropped in before
+    rollover.py was run): its season 0 has played games, the saved edition's season 0 does too, and they share none."""
+    import league_records
+    import vegas
+    saved = league_records.load_games()
+    mine = saved[(saved["madden"] == league_records.MADDEN) & (saved["season_index"] == 0)]
+    if mine.empty:
+        return
+    live = pd.read_csv(vegas.REAL_GAMES_FILE, usecols=["id", "seasonIndex", "stageIndex", "status"])
+    live = live[(live["seasonIndex"] == 0) & (live["stageIndex"] == 1) & (live["status"] >= vegas.PLAYED)]
+    if not live.empty and not set(live["id"].astype(str)) & set(mine["game_id"].astype(str)):
+        sys.exit(f"STOPPED: these games aren't the saved {league_records.MADDEN} franchise (its first season's games don't match).\n"
+                 "   That's a new Madden. Put the old export back, then start the new edition with\n"
+                 '       python rollover.py "Madden NN"\n'
+                 "   and import again.")
+
+
 # ---------- 2. SAVE ----------
 def save_season():
     import league_records
@@ -258,17 +282,45 @@ def git(folder, *args):
     return subprocess.run(["git", *args], cwd=folder, capture_output=True, text=True)
 
 
+class PublishError(Exception):
+    pass
+
+
+def push(folder):
+    """Push HEAD. If the remote moved while this run was working (someone pushed code), put this run's commit on
+    top of it and try again; a real conflict, or a working folder with other uncommitted edits in it, fails
+    loudly instead of being forced."""
+    for attempt in (1, 2, 3):
+        r = git(folder, "push", "origin", "HEAD")
+        if not r.returncode:
+            return "pushed" if attempt == 1 else "pushed (on top of new commits from the remote)"
+        if not any(w in r.stderr for w in ("rejected", "fetch first", "non-fast-forward")):
+            raise PublishError("push failed: " + r.stderr.strip()[:300])
+        branch = git(folder, "rev-parse", "--abbrev-ref", "HEAD").stdout.strip()
+        if git(folder, "fetch", "origin", branch).returncode:
+            raise PublishError("push was rejected and the remote couldn't be fetched")
+        rb = git(folder, "rebase", f"origin/{branch}")
+        if rb.returncode:
+            git(folder, "rebase", "--abort")
+            raise PublishError("push was rejected (the remote has new commits) and this run's commit couldn't be put on top "
+                               "of them automatically: " + (rb.stderr or rb.stdout).strip()[:300])
+    raise PublishError("push kept being rejected (the remote keeps moving)")
+
+
 def commit_push(folder, paths, message):
+    """Commit `paths` and push. Returns what happened; raises PublishError when the commit or the push fails."""
     git(folder, "add", *paths)
     if not git(folder, "diff", "--cached", "--quiet").returncode:
+        ahead = git(folder, "rev-list", "--count", "@{u}..HEAD")       # an earlier run's commit that never got out
+        if PUSH and not ahead.returncode and ahead.stdout.strip() not in ("", "0"):
+            return "no changes; " + push(folder) + " an earlier unpushed commit"
         return "no changes"
     r = git(folder, "commit", "-m", message + "\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>")
     if r.returncode:
-        return "commit failed: " + (r.stderr or r.stdout).strip()[:300]
+        raise PublishError("commit failed: " + (r.stderr or r.stdout).strip()[:300])
     if not PUSH:
         return "committed (not pushed: --no-push)"
-    r = git(folder, "push", "origin", "HEAD")
-    return "pushed" if not r.returncode else "push failed: " + r.stderr.strip()[:300]
+    return push(folder)
 
 
 def main():
@@ -289,6 +341,7 @@ def main():
             say(f"   {name} -> week {week} stats")
         if not filed:
             say("   stats: nothing new")
+    wrong_edition_guard()
     season, latest = datafiles.latest_week()
     have = statsdata.available_weeks(season)
     if have and max(have) > latest:
@@ -310,12 +363,27 @@ def main():
         write_week_status(res.get("week_status"))
 
     if LOCAL:
+        if EA and res.get("ea_state"):                 # nothing to publish in this mode: the import itself is the result
+            EA_STATE.write_text(json.dumps(res["ea_state"], indent=1), encoding="utf-8")
         say(f"Done in {time.time() - t0:.0f}s (local only: nothing committed). The site data runs through week {week}.")
         return
     say("4. Publishing")
     label = f"Week {week}" if week else "Update"
-    say(f"   site:         {commit_push(HERE, ['-A'], f'{label}: site data')}")
-    say(f"   Side Scripts: {commit_push(SIDE, ['Data'], f'{label}: league data')}")
+    # The site goes out first. Only then is "what EA showed last time" saved (it rides in the Side Scripts commit):
+    # if the site push fails, the marker is never written, so the next run sees the same news and tries again
+    # instead of deciding there's nothing new and leaving the site a week behind.
+    try:
+        say(f"   site:         {commit_push(HERE, ['-A'], f'{label}: site data')}")
+    except PublishError as e:
+        sys.exit(f"STOPPED: the site wasn't published ({e}).\n"
+                 "   Nothing was marked as done, so the next run will pick this week up again.")
+    if EA and res.get("ea_state"):
+        EA_STATE.write_text(json.dumps(res["ea_state"], indent=1), encoding="utf-8")
+    try:
+        say(f"   Side Scripts: {commit_push(SIDE, ['Data'], f'{label}: league data')}")
+    except PublishError as e:
+        sys.exit(f"STOPPED: the site is published, but Side Scripts' data wasn't pushed ({e}).\n"
+                 "   The next run will redo this week's import (harmless) and push it again.")
     say(f"Done in {time.time() - t0:.0f}s. The site now runs through week {week}.")
 
 

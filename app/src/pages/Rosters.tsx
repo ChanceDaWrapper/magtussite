@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { sf, useFiles, useSeason, type Player } from '../lib/data'
+import { sf, sfPrev, useFiles, useSeason, type Player } from '../lib/data'
 import { useLeague } from '../lib/league'
 import { money, signed } from '../lib/format'
 import { UNITS, devRank, progression, teamRosters, type Move, type TeamRoster } from '../lib/roster'
@@ -19,7 +19,7 @@ export default function Rosters() {
   const { league } = useLeague()
   const nav = useNavigate()
   const tab = (useParams().tab ?? 'units') as Tab
-  const f = useFiles<{ players: Player[]; before: Player[] | null; model: RosterModel | null }>({ players: sf(season, 'players'), before: season > 0 ? sf(season - 1, 'players') : null, model: 'roster_model.json' })
+  const f = useFiles<{ players: Player[]; before: Player[] | null; model: RosterModel | null }>({ players: sf(season, 'players'), before: sfPrev(season, 'players'), model: 'roster_model.json' })
   const now = useMemo(() => teamRosters(f?.players ?? []), [f])
   const was = useMemo(() => (f?.before ? teamRosters(f.before) : null), [f])
   const vals = useMemo(() => (f?.model && f.players ? valuate(f.players, f.model) : null), [f])

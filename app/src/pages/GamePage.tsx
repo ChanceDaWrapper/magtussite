@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { sf, useFiles, useSeason, type DrivesFile, type GotwFile, type Kind, type League, type NewsWeek, type OddsNow, type OddsWeek, type Player, type PowerRow, type PropsFile, type RecordsFile, type Table } from '../lib/data'
+import { sf, sfPrev, useFiles, useSeason, type DrivesFile, type GotwFile, type Kind, type League, type NewsWeek, type OddsNow, type OddsWeek, type Player, type PowerRow, type PropsFile, type RecordsFile, type Table } from '../lib/data'
 import GamePreview from '../components/GamePreview'
 import type { RosterModel } from '../components/RosterPower'
 import type { UsageFile } from '../lib/usage'
@@ -44,7 +44,7 @@ export default function GamePage() {
     // a preview reads the latest power, odds, Game of the Week slate, props and roster model: every upload refreshes it
     power: upcoming ? sf(season, 'power') : null, odds: upcoming ? sf(season, 'odds') : null, gotw: upcoming ? sf(season, 'gotw') : null,
     props: upcoming ? sf(season, 'props') : null, model: upcoming ? 'roster_model.json' : null, usage: upcoming ? sf(season, 'usage') : null,
-    prevLeague: upcoming && season > 0 ? sf(season - 1, 'league') : null })
+    prevLeague: upcoming ? sfPrev(season, 'league') : null })
   const players = useMemo(() => playerMap(f?.players ?? []), [f])
   if (!g) return <div className="empty">Game not found.</div>
   if (!f) return <Loading />
@@ -71,7 +71,7 @@ export default function GamePage() {
   const hasBox = played && box('passing', g.home).length + box('passing', g.away).length > 0
 
   // The owners as this game was played (the record book), else the teams' owners now.
-  const [ho, ao] = gameOwners(f.records?.games ?? [], league.year, g.week, g.home, g.away, [H.ownerTag || H.owner || null, A.ownerTag || A.owner || null])
+  const [ho, ao] = gameOwners(f.records?.games ?? [], league.madden, league.year, g.week, g.home, g.away, [H.ownerTag || H.owner || null, A.ownerTag || A.owner || null])
 
   const homeWon = (g.hs ?? 0) > (g.as ?? 0)
   const exp = g.line

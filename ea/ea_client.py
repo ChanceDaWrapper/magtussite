@@ -8,8 +8,8 @@ Secrets never live in this file or the repo:
   - the token (refresh token, league) is kept in a local file outside the repo (or a GitHub secret later)
 Local config/token folder: %APPDATA%\\MagtusEA (Windows) or ~/.magtus_ea, override with MAGTUS_EA_HOME.
 
-Year-specific values (change these when a new Madden comes out): CLIENT_ID, TWO_DIGIT_YEAR, YEAR, and the
-client secret.
+Year-specific values (CLIENT_ID, TWO_DIGIT_YEAR, YEAR) follow the edition in Side Scripts/Data/edition.json, which
+rollover.py changes when a new Madden comes out. The client secret and the link (ea_link.py) are per edition too.
 """
 import base64
 import hashlib
@@ -22,13 +22,31 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-# ---------- constants (Madden 27) ----------
+# ---------- constants ----------
+def _edition_number():
+    """27 for Madden 27: from the MADDEN_EDITION environment variable, else Side Scripts/Data/edition.json (the one
+    place the edition is set; rollover.py changes it), else 27. EA names everything below after it."""
+    import re
+    env = os.environ.get("MADDEN_EDITION")
+    if env and env.strip().isdigit():
+        return int(env)
+    side = Path(os.environ.get("MADDEN_SIDE_SCRIPTS", Path(__file__).resolve().parents[2] / "Side Scripts"))
+    try:
+        m = re.search(r"\d+", json.loads((side / "Data" / "edition.json").read_text(encoding="utf-8"))["madden"])
+        return int(m.group()) if m else 27
+    except (OSError, ValueError, KeyError):
+        return 27
+
+
+# Follow the edition. A new Madden also needs its own client secret (EA_CLIENT_SECRET) and a fresh link
+# (ea/ea_link.py); AUTH_SOURCE and MACHINE_KEY have been the same across editions upstream, but check them
+# against snallabot-service if a new edition's sign-in fails.
 AUTH_SOURCE = 317239
 REDIRECT_URL = "http://127.0.0.1/success"
-CLIENT_ID = "MCA_27_COMP_APP"
+TWO_DIGIT_YEAR = str(_edition_number())
+YEAR = f"20{TWO_DIGIT_YEAR}"
+CLIENT_ID = f"MCA_{TWO_DIGIT_YEAR}_COMP_APP"
 MACHINE_KEY = "444d362e8e067fe2"
-TWO_DIGIT_YEAR = "27"
-YEAR = "2027"
 LOGIN_URL = (f"https://accounts.ea.com/connect/auth?hide_create=true&release_type=prod&response_type=code"
              f"&redirect_uri={REDIRECT_URL}&client_id={CLIENT_ID}&machineProfileKey={MACHINE_KEY}&authentication_source={AUTH_SOURCE}")
 WAL = "https://wal2.tools.gos.bio-iad.ea.com/wal"

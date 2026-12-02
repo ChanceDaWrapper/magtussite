@@ -554,11 +554,38 @@ def next_week(raw, si, human_team_ids):
 
 
 # ---------- the whole conversion ----------
+def _num(v):
+    try:
+        return int(float(v))
+    except (TypeError, ValueError):
+        return None
+
+
+def check_same_league(raw, data):
+    """Raises edition.NewLeague, before anything is written, when EA's franchise is behind the saved one (an earlier
+    season or calendar year): that's a new Madden, and rollover.py has to archive the old files first."""
+    import sys
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+    import edition
+    sched = []
+    for stage, week in raw.weeks("schedules"):
+        sched += raw.get(f"s{stage}_w{week:02d}_schedules", "gameScheduleInfoList", []) or []
+    incoming = max((_num(g.get("seasonIndex")) for g in sched if _num(g.get("seasonIndex")) is not None), default=None)
+    rows = (raw.get("teams", "leagueTeamInfoList", []) or []) + (raw.get("standings", "teamStandingInfoList", []) or [])
+    in_year = max((_num(t.get("calendarYear")) for t in rows if _num(t.get("calendarYear")) is not None), default=None)
+    games, _ = _read(Path(data) / "MC_games.csv")
+    teams, _ = _read(Path(data) / "MC_teams.csv")
+    saved = max((_num(r.get("seasonIndex")) for r in games if _num(r.get("seasonIndex")) is not None), default=None)
+    saved_year = max((_num(r.get("calendarYear")) for r in teams if _num(r.get("calendarYear")) is not None), default=None)
+    edition.guard(saved, incoming, saved_year, in_year)
+
+
 def convert(raw_dir, data_dir, flags_path=None, log=print):
     raw, data = Raw(raw_dir), Path(data_dir)
     flags = {}
     if flags_path and os.path.exists(flags_path):
         flags = json.loads(Path(flags_path).read_text(encoding="utf-8"))
+    check_same_league(raw, data)                       # a new Madden's export never lands on the old Madden's files
     flags = capture_flags(raw, flags)
 
     rows, cols = _read(data / "MC_teams.csv")

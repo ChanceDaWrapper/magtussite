@@ -40,7 +40,8 @@ export function ownerName(tag: string, owners: Record<string, string> | undefine
 }
 
 /** The owners of a saved game (as it was played), falling back to the teams' current owners. */
-export function gameOwners(games: RG[], year: number, week: number, home: string, away: string, fallback: [string | null, string | null]) {
-  const g = games.find(x => x.year === year && x.week === week && x.home === home && x.away === away)
+export function gameOwners(games: RG[], madden: string | undefined, year: number, week: number, home: string, away: string, fallback: [string | null, string | null]) {
+  // matched on the Madden too: different editions have seasons in the same calendar years
+  const g = games.find(x => (!madden || x.madden === madden) && x.year === year && x.week === week && x.home === home && x.away === away)
   return [g?.ho ?? fallback[0], g?.ao ?? fallback[1]] as [string | null, string | null]
 }

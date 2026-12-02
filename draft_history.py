@@ -333,12 +333,21 @@ def payload():
     rid_in = {}                                     # (madden, year) -> {uid: that season's rosterId}
     for (m, y, r), u in look.items():
         rid_in.setdefault((m, y), {})[u] = r
-    now = pd.read_csv(PLAYERS, low_memory=False)
-    now = active(now).copy()
-    now["grp"] = now["position"].map(GROUP)
-    now["ovr_pct"] = now.groupby("grp")["playerBestOvr"].transform(pct_rank)
-    now = now.set_index("rosterId")
+    def roster(df):
+        df = active(df).copy()
+        df["grp"] = df["position"].map(GROUP)
+        df["ovr_pct"] = df.groupby("grp")["playerBestOvr"].transform(pct_rank)
+        return df.drop_duplicates("rosterId").set_index("rosterId")
+
+    # "Now" for each Madden: the live roster for the edition being played; for an older Madden, the last roster it
+    # saved (its final ratings snapshot), since the live file belongs to a different franchise with its own ids.
+    current = edition()
     now_year = {m: max(y for mm, y in rid_in if mm == m) for m, _ in rid_in}
+    finals = {current: (roster(pd.read_csv(PLAYERS, low_memory=False)), now_year.get(current))}
+    for m in set(log["madden"]) - {current}:
+        last = sorted((s for s in manifest() if s["madden"] == m and (RATINGS / s["file"]).exists()),
+                      key=lambda s: (s["year"], s["stage"] == "end"))
+        finals[m] = (roster(pd.read_csv(RATINGS / last[-1]["file"], low_memory=False)), int(last[-1]["year"])) if last else (None, None)
     careers = pd.read_csv(CAREERS) if CAREERS.exists() else pd.DataFrame()
     if len(careers):
         careers["uid"] = [look.get((m, int(y), int(r))) for m, y, r in zip(careers["madden"], careers["year"], careers["rosterId"])]
@@ -371,8 +380,9 @@ def payload():
         for _, d in cls.iterrows():
             rid0 = int(d["rosterId"]) if pd.notna(d["rosterId"]) else None
             uid = look.get((madden, int(year), rid0)) if rid0 is not None else None
-            rid = rid_in.get((madden, now_year.get(madden)), {}).get(uid) if uid else None   # his id today, if he's here
-            cur = now.loc[rid] if rid is not None and rid in now.index else None
+            now, at = finals.get(madden, (None, None))
+            rid = rid_in.get((madden, at), {}).get(uid) if uid and at else None   # his id on that roster, if he's on it
+            cur = now.loc[rid] if now is not None and rid is not None and rid in now.index else None
             if isinstance(cur, pd.DataFrame):
                 cur = cur.iloc[0]
             grp = d["grp"] if isinstance(d["grp"], str) else (cur["grp"] if cur is not None else None)

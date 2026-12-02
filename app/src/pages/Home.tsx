@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { useMemo, type ReactNode } from 'react'
-import { sf, useFiles, useSeason, type AwardsFile, type ClinchFile, type Game, type GotwFile, type NewsWeek, type OddsNow, type League, type OffseasonFile, type Player, type PowerRow, type Stats, type Table, type WeekEntry } from '../lib/data'
+import { prevSeason, sf, sfPrev, useFiles, useSeason, type AwardsFile, type ClinchFile, type Game, type GotwFile, type NewsWeek, type OddsNow, type League, type OffseasonFile, type Player, type PowerRow, type Stats, type Table, type WeekEntry } from '../lib/data'
 import { phaseOf } from '../lib/phase'
 import { isPlayed, lastPlayedWeek, nextWeek, playerMap } from '../lib/derive'
 import { useLeague } from '../lib/league'
@@ -21,7 +21,7 @@ export default function Home() {
   const { season } = useSeason()
   const { league, recs, teams } = useLeague()
   const ph = phaseOf(league)
-  const pre = ph.name === 'preseason' && season > 0
+  const pre = ph.name === 'preseason' && prevSeason(season) !== null
   const last = lastPlayedWeek(league)
   const f = useFiles<{ power: PowerRow[]; odds: OddsNow | null; awards: AwardsFile | null; players: Player[]; stats: Stats
     news: NewsWeek[] | null; weeks: WeekEntry[] | null; clinch: ClinchFile | null; off: OffseasonFile | null; gotw: GotwFile | null; usage: UsageFile | null; logs: Record<string, Table> | null
@@ -31,8 +31,8 @@ export default function Home() {
     clinch: ph.clinch ? sf(season, 'clinch') : null, off: ph.offseason ? sf(season, 'offseason') : null,
     gotw: sf(season, 'gotw'), usage: sf(season, 'usage'), logs: last > 0 ? sf(season, 'lastweek') : null,
     // Before week 1 there is nothing of this season's to lead with: last season's champion, leaders and news stand in.
-    prevLeague: pre ? sf(season - 1, 'league') : null, prevStats: pre ? sf(season - 1, 'stats') : null, prevPlayers: pre ? sf(season - 1, 'players') : null,
-    prevNews: pre ? sf(season - 1, 'news') : null,
+    prevLeague: pre ? sfPrev(season, 'league') : null, prevStats: pre ? sfPrev(season, 'stats') : null, prevPlayers: pre ? sfPrev(season, 'players') : null,
+    prevNews: pre ? sfPrev(season, 'news') : null,
   })
   const players = useMemo(() => (f ? playerMap(f.players ?? []) : new Map<number, Player>()), [f])
   const lines = useMemo(() => seasonLines(f?.stats ?? null), [f])

@@ -95,7 +95,11 @@ export type Champion = {
   loser_team: string | null; loser_owner: string | null; loser_score: number; mvp_position: string | null; mvp: string | null
   madden: string | null; year: number | null
 }
-export type IndexFile = { seasons: { season: number; year: number; week: number; phase?: Phase }[]; current: number; built: string; league: string }
+/** One league-season. `season` is its number on the site, counting every Madden's seasons in order; `idx` is EA's
+ *  season index inside its own Madden. `prev` is the season before it in the same Madden (null for an edition's
+ *  first: a new Madden is a new franchise, so there is no "last season"). `dir` is its data folder ('m27/s2'). */
+export type SeasonEntry = { season: number; key?: string; madden?: string; idx?: number; year: number; week: number; phase?: Phase; dir?: string; prev?: number | null }
+export type IndexFile = { seasons: SeasonEntry[]; current: number; madden?: string; built: string; league: string }
 
 // ---------- THE WEEK (site_extras.py) ----------
 export type ReportCard = { team: string; opp: string; home: boolean; res: 'W' | 'L' | 'T'; pf: number; pa: number; pf_p: number; pa_p: number
@@ -109,7 +113,7 @@ export type Story = { gameId: number; home: string; away: string; hs: number; as
   /** core/newsroom.py: subhead, the story in paragraphs, its angles, how the game was decided, the two owners */
   dek?: string; paras?: string[]; tags?: string[]; how?: string; owners?: (string | null)[]; written?: boolean }
 export type Storyline = { kind: string; color: string; head: string; sub: string; team: string | null; player: number | null }
-export type NewsWeek = { week: number; stories: Story[]; storylines: Storyline[]; written: boolean; images: { src: string; title: string }[] }
+export type NewsWeek = { week: number; stories: Story[]; storylines: Storyline[]; written: boolean }
 export type Prop = { id: number; name: string; pos?: string; team: string; m: string; line?: number; o: string; u?: string; proj?: number; avg?: number; mu?: number; p?: number }
 export type PropsFile = { week: number; games: { home: string; away: string; gotw: boolean; props: Prop[] }[] }
 export type GotwGame = { home: string; away: string; score: number; spread: number; total: number; hwp: number; div: boolean; rematch: boolean; set: boolean; chosen?: boolean; label?: string | null }
@@ -177,6 +181,19 @@ export function fetchJson<T>(path: string): Promise<T> {
   return cache.get(path) as Promise<T>
 }
 
+/** Forget every file loaded so far (new data was published: the next read fetches it again). */
+export function clearCache() {
+  cache.clear()
+}
+
+/** A file straight from the server, skipping this page's memory and the browser's cache (to see if it changed). */
+export function fetchFresh<T>(path: string): Promise<T> {
+  return fetch(`/data/${path}?t=${Date.now()}`, { cache: 'no-store' }).then(r => {
+    if (!r.ok) throw new Error(`${path}: ${r.status}`)
+    return r.json()
+  })
+}
+
 /** Load several files at once; null until all are in. Missing files come back as null values. */
 export function useFiles<T extends Record<string, unknown>>(paths: { [K in keyof T]: string | null }): T | null {
   const key = JSON.stringify(paths)
@@ -215,9 +232,38 @@ export function careerRowsOf(t: Table | undefined, uid: string | null | undefine
   return rows.map(r => Object.fromEntries(t.cols.map((c, i) => [c, r[i]])) as Record<string, number | string | null>)
 }
 
-/** A file of the selected season: s<N>/<name>.json */
+// Where each season's files live, from index.json (set once it loads). Every Madden has its own folder, so a new
+// Madden's season 0 never lands on an old one.
+let seasonDirs: Record<number, string> = {}
+let seasonPrev: Record<number, number | null> = {}
+export function setSeasons(index: IndexFile) {
+  seasonDirs = Object.fromEntries(index.seasons.map(s => [s.season, s.dir ?? `s${s.season}`]))
+  seasonPrev = Object.fromEntries(index.seasons.map(s => [s.season, s.prev === undefined ? (s.season > 0 ? s.season - 1 : null) : s.prev]))
+}
+
+/** A file of a season: <its folder>/<name>.json (m27/s2/players.json) */
 export function sf(season: number, name: string) {
-  return `s${season}/${name}.json`
+  return `${seasonDirs[season] ?? `s${season}`}/${name}.json`
+}
+
+/** The season before this one in the same Madden, or null when there isn't one (an edition's first season). */
+export function prevSeason(season: number): number | null {
+  return seasonPrev[season] ?? null
+}
+
+/** A file of last season (same Madden), or null when there is no last season: useFiles reads null as "no file". */
+export function sfPrev(season: number, name: string): string | null {
+  const p = prevSeason(season)
+  return p === null ? null : sf(p, name)
+}
+
+/** "M27" from "Madden 27" */
+export const editionTag = (madden?: string | null) => { const m = /\d+/.exec(madden ?? ''); return m ? `M${m[0]}` : '' }
+
+/** How a season reads in a picker: "2028", or "M27 · 2028" once the site holds more than one Madden. */
+export function seasonLabel(s: SeasonEntry, index: IndexFile | null) {
+  const many = new Set((index?.seasons ?? []).map(x => x.madden ?? '')).size > 1
+  return many && s.madden ? `${editionTag(s.madden)} · ${s.year}` : String(s.year)
 }
 
 // ---------- TABLE ROWS ----------

@@ -27,6 +27,7 @@ import io
 import json
 import math
 import re
+import shutil
 import time
 
 import numpy as np
@@ -38,6 +39,7 @@ import poster
 import predictmadden as pm
 import rankings
 import seasondata
+import edition  # noqa: E402  (League Website/edition.py: which Madden, and where its seasons' files go)
 import player_ids  # noqa: E402  (League Website/player_ids.py: one id per person across seasons and Maddens)
 import site_extras  # noqa: E402  (League Website/site_extras.py)
 import statsdata
@@ -755,7 +757,7 @@ def trends_payload(index):
     games = league_records.load_games()
     seasons = []
     madden_now = league_records.MADDEN
-    by_year = {e["year"]: e["season"] for e in index}
+    by_year = {(e["madden"], e["year"]): e["dir"] for e in index}      # every edition's built seasons
     for (madden, year), g in games.groupby(["madden", "year"], sort=False):
         reg = g[(g["week"] <= REG_WEEKS) & g["home_score"].notna()]
         if reg.empty:
@@ -782,17 +784,18 @@ def trends_payload(index):
                         "blowShare": len(blow) / n, "blowWin": sum(win(x) for x in blow) / len(blow) if blow else None,
                         "homeWin": sum(win(x) for x in home) / len(home) if home else None,
                         "awayWin": sum(win(x) for x in away) / len(away) if away else None}
-        full = madden == madden_now and int(year) in by_year
+        full = (madden, int(year)) in by_year
         if full:
-            add_box_style(teams, by_year[int(year)])
+            add_box_style(teams, by_year[(madden, int(year))])
         seasons.append({"madden": madden, "year": int(year), "games": int(len(reg)), "full": full, "teams": teams})
     seasons.sort(key=lambda s: (int("".join(c for c in s["madden"] if c.isdigit()) or 0), s["year"]))
     return {"current": madden_now, "seasons": seasons}
 
 
-def add_box_style(teams, season):
-    """Fold one built season's player totals into per-team style numbers (positions from that season's roster)."""
-    base = OUT / f"s{season}"
+def add_box_style(teams, folder):
+    """Fold one built season's player totals into per-team style numbers (positions from that season's roster).
+    folder: that season's data folder ('m27/s1')."""
+    base = OUT / folder
     try:
         stats = json.loads((base / "stats.json").read_text(encoding="utf-8"))
         players = json.loads((base / "players.json").read_text(encoding="utf-8"))
@@ -890,9 +893,10 @@ ROSTER_GROUPS = {
 ROSTER_LAMBDA = 15
 
 
-def _group_table(season):
-    """Per team: each group's starters' key-rating average and OVR average, plus end-of-season power."""
-    base = OUT / f"s{season}"
+def _group_table(folder):
+    """Per team: each group's starters' key-rating average and OVR average, plus end-of-season power.
+    folder: that season's data folder ('m27/s1')."""
+    base = OUT / folder
     try:
         players = json.loads((base / "players.json").read_text(encoding="utf-8"))
         power = json.loads((base / "power.json").read_text(encoding="utf-8"))
@@ -932,7 +936,7 @@ def _r2(y, p):
 
 
 def roster_model_payload(index):
-    tables = [(e["year"], t) for e in index if (t := _group_table(e["season"])) is not None]
+    tables = [(e["year"], t) for e in index if (t := _group_table(e["dir"])) is not None]   # every edition: more to learn from
     if not tables:
         return None
     fit = {}
@@ -980,7 +984,7 @@ SLOT_NAMES = {"QB": "QB1", "RB": "lead back", "WR": "WR{}", "TE": "TE{}"}
 
 
 def _season_files(season):
-    base = OUT / f"s{season}"
+    base = OUT / edition.season_dir(season)
     try:
         players = json.loads((base / "players.json").read_text(encoding="utf-8"))
         stats = json.loads((base / "stats.json").read_text(encoding="utf-8"))
@@ -1120,7 +1124,9 @@ def usage_payload(season):
 
 
 # ---------- MAIN ----------
-def build_season(season, current):
+def build_season(season, current, ordinal):
+    """season: EA's season index within this Madden. ordinal: its number on the site, counting every Madden's
+    seasons in order (the site's `season`); the two are the same until a second edition exists."""
     t0 = time.time()
     year = vegas.season_year(season)
     print(f"Season {year} (index {season}){' - current' if season == current else ''}")
@@ -1130,9 +1136,10 @@ def build_season(season, current):
     week = rankings.latest_week(reg)
     weeks, totals, logs, ids = stats_payload(season, games_out)
     players = player_rows(season, ids)
-    base = f"s{season}/"
+    base = edition.season_dir(season) + "/"
     phase = site_extras.phase_of(games_out)
-    write(base + "league.json", {"season": season, "year": year, "madden": league_records.MADDEN, "week": week,
+    write(base + "league.json", {"season": ordinal, "idx": season, "key": edition.season_key(season),
+                                 "year": year, "madden": league_records.MADDEN, "week": week,
                                  "statWeeks": weeks, "phase": phase,
                                  "teams": teams, "games": games_out, "built": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())})
     write(base + "power.json", power_rows(season, games))
@@ -1170,12 +1177,16 @@ def build_season(season, current):
     if not QUICK:                                   # --quick keeps the saved award odds
         write(base + "awards.json", award_payload(season, season == current))
     print(f"  ({time.time() - t0:.0f}s)")
-    return {"season": season, "year": year, "week": week, "phase": phase}
+    # prev: the season before it in the same Madden (None for an edition's first: a new Madden is a new franchise,
+    # so there's no "last season" to compare with)
+    return {"season": ordinal, "key": edition.season_key(season), "madden": league_records.MADDEN, "idx": season,
+            "year": year, "week": week, "phase": phase, "dir": edition.season_dir(season),
+            "prev": ordinal - 1 if season > 0 else None}
 
 
 def extras(season, year, weeks, phase):
     """The current season's news, props, GOTW slate, clinch scenarios and offseason pages."""
-    base = f"s{season}/"
+    base = edition.season_dir(season) + "/"
     hist = OUT / (base + "odds_history.json")
     odds = {h["week"]: h["teams"] for h in json.loads(hist.read_text(encoding="utf-8"))} if hist.exists() else {}
     write(base + "news.json", site_extras.news_payload(season, year, weeks, APP, CACHE, VERSION, odds))
@@ -1204,7 +1215,11 @@ def main():
     current = seasons[-1]
     logos(sorted(poster.TEAMS))
     player_ids.update(log=lambda m: print(m))                   # permanent ids first: everything below joins seasons on them
-    index = [build_season(s, current) for s in seasons]
+    # Earlier Maddens' seasons stay on the site as they were left (their folders are never rebuilt): carried over
+    # from the index already there, oldest edition first, and this Madden's seasons are numbered after them.
+    archived = archived_seasons()
+    index = archived + [build_season(s, current, len(archived) + i) for i, s in enumerate(seasons)]
+    current = index[-1]["season"]
     rec = records_payload()
     write("careers.json", {"careers": rec.pop("careers"), "drafts": rec.pop("drafts")})   # player page + record book only
     write("records.json", rec)
@@ -1216,15 +1231,34 @@ def main():
     except Exception as e:                                      # noqa: BLE001
         print(f"    drafts skipped: {e}")
     write("trends.json", trends_payload(index))
-    for e in index:                                             # who gets the ball: needs last season's files too
-        u = usage_payload(e["season"])
+    for e in index[len(archived):]:                             # who gets the ball: needs last season's files too
+        u = usage_payload(e["idx"])
         if u:
-            write(f"s{e['season']}/usage.json", u)
+            write(f"{e['dir']}/usage.json", u)
     model = roster_model_payload(index)
     if model:
         write("roster_model.json", model)
-    write("index.json", {"seasons": index, "current": current, "built": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-                         "league": "Magtus"})
+    write("index.json", {"seasons": index, "current": current, "madden": league_records.MADDEN,
+                         "built": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "league": "Magtus"})
+    for old in OUT.glob("s[0-9]*"):                             # the layout before editions had their own folders
+        if old.is_dir() and re.fullmatch(r"s\d+", old.name):
+            shutil.rmtree(old)
+
+
+def archived_seasons():
+    """Index entries of every earlier Madden, as the last build of that edition left them, renumbered from 0."""
+    try:
+        old = json.loads((OUT / "index.json").read_text(encoding="utf-8"))["seasons"]
+    except (OSError, ValueError, KeyError):
+        return []
+    keep = [e for e in old if e.get("madden") and e["madden"] != league_records.MADDEN and e.get("dir")
+            and (OUT / e["dir"] / "league.json").exists()]
+    keep.sort(key=lambda e: (edition.number(e["madden"]), e.get("idx", 0)))
+    out, first = [], {}
+    for i, e in enumerate(keep):
+        first.setdefault(e["madden"], i)
+        out.append({**e, "season": i, "prev": i - 1 if i > first[e["madden"]] else None})
+    return out
 
 
 if __name__ == "__main__":

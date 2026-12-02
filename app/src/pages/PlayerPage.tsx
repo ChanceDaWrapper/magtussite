@@ -75,7 +75,7 @@ export default function PlayerPage() {
   const { id } = useParams()
   const urlUid = id && /^P\d+$/.test(id) ? id : null
   const nav = useNavigate()
-  const { season, setSeason } = useSeason()
+  const { season, setSeason, index } = useSeason()
   const { teams, league } = useLeague()
   const f = useFiles<{ players: Player[]; stats: Stats; logs: Logs; careers: CareersFile | null; value: ValueRow[] | null; cards: CardsFile | null }>({
     players: sf(season, 'players'), stats: sf(season, 'stats'), logs: sf(season, 'gamelogs'), careers: 'careers.json', value: sf(season, 'value'),
@@ -94,13 +94,14 @@ export default function PlayerPage() {
   const p = players.get(pid)
   const uid = p?.uid ?? urlUid
   const careerRows = careerRowsOf(f.careers?.careers, uid, uid ? undefined : pid)
-  const playedYears = [...new Set(careerRows.map(r => Number(r.year)))]
+  // his seasons on the site: matched on Madden and year together (two Maddens can share a calendar year)
+  const playedSeasons = (index?.seasons ?? []).filter(s => careerRows.some(r => Number(r.year) === s.year && (!s.madden || !r.madden || r.madden === s.madden))).map(s => s.season)
   // Switching years follows the person: the page moves to his permanent id, which finds him in the new season.
   const pickYear = (s: number) => { if (uid && uid !== id) nav(`/players/${uid}`, { replace: true }); setSeason(s) }
   if (!p) return (
     <div className="empty">
       That player isn’t on a roster this season.
-      {playedYears.length > 0 && <div style={{ margin: '12px 0 4px' }}><div className="label" style={{ marginBottom: 6 }}>He played in</div><div style={{ display: 'flex', justifyContent: 'center' }}><SeasonSwitch years={playedYears} min={1} onPick={pickYear} /></div></div>}
+      {playedSeasons.length > 0 && <div style={{ margin: '12px 0 4px' }}><div className="label" style={{ marginBottom: 6 }}>He played in</div><div style={{ display: 'flex', justifyContent: 'center' }}><SeasonSwitch only={playedSeasons} min={1} onPick={pickYear} /></div></div>}
       <div style={{ marginTop: 8 }}><Link to="/stats">Back to stats</Link></div>
     </div>
   )
@@ -362,7 +363,7 @@ export default function PlayerPage() {
       <div className="grid g-main section">
         <Card title="Game log" sub={kind ? `${KIND_LABEL[kind]} · ${COL_LABEL[chartCol] ?? chartCol} by week` : ''}
           right={<div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
-            <SeasonSwitch years={playedYears} onPick={pickYear} />
+            <SeasonSwitch only={playedSeasons} onPick={pickYear} />
             {allKinds.length > 1 && <Tabs value={kind} onChange={k => setKindPick(k)} options={allKinds.map(k => ({ v: k, label: KIND_LABEL[k] }))} />}
           </div>}>
           {myLogs.length ? (
