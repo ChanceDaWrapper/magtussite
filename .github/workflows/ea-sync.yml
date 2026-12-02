@@ -64,7 +64,19 @@ jobs:
           GH_SECRETS_TOKEN: ${{ secrets.GH_SECRETS_TOKEN }}
           MAGTUS_EA_HOME: ${{ runner.temp }}/ea
           MADDEN_SIDE_SCRIPTS: ${{ github.workspace }}/Side Scripts
+          VERCEL_DEPLOY_HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
+        # Vercel doesn't deploy commits made by this sync (their author isn't on the Vercel account), so once the
+        # site's data is pushed, its deploy hook is called to publish it. Only when something was actually pushed,
+        # so the runs that find nothing new don't trigger a deploy.
         run: |
           git config --global user.name "Magtus EA sync"
           git config --global user.email "magtus-ea-sync@users.noreply.github.com"
+          before=$(git rev-parse '@{u}' 2>/dev/null || echo none)
           python publish.py --ea ${{ inputs.force && '--force' || '' }}
+          if [ "$(git rev-parse '@{u}' 2>/dev/null || echo none)" != "$before" ]; then
+            if [ -n "$VERCEL_DEPLOY_HOOK" ]; then
+              curl -fsS -X POST "$VERCEL_DEPLOY_HOOK" > /dev/null && echo "Asked Vercel to deploy the new site data"
+            else
+              echo "Site data pushed, but there's no VERCEL_DEPLOY_HOOK secret, so Vercel won't deploy it"
+            fi
+          fi
