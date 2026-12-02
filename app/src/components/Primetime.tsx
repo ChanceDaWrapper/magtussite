@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import type { GotwFile, Team, Game } from '../lib/data'
 import { Logo } from './ui'
 
-// The league's chosen Games of the Week (Data/gotw_picks.csv) as a primetime board: one tile per week, each team's
+// Each week's Game of the Week (set in Madden, else the best GOTW score) as a primetime board: one tile per week, each team's
 // colors meeting in the middle, special billings (kickoff, rematches, holidays) as a ribbon. Doubleheaders split
 // the tile in two.
 

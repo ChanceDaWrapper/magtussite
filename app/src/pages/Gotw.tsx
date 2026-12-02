@@ -7,8 +7,8 @@ import { Term } from '../components/Term'
 import Primetime from '../components/Primetime'
 import { pct, spreadText } from '../lib/format'
 
-// The Game of the Week slate for the rest of the season (posts/gotw_schedule.py): the recommended pick per week
-// (spread around: no team more than maxFeatures times, never back to back) and every other game ranked.
+// The Game of the Week slate for the rest of the season (site_extras.gotw_payload): the pick per week (the game set
+// in Madden, else the best GOTW score, never the same team two weeks running) and every other game ranked.
 export default function Gotw() {
   const { season } = useSeason()
   const { league, recs, teams } = useLeague()
@@ -36,7 +36,7 @@ export default function Gotw() {
             {[...teams.keys()].sort().map(t => <option key={t} value={t}>{t}</option>)}
           </select>
         }>
-        The best matchups left, ranked by the <Term k="gotwScore">GOTW score</Term>, with our pick for every week. No team gets the spotlight more than {G.maxFeatures} times or two weeks in a row.
+        The best matchups left, ranked by the <Term k="gotwScore">GOTW score</Term>, with our pick for every week that isn’t set in Madden yet. No team gets the spotlight two weeks in a row.
       </PageHead>
 
       <Primetime gotw={G} teams={teams} games={league.games} year={league.year} />
@@ -54,7 +54,7 @@ export default function Gotw() {
                 <div className="gotw-hero fade-in" style={{ background: wash(pick.home, pick.away) }}>
                   <div className="t"><Logo team={pick.away} size={64} /><b>{pick.away}</b><span className="muted">{recStr(recs.get(pick.away))} · {G.projWins[pick.away]?.toFixed(1)} proj. wins</span></div>
                   <div className="mid">
-                    <span className="pill gold">{w.picks?.length ? (w.label ?? "League pick") : "Our pick"}</span>
+                    <span className="pill gold">{w.label ?? (w.posted ? 'Set in Madden' : 'Our pick')}</span>
                     <div className="display" style={{ fontSize: 28, marginTop: 8 }}>{spreadText(pick.spread, pick.home, pick.away)}</div>
                     <div className="muted" style={{ fontSize: 13 }}>O/U {Math.round(pick.total * 2) / 2}{pick.div ? ' · division game' : ''}{pick.rematch ? ' · playoff rematch' : ''}</div>
                     <WinBar g={pick} />
@@ -94,8 +94,7 @@ function WinBar({ g }: { g: GotwGame }) {
 
 function GameRow({ g, rank, best, pick }: { g: GotwGame; rank: number; best: number; pick: boolean }) {
   const { recs } = useLeague()
-  const lo = -0.8
-  const w = Math.max(2, ((g.score - lo) / (best - lo)) * 100)
+  const w = Math.max(2, (g.score / (best || 1)) * 100)
   return (
     <div style={{ display: 'grid', gridTemplateColumns: '24px minmax(0, 1fr) minmax(80px, 160px) 90px', gap: 10, alignItems: 'center', padding: '7px 0', borderBottom: '1px solid var(--border)' }}>
       <span className="label">{rank}</span>

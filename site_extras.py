@@ -256,9 +256,23 @@ def gotw_picks(year):
     return {(int(r.week), r.home, r.away): r.label for r in df.itertuples()}
 
 
+def gotw_score(cands, wins):
+    """How much a game is worth featuring, 0 to 1: the average of where it ranks among every game left on three
+    things, equally weighted: a high-scoring game (the projected total), a close one (the smallest spread) and good
+    teams (the two teams' wins so far, together)."""
+    together = cands["home"].map(wins).fillna(0) + cands["away"].map(wins).fillna(0)
+    parts = (cands["total"].rank(pct=True), (-cands["spread"].abs()).rank(pct=True), together.rank(pct=True))
+    return sum(parts) / len(parts), together
+
+
 def gotw_payload(season):
-    """The best games of every week left, with the recommended Game of the Week (spread around:
-    no team more than MAX_FEATURES times, never back to back)."""
+    """Every week left, its games ranked by gotw_score, and the Game of the Week for each.
+
+    A week whose Game of the Week is already set in Madden keeps it. Every other week gets the best-scoring games
+    (as many as Data/gotw_picks.csv gives that week: a Thanksgiving doubleheader is two); the one rule is that
+    no team is featured two weeks in a row. The hand-made list's
+    games aren't used for those weeks (it was made before the season, from projections); only its holiday billings
+    are kept ("Thanksgiving doubleheader"), not ones about the game itself ("Playoff rematch")."""
     import gotw_schedule as gs
     import predictmadden as pm
     import vegas
@@ -272,26 +286,60 @@ def gotw_payload(season):
     games = vegas.load_games(season=season)
     reg = games[(games["stageIndex"] == 1) & (games["weekIndex"] < REG_WEEKS)]
     left = reg[reg["status"] < vegas.PLAYED]
+    done = reg[reg["status"] >= vegas.PLAYED]
+    wins = {}
+    for g in done.itertuples():
+        for t, mine, theirs in ((g.homeTeam, g.homeScore, g.awayScore), (g.awayTeam, g.awayScore, g.homeScore)):
+            wins[t] = wins.get(t, 0) + (1 if mine > theirs else 0.5 if mine == theirs else 0)
     weeks = sorted(int(w) + 1 for w in left["weekIndex"].unique())
     cands = quiet(gs.candidates, games, weeks, league, proj_pct, gs.playoff_pairs(season))
-    picks, featured = gs.recommend(cands)
-    set_now = {(int(g.weekIndex) + 1, g.homeTeam) for g in left.itertuples() if bool(getattr(g, "isGameOfTheWeek", False))}
-    chosen = gotw_picks(vegas.season_year(season))
+    cands["score"], cands["wins"] = gotw_score(cands, wins)
+    set_now = {(int(g.weekIndex) + 1, g.homeTeam) for g in reg.itertuples() if bool(getattr(g, "isGameOfTheWeek", False))}
+    hand = gotw_picks(vegas.season_year(season))
+    slots = {w: sum(1 for k in hand if k[0] == w) or 1 for w in weeks}
+    billing = {w: next((lab for k, lab in hand.items() if k[0] == w and lab and "rematch" not in lab.lower()), None) for w in weeks}
+
+    chosen, featured = {}, {}                          # week -> [cands index]; team -> weeks featured from here on
+
+    def feature(week, i):
+        chosen.setdefault(week, []).append(i)
+        for t in (cands.at[i, "home"], cands.at[i, "away"]):
+            featured.setdefault(t, []).append(week)
+    for i, r in cands.iterrows():                      # set in Madden: that's the pick, whatever the score says
+        if (r["week"], r["home"]) in set_now:
+            feature(r["week"], i)
+    posted = set(chosen)
+    # Week by week, nearest first, so the coming week always gets its best game (later weeks are picked again on
+    # every build as records change). A week the back-to-back rule would leave short gets its best games regardless.
+    for w in weeks:
+        if w in posted:
+            continue
+        for strict in (True, False):
+            for i, r in cands[cands["week"] == w].sort_values("score", ascending=False).iterrows():
+                if len(chosen.get(w, [])) >= slots[w]:
+                    break
+                teams = (r["home"], r["away"])
+                if i in chosen.get(w, []) or any(t in (cands.at[j, "home"], cands.at[j, "away"]) for j in chosen.get(w, []) for t in teams):
+                    continue
+                if strict and not all(abs(w - x) >= gs.MIN_GAP for t in teams for x in featured.get(t, [])):
+                    continue
+                feature(w, i)
+
     out = []
     for week in weeks:
         wk = cands[cands["week"] == week].sort_values("score", ascending=False)
-        rows = list(wk.itertuples())
-        mine = [i for i, r in enumerate(rows) if (week, r.home, r.away) in chosen]   # the league's own picks win
-        rec = None if picks.get(week) is None else int(list(wk.index).index(picks[week]))
-        out.append({"week": week, "pick": mine[0] if mine else rec, "picks": mine, "recommended": rec,
-                    "label": next((chosen[(week, rows[i].home, rows[i].away)] for i in mine if chosen[(week, rows[i].home, rows[i].away)]), None),
+        order = list(wk.index)
+        picks = sorted(order.index(i) for i in chosen.get(week, []))
+        label = None if week in posted else billing[week]
+        out.append({"week": week, "pick": picks[0] if picks else None, "picks": picks, "recommended": picks[0] if picks else None,
+                    "label": label, "posted": week in posted,
                     "games": [{"home": r.home, "away": r.away, "score": num(r.score, 3), "spread": num(r.spread),
-                               "total": num(r.total), "hwp": num(r.home_win, 3), "div": bool(r.division),
+                               "total": num(r.total), "wins": num(r.wins, 1), "hwp": num(r.home_win, 3), "div": bool(r.division),
                                "rematch": bool(r.rematch), "set": (week, r.home) in set_now,
-                               "chosen": (week, r.home, r.away) in chosen, "label": chosen.get((week, r.home, r.away)) or None}
-                              for r in rows]})
+                               "chosen": i in chosen.get(week, []), "label": label if i in chosen.get(week, []) else None}
+                              for i, r in zip(order, wk.itertuples())]})
     return {"weeks": out, "projWins": {t: num(v, 2) for t, v in proj_wins.items()},
-            "maxFeatures": gs.MAX_FEATURES, "featured": {t: [int(x) for x in w] for t, w in featured.items()}}
+            "maxFeatures": None, "featured": {t: [int(x) for x in w] for t, w in featured.items()}}
 
 
 def clinch_payload(season):

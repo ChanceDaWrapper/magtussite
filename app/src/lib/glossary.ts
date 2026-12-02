@@ -18,7 +18,7 @@ export const GLOSSARY: Record<string, { term: string; text: string }> = {
   value: { term: 'Value over replacement', text: 'What a player produced minus what a replacement-level starter at his position would have in the same games.' },
   share: { term: 'Share of offense', text: 'His value as a share of everything his team’s offense produced: how much of the offense would be gone without him.' },
   valuez: { term: 'Value score', text: 'His share of the offense in standard deviations above the top players at his position, so QBs are compared with QBs and receivers with receivers.' },
-  gotwScore: { term: 'GOTW score', text: 'How good the matchup is on paper: the weaker team’s projected win %, minus a penalty for a lopsided line, plus a bonus for division games and playoff rematches.' },
+  gotwScore: { term: 'GOTW score', text: 'How much a game is worth featuring, 0 to 1: equal parts a high projected total, a close spread and the two teams’ wins so far, each ranked against every game left.' },
   propLine: { term: 'Prop line', text: 'His median against this defense: his weighted average times what this defense allows his position. Over / under prices come from how much his numbers swing.' },
   matchup: { term: 'Matchup', text: 'What this defense allows his position compared with an average defense. 1.10 = 10% more than usual.' },
   anytime: { term: 'Anytime TD', text: 'The price on him scoring at least one touchdown, from his touchdown rate and how many the game line says his team should score.' },

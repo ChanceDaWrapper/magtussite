@@ -66,7 +66,8 @@ export default function Home() {
   const ranked = gw ? [...gw.games].sort((a, b) => b.score - a.score) : []
   const pickMeta = gw ? (gw.pick !== null ? gw.games[gw.pick] : ranked[0]) ?? null : null
   const closeness = (g: Game) => (g.line ? -Math.abs(g.line.spread) : -99) - ((powerMap.get(g.home)?.rank ?? 16) + (powerMap.get(g.away)?.rank ?? 16)) / 8
-  // the league's own pick (Data/gotw_picks.csv) first, then the game flagged in Madden, then our recommendation
+  // the week's pick (the game set in Madden, else the best GOTW score: site_extras.gotw_payload) first, then the game
+  // flagged in Madden, then our own closeness ranking
   const leaguePick = gw?.picks?.length ? slate.find(g => same(g, gw.games[gw.picks![0]])) : undefined
   const gotwGame = leaguePick ?? slate.find(g => g.gotw) ?? (pickMeta ? slate.find(g => same(g, pickMeta)) : undefined) ?? [...slate].sort((a, b) => closeness(b) - closeness(a))[0]
   const meta = gotwGame && gw ? gw.games.find(m => same(gotwGame, m)) ?? null : null
