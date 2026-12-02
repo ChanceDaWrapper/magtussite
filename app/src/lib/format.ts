@@ -4,9 +4,13 @@ export function updatedAt(built: string, now = Date.now()) {
   const t = Date.parse(/Z$|[+-]\d\d:?\d\d$/.test(built) ? built : `${built.replace(' ', 'T')}Z`)
   if (isNaN(t)) return built
   const when = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' }).format(t).replace(' at ', ', ')
+  return `${when} · ${ago(t, now)}`
+}
+
+/** "12 minutes ago" for a time in ms. */
+export function ago(t: number, now = Date.now()) {
   const mins = Math.max(0, Math.round((now - t) / 60000)), hrs = Math.round(mins / 60), days = Math.round(mins / 1440)
-  const ago = mins < 2 ? 'just now' : mins < 60 ? `${mins} minutes ago` : hrs < 24 ? `${hrs} hour${hrs === 1 ? '' : 's'} ago` : `${days} day${days === 1 ? '' : 's'} ago`
-  return `${when} · ${ago}`
+  return mins < 2 ? 'just now' : mins < 60 ? `${mins} minutes ago` : hrs < 24 ? `${hrs} hour${hrs === 1 ? '' : 's'} ago` : `${days} day${days === 1 ? '' : 's'} ago`
 }
 
 export function pct(p: number | null | undefined, lock?: number) {

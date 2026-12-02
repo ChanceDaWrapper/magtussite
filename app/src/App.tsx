@@ -7,7 +7,7 @@ import { LeagueContext, type LeagueCtx } from './lib/league'
 import { Loading, Logo, slug } from './components/ui'
 import { PlayerSearch } from './components/Search'
 import { Sidebar } from './components/Nav'
-import { updatedAt } from './lib/format'
+import { ago, updatedAt } from './lib/format'
 import { phaseInfo } from './lib/phase'
 
 const Home = lazy(() => import('./pages/Home'))
@@ -105,7 +105,7 @@ function ThemeToggle() {
   )
 }
 
-function Shell({ index }: { index: IndexFile }) {
+function Shell({ index, checked }: { index: IndexFile; checked: string | null }) {
   // The picked season is remembered by its key ("m27s2"), which means the same season forever; its number on the
   // site shifts when an older Madden's seasons are added in front of it.
   const keyOf = (s: number) => index.seasons.find(x => x.season === s)?.key ?? String(s)
@@ -237,12 +237,23 @@ function Shell({ index }: { index: IndexFile }) {
           {ctx && <div className="wrap"><TeamFooter teams={ctx.league.teams} /></div>}
           <div className="wrap" style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
             <span>Magtus franchise league · {year} season{ctx ? ` · through week ${ctx.league.week}` : ''}</span>
-            <span>Updated {updatedAt(index.built)} · odds are simulations, not promises</span>
+            <span>Updated {updatedAt(index.built)}<SyncChecked at={checked} /> · odds are simulations, not promises</span>
           </div>
         </footer>
       </div>
     </SeasonContext.Provider>
   )
+}
+
+const SYNC_LATE = 5 * 60 * 60 * 1000   // the sync checks EA every two hours; two missed checks and it's probably stuck
+
+/** When the EA sync last looked at the league (it only rebuilds when something changed, so "Updated" alone can't
+    tell a quiet league from a sync that stopped). Nothing is shown until a check has been recorded. */
+function SyncChecked({ at }: { at: string | null }) {
+  const t = at ? Date.parse(at) : NaN
+  if (isNaN(t)) return null
+  const late = Date.now() - t > SYNC_LATE
+  return <> · <span className={late ? 'sync-late' : undefined} title={late ? 'The sync checks EA every two hours. It may have stopped.' : 'The sync checks EA every two hours and only rebuilds when something changed.'}>{late ? 'Last checked EA' : 'Checked EA'} {ago(t)}</span></>
 }
 
 const CHECK_EVERY = 5 * 60 * 1000      // how often an open tab asks whether new league data has been published
@@ -251,9 +262,11 @@ export default function App() {
   const [index, setIndex] = useState<IndexFile | null>(null)
   const [err, setErr] = useState<string | null>(null)
   const [fresh, setFresh] = useState<IndexFile | null>(null)      // newer data that's waiting to be shown
+  const [checked, setChecked] = useState<{ at: string | null }>({ at: null })   // a new object each time, so "… ago" re-renders
+  const readChecked = () => { fetchFresh<{ checked: string | null }>('checked.json').then(c => setChecked({ at: c?.checked ?? null })).catch(() => setChecked(c => ({ at: c.at }))) }
   const [attempt, setAttempt] = useState(0)
   const use = (ix: IndexFile) => { setSeasons(ix); setIndex(ix); setFresh(null); setErr(null) }
-  useEffect(() => { fetchFresh<IndexFile>('index.json').then(use).catch(e => setErr(String(e?.message ?? e))) }, [attempt])
+  useEffect(() => { fetchFresh<IndexFile>('index.json').then(use).catch(e => setErr(String(e?.message ?? e))); readChecked() }, [attempt])
 
   // A tab left open would otherwise show the data it loaded forever. Every few minutes, and whenever the tab comes
   // back into view, ask for the index again. New data is swapped in straight away if nobody was looking (the tab
@@ -265,8 +278,8 @@ export default function App() {
       if (!alive || ix.built === index.built) return
       if (silent) { clearCache(); use(ix) } else setFresh(ix)
     }).catch(() => { /* offline or mid-deploy: try again next time */ })
-    const timer = setInterval(() => check(document.hidden), CHECK_EVERY)
-    const seen = () => { if (!document.hidden) check(true) }
+    const timer = setInterval(() => { check(document.hidden); readChecked() }, CHECK_EVERY)
+    const seen = () => { if (!document.hidden) { check(true); readChecked() } }
     document.addEventListener('visibilitychange', seen)
     return () => { alive = false; clearInterval(timer); document.removeEventListener('visibilitychange', seen) }
   }, [index])
@@ -286,7 +299,7 @@ export default function App() {
       <BrowserRouter>
         <ScrollTop />
         {/* keyed by the build: new data remounts the pages so every one of them reads the new files */}
-        <Shell key={index.built} index={index} />
+        <Shell key={index.built} index={index} checked={checked.at} />
         {fresh && (
           <div className="fresh-bar" role="status">
             <span>New league data is in.</span>

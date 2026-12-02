@@ -65,18 +65,17 @@ jobs:
           MAGTUS_EA_HOME: ${{ runner.temp }}/ea
           MADDEN_SIDE_SCRIPTS: ${{ github.workspace }}/Side Scripts
           VERCEL_DEPLOY_HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
-        # Vercel doesn't deploy commits made by this sync (their author isn't on the Vercel account), so once the
-        # site's data is pushed, its deploy hook is called to publish it. Only when something was actually pushed,
-        # so the runs that find nothing new don't trigger a deploy.
+        # After every run that worked, new data or not, Vercel's deploy hook is called. Two reasons:
+        #   - Vercel doesn't deploy commits made by this sync (their author isn't on the Vercel account), so the
+        #     hook is what publishes new site data;
+        #   - the build stamps the time (app/scripts/stamp-checked.mjs), which is the "Checked EA … ago" in the
+        #     site's footer. A run that fails stops before the hook, so that time goes stale and the footer says so.
         run: |
           git config --global user.name "Magtus EA sync"
           git config --global user.email "magtus-ea-sync@users.noreply.github.com"
-          before=$(git rev-parse '@{u}' 2>/dev/null || echo none)
           python publish.py --ea ${{ inputs.force && '--force' || '' }}
-          if [ "$(git rev-parse '@{u}' 2>/dev/null || echo none)" != "$before" ]; then
-            if [ -n "$VERCEL_DEPLOY_HOOK" ]; then
-              curl -fsS -X POST "$VERCEL_DEPLOY_HOOK" > /dev/null && echo "Asked Vercel to deploy the new site data"
-            else
-              echo "Site data pushed, but there's no VERCEL_DEPLOY_HOOK secret, so Vercel won't deploy it"
-            fi
+          if [ -n "$VERCEL_DEPLOY_HOOK" ]; then
+            curl -fsS -X POST "$VERCEL_DEPLOY_HOOK" > /dev/null && echo "Asked Vercel to deploy (new data if any, and the last-checked time)"
+          else
+            echo "There's no VERCEL_DEPLOY_HOOK secret, so Vercel won't deploy new site data or the last-checked time"
           fi

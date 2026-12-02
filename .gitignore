@@ -4,3 +4,6 @@ __pycache__/
 
 # EA Connect raw pulls (never commit)
 ea/_raw/
+
+# When the EA sync last checked (written during the Vercel build: app/scripts/stamp-checked.mjs)
+app/public/data/checked.json
