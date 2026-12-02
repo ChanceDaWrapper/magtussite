@@ -26,6 +26,7 @@ import hashlib
 import io
 import json
 import math
+import re
 import time
 
 import numpy as np
@@ -433,10 +434,13 @@ def portrait(p):
     rid = p.get("rosterId")
     try:
         override = poster.OVERRIDE_DIR / f"{int(rid)}.png"
-        if override.exists():
+        # a hand-picked photo goes with the player it was made for, not with his rosterId (EA hands that to a rookie)
+        owner = re.sub(r"[^a-z]", "", poster.image_owner(rid, "portrait").lower())
+        his = not owner or owner == re.sub(r"[^a-z]", "", str(p.get("fullName") or "").lower())
+        if override.exists() and his:
             dest = APP / "portraits" / f"{int(rid)}.png"
             dest.parent.mkdir(parents=True, exist_ok=True)
-            if not dest.exists():
+            if not dest.exists() or dest.stat().st_mtime < override.stat().st_mtime:   # a swapped photo gets copied again
                 from PIL import Image
                 im = Image.open(override).convert("RGBA")
                 im.thumbnail((256, 256), Image.LANCZOS)
