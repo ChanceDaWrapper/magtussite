@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1796177352,
- "advancedAt": 1796174521,
+ "pulled": 1796178017,
+ "advancedAt": 1796175186,
  "id": "2-1-8",
  "season": 2,
  "year": 2028,
@@ -435,7 +435,7 @@
    "team": "Eagles",
    "user": "zocs325",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "vs Commanders"
   },
@@ -515,7 +515,7 @@
    "team": "Ravens",
    "user": "SmoothButter16",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "vs Panthers"
   },
