@@ -23,13 +23,15 @@ SEASON = [(1, w) for w in range(23) if w != 21]          # week index 21 is the 
 KINDS = ("passing", "rushing", "receiving", "defense", "kicking", "punting", "teamstats")
 
 
-def played_weeks(hub, share=0.5):
-    """(stage, weekIndex) of regular-season and playoff weeks with at least `share` of their games played
-    (the same rule publish.py uses before it files a week)."""
+def played_weeks(hub):
+    """(stage, weekIndex) of regular-season and playoff weeks where EA has box scores for at least one game.
+
+    Any game, not most of the week: the scores of a week's first games go up as soon as they're played, so their
+    stats have to as well (EA's stats are per game, so a week with only some games in is just those games; the
+    rest are added when they're played and the week is pulled again)."""
     out = []
     for w in hub.get("availableWeekInfoList") or []:
-        total, played = w.get("gameTotalCount") or 0, w.get("gamesPlayedCount") or 0
-        if w.get("stageIndex") == 1 and total and played / total >= share:
+        if w.get("stageIndex") == 1 and ((w.get("gamesPlayerStatsCount") or 0) or (w.get("gamesPlayedCount") or 0)):
             out.append((1, w["weekIndex"]))
     return out
 

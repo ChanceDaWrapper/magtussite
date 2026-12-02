@@ -168,7 +168,9 @@ def import_ea():
     hub = mad.league_hub(tok["league_id"])
     si = (hub.get("careerHubInfo") or {}).get("seasonInfo") or {}
     advanced = int(time.time() - (hub.get("secsSinceLastAdvancedTime") or 0)) // 900      # to the quarter hour
-    state = {"year": si.get("calendarYear"), "week": si.get("seasonWeek"), "type": si.get("seasonWeekType"), "advanced": advanced,
+    # "rules": bump it whenever what a run pulls changes, so the first run after the change pulls again instead of
+    # comparing equal to what EA showed last time (2: stats for any played game, not only weeks half played).
+    state = {"rules": 2, "year": si.get("calendarYear"), "week": si.get("seasonWeek"), "type": si.get("seasonWeekType"), "advanced": advanced,
              "weeks": [[w.get("stageIndex"), w.get("weekIndex"), w.get("gamesPlayedCount"), w.get("gamesPlayerStatsCount")]
                        for w in hub.get("availableWeekInfoList") or []]}
     try:
@@ -344,7 +346,10 @@ def main():
     wrong_edition_guard()
     season, latest = datafiles.latest_week()
     have = statsdata.available_weeks(season)
-    if have and max(have) > latest:
+    # Downloads only: there the stats zip and the scores are separate files, and stats for a week the scores don't
+    # have yet mean the scores export is behind. From EA both come from the same pull, so a week's first few
+    # games having stats before most of the week is played (which is what "latest" counts) is just normal.
+    if not EA and have and max(have) > latest:
         sys.exit(f"STOPPED: stats are in for week {max(have)}, but the games only go through week {latest}. Download the basic export again.")
     gaps = [w for w in played_weeks(season) if w not in have]
     if gaps:
