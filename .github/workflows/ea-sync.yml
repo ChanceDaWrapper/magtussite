@@ -2,14 +2,15 @@
 #
 # Runs on GitHub's servers every two hours (and from the "Run workflow" button). Each run renews the EA token
 # and saves the new one back to the EA_TOKEN_JSON secret, so the connection never lapses. When EA shows nothing
-# new since the last run, it stops there; otherwise it pulls everything, writes the Neon-style files into Side
-# Scripts/Data, builds, and pushes both repos (Vercel redeploys on the push).
+# new since the last run, it doesn't rebuild; otherwise it pulls everything, writes the Neon-style files into Side
+# Scripts/Data, builds, and pushes both repos. Either way it then publishes the site to Vercel itself (last step).
 #
 # Secrets (Settings -> Secrets and variables -> Actions):
 #   EA_TOKEN_JSON     the EA connection (written by ea/ea_link.py, then kept fresh by this workflow)
 #   EA_CLIENT_SECRET  the Companion App's client secret
 #   GH_SECRETS_TOKEN  a fine-grained token: this repo "Secrets: read and write", and the Side Scripts repo
 #                     "Contents: read and write". Nothing else.
+#   VERCEL_TOKEN      a Vercel token (Vercel -> Account Settings -> Tokens), used only to publish the site
 name: EA sync
 
 on:
@@ -64,18 +65,26 @@ jobs:
           GH_SECRETS_TOKEN: ${{ secrets.GH_SECRETS_TOKEN }}
           MAGTUS_EA_HOME: ${{ runner.temp }}/ea
           MADDEN_SIDE_SCRIPTS: ${{ github.workspace }}/Side Scripts
-          VERCEL_DEPLOY_HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
-        # After every run that worked, new data or not, Vercel's deploy hook is called. Two reasons:
-        #   - Vercel doesn't deploy commits made by this sync (their author isn't on the Vercel account), so the
-        #     hook is what publishes new site data;
-        #   - the build stamps the time (app/scripts/stamp-checked.mjs), which is the "Checked EA … ago" in the
-        #     site's footer. A run that fails stops before the hook, so that time goes stale and the footer says so.
         run: |
           git config --global user.name "Magtus EA sync"
           git config --global user.email "magtus-ea-sync@users.noreply.github.com"
           python publish.py --ea ${{ inputs.force && '--force' || '' }}
-          if [ -n "$VERCEL_DEPLOY_HOOK" ]; then
-            curl -fsS -X POST "$VERCEL_DEPLOY_HOOK" > /dev/null && echo "Asked Vercel to deploy (new data if any, and the last-checked time)"
-          else
-            echo "There's no VERCEL_DEPLOY_HOOK secret, so Vercel won't deploy new site data or the last-checked time"
+
+      # Publish the site from here, after every run that worked (new data or not). Vercel won't build the sync's own
+      # pushes (their commit email isn't a GitHub account on the project, so they show as "Blocked"), and a deploy
+      # hook rebuilds the same blocked commit. Deploying with Vercel's own tool and a token doesn't depend on who
+      # made the commit. MAGTUS_SYNC_CHECK tells the build this is the sync, so it stamps the footer's
+      # "Checked EA ... ago" (app/scripts/stamp-checked.mjs). A run that failed above never gets here, so that
+      # time goes stale and the footer says so.
+      - name: Publish the site to Vercel
+        working-directory: site
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: team_LRADxHz620wxc4FXTtevAOGt          # not secret: which Vercel team and project to publish
+          VERCEL_PROJECT_ID: prj_I41C9RrjMOhzUEueW5OkUm9BpK71
+        run: |
+          if [ -z "$VERCEL_TOKEN" ]; then
+            echo "::error::There's no VERCEL_TOKEN secret, so the site wasn't published. Add one (see the top of this file)."
+            exit 1
           fi
+          npx --yes vercel@39 deploy --prod --yes --token "$VERCEL_TOKEN" --build-env MAGTUS_SYNC_CHECK=1
