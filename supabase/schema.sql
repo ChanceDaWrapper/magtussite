@@ -1,0 +1,408 @@
+-- =====================================================================================================
+-- Magtus live data (Supabase / Postgres)
+--
+-- Run this whole file once in Supabase: SQL Editor -> New query -> paste -> Run. It is safe to run again
+-- (everything is "create or replace" / "if not exists"), so later versions of this file are applied the
+-- same way.
+--
+-- What lives here: only things that change live or belong to one person. Weekly league data (standings,
+-- stats, rosters) still comes from GitHub as static files.
+--
+--   members       one row per person who has signed in with Discord: their team and what they may do
+--   watchlist     each member's starred players (private to them)
+--   drafts        one row per draft class: is it live, the pick order, the clock
+--   draft_picks   the picks entered so far
+--   activity      who changed what (members, draft, EA import), for the Admin page
+--
+-- THE SECURITY MODEL, in one paragraph: every table has row level security on, and no table can be written
+-- by a browser directly (except a member's own watchlist). Every change goes through one of the functions
+-- below, and each function checks the caller's permissions first. Hiding a button on the website is only
+-- for looks; these checks are what actually stop someone.
+--
+-- PERMISSIONS: a member's role is 'admin' (may do everything) or 'member' with a list of extra permissions.
+-- The permission names are just text, so a new one needs no change here: add it to PERMS in
+-- app/src/lib/live/types.ts and check it with has_perm('its.name') in a function. Today's:
+--   draft.run        enter picks, run the clock, fix a pick, move a traded pick
+--   draft.manage     set up, activate, complete, reset a draft
+--   members.manage   change a member's team (only admins change roles and permissions)
+--   ea.import        start an EA import from the Admin page
+-- =====================================================================================================
+
+-- ---------- tables ----------
+create table if not exists public.members (
+  id          uuid primary key references auth.users on delete cascade,
+  discord_id  text,
+  username    text not null default 'member',
+  avatar_url  text,
+  team        text,                                  -- the team's name as the site spells it ("Broncos"), or null
+  role        text not null default 'member' check (role in ('member', 'admin')),
+  perms       text[] not null default '{}',
+  created_at  timestamptz not null default now(),
+  last_seen   timestamptz not null default now()
+);
+
+create table if not exists public.watchlist (
+  user_id     uuid not null references auth.users on delete cascade,
+  item        text not null,                         -- "<draft key>:<prospect id>", e.g. "m27-2029:P012"
+  created_at  timestamptz not null default now(),
+  primary key (user_id, item)
+);
+
+create table if not exists public.drafts (
+  key               text primary key,                -- "<madden tag>-<class year>", e.g. "m27-2029"
+  status            text not null default 'scouting' check (status in ('scouting', 'live', 'complete')),
+  slots             jsonb not null default '[]',     -- the pick order: [{"slot":1,"round":1,"team":"Cardinals"}, ...]
+  clock_by_round    int[] not null default '{60,60,45,45,45,30,30}',   -- seconds per pick, by round
+  clock_started_at  timestamptz,                     -- when the current pick's clock started (null: not started)
+  clock_seconds     int not null default 60,         -- how long that clock runs
+  clock_left        numeric,                         -- seconds left while paused; null while running
+  updated_at        timestamptz not null default now()
+);
+
+create table if not exists public.draft_picks (
+  draft_key   text not null references public.drafts (key) on delete cascade,
+  slot        int not null,
+  round       int not null,
+  team        text not null,
+  prospect    text not null,                         -- the prospect's id in the class file ("P012")
+  entered_by  uuid references auth.users on delete set null,
+  at          timestamptz not null default now(),
+  primary key (draft_key, slot),
+  unique (draft_key, prospect)                       -- nobody is drafted twice
+);
+
+create table if not exists public.activity (
+  id          bigint generated always as identity primary key,
+  at          timestamptz not null default now(),
+  actor       uuid,
+  actor_name  text,
+  area        text not null,                         -- 'draft' | 'members' | 'ea'
+  what        text not null
+);
+create index if not exists activity_at on public.activity (at desc);
+
+-- ---------- permission check (used by every rule and function below) ----------
+create or replace function public.has_perm(p text) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from members m where m.id = auth.uid() and (m.role = 'admin' or p = any (m.perms)));
+$$;
+
+create or replace function public.is_admin() returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from members m where m.id = auth.uid() and m.role = 'admin');
+$$;
+
+-- internal: write one line to the activity log (not callable from a browser; see the revoke at the bottom)
+create or replace function public._log(p_area text, p_what text) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  insert into activity (actor, actor_name, area, what)
+  values (auth.uid(), (select username from members where id = auth.uid()), p_area, p_what);
+end $$;
+
+-- ---------- members ----------
+-- A new sign-in gets a members row. The very first person to sign in becomes the admin (that should be you:
+-- sign in before sharing the site), everyone after is a plain member until an admin changes that.
+create or replace function public.handle_new_user() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare meta jsonb := coalesce(new.raw_user_meta_data, '{}'::jsonb);
+begin
+  insert into members (id, discord_id, username, avatar_url, role)
+  values (new.id,
+          meta ->> 'provider_id',
+          coalesce(nullif(meta -> 'custom_claims' ->> 'global_name', ''), nullif(meta ->> 'full_name', ''),
+                   nullif(meta ->> 'name', ''), nullif(meta ->> 'user_name', ''), 'member'),
+          meta ->> 'avatar_url',
+          case when exists (select 1 from members where role = 'admin') then 'member' else 'admin' end)
+  on conflict (id) do nothing;
+  return new;
+end $$;
+
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created after insert on auth.users
+  for each row execute function public.handle_new_user();
+
+-- Called by the site after each sign-in: refresh my name and avatar from Discord, and return my row.
+create or replace function public.sync_me() returns public.members
+language plpgsql security definer set search_path = public as $$
+declare meta jsonb := coalesce(auth.jwt() -> 'user_metadata', '{}'::jsonb);
+        me members;
+begin
+  if auth.uid() is null then raise exception 'Not signed in'; end if;
+  insert into members (id, discord_id, username, avatar_url, role)
+  values (auth.uid(), meta ->> 'provider_id',
+          coalesce(nullif(meta -> 'custom_claims' ->> 'global_name', ''), nullif(meta ->> 'full_name', ''),
+                   nullif(meta ->> 'name', ''), nullif(meta ->> 'user_name', ''), 'member'),
+          meta ->> 'avatar_url',
+          case when exists (select 1 from members where role = 'admin') then 'member' else 'admin' end)
+  on conflict (id) do update
+    set username = excluded.username, avatar_url = excluded.avatar_url,
+        discord_id = coalesce(excluded.discord_id, members.discord_id), last_seen = now()
+  returning * into me;
+  return me;
+end $$;
+
+-- Change a member. Anyone with members.manage may set the team; only an admin may change the role or the
+-- permissions; the last admin can't be demoted (the site would be locked out of its own Admin page).
+create or replace function public.member_update(p_id uuid, p_team text, p_role text, p_perms text[]) returns public.members
+language plpgsql security definer set search_path = public as $$
+declare old members; new_row members;
+begin
+  if not has_perm('members.manage') then raise exception 'You are not allowed to manage members'; end if;
+  select * into old from members where id = p_id for update;
+  if not found then raise exception 'No such member'; end if;
+  if (p_role is distinct from old.role or p_perms is distinct from old.perms) and not is_admin() then
+    raise exception 'Only an admin can change roles and permissions';
+  end if;
+  if p_role not in ('member', 'admin') then raise exception 'Unknown role %', p_role; end if;
+  if old.role = 'admin' and p_role <> 'admin' and (select count(*) from members where role = 'admin') <= 1 then
+    raise exception 'This is the only admin. Make someone else an admin first.';
+  end if;
+  update members set team = nullif(p_team, ''), role = p_role, perms = coalesce(p_perms, '{}') where id = p_id
+  returning * into new_row;
+  perform _log('members', format('%s: team %s, role %s, permissions %s', new_row.username,
+                                 coalesce(new_row.team, 'none'), new_row.role,
+                                 case when cardinality(new_row.perms) = 0 then 'none' else array_to_string(new_row.perms, ', ') end));
+  return new_row;
+end $$;
+
+-- ---------- the draft ----------
+create or replace function public.server_now() returns timestamptz language sql stable as $$ select now() $$;
+
+-- Create the draft row for a class, or replace its order and clocks. Refused once picks are in (use
+-- draft_trade to move single picks, or draft_reset to start over).
+create or replace function public.draft_setup(p_key text, p_slots jsonb, p_by_round int[]) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not has_perm('draft.manage') then raise exception 'You are not allowed to set up a draft'; end if;
+  if jsonb_typeof(p_slots) <> 'array' or jsonb_array_length(p_slots) = 0 then raise exception 'The pick order is empty'; end if;
+  if exists (select 1 from draft_picks where draft_key = p_key) then
+    raise exception 'Picks are already in. Reset the draft first, or move single picks instead.';
+  end if;
+  insert into drafts (key, slots, clock_by_round) values (p_key, p_slots, coalesce(p_by_round, '{60,60,45,45,45,30,30}'))
+  on conflict (key) do update set slots = excluded.slots, clock_by_round = excluded.clock_by_round, updated_at = now();
+  perform _log('draft', format('%s: set up with %s picks', p_key, jsonb_array_length(p_slots)));
+end $$;
+
+-- scouting -> live -> complete (and back). Going live starts the first clock.
+create or replace function public.draft_status(p_key text, p_status text) returns void
+language plpgsql security definer set search_path = public as $$
+declare d drafts;
+begin
+  if not has_perm('draft.manage') then raise exception 'You are not allowed to change the draft''s status'; end if;
+  if p_status not in ('scouting', 'live', 'complete') then raise exception 'Unknown status %', p_status; end if;
+  select * into d from drafts where key = p_key for update;
+  if not found then raise exception 'Set the draft up first'; end if;
+  update drafts set status = p_status, updated_at = now(),
+    clock_started_at = case when p_status = 'live' and d.status <> 'live' then now() else clock_started_at end,
+    clock_left = case when p_status = 'live' and d.status <> 'live' then null else clock_left end
+  where key = p_key;
+  perform _log('draft', format('%s: status %s -> %s', p_key, d.status, p_status));
+end $$;
+
+-- The clock. p_action: 'start' (restart for the current pick), 'pause', 'resume', 'add' (p_seconds more).
+create or replace function public.draft_clock(p_key text, p_action text, p_seconds int default 15) returns void
+language plpgsql security definer set search_path = public as $$
+declare d drafts; n int; r int; left_now numeric;
+begin
+  if not has_perm('draft.run') then raise exception 'You are not allowed to run the clock'; end if;
+  select * into d from drafts where key = p_key for update;
+  if not found then raise exception 'No such draft'; end if;
+  left_now := coalesce(d.clock_left, greatest(0, d.clock_seconds - extract(epoch from now() - coalesce(d.clock_started_at, now()))));
+  if p_action = 'start' then
+    select count(*) into n from draft_picks where draft_key = p_key;
+    r := coalesce((select (e ->> 'round')::int from jsonb_array_elements(d.slots) e where (e ->> 'slot')::int = n + 1), 1);
+    update drafts set clock_started_at = now(), clock_left = null, updated_at = now(),
+      clock_seconds = coalesce(d.clock_by_round[least(r, cardinality(d.clock_by_round))], 60) where key = p_key;
+  elsif p_action = 'pause' then
+    update drafts set clock_left = left_now, updated_at = now() where key = p_key;
+  elsif p_action = 'resume' then
+    if d.clock_left is null then return; end if;
+    update drafts set clock_seconds = ceil(d.clock_left), clock_started_at = now(), clock_left = null, updated_at = now() where key = p_key;
+  elsif p_action = 'add' then
+    if d.clock_left is not null then
+      update drafts set clock_left = d.clock_left + p_seconds, updated_at = now() where key = p_key;
+    else
+      update drafts set clock_seconds = ceil(left_now) + p_seconds, clock_started_at = now(), updated_at = now() where key = p_key;
+    end if;
+  else
+    raise exception 'Unknown clock action %', p_action;
+  end if;
+  perform _log('draft', format('%s: clock %s', p_key, p_action));
+end $$;
+
+create or replace function public.draft_clock_rounds(p_key text, p_by_round int[]) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not has_perm('draft.run') then raise exception 'You are not allowed to change the clock'; end if;
+  if p_by_round is null or cardinality(p_by_round) = 0 then raise exception 'Give at least one round''s clock'; end if;
+  update drafts set clock_by_round = p_by_round, updated_at = now() where key = p_key;
+  perform _log('draft', format('%s: clock by round %s', p_key, array_to_string(p_by_round, ' / ')));
+end $$;
+
+-- Enter the next pick. The slot, round and team come from the order, never from the browser. Restarts the
+-- clock for the next pick, and marks the draft complete after the last one.
+create or replace function public.draft_pick(p_key text, p_prospect text, p_label text default null) returns int
+language plpgsql security definer set search_path = public as $$
+declare d drafts; n int; s jsonb; nxt jsonb;
+begin
+  if not has_perm('draft.run') then raise exception 'You are not allowed to enter picks'; end if;
+  select * into d from drafts where key = p_key for update;
+  if not found then raise exception 'No such draft'; end if;
+  if d.status <> 'live' then raise exception 'The draft is not live'; end if;
+  select count(*) into n from draft_picks where draft_key = p_key;
+  select e into s from jsonb_array_elements(d.slots) e where (e ->> 'slot')::int = n + 1;
+  if s is null then raise exception 'Every pick is already in'; end if;
+  if exists (select 1 from draft_picks where draft_key = p_key and prospect = p_prospect) then
+    raise exception 'That player has already been picked';
+  end if;
+  insert into draft_picks (draft_key, slot, round, team, prospect, entered_by)
+  values (p_key, n + 1, (s ->> 'round')::int, s ->> 'team', p_prospect, auth.uid());
+  select e into nxt from jsonb_array_elements(d.slots) e where (e ->> 'slot')::int = n + 2;
+  if nxt is null then
+    update drafts set status = 'complete', clock_left = null, updated_at = now() where key = p_key;
+  else
+    update drafts set clock_started_at = now(), clock_left = null, updated_at = now(),
+      clock_seconds = coalesce(d.clock_by_round[least((nxt ->> 'round')::int, cardinality(d.clock_by_round))], 60) where key = p_key;
+  end if;
+  perform _log('draft', format('%s: pick %s, %s take %s', p_key, n + 1, s ->> 'team', coalesce(p_label, p_prospect)));
+  return n + 1;
+end $$;
+
+-- Take back the latest pick.
+create or replace function public.draft_undo(p_key text) returns void
+language plpgsql security definer set search_path = public as $$
+declare last_slot int;
+begin
+  if not has_perm('draft.run') then raise exception 'You are not allowed to undo picks'; end if;
+  perform 1 from drafts where key = p_key for update;
+  select max(slot) into last_slot from draft_picks where draft_key = p_key;
+  if last_slot is null then raise exception 'There is no pick to undo'; end if;
+  delete from draft_picks where draft_key = p_key and slot = last_slot;
+  update drafts set status = case when status = 'complete' then 'live' else status end,
+    clock_started_at = now(), clock_left = null, updated_at = now() where key = p_key;
+  perform _log('draft', format('%s: undid pick %s', p_key, last_slot));
+end $$;
+
+-- Correct an earlier pick (the wrong player was entered).
+create or replace function public.draft_fix(p_key text, p_slot int, p_prospect text, p_label text default null) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not has_perm('draft.run') then raise exception 'You are not allowed to change picks'; end if;
+  if exists (select 1 from draft_picks where draft_key = p_key and prospect = p_prospect and slot <> p_slot) then
+    raise exception 'That player was picked somewhere else';
+  end if;
+  update draft_picks set prospect = p_prospect, entered_by = auth.uid(), at = now() where draft_key = p_key and slot = p_slot;
+  if not found then raise exception 'Pick % has not been made yet', p_slot; end if;
+  update drafts set updated_at = now() where key = p_key;
+  perform _log('draft', format('%s: pick %s corrected to %s', p_key, p_slot, coalesce(p_label, p_prospect)));
+end $$;
+
+-- A pick changed hands (a trade in Madden): give slot p_slot to p_team.
+create or replace function public.draft_trade(p_key text, p_slot int, p_team text) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not has_perm('draft.run') then raise exception 'You are not allowed to move picks'; end if;
+  update drafts set updated_at = now(), slots = (
+    select jsonb_agg(case when (e ->> 'slot')::int = p_slot then jsonb_set(e, '{team}', to_jsonb(p_team)) else e end
+                     order by (e ->> 'slot')::int)
+    from jsonb_array_elements(slots) e)
+  where key = p_key;
+  if not found then raise exception 'No such draft'; end if;
+  update draft_picks set team = p_team where draft_key = p_key and slot = p_slot;
+  perform _log('draft', format('%s: pick %s now belongs to %s', p_key, p_slot, p_team));
+end $$;
+
+-- Wipe every pick and go back to scouting.
+create or replace function public.draft_reset(p_key text) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not has_perm('draft.manage') then raise exception 'You are not allowed to reset a draft'; end if;
+  delete from draft_picks where draft_key = p_key;
+  update drafts set status = 'scouting', clock_started_at = null, clock_left = null, updated_at = now() where key = p_key;
+  perform _log('draft', format('%s: reset (all picks removed)', p_key));
+end $$;
+
+-- ---------- EA import (the website's server function calls these with the member's own sign-in) ----------
+create or replace function public.ea_import_log(p_what text) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not has_perm('ea.import') then raise exception 'You are not allowed to start an EA import'; end if;
+  perform _log('ea', p_what);
+end $$;
+
+-- ---------- row level security: who may read what (writes go through the functions above) ----------
+alter table public.members     enable row level security;
+alter table public.watchlist   enable row level security;
+alter table public.drafts      enable row level security;
+alter table public.draft_picks enable row level security;
+alter table public.activity    enable row level security;
+
+drop policy if exists "members: signed-in people can read" on public.members;
+create policy "members: signed-in people can read" on public.members for select to authenticated using (true);
+
+drop policy if exists "watchlist: only my own" on public.watchlist;
+create policy "watchlist: only my own" on public.watchlist for all to authenticated
+  using (user_id = auth.uid()) with check (user_id = auth.uid());
+
+drop policy if exists "drafts: anyone can read" on public.drafts;
+create policy "drafts: anyone can read" on public.drafts for select to anon, authenticated using (true);
+
+-- Picks are public once the draft is live or complete. While it is still "scouting" (not activated yet, or an admin
+-- hid the board again) only the people who run the draft can see what has been entered.
+drop policy if exists "draft_picks: anyone can read" on public.draft_picks;
+drop policy if exists "draft_picks: public once the draft is live" on public.draft_picks;
+create policy "draft_picks: public once the draft is live" on public.draft_picks for select to anon, authenticated
+  using (exists (select 1 from drafts d where d.key = draft_key and d.status <> 'scouting')
+         or has_perm('draft.run') or has_perm('draft.manage'));
+
+drop policy if exists "activity: people who run things can read" on public.activity;
+create policy "activity: people who run things can read" on public.activity for select to authenticated
+  using (has_perm('members.manage') or has_perm('draft.run') or has_perm('draft.manage') or has_perm('ea.import'));
+
+-- ---------- grants: what the website's two roles may touch at all ----------
+-- Supabase no longer opens new tables to the website automatically, so each is granted here by name. A grant lets
+-- a role ask; the row level security above still decides which rows come back. "anon" is a visitor who isn't signed
+-- in, "authenticated" is a signed-in member. A table added later needs its own line here.
+grant usage on schema public to anon, authenticated, service_role;
+
+revoke all on public.members, public.watchlist, public.drafts, public.draft_picks, public.activity from anon, authenticated;
+grant select                         on public.members     to authenticated;
+grant select, insert, update, delete on public.watchlist   to authenticated;
+grant select                         on public.drafts      to anon, authenticated;
+grant select                         on public.draft_picks to anon, authenticated;
+grant select                         on public.activity    to authenticated;
+-- the secret key (server-side only, for example the Discord bot later); the website never uses it
+grant all on public.members, public.watchlist, public.drafts, public.draft_picks, public.activity to service_role;
+
+-- functions: the permission checks are also used by the read rules, so visitors need them too; every function that
+-- changes something is for signed-in members (and checks their permissions itself)
+grant execute on function public.has_perm(text), public.is_admin(), public.server_now() to anon, authenticated;
+grant execute on function
+  public.sync_me(),
+  public.member_update(uuid, text, text, text[]),
+  public.draft_setup(text, jsonb, int[]),
+  public.draft_status(text, text),
+  public.draft_clock(text, text, int),
+  public.draft_clock_rounds(text, int[]),
+  public.draft_pick(text, text, text),
+  public.draft_undo(text),
+  public.draft_fix(text, int, text, text),
+  public.draft_trade(text, int, text),
+  public.draft_reset(text),
+  public.ea_import_log(text)
+to authenticated;
+
+-- the log writer is for the functions above only
+revoke execute on function public._log(text, text) from public, anon, authenticated;
+
+-- ---------- live updates: push changes to these tables to every open page ----------
+do $$
+declare t text;
+begin
+  foreach t in array array['drafts', 'draft_picks', 'members'] loop
+    if not exists (select 1 from pg_publication_tables where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = t) then
+      execute format('alter publication supabase_realtime add table public.%I', t);
+    end if;
+  end loop;
+end $$;

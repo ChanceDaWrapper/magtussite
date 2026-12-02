@@ -1,0 +1,13 @@
+{
+ "classes": [
+  {
+   "key": "m27-2029",
+   "madden": "Madden 27",
+   "year": 2029,
+   "count": 389,
+   "file": "m27/draftclass_2029.json",
+   "built": "2026-12-02"
+  }
+ ],
+ "current": "m27-2029"
+}

@@ -1,0 +1,306 @@
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import { useLeague } from '../lib/league'
+import { useAuth } from '../lib/live/auth'
+import { grade2, useClassIndex, useDraftClass, useLiveDraft, useNow, type DraftClass, type Prospect } from '../lib/live/draft'
+import { clockLeft, onTheClock, PERMS, type Activity, type Backend, type LiveDraft, type Member, type Slot } from '../lib/live/types'
+import { ago } from '../lib/format'
+import { Card, Loading, Logo, PageHead, Tabs } from '../components/ui'
+
+// The Admin page (/admin): everything that changes the site by hand, in one place. Each tab is its own component
+// and is listed in TABS below with the permission it needs, so adding an admin tool is: write the component, add
+// one line to TABS. What a member may do here is decided by the database (supabase/schema.sql), not by this page:
+// hiding a tab is only tidiness.
+type TabKey = 'draft' | 'members' | 'data' | 'activity'
+type Ctx = { backend: Backend; me: Member; say: (msg: string, bad?: boolean) => void }
+const TABS: { key: TabKey; label: string; show: (can: ReturnType<typeof useAuth>['can']) => boolean; render: (c: Ctx) => ReactNode }[] = [
+  { key: 'draft', label: 'Draft', show: can => can('draft.run') || can('draft.manage'), render: c => <DraftDesk {...c} /> },
+  { key: 'members', label: 'Members', show: can => can('members.manage'), render: c => <Members {...c} /> },
+  { key: 'data', label: 'League data', show: can => can('ea.import'), render: c => <LeagueData {...c} /> },
+  { key: 'activity', label: 'Activity', show: () => true, render: c => <ActivityLog {...c} /> },
+]
+
+export default function Admin() {
+  const { tab } = useParams()
+  const go = useNavigate()
+  const auth = useAuth()
+  const [note, setNote] = useState<{ msg: string; bad: boolean } | null>(null)
+  const say = useCallback((msg: string, bad = false) => { setNote({ msg, bad }); window.setTimeout(() => setNote(n => (n?.msg === msg ? null : n)), bad ? 9000 : 4000) }, [])
+
+  const head = <PageHead eyebrow="Commissioner tools" title="Admin">Run the draft, manage who can do what, and pull fresh data from EA.</PageHead>
+  if (!auth.configured) return <div>{head}<div className="empty">Sign-in isn’t set up on this site yet. The steps are in <code>docs/LIVE-SETUP.md</code>.</div></div>
+  if (auth.loading) return <Loading />
+  if (!auth.me || !auth.backend) return <div>{head}<div className="crash"><h2 className="display">Sign in to continue</h2><p className="muted">The Admin page is for commissioners and the people they’ve given a job to.</p><div className="crash-actions"><button className="btn" onClick={auth.signIn}>Sign in with Discord</button></div></div></div>
+  if (!auth.admin) return <div>{head}<div className="empty">You’re signed in as {auth.me.username}, but nothing here has been opened to you. Ask a commissioner if you should have access.</div></div>
+
+  const tabs = TABS.filter(t => t.show(auth.can))
+  const current = tabs.find(t => t.key === tab) ?? tabs[0]
+  return (
+    <div>
+      <PageHead eyebrow="Commissioner tools" title="Admin" right={<Tabs value={current.key} options={tabs.map(t => ({ v: t.key, label: t.label }))} onChange={v => go(`/admin/${v}`)} />}>
+        Signed in as <b>{auth.me.username}</b> ({auth.me.role === 'admin' ? 'admin: can do everything' : auth.me.perms.map(p => PERMS.find(x => x.key === p)?.label ?? p).join(', ')}).
+      </PageHead>
+      {auth.backend.kind === 'demo' && <div className="dr-banner">Demo mode: this is a stand-in that lives in this browser only. Nothing here touches the real site.</div>}
+      {current.render({ backend: auth.backend, me: auth.me, say })}
+      {note && <div className={`dr-toast${note.bad ? ' bad' : ''}`} role="status">{note.msg}</div>}
+    </div>
+  )
+}
+
+/** Run one change: disable the buttons while it's going, say what happened, show the database's reason if it refused. */
+function useAction(say: Ctx['say']) {
+  const [busy, setBusy] = useState(false)
+  const run = useCallback(async (work: () => Promise<unknown>, done?: string) => {
+    setBusy(true)
+    try { await work(); if (done) say(done) }
+    catch (e) { say(e instanceof Error ? e.message : String(e), true) }
+    finally { setBusy(false) }
+  }, [say])
+  return { busy, run }
+}
+
+/** A button that asks "are you sure?" in place before doing something that can't be taken back. */
+function Confirm({ label, ask, yes, onYes, disabled }: { label: string; ask: string; yes: string; onYes: () => void; disabled?: boolean }) {
+  const [open, setOpen] = useState(false)
+  if (!open) return <button type="button" className="btn ghost dr-danger" disabled={disabled} onClick={() => setOpen(true)}>{label}</button>
+  return <span className="dr-confirm">{ask} <button type="button" className="btn dr-danger-solid" onClick={() => { setOpen(false); onYes() }}>{yes}</button> <button type="button" className="btn ghost" onClick={() => setOpen(false)}>Cancel</button></span>
+}
+
+// ============================================================ DRAFT ============================================================
+function DraftDesk({ backend, say }: Ctx) {
+  const auth = useAuth()
+  const { teams } = useLeague()
+  const { cls, error } = useDraftClass()
+  const { byId } = useClassIndex(cls)
+  const { draft, ready, offset, reload } = useLiveDraft(cls?.meta.key ?? null)
+  const { busy, run } = useAction(say)
+  const act = (work: () => Promise<unknown>, done?: string) => run(async () => { await work(); reload() }, done)
+  if (error) return <div className="empty">{error} Build one with <code>python draft_class.py</code>, commit and push, then come back.</div>
+  if (!cls || !ready) return <Loading what="Loading the draft" />
+  const key = cls.meta.key
+  const manage = auth.can('draft.manage'), runIt = auth.can('draft.run')
+  const projected: Slot[] = cls.meta.order.map(([slot, round, team]) => ({ slot, round, team }))
+
+  if (!draft) return (
+    <Card title={`${cls.meta.year} draft: not set up yet`} sub={`${cls.meta.count} prospects are published for scouting.`}>
+      <p className="muted" style={{ maxWidth: '70ch' }}>Setting it up saves the pick order ({projected.length} picks over {new Set(projected.map(s => s.round)).size} rounds, worst record first as of {cls.meta.built}) so it can be adjusted for trades. Nothing changes for members: the Draft page stays scouting-only until you activate the draft.</p>
+      <button type="button" className="btn" disabled={busy || !manage} onClick={() => act(() => backend.draftSetup(key, projected, [60, 60, 45, 45, 45, 30, 30]), 'Draft set up. The order is saved.')}>Set up the draft</button>
+      {!manage && <p className="muted">You can run a draft but not set one up. Ask an admin.</p>}
+    </Card>
+  )
+  return (
+    <div className="grid" style={{ gap: 16 }}>
+      <StatusCard backend={backend} draft={draft} projected={projected} manage={manage} busy={busy} act={act} />
+      {runIt && draft.status !== 'scouting' && <ClockCard backend={backend} draft={draft} offset={offset} busy={busy} act={act} teams={teams} />}
+      {runIt && draft.status === 'live' && <EnterPick backend={backend} draft={draft} cls={cls} busy={busy} act={act} />}
+      {runIt && <FixAndTrade backend={backend} draft={draft} cls={cls} byId={byId} busy={busy} act={act} teamNames={[...teams.keys()].sort()} />}
+    </div>
+  )
+}
+
+type Act = (work: () => Promise<unknown>, done?: string) => Promise<void>
+
+function StatusCard({ backend, draft, projected, manage, busy, act }: { backend: Backend; draft: LiveDraft; projected: Slot[]; manage: boolean; busy: boolean; act: Act }) {
+  const label = { scouting: 'Scouting only', live: 'Live', complete: 'Complete' }[draft.status]
+  const about = {
+    scouting: 'Members see the scouting board. The live board is hidden from them (you can preview it on the Draft page).',
+    live: 'The live board is open to everyone and picks appear as you enter them.',
+    complete: 'Every pick is in. The board stays up as the draft’s results.',
+  }[draft.status]
+  return (
+    <Card title="Draft status" sub={<><span className={`pill ${draft.status === 'live' ? 'in' : draft.status === 'complete' ? 'gold' : ''}`}>{label}</span> {draft.picks.length} of {draft.slots.length} picks in</>} right={<Link className="card-more" to="/draft-room">Open the Draft page →</Link>}>
+      <p className="muted" style={{ maxWidth: '70ch' }}>{about}</p>
+      {manage ? (
+        <div className="dr-row">
+          {draft.status !== 'live' && draft.picks.length < draft.slots.length && <button type="button" className="btn" disabled={busy} onClick={() => act(() => backend.draftStatus(draft.key, 'live'), 'The draft is live.')}>{draft.status === 'scouting' ? 'Activate the draft' : 'Reopen the draft'}</button>}
+          {draft.status === 'live' && <button type="button" className="btn ghost" disabled={busy} onClick={() => act(() => backend.draftStatus(draft.key, 'scouting'), 'Back to scouting only. The picks are kept.')}>Hide the live board (back to scouting)</button>}
+          {draft.status === 'live' && <button type="button" className="btn ghost" disabled={busy} onClick={() => act(() => backend.draftStatus(draft.key, 'complete'), 'Draft marked complete.')}>Mark complete</button>}
+          {draft.picks.length === 0 && draft.status === 'scouting' && <button type="button" className="btn ghost" disabled={busy} onClick={() => act(() => backend.draftSetup(draft.key, projected, draft.clockByRound), 'Order reloaded from the published class.')}>Reload the order from the class file</button>}
+          <Confirm label="Reset the draft" ask={`Remove all ${draft.picks.length} picks and go back to scouting?`} yes="Yes, wipe the picks" disabled={busy} onYes={() => act(() => backend.draftReset(draft.key), 'Draft reset.')} />
+        </div>
+      ) : <p className="muted">Only people who manage the draft can change its status.</p>}
+    </Card>
+  )
+}
+
+function ClockCard({ backend, draft, offset, busy, act, teams }: { backend: Backend; draft: LiveDraft; offset: number; busy: boolean; act: Act; teams: ReturnType<typeof useLeague>['teams'] }) {
+  const live = draft.status === 'live', paused = draft.clockLeft !== null
+  const left = clockLeft(draft, useNow(live && !paused, offset)), slot = onTheClock(draft), s = Math.ceil(left)
+  const [rounds, setRounds] = useState(draft.clockByRound.join(' '))
+  useEffect(() => setRounds(draft.clockByRound.join(' ')), [draft.clockByRound])
+  const parsed = rounds.split(/[\s,/]+/).map(Number).filter(n => Number.isFinite(n) && n >= 5)
+  return (
+    <Card title="Clock" sub="Start it when Madden’s starts. At zero the site waits for Madden; nothing is auto-picked here.">
+      <div className="dr-row" style={{ marginBottom: 12 }}>
+        {slot ? <><Logo team={slot.team} size={30} /><b>{teams.get(slot.team)?.city} {slot.team}</b><span className="muted">Round {slot.round}, pick {slot.slot}</span></> : <b>All picks are in</b>}
+        {live && slot && <span className="dr-desk-clock num">{Math.floor(s / 60)}:{String(s % 60).padStart(2, '0')}{paused ? ' (paused)' : left <= 0 ? ' (waiting)' : ''}</span>}
+      </div>
+      {live && slot && (
+        <div className="dr-row">
+          <button type="button" className="btn ghost" disabled={busy} onClick={() => act(() => backend.draftClock(draft.key, 'start'))}>⟲ Restart the clock</button>
+          <button type="button" className="btn ghost" disabled={busy} onClick={() => act(() => backend.draftClock(draft.key, paused ? 'resume' : 'pause'))}>{paused ? '▶ Resume' : '❚❚ Pause'}</button>
+          <button type="button" className="btn ghost" disabled={busy} onClick={() => act(() => backend.draftClock(draft.key, 'add', 15))}>+15 seconds</button>
+        </div>
+      )}
+      <label className="dr-field" style={{ marginTop: 14 }}>Seconds per pick, by round (round 1 first)
+        <span className="dr-row"><input className="input" value={rounds} onChange={e => setRounds(e.target.value)} style={{ width: 240 }} />
+          <button type="button" className="btn ghost" disabled={busy || !parsed.length || parsed.join() === draft.clockByRound.join()} onClick={() => act(() => backend.draftClockRounds(draft.key, parsed), 'Clock lengths saved. They apply from the next pick.')}>Save</button></span>
+      </label>
+    </Card>
+  )
+}
+
+/** Type-to-find a prospect. `skip` are ids to leave out (players already picked). */
+function ProspectSearch({ cls, skip, value, onPick }: { cls: DraftClass; skip: Set<string>; value: Prospect | null; onPick: (p: Prospect | null) => void }) {
+  const [q, setQ] = useState('')
+  const list = useMemo(() => {
+    const s = q.toLowerCase().trim()
+    return cls.prospects.filter(p => !skip.has(p.id) && (!s || p.name.toLowerCase().includes(s) || p.school.toLowerCase().includes(s) || p.posLabel.toLowerCase() === s)).slice(0, 30)
+  }, [cls, q, skip])
+  return (
+    <div>
+      <input className="input" type="search" style={{ width: '100%' }} value={q} onChange={e => setQ(e.target.value)} placeholder="Name, school or position (e.g. EDGE, Alabama, Castro)" aria-label="Find a player" />
+      <div className="dr-pick-list" role="listbox" aria-label="Players">
+        {list.map(p => (
+          <button key={p.id} type="button" role="option" aria-selected={value?.id === p.id} className={`dr-li${value?.id === p.id ? ' on' : ''}`} onClick={() => onPick(value?.id === p.id ? null : p)}>
+            <span className="dr-pk num">#{p.rank}</span><span className="dr-who"><b>{p.name}</b><small>{p.school} · {p.htText}, {p.wt}</small></span><span className="dr-pos">{p.posLabel}</span><span className="dr-g num">{grade2(p.grade)}</span>
+          </button>
+        ))}
+        {!list.length && <p className="dr-quiet">Nobody matches.</p>}
+      </div>
+    </div>
+  )
+}
+
+function EnterPick({ backend, draft, cls, busy, act }: { backend: Backend; draft: LiveDraft; cls: DraftClass; busy: boolean; act: Act }) {
+  const [sel, setSel] = useState<Prospect | null>(null)
+  const slot = onTheClock(draft)
+  const taken = useMemo(() => new Set(draft.picks.map(p => p.prospect)), [draft.picks])
+  if (!slot) return null
+  const last = draft.picks[draft.picks.length - 1]
+  return (
+    <Card title="Enter the pick Madden just made" sub={`Pick ${slot.slot} · Round ${slot.round} · ${slot.team}`}
+      right={last && <Confirm label={`Undo pick ${last.slot}`} ask={`Take back pick ${last.slot}?`} yes="Undo it" disabled={busy} onYes={() => act(() => backend.draftUndo(draft.key), `Pick ${last.slot} undone.`)} />}>
+      <ProspectSearch cls={cls} skip={taken} value={sel} onPick={setSel} />
+      <div style={{ marginTop: 12 }}>
+        {sel ? <button type="button" className="btn" disabled={busy} onClick={() => act(async () => { await backend.draftPick(draft.key, sel.id, `${sel.name} (${sel.posLabel}, ${sel.school})`); setSel(null) }, `${sel.name} to the ${slot.team} is on the board.`)}>
+          Confirm: {slot.team} take {sel.name} ({sel.posLabel}) at No. {slot.slot}</button>
+          : <span className="muted">Pick the player Madden showed, then confirm.</span>}
+      </div>
+    </Card>
+  )
+}
+
+function FixAndTrade({ backend, draft, cls, byId, busy, act, teamNames }: { backend: Backend; draft: LiveDraft; cls: DraftClass; byId: Map<string, Prospect>; busy: boolean; act: Act; teamNames: string[] }) {
+  const [slot, setSlot] = useState(draft.slots[draft.picks.length]?.slot ?? draft.slots[0]?.slot ?? 1)
+  const [team, setTeam] = useState(teamNames[0] ?? '')
+  const [fixSlot, setFixSlot] = useState<number | ''>('')
+  const [fixTo, setFixTo] = useState<Prospect | null>(null)
+  const taken = useMemo(() => new Set(draft.picks.map(p => p.prospect)), [draft.picks])
+  const owner = draft.slots.find(s => s.slot === slot)?.team
+  return (
+    <div className="dr-two">
+      <Card title="A pick was traded" sub="Give a pick to another team, as it is in Madden.">
+        <div className="dr-row">
+          <select className="select" value={slot} onChange={e => setSlot(Number(e.target.value))} aria-label="Pick">{draft.slots.map(s => <option key={s.slot} value={s.slot}>No. {s.slot} · Rd {s.round} · {s.team}</option>)}</select>
+          <span className="muted">to</span>
+          <select className="select" value={team} onChange={e => setTeam(e.target.value)} aria-label="New team">{teamNames.map(t => <option key={t}>{t}</option>)}</select>
+          <button type="button" className="btn ghost" disabled={busy || team === owner} onClick={() => act(() => backend.draftTrade(draft.key, slot, team), `Pick ${slot} now belongs to the ${team}.`)}>Move the pick</button>
+        </div>
+      </Card>
+      <Card title="Correct an earlier pick" sub="The wrong player was entered.">
+        {draft.picks.length ? (
+          <>
+            <select className="select" value={fixSlot} onChange={e => { setFixSlot(e.target.value ? Number(e.target.value) : ''); setFixTo(null) }} aria-label="Pick to correct" style={{ marginBottom: 8, maxWidth: '100%' }}>
+              <option value="">Choose a pick…</option>
+              {[...draft.picks].reverse().map(p => <option key={p.slot} value={p.slot}>No. {p.slot} · {p.team} · {byId.get(p.prospect)?.name ?? p.prospect}</option>)}
+            </select>
+            {fixSlot !== '' && <><ProspectSearch cls={cls} skip={taken} value={fixTo} onPick={setFixTo} />
+              {fixTo && <button type="button" className="btn" style={{ marginTop: 10 }} disabled={busy} onClick={() => act(async () => { await backend.draftFix(draft.key, fixSlot, fixTo.id, fixTo.name); setFixSlot(''); setFixTo(null) }, `Pick ${fixSlot} corrected.`)}>Change pick {fixSlot} to {fixTo.name}</button>}</>}
+          </>
+        ) : <p className="muted">No picks yet.</p>}
+      </Card>
+    </div>
+  )
+}
+
+// ============================================================ MEMBERS ============================================================
+function Members({ backend, me, say }: Ctx) {
+  const { teams } = useLeague()
+  const [list, setList] = useState<Member[] | null>(null)
+  const [q, setQ] = useState('')
+  const { busy, run } = useAction(say)
+  const load = useCallback(() => { backend.members().then(setList).catch(e => say(String(e?.message ?? e), true)) }, [backend, say])
+  useEffect(load, [load])
+  if (!list) return <Loading what="Loading members" />
+  const isAdmin = me.role === 'admin'
+  const save = (m: Member, patch: Partial<Pick<Member, 'team' | 'role' | 'perms'>>) =>
+    run(async () => { await backend.updateMember(m.id, { team: m.team, role: m.role, perms: m.perms, ...patch }); load() }, `${m.username} updated.`)
+  const names = [...teams.keys()].sort()
+  const owners = new Map<string, number>(); list.forEach(m => m.team && owners.set(m.team, (owners.get(m.team) ?? 0) + 1))
+  const shown = list.filter(m => !q || `${m.username} ${m.team ?? ''}`.toLowerCase().includes(q.toLowerCase()))
+  const unowned = names.filter(t => !owners.has(t))
+  return (
+    <div className="grid" style={{ gap: 16 }}>
+      <Card title="Members" sub={`${list.length} signed in so far · ${list.filter(m => m.role === 'admin').length} admin(s) · ${unowned.length} team(s) with no member yet`}
+        right={<input className="input" type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="Find a member or team" aria-label="Find a member" />}>
+        <p className="muted" style={{ maxWidth: '75ch' }}>Someone appears here the first time they sign in with Discord. Give them their team, and tick anything they should be able to do. Admins can do everything, including this page.{!isAdmin && ' You can change teams; only an admin can change roles and permissions.'}</p>
+        <div className="table-wrap">
+          <table className="t dr-members">
+            <thead><tr><th>Member</th><th>Team</th><th>Role</th><th>May also…</th><th>Last seen</th></tr></thead>
+            <tbody>
+              {shown.map(m => (
+                <tr key={m.id}>
+                  <td><span className="dr-row">{m.avatar ? <img className="dr-avatar" src={m.avatar} alt="" /> : <span className="dr-avatar">{m.username[0]?.toUpperCase()}</span>}<b>{m.username}</b>{m.id === me.id && <span className="pill">you</span>}</span></td>
+                  <td><span className="dr-row">{m.team && <Logo team={m.team} size={22} />}
+                    <select className="select" value={m.team ?? ''} disabled={busy} onChange={e => save(m, { team: e.target.value || null })} aria-label={`Team for ${m.username}`}>
+                      <option value="">No team</option>{names.map(t => <option key={t} value={t}>{t}{owners.has(t) && m.team !== t ? ' (has a member)' : ''}</option>)}
+                    </select></span></td>
+                  <td><select className="select" value={m.role} disabled={busy || !isAdmin} onChange={e => save(m, { role: e.target.value as Member['role'] })} aria-label={`Role for ${m.username}`}><option value="member">Member</option><option value="admin">Admin</option></select></td>
+                  <td>{m.role === 'admin' ? <span className="muted">Everything</span> : (
+                    <span className="dr-perms">{PERMS.map(p => <label key={p.key} title={p.about}><input type="checkbox" checked={m.perms.includes(p.key)} disabled={busy || !isAdmin}
+                      onChange={e => save(m, { perms: e.target.checked ? [...m.perms, p.key] : m.perms.filter(x => x !== p.key) })} /> {p.label}</label>)}</span>)}</td>
+                  <td className="muted">{m.lastSeen ? ago(Date.parse(m.lastSeen)) : '—'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        {!shown.length && <div className="empty">Nobody matches.</div>}
+      </Card>
+      <Card title="What each permission allows">
+        <ul className="dr-permlist">{PERMS.map(p => <li key={p.key}><b>{p.label}</b> <span className="muted">{p.about}</span></li>)}<li><b>Admin</b> <span className="muted">All of the above, plus changing roles and permissions. The last admin can’t be demoted.</span></li></ul>
+        {unowned.length > 0 && <p className="muted">No member yet for: {unowned.join(', ')}.</p>}
+      </Card>
+    </div>
+  )
+}
+
+// ============================================================ LEAGUE DATA ============================================================
+function LeagueData({ backend, say }: Ctx) {
+  const { busy, run } = useAction(say)
+  const [force, setForce] = useState(false)
+  return (
+    <Card title="Import from EA" sub="Pulls the franchise from EA, rebuilds the site’s data and publishes it.">
+      <p className="muted" style={{ maxWidth: '72ch' }}>This starts the same job that runs by itself every two hours. It takes a few minutes; the footer’s “Updated” time changes when it’s done. If EA shows nothing new since the last run it stops early, unless you force a rebuild.</p>
+      <label className="dr-row" style={{ marginBottom: 12 }}><input type="checkbox" checked={force} onChange={e => setForce(e.target.checked)} /> Rebuild even if EA shows nothing new</label>
+      <button type="button" className="btn" disabled={busy} onClick={() => run(async () => say(await backend.eaImport(force)))}>{busy ? 'Starting…' : 'Start the EA import'}</button>
+    </Card>
+  )
+}
+
+// ============================================================ ACTIVITY ============================================================
+function ActivityLog({ backend, say }: Ctx) {
+  const [rows, setRows] = useState<Activity[] | null>(null)
+  const [area, setArea] = useState('all')
+  const load = useCallback(() => { backend.activity(150).then(setRows).catch(e => say(String(e?.message ?? e), true)) }, [backend, say])
+  useEffect(load, [load])
+  if (!rows) return <Loading what="Loading activity" />
+  const areas = ['all', ...new Set(rows.map(r => r.area))]
+  return (
+    <Card title="Activity" sub="Every change made through the Admin page, newest first." right={<span className="dr-row"><Tabs value={area} options={areas.map(a => ({ v: a, label: a === 'all' ? 'All' : a === 'ea' ? 'EA' : a[0].toUpperCase() + a.slice(1) }))} onChange={setArea} /><button type="button" className="btn ghost" onClick={load}>Refresh</button></span>}>
+      {rows.filter(r => area === 'all' || r.area === area).map(r => <div key={r.id} className="dr-act"><time className="muted num">{new Date(r.at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</time><span className="pill">{r.area === 'ea' ? 'EA' : r.area}</span><span><b>{r.who ?? 'Someone'}</b> {r.what}</span></div>)}
+      {!rows.length && <div className="empty">Nothing yet.</div>}
+    </Card>
+  )
+}

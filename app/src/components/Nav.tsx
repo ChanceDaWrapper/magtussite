@@ -4,6 +4,7 @@ import type { PhaseInfo } from '../lib/phase'
 import type { Team } from '../lib/data'
 import { divisions } from '../lib/derive'
 import { logoOf, slug } from './ui'
+import { useAuth } from '../lib/live/auth'
 
 /** `match`: a path prefix that also lights the item up (its other tabs, or its detail pages). */
 type Item = { to: string; label: string; sub: string; tag?: string; match?: string }
@@ -13,6 +14,7 @@ type Menu = { label: string; color: string; items: Item[] }
  *  Super Bowl and before week 1, the tank-o-meter and clinch scenarios join late in the season. */
 export function menus(ph: PhaseInfo | null): Menu[] {
   const late = !!ph?.late, clinch = !!ph?.clinch, off = !!ph?.offseason
+  const draftRoom: Item = { to: '/draft-room', label: 'Draft room', sub: 'Scouting, and the live board on draft night', tag: 'New', match: '/draft-room/' }
   const offseasonItems: Item[] = [
     { to: '/draft', label: 'Draft', sub: 'Every class, graded then and now', match: '/draft/' },
     { to: '/offseason/trades', label: 'Trades', sub: 'Every deal and who’s winning it' },
@@ -21,6 +23,7 @@ export function menus(ph: PhaseInfo | null): Menu[] {
   const week: Menu = off
     ? { label: 'Offseason', color: '#f2a516', items: [
         ...(ph?.review ? [{ to: '/review', label: 'Season review', sub: 'The champion, the races, the record book' }] : []),
+        draftRoom,
         ...offseasonItems,
         { to: '/news', label: 'News', sub: 'Every week’s stories' },
         { to: '/schedule', label: 'Schedule', sub: 'Every game and the model’s lines' },
@@ -44,6 +47,7 @@ export function menus(ph: PhaseInfo | null): Menu[] {
       { to: '/schedule-strength/sos', label: 'Schedule strength', sub: 'The road behind and ahead', match: '/schedule-strength/' },
       { to: '/drives', label: 'Drives', sub: 'How every possession ends' },
       { to: '/trends', label: 'League trends', sub: 'How the league plays, season by season' },
+      ...(!off ? [draftRoom] : []),
     ] },
     { label: 'Teams', color: '#1baf7a', items: [
       { to: '/teams', label: 'All teams', sub: 'Every franchise, ranked and mapped' },
@@ -69,6 +73,27 @@ export function menus(ph: PhaseInfo | null): Menu[] {
         ...offseasonItems.slice(1).map(i => ({ ...i, label: `Last ${i.label.toLowerCase()}` }))] : []),
     ] },
   ]
+}
+
+/** The foot of the sidebar: sign in with Discord, or who you are (with the Admin link for those who have one).
+ *  Shows nothing at all when the site has no sign-in set up (lib/live/backend.ts). */
+function Account() {
+  const { configured, loading, me, admin, signIn, signOut } = useAuth()
+  if (!configured || loading) return null
+  if (!me) return (
+    <div className="sn-acct">
+      <button className="sn-signin" onClick={signIn} title="Sign in with Discord">
+        <span>Sign in with Discord</span>
+      </button>
+    </div>
+  )
+  return (
+    <div className="sn-acct">
+      {me.avatar ? <img className="sn-avatar" src={me.avatar} alt="" width={32} height={32} /> : <span className="sn-avatar">{me.username[0]?.toUpperCase()}</span>}
+      <div className="sn-who"><b title={me.username}>{me.username}</b><small>{me.team ?? (me.role === 'admin' ? 'Admin' : 'Member')}</small></div>
+      <div className="sn-acct-links">{admin && <Link to="/admin">Admin</Link>}<button onClick={signOut}>Sign out</button></div>
+    </div>
+  )
 }
 
 /** What each group shows on the slim rail. */
@@ -211,6 +236,7 @@ export function Sidebar({ phase, teams, min, setMin, open, setOpen }: {
           })()}
           {q && !list.some(m => m.items.some(hit)) && !teams?.some(teamHit) && <div className="sn-none">Nothing matches “{q}”.</div>}
         </div>
+        <Account />
       </aside>
     </>
   )

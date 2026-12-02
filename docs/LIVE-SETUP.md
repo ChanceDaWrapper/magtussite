@@ -1,0 +1,167 @@
+# Live features: sign-in, members, the Draft room, the Admin page
+
+Most of the site is static files that GitHub publishes every week. A few things can't work that way because they
+change by the second or belong to one person. Those live in a small database (Supabase):
+
+| What | Where it lives | Who can change it |
+|---|---|---|
+| Who has signed in, their team, what they may do | `members` table | Admins (Admin page → Members) |
+| Each member's starred prospects | `watchlist` table | Only that member |
+| The live draft: status, order, clock, picks | `drafts`, `draft_picks` tables | People who run or manage the draft |
+| A log of every change made by hand | `activity` table | Written automatically |
+| The scouting data for a draft class | A static file, built by `draft_class.py` | Whoever runs the script and pushes |
+
+**Until the steps below are done, nothing breaks.** The site has no sign-in button, the Draft room shows scouting
+only (with a watchlist kept in the browser), and `/admin` says sign-in isn't set up.
+
+---
+
+## One-time setup (about 30 minutes)
+
+You need to do these yourself: they create accounts and handle secrets.
+
+### 1. Create the Supabase project
+1. Go to supabase.com, create a project (the free plan is enough). Pick a region near you.
+2. In the project: **SQL Editor → New query**, paste all of [`supabase/schema.sql`](../supabase/schema.sql), press **Run**.
+   It creates the tables, the rules for who may do what, and switches on live updates. It's safe to run again
+   whenever that file changes.
+3. Note two values:
+   - **Project URL**: `https://<Project ID>.supabase.co`, with the Project ID from **Project Settings → General**.
+   - **Publishable key** (`sb_publishable_…`): from **Project Settings → API Keys**. It is meant to be public.
+     (Older projects call it the "anon" key.)
+
+   Never use the **secret key** (`sb_secret_…`, or `service_role`) anywhere in this site.
+
+### 2. Set up Discord sign-in on the bot's application
+The bot's existing application can do the sign-in too; you don't need a second one. (Make a separate one only if you
+want the approval screen to show a different name or icon than the bot's.)
+
+1. discord.com/developers/applications → open the bot's application.
+2. **OAuth2**: copy the **Client ID** and **Client Secret**. The Client Secret is not the bot token. Discord only
+   shows it once, so you may have to press **Reset Secret**; that leaves the bot token alone. If the bot's code or
+   its Railway settings use the client secret anywhere, update it there too.
+3. **OAuth2 → Redirects**: add `https://<your-project-ref>.supabase.co/auth/v1/callback`
+   (Supabase shows this exact address on its Discord provider screen). Keep any redirects already listed.
+
+Don't touch the **Bot** tab or the bot token: sign-in doesn't use them.
+
+### 3. Connect them
+1. Supabase → **Authentication → Providers → Discord**: switch it on, paste the Client ID and Secret.
+   If there is an "Allow users without an email" switch, turn it on: the site doesn't use anyone's email.
+   (Supabase's Discord sign-in may still ask for it on the approval screen.)
+2. Supabase → **Authentication → URL Configuration**:
+   - **Site URL**: `https://magtussite.vercel.app`
+   - **Redirect URLs**: add `https://magtussite.vercel.app/**` and `http://localhost:5173/**`
+
+### 4. Tell the site
+Vercel → the project → **Settings → Environment Variables** (all environments):
+
+| Name | Value |
+|---|---|
+| `VITE_SUPABASE_URL` | the Project URL from step 1 |
+| `VITE_SUPABASE_ANON_KEY` | the publishable key from step 1 |
+| `GITHUB_DISPATCH_TOKEN` | only for the "Import from EA" button; see below |
+
+Then redeploy (Deployments → the latest → Redeploy). The sidebar now has **Sign in with Discord**.
+
+### 5. Sign in first
+**The first person to sign in becomes the admin.** Sign in yourself before telling anyone. Check `/admin` opens.
+After that, everyone who signs in is a plain member until an admin changes it.
+
+### 6. The "Import from EA" button (optional)
+The button starts the same GitHub job that runs every two hours. It needs a GitHub token that only the server sees:
+1. GitHub → Settings → Developer settings → **Fine-grained tokens** → generate one for the `magtussite` repository
+   only, with **Actions: Read and write**. Nothing else.
+2. Put it in Vercel as `GITHUB_DISPATCH_TOKEN` (Production). Redeploy.
+
+How it stays safe: the browser never sees that token. It sends the member's own sign-in to `app/api/ea-sync.js`,
+which asks the database whether that member has the `ea.import` permission before starting anything.
+
+---
+
+## Running a draft
+
+1. **Publish the class** (any time before): `python draft_class.py` builds
+   `app/public/data/<m27>/draftclass_<year>.json` from the newest export in `Draft Class Scout/classes`. Commit
+   and push. The Draft room now shows scouting for it. Rerun it whenever you edit the class or want fresh team needs.
+2. **Set up** (Admin → Draft → *Set up the draft*): saves the pick order so traded picks can be moved. Members see
+   no change.
+3. **Rehearse if you like**: people who run the draft see a "Live board (preview)" tab. Entered picks are hidden
+   from everyone else until the draft is activated. *Reset the draft* wipes a rehearsal.
+4. **Draft night**: *Activate the draft*. The live board opens for everyone. As Madden makes each pick, find the
+   player and confirm. The clock restarts by itself for the next pick; at zero it waits for Madden.
+5. **During**: *A pick was traded* moves a pick; *Correct an earlier pick* fixes a mistake; *Undo* takes back the
+   latest pick; the clock can be paused, restarted or extended.
+6. **After the last pick** the draft marks itself complete and the board stays up as the results.
+
+---
+
+## Who can do what
+
+A member is an **admin** (everything) or a **member** with any of these ticked on Admin → Members:
+
+| Permission | Allows |
+|---|---|
+| Run the draft (`draft.run`) | Enter picks, run the clock, fix a pick, move a traded pick |
+| Manage the draft (`draft.manage`) | Set up, activate, complete or reset a draft |
+| Manage members (`members.manage`) | Change which team a member owns |
+| Import from EA (`ea.import`) | Start an EA import |
+
+Only admins change roles and permissions, and the last admin can't be demoted.
+
+These rules are enforced in the database, in `supabase/schema.sql`. The website hiding a button is only tidiness.
+
+---
+
+## How it's built (for changing it later)
+
+```
+app/src/lib/live/
+  types.ts      the shapes, the PERMS list, and the Backend interface every page talks to
+  backend.ts    picks the backend: Supabase if configured, otherwise none
+  supabase.ts   the real backend (the only file that knows Supabase exists)
+  demo.ts       an in-browser stand-in for development
+  auth.tsx      <AuthProvider> / useAuth(): who is signed in, can('some.permission')
+  draft.ts      the scouting file's types, useLiveDraft(), useWatchlist()
+app/src/pages/DraftRoom.tsx, Admin.tsx     the two pages
+app/src/components/draft/                  the profile overlay and the live board
+app/api/ea-sync.js                         the one server function
+supabase/schema.sql                        tables, rules, and every change as a checked function
+draft_class.py                             builds the scouting file
+```
+
+Common changes:
+- **A new permission**: add a line to `PERMS` in `types.ts`, check it with `can('x.y')` in the page and
+  `has_perm('x.y')` in the database function that does the work. The Members table picks it up by itself.
+- **A new admin tool**: write a component in `Admin.tsx`, add one line to `TABS`.
+- **A new thing a member can save** (a favourite team, say): a table like `watchlist` with the same "only my own"
+  rule, and two methods on the Backend.
+- **A different database some day**: write one new file that implements `Backend`. No page changes.
+- **Scouting wording, grades, how much is hidden**: `draft_class.py` (the knobs are commented where they're used).
+
+### Working on it without touching the real database
+With the dev server running, in the browser console:
+
+```js
+localStorage.setItem('liveDemo.on', '1'); location.reload()
+```
+
+Sign-in then uses made-up members kept in that browser: `liveDemoAs` = `u-admin` (default), `u-owner` or `u-fan`
+picks who you are. It follows the same rules as the database. It only exists in development builds.
+`localStorage.removeItem('liveDemo.on')` turns it off.
+
+To develop against the real project instead, put the two `VITE_SUPABASE_…` values in `app/.env.local` (never
+committed).
+
+---
+
+## Things to know
+- **Free plan pause**: Supabase pauses a free project after about a week with no activity. Open the site (or the
+  Supabase dashboard) the day before a draft, or use the paid plan for that month.
+- **What is stored about a person**: their Discord id, display name and avatar address, the team and permissions
+  you give them, and their watchlist. Supabase's own sign-in records may also hold their Discord email address,
+  which the site never reads or shows.
+- **If live updates ever stall** the page re-reads the draft every 15 seconds anyway, and again whenever the tab
+  comes back into view.
+- **Not built yet**: the Discord bot doesn't read or write this database, so it won't announce picks or sync owners
+  until it's taught to (same tables, same rules).

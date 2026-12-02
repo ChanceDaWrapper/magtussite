@@ -9,6 +9,7 @@ import { PlayerSearch } from './components/Search'
 import { Sidebar } from './components/Nav'
 import { ago, updatedAt } from './lib/format'
 import { phaseInfo } from './lib/phase'
+import { AuthProvider } from './lib/live/auth'
 
 const Home = lazy(() => import('./pages/Home'))
 const Standings = lazy(() => import('./pages/Standings'))
@@ -44,10 +45,13 @@ const WhatIf = lazy(() => import('./pages/WhatIf'))
 const QbAnnual = lazy(() => import('./pages/QbAnnual'))
 const QbProfile = lazy(() => import('./pages/QbProfile'))
 const Drafts = lazy(() => import('./pages/Drafts'))
+const DraftRoom = lazy(() => import('./pages/DraftRoom'))
+const Admin = lazy(() => import('./pages/Admin'))
 
 /** Which part of the site a page belongs to: each section has its own accent color (styles.css, [data-section]),
  *  matching its column in the All pages menu. */
 function sectionOf(path: string) {
+  if (/^\/(draft-room|admin)/.test(path)) return 'week'
   if (/^\/(standings|power|playoffs|tank|schedule-strength|drives|trends|what-if)/.test(path)) return 'league'
   if (/^\/(teams|team-stats|rosters|matchup|owners)/.test(path)) return 'teams'
   if (/^\/(stats|awards|mvp|compare|players|qbs)/.test(path)) return 'players'
@@ -212,6 +216,10 @@ function Shell({ index, checked }: { index: IndexFile; checked: string | null })
                   <Route path="/tank" element={<Tank />} />
                   <Route path="/draft" element={<Drafts />} />
                   <Route path="/draft/:key" element={<Drafts />} />
+                  <Route path="/draft-room" element={<DraftRoom />} />
+                  <Route path="/draft-room/:tab" element={<DraftRoom />} />
+                  <Route path="/admin" element={<Admin />} />
+                  <Route path="/admin/:tab" element={<Admin />} />
                   <Route path="/offseason" element={<Navigate to="/offseason/trades" replace />} />
                   <Route path="/offseason/draft" element={<Navigate to="/draft" replace />} />
                   <Route path="/offseason/:tab" element={<Offseason />} />
@@ -298,8 +306,11 @@ export default function App() {
     <ErrorBoundary whole>
       <BrowserRouter>
         <ScrollTop />
-        {/* keyed by the build: new data remounts the pages so every one of them reads the new files */}
-        <Shell key={index.built} index={index} checked={checked.at} />
+        {/* who is signed in sits above the shell, so new league data (which remounts the shell) never signs anyone out */}
+        <AuthProvider>
+          {/* keyed by the build: new data remounts the pages so every one of them reads the new files */}
+          <Shell key={index.built} index={index} checked={checked.at} />
+        </AuthProvider>
         {fresh && (
           <div className="fresh-bar" role="status">
             <span>New league data is in.</span>
