@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1796267862,
- "advancedAt": 1796258842,
+ "pulled": 1796270065,
+ "advancedAt": 1796261045,
  "id": "2-1-8",
  "season": 2,
  "year": 2028,
@@ -249,7 +249,7 @@
    "homeScore": null,
    "how": null,
    "forceWin": 2,
-   "timesPlayed": 0,
+   "timesPlayed": 1,
    "gameTime": "Sun 4:15 PM",
    "gotw": false,
    "ready": true
@@ -363,7 +363,7 @@
    "team": "Browns",
    "user": "In Da 347",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "Bye Week"
   },
@@ -443,7 +443,7 @@
    "team": "Falcons",
    "user": "n8faz",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "vs Raiders"
   },
