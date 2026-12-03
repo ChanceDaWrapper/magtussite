@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1796307520,
- "advancedAt": 1796300323,
+ "pulled": 1796314758,
+ "advancedAt": 1796307558,
  "id": "2-1-8",
  "season": 2,
  "year": 2028,
@@ -339,7 +339,7 @@
    "team": "Bengals",
    "user": "Cool Roccet 856",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "Bengals 50, Cowboys 35, (1 Start)"
   },
