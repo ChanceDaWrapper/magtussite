@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1796259431,
- "advancedAt": 1796250411,
+ "pulled": 1796267862,
+ "advancedAt": 1796258842,
  "id": "2-1-8",
  "season": 2,
  "year": 2028,
@@ -160,15 +160,15 @@
    "awayHuman": true,
    "homeHuman": true,
    "kind": "uvu",
-   "played": false,
-   "awayScore": null,
-   "homeScore": null,
-   "how": null,
+   "played": true,
+   "awayScore": 34,
+   "homeScore": 0,
+   "how": "played",
    "forceWin": 2,
-   "timesPlayed": 0,
+   "timesPlayed": 1,
    "gameTime": "Sun 1:00 PM",
    "gotw": false,
-   "ready": false
+   "ready": true
   },
   {
    "id": 545783971,
@@ -207,7 +207,7 @@
    "homeScore": null,
    "how": null,
    "forceWin": 2,
-   "timesPlayed": 0,
+   "timesPlayed": 1,
    "gameTime": "Sun 4:05 PM",
    "gotw": false,
    "ready": false
@@ -286,15 +286,15 @@
    "awayHuman": true,
    "homeHuman": true,
    "kind": "uvu",
-   "played": false,
-   "awayScore": null,
-   "homeScore": null,
-   "how": null,
+   "played": true,
+   "awayScore": 21,
+   "homeScore": 24,
+   "how": "played",
    "forceWin": 2,
    "timesPlayed": 1,
    "gameTime": "Mon 8:30 PM",
    "gotw": false,
-   "ready": false
+   "ready": true
   },
   {
    "id": 545783981,
@@ -347,7 +347,7 @@
    "team": "Bills",
    "user": "xTOPESx",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "vs Jets"
   },
@@ -363,7 +363,7 @@
    "team": "Browns",
    "user": "In Da 347",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "Bye Week"
   },
@@ -411,9 +411,9 @@
    "team": "Commanders",
    "user": "IamDouG777",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
-   "game": "@ Eagles"
+   "game": "Commanders 21, Eagles 24, (1 Start)"
   },
   {
    "team": "Cowboys",
@@ -427,17 +427,17 @@
    "team": "Dolphins",
    "user": "RiverMonster23",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
-   "game": "@ Jaguars"
+   "game": "Dolphins 34, Jaguars 0, (1 Start)"
   },
   {
    "team": "Eagles",
    "user": "zocs325",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
-   "game": "vs Commanders"
+   "game": "Commanders 21, Eagles 24, (1 Start)"
   },
   {
    "team": "Falcons",
@@ -451,7 +451,7 @@
    "team": "Giants",
    "user": "lil querque",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "Vikings 56, Giants 41, (2 Starts)"
   },
@@ -459,15 +459,15 @@
    "team": "Jaguars",
    "user": "darb2626",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
-   "game": "vs Dolphins"
+   "game": "Dolphins 34, Jaguars 0, (1 Start)"
   },
   {
    "team": "Jets",
    "user": "kamranH5216",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "@ Bills"
   },
@@ -483,7 +483,7 @@
    "team": "Packers",
    "user": "SCADE0",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "@ Bears"
   },
@@ -562,7 +562,7 @@
  ],
  "ready": {
   "games": 14,
-  "ready": 7
+  "ready": 9
  },
  "next": {
   "id": "2-1-9",
