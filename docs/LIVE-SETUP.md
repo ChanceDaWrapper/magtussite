@@ -20,6 +20,23 @@ only (with a watchlist kept in the browser), and `/admin` says sign-in isn't set
 
 You need to do these yourself: they create accounts and handle secrets.
 
+### 0. Hosting: Cloudflare Pages
+The site is built by GitHub Actions and uploaded to Cloudflare Pages: by the EA sync after every check, and by
+**Publish site** (`.github/workflows/site-publish.yml`) after every push to main. Nothing builds on Cloudflare's side,
+so it doesn't matter who wrote a commit. (Vercel's free plan refuses to build a private repo's commits written by
+anyone but you, which is why the sync's updates never went live there.)
+1. Make a free Cloudflare account. Copy the **Account ID** (Workers & Pages overview, right side, or the URL after
+   `dash.cloudflare.com/`).
+2. **My Profile → API Tokens → Create Token → Create Custom Token**: permission **Account → Cloudflare Pages → Edit**,
+   your account only. Nothing else.
+3. GitHub → magtussite → **Settings → Secrets and variables → Actions → Secrets**: add `CLOUDFLARE_API_TOKEN` (the
+   token) and `CLOUDFLARE_ACCOUNT_ID` (the id). Add the two variables from step 4 as well.
+4. **Actions → Publish site → Run workflow**. The first run creates the Pages project and prints its address
+   (`https://magtussite.pages.dev`, unless that name was taken).
+
+`app/public/_headers` sets how long browsers cache each kind of file. Unknown addresses get the app's page (Pages
+does that when there's no top-level `404.html`); a missing file under `/data/` gets a real 404 (`app/public/data/404.html`).
+
 ### 1. Create the Supabase project
 1. Go to supabase.com, create a project (the free plan is enough). Pick a region near you.
 2. In the project: **SQL Editor → New query**, paste all of [`supabase/schema.sql`](../supabase/schema.sql), press **Run**.
@@ -50,19 +67,22 @@ Don't touch the **Bot** tab or the bot token: sign-in doesn't use them.
    If there is an "Allow users without an email" switch, turn it on: the site doesn't use anyone's email.
    (Supabase's Discord sign-in may still ask for it on the approval screen.)
 2. Supabase → **Authentication → URL Configuration**:
-   - **Site URL**: `https://magtussite.vercel.app`
-   - **Redirect URLs**: add `https://magtussite.vercel.app/**` and `http://localhost:5173/**`
+   - **Site URL**: `https://magtussite.pages.dev` (the address step 0 printed, if Cloudflare gave a different one)
+   - **Redirect URLs**: add `https://magtussite.pages.dev/**` and `http://localhost:5173/**`
+     (keep `https://magtussite.vercel.app/**` until you stop using the old address)
 
 ### 4. Tell the site
-Vercel → the project → **Settings → Environment Variables** (all environments):
+The site is built on GitHub, so the two public sign-in values go there.
+GitHub → magtussite → **Settings → Secrets and variables → Actions → Variables** tab:
 
-| Name | Value |
+| Variable | Value |
 |---|---|
 | `VITE_SUPABASE_URL` | the Project URL from step 1 |
 | `VITE_SUPABASE_ANON_KEY` | the publishable key from step 1 |
-| `GITHUB_DISPATCH_TOKEN` | only for the "Import from EA" button; see below |
 
-Then redeploy (Deployments → the latest → Redeploy). The sidebar now has **Sign in with Discord**.
+The server function behind the Import button reads them too. Cloudflare → **Workers & Pages → magtussite →
+Settings → Variables and Secrets** (Production): add the same two as plain text, plus `GITHUB_DISPATCH_TOKEN` (see
+step 7). Then run **Actions → Publish site → Run workflow**. The sidebar now has **Sign in with Discord**.
 
 ### 5. Sign in first
 **The first person to sign in becomes the admin.** Sign in yourself before telling anyone. Check `/admin` opens.
@@ -76,15 +96,16 @@ Add the Supabase **secret key** (`sb_secret_…`, Project Settings → API Keys)
 - sends `Side Scripts/Data/discord_ids.csv` to the database, so an owner listed there gets their team the moment they
   first sign in. Links can also be added or changed by hand on Admin → Members → Discord links (those always win).
 
-The secret key stays in GitHub. Never put it in Vercel or anywhere with `VITE_` in the name.
+The secret key stays in GitHub. Never put it in Cloudflare, Vercel or anywhere with `VITE_` in the name.
 
 ### 7. The "Import from EA" button (optional)
 The button starts the same GitHub job that runs every two hours. It needs a GitHub token that only the server sees:
 1. GitHub → Settings → Developer settings → **Fine-grained tokens** → generate one for the `magtussite` repository
    only, with **Actions: Read and write**. Nothing else.
-2. Put it in Vercel as `GITHUB_DISPATCH_TOKEN` (Production). Redeploy.
+2. Put it in Cloudflare as `GITHUB_DISPATCH_TOKEN` (Workers & Pages → magtussite → Settings → Variables and Secrets,
+   Production, type **Secret**). Then run **Actions → Publish site**.
 
-How it stays safe: the browser never sees that token. It sends the member's own sign-in to `app/api/ea-sync.js`,
+How it stays safe: the browser never sees that token. It sends the member's own sign-in to `app/functions/api/ea-sync.js`,
 which asks the database whether that member has the `ea.import` permission before starting anything.
 
 ### 8. The two-hourly timer (needed)
@@ -145,7 +166,8 @@ app/src/lib/live/
   draft.ts      the scouting file's types, useLiveDraft(), useWatchlist()
 app/src/pages/DraftRoom.tsx, Admin.tsx     the two pages
 app/src/components/draft/                  the profile overlay and the live board
-app/api/ea-sync.js                         the one server function
+app/functions/api/ea-sync.js               the one server function (Cloudflare; app/api/ea-sync.js is the Vercel copy)
+.github/deploy-cloudflare.sh               builds the site and uploads it (used by both workflows)
 supabase/schema.sql                        tables, rules, and every change as a checked function
 draft_class.py                             builds the scouting file
 ```

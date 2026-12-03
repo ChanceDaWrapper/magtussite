@@ -1,0 +1,40 @@
+# Publish the site to Cloudflare Pages when you push a change to main (code, data by hand, anything).
+#
+# The EA sync publishes on its own after every check (ea-sync.yml); its pushes use GitHub's built-in token, which
+# never starts other workflows, so the two don't publish twice. This build keeps the live site's
+# "Checked EA ... ago" time instead of stamping a new one. Settings: see .github/deploy-cloudflare.sh.
+name: Publish site
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# a newer push replaces a publish still waiting; never two uploads at once
+concurrency:
+  group: site-publish
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - name: Publish the site to Cloudflare
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+          SUPABASE_URL: https://ramwmjzdrizkzdpxedif.supabase.co
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+        run: bash .github/deploy-cloudflare.sh

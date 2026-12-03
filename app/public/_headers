@@ -1,0 +1,15 @@
+# Cloudflare Pages: how long browsers may keep each kind of file (the same rules as vercel.json).
+/data/*
+  Cache-Control: public, max-age=300, must-revalidate
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+/logos/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+/portraits/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+/news/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=86400
+/league-logo.png
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+/favicon.png
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400

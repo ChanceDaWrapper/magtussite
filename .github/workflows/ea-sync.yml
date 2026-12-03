@@ -5,14 +5,15 @@
 # Each run renews the EA token
 # and saves the new one back to the EA_TOKEN_JSON secret, so the connection never lapses. When EA shows nothing
 # new since the last run, it doesn't rebuild; otherwise it pulls everything, writes the Neon-style files into Side
-# Scripts/Data, builds, and pushes both repos. Either way it then publishes the site to Vercel itself (last step).
+# Scripts/Data, builds, and pushes both repos. Either way it then publishes the site to Cloudflare Pages (last step).
 #
 # Secrets (Settings -> Secrets and variables -> Actions):
 #   EA_TOKEN_JSON     the EA connection (written by ea/ea_link.py, then kept fresh by this workflow)
 #   EA_CLIENT_SECRET  the Companion App's client secret
 #   GH_SECRETS_TOKEN  a fine-grained token: this repo "Secrets: read and write", and the Side Scripts repo
 #                     "Contents: read and write". Nothing else.
-#   VERCEL_TOKEN      a Vercel token (Vercel -> Account Settings -> Tokens), used only to publish the site
+#   CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, and the variables VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY:
+#                     publish the site (see .github/deploy-cloudflare.sh)
 #   SUPABASE_SECRET_KEY  the Supabase project's secret key (sb_secret_...): writes the Admin page's Activity log
 #                     and the Discord ID -> team links. Optional: without it the sync works, just unlogged.
 name: EA sync
@@ -81,42 +82,25 @@ jobs:
           git config --global user.email "magtus-ea-sync@users.noreply.github.com"
           python publish.py --ea ${{ inputs.force && '--force' || '' }}
 
-      # Publish the site from here, after every run that worked (new data or not). Vercel won't build the sync's own
-      # pushes (their commit email isn't a GitHub account on the project, so they show as "Blocked"), and a deploy
-      # hook rebuilds the same blocked commit. Deploying with Vercel's own tool and a token doesn't depend on who
-      # made the commit. MAGTUS_SYNC_CHECK tells the build this is the sync, so it stamps the footer's
-      # "Checked EA ... ago" (app/scripts/stamp-checked.mjs). A run that failed above never gets here, so that
-      # time goes stale and the footer says so.
-      - name: Publish the site to Vercel
+      # Publish the site from here, after every run that worked (new data or not), to Cloudflare Pages. (Vercel's free
+      # plan won't build a private repo's commits unless you wrote them, so it never built the sync's.) The files are
+      # built here and uploaded with a token; who made the commit doesn't matter. MAGTUS_SYNC_CHECK tells the build
+      # this is the sync, so it stamps the footer's "Checked EA ... ago" (app/scripts/stamp-checked.mjs). A run that
+      # failed above never gets here, so that time goes stale and the footer says so.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: site/app/package-lock.json
+
+      - name: Publish the site to Cloudflare
         working-directory: site
         env:
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-          VERCEL_ORG_ID: team_LRADxHz620wxc4FXTtevAOGt          # not secret: which Vercel team and project to publish
-          VERCEL_PROJECT_ID: prj_I41C9RrjMOhzUEueW5OkUm9BpK71
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+          MAGTUS_SYNC_CHECK: "1"
           SUPABASE_URL: https://ramwmjzdrizkzdpxedif.supabase.co
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
-        run: |
-          logline() { python -c 'import sys, live_log; live_log.log(sys.argv[1], {"detail": sys.argv[2]} if sys.argv[2] else None, level=sys.argv[3])' "$1" "$2" "$3"; }
-          if [ -z "$VERCEL_TOKEN" ]; then
-            logline "Site not published: the VERCEL_TOKEN secret is missing" "" error
-            echo "::error::There's no VERCEL_TOKEN secret, so the site wasn't published. Add one (see the top of this file)."
-            exit 1
-          fi
-          # Ask Vercel first whether this token may see the project, so a refusal says why (the CLI only says
-          # "Could not retrieve Project Settings"). Prints Vercel's status and message, never the token.
-          token=$(printf '%s' "$VERCEL_TOKEN" | tr -d '[:space:]')
-          code=$(curl -s -o /tmp/vercel-check.json -w '%{http_code}' -H "Authorization: Bearer $token" \
-            "https://api.vercel.com/v9/projects/$VERCEL_PROJECT_ID?teamId=$VERCEL_ORG_ID")
-          if [ "$code" != "200" ]; then
-            why=$(python -c 'import json; e=json.load(open("/tmp/vercel-check.json")).get("error",{}); print(e.get("code",""), "-", e.get("message",""))' 2>/dev/null)
-            logline "Site not published: Vercel refused the VERCEL_TOKEN ($code)" "$why" error
-            echo "::error::Vercel refused VERCEL_TOKEN for this project (HTTP $code): $why. Make a token whose scope is the team that owns magtussite (triplemychancesgmailcom's projects) and paste it into the VERCEL_TOKEN secret."
-            exit 1
-          fi
-          start=$(date +%s)
-          if url=$(npx --yes vercel@latest deploy --prod --yes --token "$token" --build-env MAGTUS_SYNC_CHECK=1); then
-            logline "Site published to Vercel ($(( $(date +%s) - start ))s)" "$url" info
-          else
-            logline "Publishing the site to Vercel failed" "See the EA sync run's log on GitHub (Actions)." error
-            exit 1
-          fi
+        run: bash .github/deploy-cloudflare.sh
