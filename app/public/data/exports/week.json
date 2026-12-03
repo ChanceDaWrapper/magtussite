@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1796272035,
- "advancedAt": 1796263015,
+ "pulled": 1796278751,
+ "advancedAt": 1796274797,
  "id": "2-1-8",
  "season": 2,
  "year": 2028,
@@ -395,7 +395,7 @@
    "team": "Chiefs",
    "user": "WildHawk307",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "Texans 44, Chiefs 14, (1 Start)"
   },
@@ -427,7 +427,7 @@
    "team": "Dolphins",
    "user": "RiverMonster23",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "Dolphins 34, Jaguars 0, (1 Start)"
   },
@@ -483,7 +483,7 @@
    "team": "Packers",
    "user": "SCADE0",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "@ Bears"
   },
