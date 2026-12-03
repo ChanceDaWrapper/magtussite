@@ -6,7 +6,8 @@
 # Needs (GitHub -> Settings -> Secrets and variables -> Actions):
 #   secret   CLOUDFLARE_API_TOKEN   a Cloudflare API token with "Account / Cloudflare Pages: Edit". Nothing else.
 #   secret   CLOUDFLARE_ACCOUNT_ID  the Cloudflare account's id (not secret, but kept beside the token)
-#   variable VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY   the site's public sign-in settings (same as app/.env.local)
+#   VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY   the site's public sign-in settings (same as app/.env.local),
+#            as Actions variables or secrets (either works)
 # Optional: SUPABASE_URL + SUPABASE_SECRET_KEY, to write each result to the Admin page's Activity log.
 #
 # The first run creates the Pages project (CF_PROJECT, default "magtussite") if it doesn't exist yet. Cloudflare
