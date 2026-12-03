@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1796321919,
- "advancedAt": 1796314724,
+ "pulled": 1796329118,
+ "advancedAt": 1796321916,
  "id": "2-1-8",
  "season": 2,
  "year": 2028,
@@ -339,7 +339,7 @@
    "team": "Bengals",
    "user": "Cool Roccet 856",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "Bengals 50, Cowboys 35, (1 Start)"
   },
@@ -395,7 +395,7 @@
    "team": "Chiefs",
    "user": "WildHawk307",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "Texans 44, Chiefs 14, (1 Start)"
   },
