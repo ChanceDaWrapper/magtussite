@@ -162,6 +162,14 @@ function Shell({ index, checked }: { index: IndexFile; checked: string | null })
   const [navMin, setNavMinState] = useState(() => { try { return localStorage.getItem('navMin') === '1' } catch { return false } })
   const setNavMin = (v: boolean) => { setNavMinState(v); try { localStorage.setItem('navMin', v ? '1' : '0') } catch { /* ignore */ } }
   const [navOpen, setNavOpen] = useState(false)
+  // On a phone the season picker says just "2028": "2028 season" doesn't fit beside the search box and Sign in.
+  const [narrow, setNarrow] = useState(() => window.matchMedia('(max-width: 560px)').matches)
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 560px)')
+    const on = () => setNarrow(mq.matches)
+    mq.addEventListener('change', on)
+    return () => mq.removeEventListener('change', on)
+  }, [])
 
   return (
     <SeasonContext.Provider value={{ season, current: index.current, index, setSeason }}>
@@ -177,9 +185,9 @@ function Shell({ index, checked }: { index: IndexFile; checked: string | null })
               <div className="brand-name">MAGTUS</div>
             </NavLink>
             <div className="top-tools">
-              {ctx && <LeagueContext.Provider value={ctx}><div className="search-slot"><PlayerSearch /></div></LeagueContext.Provider>}
+              {ctx && <LeagueContext.Provider value={ctx}><div className="search-slot"><PlayerSearch placeholder={narrow ? 'Search' : undefined} /></div></LeagueContext.Provider>}
               <select className="select" value={season} onChange={e => setSeason(Number(e.target.value))} aria-label="Season">
-                {[...index.seasons].reverse().map(s => <option key={s.season} value={s.season}>{seasonLabel(s, index)} season</option>)}
+                {[...index.seasons].reverse().map(s => <option key={s.season} value={s.season}>{seasonLabel(s, index)}{narrow ? '' : ' season'}</option>)}
               </select>
               <ThemeToggle />
               <AccountButton />

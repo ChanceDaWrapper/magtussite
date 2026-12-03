@@ -153,7 +153,20 @@ main.wrap { flex: 1; padding-top: 24px; padding-bottom: 64px; }
   .brand-name { display: none; }
   .search-slot > div { width: 150px !important; }
 }
-@media (max-width: 420px) { .search-slot > div { width: 112px !important; } .top-tools .select { padding: 6px 6px; font-size: 13px; } }
+/* Phones: everything in the bar keeps its size except the search box, which takes whatever room is left (so the
+   Sign in button never gets pushed off the right edge). Its results open full-width under the bar instead of
+   squeezed under the box. The bar's blur makes it the frame for position: fixed, so 12px is from the bar's edges. */
+@media (max-width: 560px) {
+  .topbar .wrap { gap: 8px; padding: 0 12px; }
+  .top-tools { gap: 6px; flex: 1 1 auto; }
+  .search-slot { flex: 1 1 0; min-width: 0; }
+  .search-slot > div { width: 100% !important; }
+  .search-slot .tip { position: fixed !important; top: 62px !important; left: 12px !important; right: 12px !important; }
+  .top-tools .select { padding: 6px 4px 6px 8px; font-size: 13px; flex: none; }
+  .top-tools .icon-btn, .top-tools .top-signin, .top-tools .top-avatar { flex: none; }
+  .top-signin { padding: 6px 10px; }
+}
+@media (max-width: 420px) { .topbar .wrap .sn-brand { display: none !important; } }
 
 .footer { border-top: 1px solid var(--border); padding: 22px 0 40px; color: var(--muted); font-size: 13px; }
 .sync-late { color: var(--bad); font-weight: 600; }
