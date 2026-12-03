@@ -276,7 +276,8 @@ def gotw_payload(season):
     """Every week left, its games ranked by gotw_score, and the Game of the Week for each.
 
     A week whose Game of the Week has been posted (is_gotw: set in Madden, or marked by the bot) keeps it. Every
-    other week gets the one best-scoring game; the one rule is that no team is featured two weeks in a row.
+    other week gets the one best-scoring game; the one rule is that our pick never features a team two weeks in a
+    row (counting games already played).
     Data/gotw_picks.csv (the list made before the season) isn't used for weeks still to come."""
     import gotw_schedule as gs
     import predictmadden as pm
@@ -312,6 +313,11 @@ def gotw_payload(season):
         if (r["week"], r["home"]) in set_now:
             feature(r["week"], i)
     posted = set(chosen)
+    before = {}                                        # team -> weeks it already had a Game of the Week
+    for g in done.itertuples():
+        if is_gotw(g):
+            for t in (g.homeTeam, g.awayTeam):
+                before.setdefault(t, []).append(int(g.weekIndex) + 1)
     # Week by week, nearest first, so the coming week always gets its best game (later weeks are picked again on
     # every build as records change). A week the back-to-back rule would leave short gets its best games regardless.
     for w in weeks:
@@ -324,7 +330,7 @@ def gotw_payload(season):
                 teams = (r["home"], r["away"])
                 if i in chosen.get(w, []) or any(t in (cands.at[j, "home"], cands.at[j, "away"]) for j in chosen.get(w, []) for t in teams):
                     continue
-                if strict and not all(abs(w - x) >= gs.MIN_GAP for t in teams for x in featured.get(t, [])):
+                if strict and not all(abs(w - x) >= gs.MIN_GAP for t in teams for x in featured.get(t, []) + before.get(t, [])):
                     continue
                 feature(w, i)
 

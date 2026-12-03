@@ -36,7 +36,7 @@ export default function Gotw() {
             {[...teams.keys()].sort().map(t => <option key={t} value={t}>{t}</option>)}
           </select>
         }>
-        The best matchups left, ranked by the <Term k="gotwScore">GOTW score</Term>, with our pick for every week that isn’t set in Madden yet. No team gets the spotlight two weeks in a row.
+        The best matchups left, ranked by the <Term k="gotwScore">GOTW score</Term>, with our pick for every week that isn’t set in Madden yet. Our picks don’t put a team in the spotlight two weeks in a row; games set in Madden are the league’s call.
       </PageHead>
 
       <Primetime gotw={G} teams={teams} games={league.games} year={league.year} />
@@ -48,7 +48,7 @@ export default function Gotw() {
           const list = team ? w.games.filter(g => g.home === team || g.away === team) : rest.slice(0, open === w.week ? rest.length : 2)
           const set = w.games.find(g => g.set)
           return (
-            <Card key={w.week} title={`Week ${w.week}`} sub={set ? <>Set in Madden: <b>{set.away} at {set.home}</b></> : 'Not set yet'}
+            <Card key={w.week} title={`Week ${w.week}`} sub={set ? <>Set in Madden: <b>{set.away} at {set.home}</b></> : pick ? <>Our pick: <b>{pick.away} at {pick.home}</b> · not set in Madden yet</> : 'Not set yet'}
               right={!team && rest.length > 2 ? <button className="select" style={{ cursor: 'pointer' }} onClick={() => setOpen(open === w.week ? null : w.week)}>{open === w.week ? 'Top games only' : `All ${w.games.length} games`}</button> : undefined}>
               {pick && !team && (
                 <div className="gotw-hero fade-in" style={{ background: wash(pick.home, pick.away) }}>

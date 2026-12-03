@@ -45,6 +45,8 @@ export default function Home() {
   const weekEntry = f.weeks?.find(w => w.week === last)
   const lastGames = league.games.filter(g => g.week === last && isPlayed(g))
   const nextGames = next ? league.games.filter(g => g.week === next) : []
+  // a week still being played: the ticker keeps the unplayed games (with their lines) and doesn't call it final
+  const openGames = lastGames.length ? league.games.filter(g => g.week === last && !isPlayed(g)) : []
   const weeks = [...new Set((f.power ?? []).map(r => r.week))].sort((a, b) => a - b)
   const nowWeek = weeks[weeks.length - 1]
   const power = (f.power ?? []).filter(r => r.week === nowWeek).sort((a, b) => a.rank - b.rank)
@@ -130,7 +132,7 @@ export default function Home() {
 
   return (
     <div className="home-page">
-      <Ticker games={lastGames.length ? lastGames : nextGames} label={lastGames.length ? `${lastGames[0].label} · Final` : `${nextGames[0]?.label ?? ''} · Lines`} teams={teams} />
+      <Ticker games={lastGames.length ? [...lastGames, ...openGames] : nextGames} label={lastGames.length ? `${lastGames[0].label} · ${openGames.length ? 'In progress' : 'Final'}` : `${nextGames[0]?.label ?? ''} · Lines`} teams={teams} />
 
       <div className="home-top">
         {gotwGame ? <GotwHero g={gotwGame} home={side(gotwGame.home)} away={side(gotwGame.away)} meta={meta} label={`${gotwGame.label} · ${league.year}`} />
