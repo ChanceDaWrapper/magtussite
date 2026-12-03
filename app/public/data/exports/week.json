@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1796271519,
- "advancedAt": 1796262499,
+ "pulled": 1796272035,
+ "advancedAt": 1796263015,
  "id": "2-1-8",
  "season": 2,
  "year": 2028,
@@ -244,10 +244,10 @@
    "awayHuman": false,
    "homeHuman": true,
    "kind": "uvc",
-   "played": false,
-   "awayScore": null,
-   "homeScore": null,
-   "how": null,
+   "played": true,
+   "awayScore": 14,
+   "homeScore": 35,
+   "how": "played",
    "forceWin": 2,
    "timesPlayed": 1,
    "gameTime": "Sun 4:15 PM",
@@ -347,7 +347,7 @@
    "team": "Bills",
    "user": "xTOPESx",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "Jets 14, Bills 10, (1 Start)"
   },
@@ -443,9 +443,9 @@
    "team": "Falcons",
    "user": "n8faz",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
-   "game": "vs Raiders"
+   "game": "Raiders 14, Falcons 35, (1 Start)"
   },
   {
    "team": "Giants",
