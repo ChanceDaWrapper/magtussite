@@ -7,3 +7,6 @@ ea/_raw/
 
 # When the EA sync last checked (written during the Vercel build: app/scripts/stamp-checked.mjs)
 app/public/data/checked.json
+
+# Cloudflare's local tool (wrangler pages dev)
+.wrangler/
