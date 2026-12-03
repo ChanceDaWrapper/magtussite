@@ -102,8 +102,19 @@ jobs:
             echo "::error::There's no VERCEL_TOKEN secret, so the site wasn't published. Add one (see the top of this file)."
             exit 1
           fi
+          # Ask Vercel first whether this token may see the project, so a refusal says why (the CLI only says
+          # "Could not retrieve Project Settings"). Prints Vercel's status and message, never the token.
+          token=$(printf '%s' "$VERCEL_TOKEN" | tr -d '[:space:]')
+          code=$(curl -s -o /tmp/vercel-check.json -w '%{http_code}' -H "Authorization: Bearer $token" \
+            "https://api.vercel.com/v9/projects/$VERCEL_PROJECT_ID?teamId=$VERCEL_ORG_ID")
+          if [ "$code" != "200" ]; then
+            why=$(python -c 'import json; e=json.load(open("/tmp/vercel-check.json")).get("error",{}); print(e.get("code",""), "-", e.get("message",""))' 2>/dev/null)
+            logline "Site not published: Vercel refused the VERCEL_TOKEN ($code)" "$why" error
+            echo "::error::Vercel refused VERCEL_TOKEN for this project (HTTP $code): $why. Make a token whose scope is the team that owns magtussite (triplemychancesgmailcom's projects) and paste it into the VERCEL_TOKEN secret."
+            exit 1
+          fi
           start=$(date +%s)
-          if url=$(npx --yes vercel@39 deploy --prod --yes --token "$VERCEL_TOKEN" --build-env MAGTUS_SYNC_CHECK=1); then
+          if url=$(npx --yes vercel@latest deploy --prod --yes --token "$token" --build-env MAGTUS_SYNC_CHECK=1); then
             logline "Site published to Vercel ($(( $(date +%s) - start ))s)" "$url" info
           else
             logline "Publishing the site to Vercel failed" "See the EA sync run's log on GitHub (Actions)." error
