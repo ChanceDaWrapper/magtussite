@@ -419,6 +419,8 @@ def run():
     """main(), with the start, any stop and any crash written to the Admin page's Activity log."""
     how = {"schedule": "scheduled run", "workflow_dispatch": "started by hand"}.get(os.environ.get("GITHUB_EVENT_NAME", ""), "run on a PC")
     who = os.environ.get("REQUESTED_BY", "").strip()
+    if who == "the timer":                   # the database's two-hourly timer (supabase/ea_timer.sql)
+        how, who = "scheduled run", ""
     if EA:
         live_log.log(f"EA sync started ({how}{f' by {who}' if who else ''}{', forced rebuild' if FORCE else ''})", level="info")
         n = live_log.sync_team_links(str(SIDE / "Data" / "discord_ids.csv"))

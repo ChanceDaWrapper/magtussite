@@ -87,6 +87,16 @@ The button starts the same GitHub job that runs every two hours. It needs a GitH
 How it stays safe: the browser never sees that token. It sends the member's own sign-in to `app/api/ea-sync.js`,
 which asks the database whether that member has the `ea.import` permission before starting anything.
 
+### 8. The two-hourly timer (needed)
+GitHub's own schedule for the EA sync is unreliable: on this repo it fired once in 33 hours. The database starts the
+sync instead, every two hours at 17 past, the same way the Import button does:
+1. Supabase → SQL Editor: store a GitHub token in the vault. It can be the same token as step 7, or a new one with the
+   same scope (`magtussite` only, **Actions: Read and write**). Type it in yourself:
+   `select vault.create_secret('github_pat_…', 'github_dispatch_token');`
+2. Run `supabase/ea_timer.sql`.
+3. Test it now: `select public._ea_timer_tick();`. A new EA sync run should show on GitHub's Actions tab within a
+   minute. If GitHub refuses the token, the next tick writes the reason to Admin → Activity.
+
 ---
 
 ## Running a draft

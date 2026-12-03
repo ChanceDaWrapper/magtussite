@@ -1,6 +1,8 @@
 # Pull the franchise straight from EA, rebuild the site's data and publish it.
 #
-# Runs on GitHub's servers every two hours (and from the "Run workflow" button). Each run renews the EA token
+# Runs on GitHub's servers every two hours (and from the "Run workflow" button). The two-hourly start comes from the
+# site's database (supabase/ea_timer.sql): GitHub's own schedule below drops most of its runs, so it's only a backup.
+# Each run renews the EA token
 # and saves the new one back to the EA_TOKEN_JSON secret, so the connection never lapses. When EA shows nothing
 # new since the last run, it doesn't rebuild; otherwise it pulls everything, writes the Neon-style files into Side
 # Scripts/Data, builds, and pushes both repos. Either way it then publishes the site to Vercel itself (last step).
@@ -17,7 +19,7 @@ name: EA sync
 
 on:
   schedule:
-    - cron: "17 */2 * * *"
+    - cron: "17 */2 * * *"     # backup only; GitHub skips most of these (the database timer is the real one)
   workflow_dispatch:
     inputs:
       force:
