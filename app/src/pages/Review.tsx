@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import { sf, useFiles, useSeason, type AwardsFile, type Game, type Player, type PowerRow, type RecordsFile, type Stats } from '../lib/data'
-import { isPlayed, playerMap, recStr } from '../lib/derive'
+import { isPlayed, playerMap, pointsPerGame, recStr } from '../lib/derive'
 import { useLeague } from '../lib/league'
 import { CAT, fmtCat, leaders, seasonLines } from '../lib/stats'
 import { teamWash } from '../lib/look'
@@ -25,6 +25,7 @@ export default function Review() {
   if (!f) return <Loading />
 
   const reg = league.games.filter(g => !g.playoff && isPlayed(g))
+  const scoring = pointsPerGame(league)
   const sb = league.games.find(g => g.week === 23 && isPlayed(g))
   const champ = sb ? ((sb.hs ?? 0) > (sb.as ?? 0) ? sb.home : sb.away) : null
   const runner = sb ? (champ === sb.home ? sb.away : sb.home) : null
@@ -59,7 +60,7 @@ export default function Review() {
         <div className="stat-tiles">
           {champ && <div className="tile"><div className="label">Champion’s record</div><div className="v">{recStr(recs.get(champ))}</div></div>}
           <div className="tile"><div className="label">Games</div><div className="v">{reg.length}</div><div className="d">{reg.filter(g => g.status === 'final').length} played by the owners</div></div>
-          <div className="tile"><div className="label">Points a game</div><div className="v">{(reg.reduce((s, g) => s + (g.hs ?? 0) + (g.as ?? 0), 0) / (reg.length || 1)).toFixed(1)}</div></div>
+          <div className="tile"><div className="label">Points per game</div><div className="v">{scoring.ppg.toFixed(1)}</div><div className="d">both teams, games played to the end</div></div>
           {finalPower[0] && <div className="tile"><div className="label">No. 1 in power</div><div className="v">{finalPower[0].team}</div><div className="d">{finalPower[0].record}</div></div>}
         </div>
       </section>

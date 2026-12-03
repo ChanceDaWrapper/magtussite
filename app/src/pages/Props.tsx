@@ -23,25 +23,32 @@ export default function Props() {
   const [game, setGame] = useState<number>(-1)
   const [market, setMarket] = useState('Pass Yds')
   const [q, setQ] = useState('')
+  const [early, setEarly] = useState(false)
   if (!f) return <Loading />
   if (!f.props) return (
     <div><PageHead eyebrow={`${league.year} season`} title="Player props" />
       <div className="empty">No props right now: they post for the coming week while the regular season is on.</div></div>
   )
-  const P = f.props
+  const next = f.props.next
+  const P = early && next ? next : f.props
+  const weekLabel = (w: number) => league.games.find(g => g.week === w)?.label ?? `Week ${w}`
+  const pickWeek = (e: boolean) => { setEarly(e); setGame(-1) }
   const match = (p: Prop) => !q || p.name.toLowerCase().includes(q.toLowerCase()) || p.team.toLowerCase().includes(q.toLowerCase())
   const shown = P.games.map((g, i) => ({ g, i })).filter(({ i }) => game < 0 || game === i)
   const lineOf = (home: string, away: string) => league.games.find(x => x.week === P.week && x.home === home && x.away === away)?.line
 
   return (
     <div>
-      <PageHead eyebrow={`${league.games.find(g => g.week === P.week)?.label ?? `Week ${P.week}`} · ${P.games.length} games`} title="Player props"
+      <PageHead eyebrow={`${weekLabel(P.week)}${P === next ? ' · posted early' : ''} · ${P.games.length} games`} title="Player props"
         right={<Tabs value={view} onChange={setView} options={[{ v: 'game', label: 'By game' }, { v: 'market', label: 'By market' }]} />}>
         Every <Term k="propLine">line</Term> is the player’s median against this defense. Over / under prices come from how much his numbers swing, and the
         touchdown prices from how many the game line says his team should score.
+        {next && <> {weekLabel(next.week)} is posted a week early so its Game of the Week can be bet ahead; its lines move as week {f.props.week} finishes.</>}
       </PageHead>
 
       <div className="controls">
+        {next && <Tabs value={early ? 'next' : 'now'} onChange={v => pickWeek(v === 'next')}
+          options={[{ v: 'now', label: weekLabel(f.props.week) }, { v: 'next', label: `${weekLabel(next.week)} (early)` }]} />}
         <input className="input" placeholder="Find a player or team" value={q} onChange={e => setQ(e.target.value)} style={{ width: 220 }} />
         {view === 'game' ? (
           <select className="select" value={game} onChange={e => setGame(Number(e.target.value))} aria-label="Game">

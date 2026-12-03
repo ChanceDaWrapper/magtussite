@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { useFiles, useSeason, type Game, type RecordsFile } from '../lib/data'
 import { scorigamiWeek } from '../lib/look'
 import { ScoreTile } from '../components/WeekParts'
-import { isPlayed, nextWeek } from '../lib/derive'
+import { isPlayed, nextWeek, pointsPerGame } from '../lib/derive'
 import { useLeague } from '../lib/league'
 import { pct } from '../lib/format'
 import { Card, GameCard, Logo, PageHead } from '../components/ui'
@@ -59,7 +59,7 @@ function ScheduleYear() {
     return { w, right, n: gs.length }
   }).filter(x => x.n)
   const totRight = byWeek.reduce((a, b) => a + b.right, 0), totN = byWeek.reduce((a, b) => a + b.n, 0)
-  const ppg = played.length ? played.reduce((a, g) => a + (g.hs ?? 0) + (g.as ?? 0), 0) / played.length : 0
+  const { ppg } = pointsPerGame(league)
 
   return (
     <div>

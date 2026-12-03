@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
-import type { Game, GotwFile, League, OddsNow, Player, PowerRow, PropsFile, RecordsFile, Team } from '../lib/data'
+import { propsFor, type Game, type GotwFile, type League, type OddsNow, type Player, type PowerRow, type PropsFile, type RecordsFile, type Team } from '../lib/data'
 import { isPlayed, records, recStr, type TeamRecord } from '../lib/derive'
 import { ordinal, pct, signed } from '../lib/format'
 import { Avatar, Card, DevPill, Logo } from './ui'
@@ -55,7 +55,7 @@ export default function GamePreview({ g, league, teams, recs, players, power, od
   const wins = (t: string) => meetings.filter(m => (m.home === t ? m.hs > m.as : m.as > m.hs)).length
 
   const hurt = (t: string) => roster(t).filter(p => p.injury).sort((a, b) => b.ovr - a.ovr)
-  const gameProps = props?.games.find(x => x.home === g.home && x.away === g.away)?.props ?? []
+  const gameProps = propsFor(props, g.week)?.games.find(x => x.home === g.home && x.away === g.away)?.props ?? []
   const topProps = [...gameProps].sort((a, b) => Math.abs((b.proj ?? b.line ?? 0) - (b.line ?? 0)) / Math.max(1, b.line ?? 1) - Math.abs((a.proj ?? a.line ?? 0) - (a.line ?? 0)) / Math.max(1, a.line ?? 1)).slice(0, 8)
 
   const next = (t: string) => league.games.filter(x => (x.home === t || x.away === t) && !isPlayed(x) && x.week > g.week).sort((a, b) => a.week - b.week)[0]

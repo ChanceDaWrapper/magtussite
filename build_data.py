@@ -1035,15 +1035,20 @@ def usage_payload(season):
     to_now = {p["id"]: now_by_uid.get(p.get("uid"), -p["id"]) for p in (prev_players or [])}
     old_w = {(t, to_now.get(pid, -pid)): e for (t, pid), e in old_w.items()}
     old_pos = {to_now[p["id"]]: {**p, "id": to_now[p["id"]]} for p in (prev_players or [])}
-    by_team = {}
+    by_team, hurt = {}, {}
     for p in players:
         if p.get("team"):
-            by_team.setdefault(p["team"], []).append(p)
+            # an injured player isn't one to watch: he's left out, and whoever takes his place takes his share
+            (hurt if p.get("injuryWeeks") else by_team).setdefault(p["team"], []).append(p)
     out = {}
     for team, roster in by_team.items():
         picks = []
         for grp, (poss, metric, weight) in USAGE_GROUPS.items():
-            depth = sorted((p for p in roster if p["pos"] in poss), key=lambda p: -p["ovr"])
+            # the group's main position first (a halfback is the lead back before a fullback), then by OVR
+            depth = sorted((p for p in roster if p["pos"] in poss), key=lambda p: (p["pos"] != poss[0], -p["ovr"]))
+            tot_now = now_team.get(team, {}).get(metric, 0)
+            out_now = sorted(((ip, now_w[(team, ip["id"])][metric] / tot_now) for ip in hurt.get(team, [])
+                              if ip["pos"] in poss and tot_now and (team, ip["id"]) in now_w), key=lambda x: -x[1])
             # last season's distribution at this group for this team: who had each slot, and how much they got
             last = sorted(((old_pos.get(pid), e[metric]) for (t, pid), e in old_w.items()
                            if t == team and old_pos.get(pid) and old_pos[pid]["pos"] in poss and e[metric] > 0), key=lambda x: -x[1])
@@ -1099,6 +1104,9 @@ def usage_payload(season):
                     if spd and pspd and grp != "QB":
                         trait = f" · {spd} speed vs his {pspd}" if abs(spd - pspd) >= 3 else f" · same {spd} speed profile"
                     reason = f"{who}: takes over {prior['name']}'s role ({base_share:.0%} of the {metric} last season){trait}"
+                if k < len(out_now) and out_now[k][1] > share:    # stands in for an injured player with more of the work
+                    ip, share = out_now[k]
+                    basis, reason = "season", f"In for the injured {ip['name']} ({share:.0%} of the {metric} this season)"
                 q = 0.7 + 0.3 * max(0, p["ovr"] - 60) / 39
                 hist = old_team.get(team, {})
                 vol = (hist.get(metric, 0) / hist["g"]) if hist.get("g") else USAGE_DEFAULT_VOL[metric]
@@ -1191,15 +1199,17 @@ def extras(season, year, weeks, phase):
     odds = {h["week"]: h["teams"] for h in json.loads(hist.read_text(encoding="utf-8"))} if hist.exists() else {}
     write(base + "news.json", site_extras.news_payload(season, year, weeks, APP, CACHE, VERSION, odds))
     upcoming = phase["name"] in ("preseason", "regular")
-    for name, fn, when in (("props", site_extras.props_payload, upcoming or phase["name"] == "playoffs"),
-                           ("gotw", site_extras.gotw_payload, upcoming),
+    built = {}
+    # the GOTW slate first: props mark each week's Game of the Week with its pick
+    for name, fn, when in (("gotw", site_extras.gotw_payload, upcoming),
+                           ("props", lambda s: site_extras.props_payload(s, built.get("gotw")), upcoming or phase["name"] == "playoffs"),
                            ("clinch", site_extras.clinch_payload,
                             phase["name"] == "regular" and (phase["next"] or 0) >= site_extras.CLINCH_FROM)):
         path = OUT / (base + name + ".json")
         data = None
         if when:
             try:
-                data = fn(season)
+                data = built[name] = fn(season)
             except Exception as e:                              # noqa: BLE001
                 print(f"    {name} skipped: {e}")
         if data is not None:

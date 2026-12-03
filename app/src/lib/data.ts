@@ -115,7 +115,12 @@ export type Story = { gameId: number; home: string; away: string; hs: number; as
 export type Storyline = { kind: string; color: string; head: string; sub: string; team: string | null; player: number | null }
 export type NewsWeek = { week: number; stories: Story[]; storylines: Storyline[]; written: boolean }
 export type Prop = { id: number; name: string; pos?: string; team: string; m: string; line?: number; o: string; u?: string; proj?: number; avg?: number; mu?: number; p?: number }
-export type PropsFile = { week: number; games: { home: string; away: string; gotw: boolean; props: Prop[] }[] }
+export type PropsWeek = { week: number; games: { home: string; away: string; gotw: boolean; props: Prop[] }[] }
+/** The coming week's props, and during the regular season the week after it (posted early for the next Game of the Week). */
+export type PropsFile = PropsWeek & { next?: PropsWeek }
+/** One week's props from the file, whether it's the coming week or the early one. */
+export const propsFor = (f: PropsFile | null | undefined, week: number): PropsWeek | null =>
+  !f ? null : f.week === week ? f : f.next?.week === week ? f.next : null
 export type GotwGame = { home: string; away: string; score: number; spread: number; total: number; hwp: number; div: boolean; rematch: boolean; set: boolean; chosen?: boolean; label?: string | null; wins?: number }
 export type GotwFile = { weeks: { week: number; pick: number | null; picks?: number[]; recommended?: number | null; label?: string | null; posted?: boolean; games: GotwGame[] }[]; projWins: Record<string, number>; maxFeatures: number | null; featured: Record<string, number[]> }
 export type ClinchFile = { week: number; rows: { team: string; conf: string; goal: string; elim: boolean; head: string; scenarios: { text: string; p: number }[] }[]

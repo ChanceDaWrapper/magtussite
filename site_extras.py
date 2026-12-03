@@ -205,18 +205,43 @@ def news_payload(season, year, stat_weeks, public, cache_dir, cache_version, odd
 
 
 # ---------- NEXT WEEK ----------
-def props_payload(season):
-    """Every prop of every game in the coming week: {week, games: [{home, away, gotw, props: [...]}]}."""
+def props_payload(season, slate=None):
+    """Every prop of every game in the coming week: {week, games: [{home, away, gotw, props: [...]}]}, plus the week
+    after it as {next: {week, games}} during the regular season, so the next Game of the Week can be bet a week early.
+    slate: gotw_payload's result, whose pick marks each week's Game of the Week (a game set in Madden wins)."""
     import props
     import vegas
     games = vegas.load_games(season=season)
     week = vegas.current_week(games)
     if not week or week == 22:                              # the Pro Bowl week has no games
         return None
+    players = quiet(props.load_players)
+    cur = _props_week(games, week, players, slate)
+    if cur is None:
+        return None
+    out = {"week": week, "games": cur}
+    if week < REG_WEEKS:
+        nxt = _props_week(games, week + 1, players, slate)
+        if nxt:
+            out["next"] = {"week": week + 1, "games": nxt}
+    return out
+
+
+def _props_week(games, week, players, slate):
+    import props
+    import vegas
     gotw, ordered = quiet(props.order_games, vegas.predict_week(games, week - 1))
     if not ordered:
         return None
-    players = quiet(props.load_players)
+    # the week's Game of the Week: set in Madden, else the slate's pick, else props' own (the closest line)
+    reg = games[(games["stageIndex"] == 1) & (games["weekIndex"] == week - 1)]
+    homes = {g.homeTeam for g in reg.itertuples() if is_gotw(g)}
+    sw = next((w for w in (slate or {}).get("weeks", []) if w["week"] == week), None)
+    if not homes and sw:
+        homes = {sw["games"][i]["home"] for i in sw.get("picks") or []}
+    if homes:
+        ordered = sorted(ordered, key=lambda p: p["home"] not in homes)
+    flagged = (lambda p: p["home"] in homes) if homes else (lambda p: p is gotw)
     defense = quiet(props.load_defense_factors, week)
     out = []
     for p in ordered:
@@ -235,8 +260,8 @@ def props_payload(season):
         for rid, name, team, pr in d["first_td"]:
             rows.append({"id": int(rid), "name": name, "team": team, "m": "First TD",
                          "o": str(props.scorer_price(pr, "First TD")), "p": round(float(pr), 3)})
-        out.append({"home": p["home"], "away": p["away"], "gotw": p is gotw, "props": rows})
-    return {"week": week, "games": out}
+        out.append({"home": p["home"], "away": p["away"], "gotw": flagged(p), "props": rows})
+    return out
 
 
 GOTW_PICKS = os.path.join("Data", "gotw_picks.csv")

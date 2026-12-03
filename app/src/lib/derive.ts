@@ -116,6 +116,13 @@ export function playerMap(players: Player[]) {
 }
 
 /** Latest regular-season week with every game played (for "this week"). */
+/** Points a game, both teams together, over the games the owners played to the end: force wins and simmed games
+ *  are left out, since their scores aren't football. Every page that shows the league's scoring uses this. */
+export function pointsPerGame(league: League) {
+  const gs = league.games.filter(g => isPlayed(g) && g.status === 'final')
+  return { ppg: gs.length ? gs.reduce((a, g) => a + (g.hs ?? 0) + (g.as ?? 0), 0) / gs.length : 0, n: gs.length }
+}
+
 export function lastPlayedWeek(league: League) {
   let w = 0
   for (const g of league.games) if (!g.playoff && isPlayed(g)) w = Math.max(w, g.week)
