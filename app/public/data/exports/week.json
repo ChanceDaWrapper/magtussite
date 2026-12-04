@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1796357904,
- "advancedAt": 1796352431,
+ "pulled": 1796365150,
+ "advancedAt": 1796359677,
  "id": "2-1-9",
  "season": 2,
  "year": 2028,
@@ -339,7 +339,7 @@
    "team": "Bengals",
    "user": "Cool Roccet 856",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "@ Commanders"
   },
@@ -427,7 +427,7 @@
    "team": "Dolphins",
    "user": "RiverMonster23",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "vs Packers"
   },
