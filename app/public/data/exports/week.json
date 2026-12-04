@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1796408306,
- "advancedAt": 1796402890,
+ "pulled": 1796411464,
+ "advancedAt": 1796406048,
  "id": "2-1-9",
  "season": 2,
  "year": 2028,
@@ -339,7 +339,7 @@
    "team": "Bengals",
    "user": "Cool Roccet 856",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "@ Commanders"
   },
@@ -419,7 +419,7 @@
    "team": "Cowboys",
    "user": "madmike08",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "Cowboys 23, Panthers 38, (1 Start)"
   },
