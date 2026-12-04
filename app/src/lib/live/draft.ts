@@ -50,6 +50,47 @@ export function useDraftClass(): { cls: DraftClass | null; error: string | null 
   return state
 }
 
+// ---------- the written reports (app/public/data/<m27>/draftreports_<year>.json, draft_reports.py) ----------
+/** 0 Liability · 1 Shaky · 2 Solid · 3 Plus · 4 Elite */
+export type TraitWord = 0 | 1 | 2 | 3 | 4
+export type Report = {
+  /** the scouts' board grade ("Blue-chip", "Day-two starter") and the short projection ("Rd 1") */ board: string; projShort: string
+  /** 1-3: how sure the scouts are */ sure: number; consensus: string
+  flags: { riser: boolean; sleeper: boolean; red: boolean }; trend: string
+  /** [phase, -1 | 0 | 1, note] */ stock: [string, number, string][]
+  /** combine drill key -> [word, 0-4] */ comb: Record<string, [string, number]>
+  /** [label, green | yellow | red, note] */ off: [string, string, string][]
+  /** [scheme, Ideal | Works | Needs a tweak | Square peg] */ schemes: [string, string][]
+  roles: { y1: string; y3: string }
+  /** [team, opinion, why] */ room: [string, string, string][]
+  /** [quote, team, who] */ quotes: [string, string, string][]
+  develop: string[]
+  film: { best: { opp: string; year: number; note: string }; worst: { opp: string; year: number; note: string }; signature: string }
+  /** [opponent, year] */ games: [string, number][]
+  summary: string; positives: string[]; negatives: string[]; traits: { n: string; t: TraitWord; text: string }[]; bottom: string; region: string
+}
+export type Reports = { key: string; tiers: string[]; reports: Record<string, Report> }
+
+/** The written reports for a class, loaded after the class itself (they're the big file). Null until they arrive, or
+ *  when the class has none. */
+export function useDraftReports(key: string | null): Reports | null {
+  const [rep, setRep] = useState<Reports | null>(null)
+  useEffect(() => {
+    if (!key) return
+    let alive = true
+    fetchJson<ClassList>('draftclasses.json')
+      .then(list => { const c = list.classes.find(x => x.key === key); if (!c) throw new Error('none'); return fetchJson<Reports>(c.file.replace('draftclass_', 'draftreports_')) })
+      .then(r => { if (alive) setRep(r) })
+      .catch(() => { if (alive) setRep(null) })
+    return () => { alive = false }
+  }, [key])
+  return rep
+}
+
+export const TRAIT_WORDS = ['Liability', 'Shaky', 'Solid', 'Plus', 'Elite']
+/** "Round 1" -> "Rd 1" */
+export const projShort = (proj: string) => ({ 'Top 10': 'Top 10', 'Round 1': 'Rd 1', 'Round 2': 'Rd 2', 'Round 3': 'Rd 3', 'Rounds 4–5': 'Rd 4–5', 'Rounds 6–7': 'Rd 6–7' }[proj] ?? 'UDFA')
+
 /** Quick lookups over a class, made once. */
 export function useClassIndex(cls: DraftClass | null) {
   return useMemo(() => {

@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { useLeague } from '../lib/league'
 import { useAuth } from '../lib/live/auth'
-import { grade2, useClassIndex, useDraftClass, useWatchlist } from '../lib/live/draft'
+import { projShort, useClassIndex, useDraftClass, useWatchlist } from '../lib/live/draft'
 import { PERMS } from '../lib/live/types'
 import { Card, Loading, Logo, PageHead, slug } from '../components/ui'
 
@@ -60,12 +60,12 @@ export default function Account() {
       </div>
 
       <Card className="section" title="Your watchlist" sub={cls ? `${cls.meta.year} draft class · ${starred.length} starred` : undefined}
-        right={<Link className="card-more" to="/draft-room/board">Open the Draft room →</Link>}>
+        right={<Link className="card-more" to="/draft-room/prospects">Open the Draft room →</Link>}>
         {starred.length ? starred.map(p => (
-          <Link key={p!.id} to={`/draft-room/board?p=${p!.id}`} className="dr-li acct-row">
-            <span className="dr-pk num">#{p!.rank}</span><span className="dr-who"><b>{p!.name}</b><small>{p!.posLabel} · {p!.school}</small></span><span className="dr-g num">{grade2(p!.grade)}</span>
+          <Link key={p!.id} to={`/draft-room/prospects?p=${p!.id}`} className="dr-li acct-row">
+            <span className="dr-pk num">#{p!.rank}</span><span className="dr-who"><b>{p!.name}</b><small>{p!.posLabel} · {p!.school}</small></span><span className="dr-g num">{projShort(p!.proj)}</span>
           </Link>
-        )) : <p className="muted">Nothing starred yet. Open any prospect in the Draft room and press “Add to watchlist”.</p>}
+        )) : <p className="muted">Nothing starred yet. Open any prospect in the Draft room and press “☆ Watch”.</p>}
       </Card>
     </div>
   )

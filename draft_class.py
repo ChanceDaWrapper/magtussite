@@ -4,8 +4,8 @@
     python draft_class.py "path/to/CLASS-draft-class.csv"   a specific export
     python draft_class.py --year 2030 ...                   say which draft it is (default: next season's)
 
-It writes app/public/data/<m27>/draftclass_<year>.json and lists it in app/public/data/draftclasses.json (the newest
-class is the one the Draft page opens). Commit and push those two files to publish them; nothing else runs this.
+It writes app/public/data/<m27>/draftclass_<year>.json (and its reports, draftreports_<year>.json) and lists it in app/public/data/draftclasses.json (the newest
+class is the one the Draft page opens). Commit and push those files to publish them; nothing else runs this.
 
 The CSV carries every hidden rating. What goes OUT is only what a scout would publish:
   - a prospect grade and board rank from a scouts' blend (the file's own rank, athleticism, skill, age, position
@@ -16,6 +16,7 @@ The CSV carries every hidden rating. What goes OUT is only what a scout would pu
     players from the same school and years), ceiling and floor comparisons
   - team needs worked out from the real league rosters, the draft order (worst record first) and each prospect's
     best team fits
+  - the written scouting reports (draft_reports.py writes draftreports_<year>.json beside the class)
 No overall, dev trait or raw rating is written. Everything invented is seeded by the player's name, so a rebuild
 gives the same careers, schools and wobbles.
 """
@@ -534,7 +535,11 @@ def main():
             "order": [[s["slot"], s["round"], s["team"]] for s in slots],
             "tags": {d["id"]: [d["label"], d["kind"], d["desc"]] for d in defs if d["id"] not in hide},
             "gradeNames": {f: [lab for lab, _ in g] for f, g in GRADES.items()}, "league": lg_list}
-    OUT.write_text(json.dumps({"meta": meta, "prospects": out, "teams": team_out}, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
+    published = {"meta": meta, "prospects": out, "teams": team_out}
+    OUT.write_text(json.dumps(published, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
+    # the written scouting reports, beside it (draft_reports.py: words only, never a rating)
+    import draft_reports
+    draft_reports.write(json.loads(OUT.read_text(encoding="utf-8")), rows, draft_reports.reports_file(OUT))
     # the list of classes the site knows (newest last = the one the Draft page opens)
     try:
         classes = json.loads(CLASSES.read_text(encoding="utf-8"))["classes"]

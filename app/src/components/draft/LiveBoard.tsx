@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Team } from '../../lib/data'
-import { grade2, POSITIONS, useNow, type DraftClass, type Prospect } from '../../lib/live/draft'
+import { POSITIONS, projShort, useNow, type DraftClass, type Prospect } from '../../lib/live/draft'
 import { clockLeft, onTheClock, type DraftPick, type LiveDraft } from '../../lib/live/types'
 import { Card, Logo } from '../ui'
 
@@ -87,7 +87,7 @@ export function LiveBoard({ cls, byId, teams, draft, offset, onOpen, watched }: 
                 <button type="button" className="dr-card enter" onClick={() => onOpen(flashP.id)} style={{ background: `linear-gradient(110deg, ${flashT.color} 0%, color-mix(in srgb, ${flashT.color} 50%, #000) 75%)` }}>
                   <img className="dr-ghost" src={`/${flashT.logo}`} alt="" /><img className="dr-badge" src={`/${flashT.logo}`} alt={flashT.name} />
                   <span><span className="dr-kicker">The pick is in · Round {flash.round}, pick {flash.slot}</span><span className="dr-name display">{flashP.name}</span><span className="dr-sub">{flashP.posLabel} · {flashP.school} · to the {flashT.name}</span></span>
-                  <span className="dr-card-grade">Grade<b className="num">{grade2(flashP.grade)}</b></span><span className="dr-stamp display">Selected</span>
+                  <span className="dr-card-grade">Projected<b className="num">{projShort(flashP.proj)}</b></span><span className="dr-stamp display">Selected</span>
                 </button>
               ) : slot && team ? (
                 <div className="dr-otc" style={{ background: `radial-gradient(ellipse at 50% 0%, color-mix(in srgb, ${team.color} 85%, #fff 5%), color-mix(in srgb, ${team.color} 40%, #05070d) 75%)` }}>
@@ -103,7 +103,7 @@ export function LiveBoard({ cls, byId, teams, draft, offset, onOpen, watched }: 
               {draft.picks.length ? draft.picks.slice(-8).reverse().map(p => { const q = byId.get(p.prospect); return (
                 <button key={p.slot} type="button" className="dr-li" onClick={() => q && onOpen(q.id)}>
                   <span className="dr-pk num">{p.round}.{String(p.slot - draft.slots.filter(s => s.round < p.round).length).padStart(2, '0')} · {p.slot}</span><Logo team={p.team} size={26} />
-                  <span className="dr-who"><b>{q?.name ?? p.prospect} {q && <span className="dr-pos">{q.posLabel}</span>}</b><small>{q?.school} · {p.team}</small></span><span className="dr-g num">{q ? grade2(q.grade) : ''}</span>
+                  <span className="dr-who"><b>{q?.name ?? p.prospect} {q && <span className="dr-pos">{q.posLabel}</span>}</b><small>{q?.school} · {p.team}</small></span><span className="dr-g num">{q ? projShort(q.proj) : ''}</span>
                 </button>) }) : <p className="dr-quiet">No picks yet.</p>}
             </div>
           </div>
@@ -111,7 +111,7 @@ export function LiveBoard({ cls, byId, teams, draft, offset, onOpen, watched }: 
             <div className="dr-chips">{['ALL', ...POSITIONS.slice(0, 11)].map(x => <button key={x} type="button" className={`dr-chip${pos === x ? ' on' : ''}`} onClick={() => setPos(x)}>{x}</button>)}</div>
             {available.filter(p => pos === 'ALL' || p.posLabel === pos).slice(0, 10).map((p, i) => (
               <button key={p.id} type="button" className="dr-li ba" onClick={() => onOpen(p.id)}>
-                <span className="dr-pk num">{i + 1}</span><span className="dr-who"><b>{watched(p.id) && <span className="dr-star">★ </span>}{p.name}</b><small>{p.school} · #{p.rank} overall</small></span><span className="dr-pos">{p.posLabel}</span><span className="dr-g num">{grade2(p.grade)}</span>
+                <span className="dr-pk num">{i + 1}</span><span className="dr-who"><b>{watched(p.id) && <span className="dr-star">★ </span>}{p.name}</b><small>{p.school} · #{p.rank} overall</small></span><span className="dr-pos">{p.posLabel}</span><span className="dr-g num">{projShort(p.proj)}</span>
               </button>))}
           </div>
         </div>
@@ -130,7 +130,7 @@ export function LiveBoard({ cls, byId, teams, draft, offset, onOpen, watched }: 
                     <td className="num">{s.slot}</td><td><span style={{ display: 'inline-flex', gap: 6, alignItems: 'center' }}><Logo team={s.team} size={22} />{s.team}</span></td>
                     <td className="muted">{teams.get(s.team)?.owner || 'CPU'}</td>
                     <td>{q ? <b>{q.name}</b> : p ? p.prospect : on ? <span className="dr-on">{live ? 'On the clock' : 'Up next'}</span> : <span className="muted">—</span>}</td>
-                    <td>{q && <span className="pill">{q.posLabel}</span>}</td><td className="muted">{q?.school}</td><td className="num" style={{ textAlign: 'right' }}>{q ? grade2(q.grade) : ''}</td>
+                    <td>{q && <span className="pill">{q.posLabel}</span>}</td><td className="muted">{q?.school}</td><td className="num" style={{ textAlign: 'right' }}>{q ? projShort(q.proj) : ''}</td>
                   </tr>)
               })}
             </tbody>

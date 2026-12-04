@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useLeague } from '../lib/league'
 import { useAuth } from '../lib/live/auth'
-import { grade2, useClassIndex, useDraftClass, useLiveDraft, useNow, type DraftClass, type Prospect } from '../lib/live/draft'
+import { projShort, useClassIndex, useDraftClass, useLiveDraft, useNow, type DraftClass, type Prospect } from '../lib/live/draft'
 import { clockLeft, onTheClock, PERMS, type Activity, type Backend, type LiveDraft, type Member, type Slot, type TeamLink } from '../lib/live/types'
 import { ago } from '../lib/format'
 import { Card, Loading, Logo, PageHead, Tabs } from '../components/ui'
@@ -163,7 +163,7 @@ function ProspectSearch({ cls, skip, value, onPick }: { cls: DraftClass; skip: S
       <div className="dr-pick-list" role="listbox" aria-label="Players">
         {list.map(p => (
           <button key={p.id} type="button" role="option" aria-selected={value?.id === p.id} className={`dr-li${value?.id === p.id ? ' on' : ''}`} onClick={() => onPick(value?.id === p.id ? null : p)}>
-            <span className="dr-pk num">#{p.rank}</span><span className="dr-who"><b>{p.name}</b><small>{p.school} · {p.htText}, {p.wt}</small></span><span className="dr-pos">{p.posLabel}</span><span className="dr-g num">{grade2(p.grade)}</span>
+            <span className="dr-pk num">#{p.rank}</span><span className="dr-who"><b>{p.name}</b><small>{p.school} · {p.htText}, {p.wt}</small></span><span className="dr-pos">{p.posLabel}</span><span className="dr-g num">{projShort(p.proj)}</span>
           </button>
         ))}
         {!list.length && <p className="dr-quiet">Nobody matches.</p>}
