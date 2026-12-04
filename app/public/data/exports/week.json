@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1796415514,
- "advancedAt": 1796410098,
+ "pulled": 1796422715,
+ "advancedAt": 1796417299,
  "id": "2-1-9",
  "season": 2,
  "year": 2028,
@@ -144,7 +144,7 @@
    "homeScore": null,
    "how": null,
    "forceWin": 2,
-   "timesPlayed": 0,
+   "timesPlayed": 1,
    "gameTime": "Sun 1:00 PM",
    "gotw": false,
    "ready": false
@@ -244,15 +244,15 @@
    "awayHuman": true,
    "homeHuman": true,
    "kind": "uvu",
-   "played": false,
-   "awayScore": null,
-   "homeScore": null,
-   "how": null,
+   "played": true,
+   "awayScore": 9,
+   "homeScore": 31,
+   "how": "played",
    "forceWin": 2,
    "timesPlayed": 1,
    "gameTime": "Sun 4:15 PM",
    "gotw": false,
-   "ready": false
+   "ready": true
   },
   {
    "id": 545783992,
@@ -323,7 +323,7 @@
    "team": "49ers",
    "user": "Playboi_Kadi",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "@ Patriots"
   },
@@ -339,7 +339,7 @@
    "team": "Bengals",
    "user": "Cool Roccet 856",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "@ Commanders"
   },
@@ -395,9 +395,9 @@
    "team": "Chiefs",
    "user": "WildHawk307",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
-   "game": "@ Titans"
+   "game": "Chiefs 9, Titans 31, (1 Start)"
   },
   {
    "team": "Colts",
@@ -499,7 +499,7 @@
    "team": "Patriots",
    "user": "FRIG0FF69",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "vs 49ers"
   },
@@ -507,7 +507,7 @@
    "team": "Rams",
    "user": "Chi_Dinero",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "Rams 56, Seahawks 35, (1 Start)"
   },
@@ -547,9 +547,9 @@
    "team": "Titans",
    "user": "Hadcore Sloth",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
-   "game": "vs Chiefs"
+   "game": "Chiefs 9, Titans 31, (1 Start)"
   },
   {
    "team": "Vikings",
@@ -562,7 +562,7 @@
  ],
  "ready": {
   "games": 14,
-  "ready": 5
+  "ready": 6
  },
  "next": {
   "id": "2-1-10",
