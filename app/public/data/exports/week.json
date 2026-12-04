@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1796372309,
- "advancedAt": 1796361579,
+ "pulled": 1796377509,
+ "advancedAt": 1796366779,
  "id": "2-1-9",
  "season": 2,
  "year": 2028,
@@ -323,7 +323,7 @@
    "team": "49ers",
    "user": "Playboi_Kadi",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "@ Patriots"
   },
