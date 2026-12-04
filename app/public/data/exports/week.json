@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1796346080,
- "advancedAt": 1796340607,
+ "pulled": 1796350756,
+ "advancedAt": 1796345283,
  "id": "2-1-9",
  "season": 2,
  "year": 2028,
@@ -39,7 +39,7 @@
    "homeScore": null,
    "how": null,
    "forceWin": 2,
-   "timesPlayed": 0,
+   "timesPlayed": 1,
    "gameTime": "Sun 1:00 PM",
    "gotw": false,
    "ready": false
@@ -291,7 +291,7 @@
    "homeScore": null,
    "how": null,
    "forceWin": 2,
-   "timesPlayed": 0,
+   "timesPlayed": 1,
    "gameTime": "Mon 8:30 PM",
    "gotw": false,
    "ready": false
@@ -312,7 +312,7 @@
    "homeScore": null,
    "how": null,
    "forceWin": 2,
-   "timesPlayed": 0,
+   "timesPlayed": 1,
    "gameTime": "Thu 8:20 PM",
    "gotw": false,
    "ready": false
@@ -403,7 +403,7 @@
    "team": "Colts",
    "user": "RedStokers",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "@ Chargers"
   },
@@ -419,7 +419,7 @@
    "team": "Cowboys",
    "user": "madmike08",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "@ Panthers"
   },
@@ -459,7 +459,7 @@
    "team": "Jaguars",
    "user": "darb2626",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "@ Broncos"
   },
@@ -491,7 +491,7 @@
    "team": "Panthers",
    "user": "biggoose8351",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "vs Cowboys"
   },
@@ -515,7 +515,7 @@
    "team": "Ravens",
    "user": "SmoothButter16",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "Bye Week"
   },
@@ -539,7 +539,7 @@
    "team": "Texans",
    "user": "BeefSwangin",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "vs Lions"
   },
