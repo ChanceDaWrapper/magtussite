@@ -40,7 +40,8 @@ export function Avatar({ player, size = 36 }: { player?: Player | null; size?: n
 export function DevPill({ dev }: { dev: string }) {
   if (dev === 'Normal' || !dev) return null
   const cls = dev === 'X-Factor' ? 'xf' : dev === 'Superstar' ? 'ss' : 'st'
-  const short = dev === 'X-Factor' ? 'XF' : dev === 'Superstar' ? 'SS' : 'Star'
+  // never "SS": that reads as strong safety next to a position
+  const short = dev === 'X-Factor' ? 'XF' : dev === 'Superstar' ? 'Super' : 'Star'
   return <span className={`pill dev ${cls}`} title={dev}>{short}</span>
 }
 
@@ -55,6 +56,11 @@ export function PlayerTag({ player, size = 34, sub }: { player: Player | undefin
       </span>
     </Link>
   )
+}
+
+/** A bad or stale address: say what's missing and give a way out. */
+export function NotFound({ children }: { children: ReactNode }) {
+  return <div className="empty">{children}<div style={{ marginTop: 8 }}><Link to="/">Back to home</Link></div></div>
 }
 
 export function Loading({ what = 'Loading' }: { what?: string }) {

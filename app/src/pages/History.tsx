@@ -1,4 +1,4 @@
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useFiles, type Bracket, type Champion, type RecordsFile } from '../lib/data'
 import { Card, Loading, PageHead, Tabs } from '../components/ui'
 import { Bracket as BracketTree } from '../components/Bracket'
@@ -60,6 +60,8 @@ function Brackets({ brackets, owners, champs }: { brackets: Bracket[]; owners: R
   const chip = (b: Bracket) => <a key={key(b)} href={`?s=${key(b)}`} onClick={e => { e.preventDefault(); setParams({ s: key(b) }) }}
     className={key(b) === key(pick) ? 'on' : undefined}>{b.bowl ? roman(b.bowl) : b.year}</a>
   const old = pick.madden !== now
+  // Magtus Bowls with a champion on record but no bracket: said out loud, so the numbering doesn't look broken
+  const unsaved = champs.map(c => c.bowl).filter(n => n && !list.some(b => b.bowl === n)).sort((a, b) => a - b)
   return (
     <>
       <div className="controls">
@@ -75,6 +77,11 @@ function Brackets({ brackets, owners, champs }: { brackets: Bracket[]; owners: R
           </div>
         ))}
       </div>
+      {unsaved.length > 0 && (
+        <div className="muted" style={{ fontSize: 12.5, marginBottom: 12 }}>
+          No bracket was saved for Magtus Bowl{unsaved.length > 1 ? 's' : ''} {bowlRuns(unsaved)}: see <Link to="/history/awards">Awards</Link> for those champions.
+        </div>
+      )}
 
       <Card className={old ? 'era-card old' : 'era-card'} title={seasonName(pick)} right={<span className={`pill ${old ? 'era-old' : 'era-now'}`}>{old ? 'Archive' : 'This Madden'}</span>} sub={champ ? <>Champion: <b>{champ}</b>{pick.teams[champ]?.owner ? ` · ${ownerName(pick.teams[champ].owner!, owners)}` : ''}{post?.mvp ? ` · Super Bowl MVP ${post.mvp}` : ''}</> : 'In progress'}>
         <BracketTree names={owners}
@@ -94,6 +101,17 @@ function Brackets({ brackets, owners, champs }: { brackets: Bracket[]; owners: R
 
     </>
   )
+}
+
+/** [6, 7, 8, 11] -> "VI–VIII, XI" */
+function bowlRuns(ns: number[]) {
+  const runs: [number, number][] = []
+  for (const n of ns) {
+    const last = runs[runs.length - 1]
+    if (last && n === last[1] + 1) last[1] = n
+    else runs.push([n, n])
+  }
+  return runs.map(([a, b]) => (a === b ? roman(a) : `${roman(a)}–${roman(b)}`)).join(', ')
 }
 
 function ownerName(tag: string, owners: Record<string, string>) {

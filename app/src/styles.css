@@ -664,7 +664,7 @@ table.heat td { border-bottom-color: transparent; }
 .str-row.ranks { grid-template-columns: 116px minmax(50px, 1fr) 38px 70px; }
 .lineup { display: grid; grid-template-columns: 1fr 1fr minmax(0, .8fr); gap: 8px 22px; align-items: start; }
 .lu-head { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid var(--border); padding-bottom: 4px; margin-bottom: 2px; }
-.lu-row { display: grid; grid-template-columns: 48px minmax(0, 1fr) 40px 22px 28px; gap: 8px; align-items: center; padding: 3.5px 0; font-size: 13.5px; }
+.lu-row { display: grid; grid-template-columns: 48px minmax(0, 1fr) 46px 22px 28px; gap: 8px; align-items: center; padding: 3.5px 0; font-size: 13.5px; }
 .lu-row .pos { font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: 12px; letter-spacing: .05em; color: var(--muted); }
 .lu-row .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); font-weight: 600; }
 .lu-row .inj { color: var(--bad); font-weight: 800; margin-left: 4px; }

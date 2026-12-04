@@ -16,7 +16,7 @@ import { useLeague } from '../lib/league'
 import { CAT, fmtCat, leaders, seasonLines, statLine } from '../lib/stats'
 import { DEFENSE, GROUP_NAME, OFFENSE, SPECIAL, groupAverages, lineup, rostersByTeam, type Slot } from '../lib/lineup'
 import { money, ordinal, pct, signed } from '../lib/format'
-import { Card, DevPill, Loading, Logo, Odds, PlayerTag, SortTable, Tabs, TeamTag, slug } from '../components/ui'
+import { Card, DevPill, Loading, Logo, NotFound, Odds, PlayerTag, SortTable, Tabs, TeamTag, slug } from '../components/ui'
 import { Columns, LineChart, Meter, TipRow } from '../components/charts'
 
 type Logs = Record<string, Table>
@@ -102,7 +102,7 @@ export default function TeamPage() {
     return out
   }, [f, team])
 
-  if (!team) return <div className="empty">No team called “{s}”.</div>
+  if (!team) return <NotFound>No team called “{s}”.</NotFound>
   if (!f) return <Loading />
 
   const rec = recs.get(team.name)!

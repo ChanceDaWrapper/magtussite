@@ -10,7 +10,8 @@ import { valuate, type RosterModel, type TeamVal } from './RosterPower'
 
 export const tierOf = (ovr: number) =>
   ovr >= 90 ? 't-elite' : ovr >= 85 ? 't-star' : ovr >= 80 ? 't-starter' : ovr >= 74 ? 't-rot' : 't-depth'
-const DEV_ICON: Record<string, string> = { 'X-Factor': 'XF', Superstar: 'SS', Star: 'ST' }
+// [label, color class]; never "SS" for Superstar: this chart has strong safeties on it
+const DEV_ICON: Record<string, [string, string]> = { 'X-Factor': ['XF', 'xf'], Superstar: ['Super', 'ss'], Star: ['Star', 'st'] }
 
 type Box = { key: string; title: string; group: string | null; side: 'off' | 'def' | 'st'; slots: [string[], number, string?][]; pool: string[]; depth: number }
 const BOXES: Box[] = [
@@ -54,7 +55,7 @@ function Row({ p, spot, dim }: { p: Player; spot?: string; dim?: boolean }) {
       <span className={`dc-ovr ${tierOf(p.ovr)}`}>{p.ovr}</span>
       <span className="dc-name">{p.name}{spot && spot !== p.pos && !['LE', 'RE'].includes(spot) && !(spot === 'HB' && p.pos === 'HB') ? <small className="dc-alt"> ({p.pos})</small> : null}{p.injury ? <i className="dc-inj" title={`${p.injury}${p.injuryWeeks ? ` · ${p.injuryWeeks} wk` : ''}`}>+</i> : null}</span>
       <span className="dc-meta">
-        {DEV_ICON[p.dev] && <b className={`dc-dev ${DEV_ICON[p.dev].toLowerCase()}`}>{DEV_ICON[p.dev]}</b>}
+        {DEV_ICON[p.dev] && <b className={`dc-dev ${DEV_ICON[p.dev][1]}`} title={p.dev}>{DEV_ICON[p.dev][0]}</b>}
         <small className={last ? 'warn' : ''} title={last ? 'Contract ends after this season' : `${p.left ?? '—'} yrs left`}>{p.age}{last ? ' · FA' : ''}</small>
       </span>
     </Link>
@@ -211,8 +212,8 @@ export function RosterGlance({ team, teams, roster, all, val }: { team: Team; te
         <span className="label">Dev traits</span>
         <div className="rg-dev">
           <span className="dc-dev xf">XF</span><b>{dev('X-Factor')}</b>
-          <span className="dc-dev ss">SS</span><b>{dev('Superstar')}</b>
-          <span className="dc-dev st">ST</span><b>{dev('Star')}</b>
+          <span className="dc-dev ss">Super</span><b>{dev('Superstar')}</b>
+          <span className="dc-dev st">Star</span><b>{dev('Star')}</b>
         </div>
         <div className="rg-cap"><i style={{ width: `${Math.min(100, used * 100)}%` }} /></div>
         <small>{Math.round(used * 100)}% of the cap used · {money(team.capAvail)} room</small>

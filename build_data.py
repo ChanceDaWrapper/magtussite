@@ -528,7 +528,13 @@ def stats_payload(season, game_rows_):
                 rid = int(r["player__rosterId"])
                 team = r["team__displayName"]
                 g = opp.get((w, team))
-                rows.append([rid, w, team, g["opp"] if g else None] + [num(r.get(c), 2) or 0 for c in cols])
+                vals = [num(r.get(c), 2) or 0 for c in cols]
+                # EA now and then hands a non-passer "1 completion, 0 attempts" and nothing else: not a pass
+                if kind == "passing":
+                    line = dict(zip(names, vals))
+                    if not any(line[n] for n in ("att", "yds", "td", "int", "sk")):
+                        continue
+                rows.append([rid, w, team, g["opp"] if g else None] + vals)
                 ids.add(rid)
         logs[kind] = {"cols": ["id", "week", "team", "opp"] + names, "rows": rows}
         # Totals from the logs (sum; longest = best game), with games played.

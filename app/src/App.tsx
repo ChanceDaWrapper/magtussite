@@ -4,7 +4,7 @@ import { SeasonContext, clearCache, fetchFresh, fetchJson, seasonLabel, setSeaso
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { divisions, records, teamMap } from './lib/derive'
 import { LeagueContext, type LeagueCtx } from './lib/league'
-import { Loading, Logo, slug } from './components/ui'
+import { Loading, Logo, NotFound, slug } from './components/ui'
 import { PlayerSearch } from './components/Search'
 import { Sidebar } from './components/Nav'
 import { ago, updatedAt } from './lib/format'
@@ -258,7 +258,7 @@ function Shell({ index, checked }: { index: IndexFile; checked: string | null })
                   <Route path="/what-if" element={<WhatIf />} />
                   <Route path="/qbs" element={<QbAnnual />} />
                   <Route path="/qbs/:id" element={<QbProfile />} />
-                  <Route path="*" element={<div className="empty">That page doesn’t exist.</div>} />
+                  <Route path="*" element={<NotFound>That page doesn’t exist.</NotFound>} />
                 </Routes>
               </Suspense>
               </ErrorBoundary>

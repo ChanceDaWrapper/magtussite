@@ -10,7 +10,7 @@ import { isPlayed, playerMap, recStr } from '../lib/derive'
 import { useLeague } from '../lib/league'
 import { COL_LABEL, passerRating, type Row } from '../lib/stats'
 import { pct } from '../lib/format'
-import { Card, Loading, Logo, PlayerTag, TeamTag, slug } from '../components/ui'
+import { Card, Loading, Logo, NotFound, PlayerTag, TeamTag, slug } from '../components/ui'
 import SeriesCard from '../components/SeriesCard'
 import OddsImpact from '../components/OddsImpact'
 import { gameOwners } from '../lib/series'
@@ -46,7 +46,7 @@ export default function GamePage() {
     props: upcoming ? sf(season, 'props') : null, model: upcoming ? 'roster_model.json' : null, usage: upcoming ? sf(season, 'usage') : null,
     prevLeague: upcoming ? sfPrev(season, 'league') : null })
   const players = useMemo(() => playerMap(f?.players ?? []), [f])
-  if (!g) return <div className="empty">Game not found.</div>
+  if (!g) return <NotFound>Game not found.</NotFound>
   if (!f) return <Loading />
 
   const played = isPlayed(g)
