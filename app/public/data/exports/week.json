@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1796336363,
- "advancedAt": 1796330890,
+ "pulled": 1796343518,
+ "advancedAt": 1796338045,
  "id": "2-1-8",
  "season": 2,
  "year": 2028,
@@ -123,7 +123,7 @@
    "homeScore": null,
    "how": null,
    "forceWin": 2,
-   "timesPlayed": 0,
+   "timesPlayed": 1,
    "gameTime": "Sun 1:00 PM",
    "gotw": false,
    "ready": false
@@ -419,7 +419,7 @@
    "team": "Cowboys",
    "user": "madmike08",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "Bengals 50, Cowboys 35, (1 Start)"
   },
@@ -491,7 +491,7 @@
    "team": "Panthers",
    "user": "biggoose8351",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "@ Ravens"
   },
@@ -515,7 +515,7 @@
    "team": "Ravens",
    "user": "SmoothButter16",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "vs Panthers"
   },
