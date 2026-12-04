@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1796411464,
- "advancedAt": 1796406048,
+ "pulled": 1796415514,
+ "advancedAt": 1796410098,
  "id": "2-1-9",
  "season": 2,
  "year": 2028,
@@ -202,15 +202,15 @@
    "awayHuman": true,
    "homeHuman": true,
    "kind": "uvu",
-   "played": false,
-   "awayScore": null,
-   "homeScore": null,
-   "how": null,
+   "played": true,
+   "awayScore": 56,
+   "homeScore": 35,
+   "how": "played",
    "forceWin": 2,
-   "timesPlayed": 0,
+   "timesPlayed": 1,
    "gameTime": "Sun 4:05 PM",
    "gotw": false,
-   "ready": false
+   "ready": true
   },
   {
    "id": 545783999,
@@ -249,7 +249,7 @@
    "homeScore": null,
    "how": null,
    "forceWin": 2,
-   "timesPlayed": 0,
+   "timesPlayed": 1,
    "gameTime": "Sun 4:15 PM",
    "gotw": false,
    "ready": false
@@ -395,7 +395,7 @@
    "team": "Chiefs",
    "user": "WildHawk307",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "@ Titans"
   },
@@ -419,7 +419,7 @@
    "team": "Cowboys",
    "user": "madmike08",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "Cowboys 23, Panthers 38, (1 Start)"
   },
@@ -509,7 +509,7 @@
    "readyToAdvance": false,
    "online": true,
    "autoPilot": false,
-   "game": "@ Seahawks"
+   "game": "Rams 56, Seahawks 35, (1 Start)"
   },
   {
    "team": "Ravens",
@@ -525,7 +525,7 @@
    "readyToAdvance": false,
    "online": false,
    "autoPilot": false,
-   "game": "vs Rams"
+   "game": "Rams 56, Seahawks 35, (1 Start)"
   },
   {
    "team": "Steelers",
@@ -547,7 +547,7 @@
    "team": "Titans",
    "user": "Hadcore Sloth",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "vs Chiefs"
   },
@@ -562,7 +562,7 @@
  ],
  "ready": {
   "games": 14,
-  "ready": 4
+  "ready": 5
  },
  "next": {
   "id": "2-1-10",
