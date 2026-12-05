@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1796444318,
- "advancedAt": 1796439191,
+ "pulled": 1796451572,
+ "advancedAt": 1796446445,
  "id": "2-1-10",
  "season": 2,
  "year": 2028,
@@ -123,7 +123,7 @@
    "homeScore": null,
    "how": null,
    "forceWin": 2,
-   "timesPlayed": 1,
+   "timesPlayed": 2,
    "gameTime": "Sun 1:00 PM",
    "gotw": false,
    "ready": false
@@ -328,15 +328,15 @@
    "awayHuman": true,
    "homeHuman": true,
    "kind": "uvu",
-   "played": false,
-   "awayScore": null,
-   "homeScore": null,
-   "how": null,
+   "played": true,
+   "awayScore": 13,
+   "homeScore": 41,
+   "how": "played",
    "forceWin": 2,
    "timesPlayed": 1,
    "gameTime": "Thu 8:20 PM",
    "gotw": false,
-   "ready": false
+   "ready": true
   }
  ],
  "users": [
@@ -432,17 +432,17 @@
    "team": "Commanders",
    "user": "IamDouG777",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
-   "game": "vs Cowboys"
+   "game": "Cowboys 13, Commanders 41, (1 Start)"
   },
   {
    "team": "Cowboys",
    "user": "madmike08",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
-   "game": "@ Commanders"
+   "game": "Cowboys 13, Commanders 41, (1 Start)"
   },
   {
    "team": "Dolphins",
@@ -480,7 +480,7 @@
    "team": "Jaguars",
    "user": "darb2626",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "vs Chargers"
   },
@@ -568,7 +568,7 @@
    "team": "Titans",
    "user": "Hadcore Sloth",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "vs Vikings"
   },
@@ -576,14 +576,14 @@
    "team": "Vikings",
    "user": "SIEGE A 13",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "@ Titans"
   }
  ],
  "ready": {
   "games": 15,
-  "ready": 2
+  "ready": 3
  },
  "next": {
   "id": "2-1-11",
