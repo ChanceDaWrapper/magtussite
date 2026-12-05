@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1796422715,
- "advancedAt": 1796417299,
+ "pulled": 1796429907,
+ "advancedAt": 1796424780,
  "id": "2-1-9",
  "season": 2,
  "year": 2028,
@@ -139,15 +139,15 @@
    "awayHuman": true,
    "homeHuman": true,
    "kind": "uvu",
-   "played": false,
-   "awayScore": null,
-   "homeScore": null,
-   "how": null,
+   "played": true,
+   "awayScore": 28,
+   "homeScore": 35,
+   "how": "played",
    "forceWin": 2,
    "timesPlayed": 1,
    "gameTime": "Sun 1:00 PM",
    "gotw": false,
-   "ready": false
+   "ready": true
   },
   {
    "id": 545784012,
@@ -323,9 +323,9 @@
    "team": "49ers",
    "user": "Playboi_Kadi",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
-   "game": "@ Patriots"
+   "game": "49ers 28, Patriots 35, (1 Start)"
   },
   {
    "team": "Bears",
@@ -459,7 +459,7 @@
    "team": "Jaguars",
    "user": "darb2626",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "@ Broncos"
   },
@@ -499,9 +499,9 @@
    "team": "Patriots",
    "user": "FRIG0FF69",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
-   "game": "vs 49ers"
+   "game": "49ers 28, Patriots 35, (1 Start)"
   },
   {
    "team": "Rams",
@@ -562,7 +562,7 @@
  ],
  "ready": {
   "games": 14,
-  "ready": 6
+  "ready": 7
  },
  "next": {
   "id": "2-1-10",
