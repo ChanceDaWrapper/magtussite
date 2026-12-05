@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1796507826,
- "advancedAt": 1796501059,
+ "pulled": 1796509107,
+ "advancedAt": 1796502340,
  "id": "2-1-10",
  "season": 2,
  "year": 2028,
@@ -102,7 +102,7 @@
    "homeScore": null,
    "how": null,
    "forceWin": 2,
-   "timesPlayed": 0,
+   "timesPlayed": 1,
    "gameTime": "Sun 1:00 PM",
    "gotw": false,
    "ready": false
@@ -223,15 +223,15 @@
    "awayHuman": true,
    "homeHuman": true,
    "kind": "uvu",
-   "played": false,
-   "awayScore": null,
-   "homeScore": null,
-   "how": null,
+   "played": true,
+   "awayScore": 21,
+   "homeScore": 26,
+   "how": "played",
    "forceWin": 2,
    "timesPlayed": 1,
    "gameTime": "Sun 4:05 PM",
    "gotw": false,
-   "ready": false
+   "ready": true
   },
   {
    "id": 545784024,
@@ -344,7 +344,7 @@
    "team": "49ers",
    "user": "Playboi_Kadi",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "vs Dolphins"
   },
@@ -386,7 +386,7 @@
    "readyToAdvance": false,
    "online": true,
    "autoPilot": false,
-   "game": "@ Eagles"
+   "game": "Browns 21, Eagles 26, (1 Start)"
   },
   {
    "team": "Buccaneers",
@@ -456,9 +456,9 @@
    "team": "Eagles",
    "user": "zocs325",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
-   "game": "vs Browns"
+   "game": "Browns 21, Eagles 26, (1 Start)"
   },
   {
    "team": "Falcons",
@@ -583,7 +583,7 @@
  ],
  "ready": {
   "games": 15,
-  "ready": 4
+  "ready": 5
  },
  "next": {
   "id": "2-1-11",
