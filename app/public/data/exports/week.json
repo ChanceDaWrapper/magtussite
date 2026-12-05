@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1796501954,
- "advancedAt": 1796495187,
+ "pulled": 1796507826,
+ "advancedAt": 1796501059,
  "id": "2-1-10",
  "season": 2,
  "year": 2028,
@@ -228,7 +228,7 @@
    "homeScore": null,
    "how": null,
    "forceWin": 2,
-   "timesPlayed": 0,
+   "timesPlayed": 1,
    "gameTime": "Sun 4:05 PM",
    "gotw": false,
    "ready": false
@@ -352,7 +352,7 @@
    "team": "Bears",
    "user": "Spaz3rdBars",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "@ Lions"
   },
@@ -456,7 +456,7 @@
    "team": "Eagles",
    "user": "zocs325",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "vs Browns"
   },
@@ -496,7 +496,7 @@
    "team": "Lions",
    "user": "VotiveWord57113",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "vs Bears"
   },
@@ -576,7 +576,7 @@
    "team": "Vikings",
    "user": "SIEGE A 13",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "@ Titans"
   }
