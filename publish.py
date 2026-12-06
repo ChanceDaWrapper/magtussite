@@ -12,6 +12,7 @@ Usage (or double-click Publish.cmd):
     python publish.py              # import, build, commit, push
     python publish.py --no-push    # commit but don't push
     python publish.py --local      # import and build only (look at it with npm run dev), no git
+    python publish.py "--gotw=2-1-10|Raiders|Chiefs"   # the bot's /gotw pick: mark it, build, push (no import)
 
 Download the exports from Neon first: the basic zip (once, after the games are in) and one stats zip per
 week, each exported for just that week (playoff rounds too: the wild card round is week 19). Stats zips
@@ -45,6 +46,8 @@ PUSH = "--no-push" not in sys.argv
 LOCAL = "--local" in sys.argv          # import and build only: no commit, no push
 EA = "--ea" in sys.argv                # pull straight from EA instead of the Downloads zips (ea/)
 FORCE = "--force" in sys.argv          # with --ea: rebuild even if EA shows nothing new
+# the Discord bot's /gotw pick, "<week id>|<away>|<home>": mark that game and rebuild, with no import (publish_gotw)
+GOTW = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--gotw=")), "").strip()
 LOG = SIDE / "Data" / "history" / "published_zips.json"     # stats zips already used (by content)
 
 
@@ -241,6 +244,86 @@ def write_week_status(status):
     say(f"   week status: {status.get('label')}, {ready.get('ready')}/{ready.get('games')} games ready to advance")
 
 
+# ---------- 1c. THE BOT'S GAME OF THE WEEK PICK ----------
+def mark_gotw(value):
+    """The Discord bot's /gotw pick, "<season>-<stage>-<week>|<away>|<home>" (week.json's week id and team names).
+    Marks that game manual_gotw in Data/MC_games.csv, which the site reads as the week's posted Game of the Week
+    (site_extras.is_gotw), and clears the mark from the week's other games, so a new pick replaces the old one.
+    EA imports keep the mark: ea/convert.py only fills manual_gotw in when it's empty.
+    Returns (changed, week label, "Away @ Home")."""
+    sys.path.insert(0, str(HERE / "ea"))
+    import convert
+    parts = [p.strip() for p in value.split("|")]
+    wid = parts[0].split("-")
+    if len(parts) != 3 or len(wid) != 3 or not all(x.isdigit() for x in wid):
+        sys.exit(f"STOPPED: the game of the week pick {value!r} isn't \"<season>-<stage>-<week>|<away>|<home>\".")
+    (season, stage, week), away, home = (int(x) for x in wid), parts[1], parts[2]
+    path = SIDE / "Data" / "MC_games.csv"
+    rows, cols = convert._read(path)
+    if "manual_gotw" not in cols:
+        cols.append("manual_gotw")
+
+    def same(a, b):
+        return str(a or "").strip().lower() == b.lower()
+
+    def picked(r):
+        return same(r.get("awayTeam"), away) and same(r.get("homeTeam"), home)
+    in_week = [r for r in rows if (convert._num(r.get("seasonIndex")), convert._num(r.get("stageIndex")),
+                                   convert._num(r.get("weekIndex"))) == (season, stage, week)]
+    hit = [r for r in in_week if picked(r)]
+    if not hit:
+        sys.exit(f"STOPPED: {away} @ {home} isn't in Data/MC_games.csv for week {parts[0]}. Nothing was changed.")
+    changed = False
+    for r in in_week:
+        if convert.truthy(r.get("manual_gotw")) != picked(r):
+            r["manual_gotw"] = picked(r)
+            changed = True
+    if changed:
+        convert._write(path, rows, cols)
+    label = convert.PLAYOFF_LABELS.get(week, f"Week {week + 1}") if stage == 1 else f"Preseason Week {week + 1}"
+    return changed, label, f"{hit[0]['awayTeam']} @ {hit[0]['homeTeam']}"
+
+
+def publish_gotw(t0):
+    """--gotw: mark the bot's pick, rebuild the site's data and push it. Nothing is imported (about 2-3 minutes,
+    most of it the build); the workflow then publishes the site as after any run."""
+    say("1. Marking the game of the week picked in Discord")
+    changed, label, title = mark_gotw(GOTW)
+    if not changed:
+        say(f"   {label}: {title} was already the game of the week. Nothing to rebuild.")
+        live_log.log(f"Game of the week from Discord: {title} ({label}), already on the site")
+        return
+    say(f"   {label}: {title}")
+    season, _ = datafiles.latest_week()
+    say("2. Building the site's data (about a minute)")
+    build_site()
+    write_bot_exports(season)
+    if LOCAL:
+        say(f"Done in {time.time() - t0:.0f}s (local only: nothing committed).")
+        return
+    say("3. Publishing")
+    message = f"{label} game of the week: {title}"
+    try:
+        site_result = commit_push(HERE, ['-A'], f"{message} (site data)")
+        say(f"   site:         {site_result}")
+        side_result = commit_push(SIDE, ['Data'], message)
+        say(f"   Side Scripts: {side_result}")
+    except PublishError as e:
+        sys.exit(f"STOPPED: the game of the week wasn't published ({e}). Pick it again in Discord to retry.")
+    say(f"Done in {time.time() - t0:.0f}s.")
+    live_log.log(f"Game of the week from Discord: {title} ({label}), on the site", {
+        "site": site_result, "Side Scripts": side_result, "seconds": round(time.time() - t0)})
+
+
+def build_site():
+    """build_data.py; stops the run (nothing committed) when it fails."""
+    r = subprocess.run([sys.executable, str(HERE / "build_data.py")], cwd=HERE, capture_output=True, text=True)
+    if r.returncode:
+        say(r.stdout[-2000:] + r.stderr[-3000:])
+        live_log.log("Site build failed", {"output (end)": (r.stdout[-600:] + r.stderr[-1400:]).strip()}, level="error")
+        sys.exit("STOPPED: the site build failed (above). Nothing was committed.")
+
+
 def wrong_edition_guard():
     """Stop when the games in hand aren't the saved edition's (a Neon export from a new Madden dropped in before
     rollover.py was run): its season 0 has played games, the saved edition's season 0 does too, and they share none."""
@@ -333,6 +416,8 @@ def commit_push(folder, paths, message):
 
 def main():
     t0 = time.time()
+    if GOTW:
+        return publish_gotw(t0)
     if EA:
         say("1. Importing from EA")
         res = import_ea()
@@ -375,11 +460,7 @@ def main():
     week = save_season()
 
     say("3. Building the site's data (about a minute)")
-    r = subprocess.run([sys.executable, str(HERE / "build_data.py")], cwd=HERE, capture_output=True, text=True)
-    if r.returncode:
-        say(r.stdout[-2000:] + r.stderr[-3000:])
-        live_log.log("Site build failed", {"output (end)": (r.stdout[-600:] + r.stderr[-1400:]).strip()}, level="error")
-        sys.exit("STOPPED: the site build failed (above). Nothing was committed.")
+    build_site()
     live_log.log(f"Built the site's data through week {week}", {"seconds so far": round(time.time() - t0)})
     write_bot_exports(season)
     if EA:
@@ -421,7 +502,9 @@ def run():
     who = os.environ.get("REQUESTED_BY", "").strip()
     if who == "the timer":                   # the database's two-hourly timer (supabase/ea_timer.sql)
         how, who = "scheduled run", ""
-    if EA:
+    if GOTW:
+        live_log.log(f"Game of the week pick from Discord{f' by {who}' if who else ''}: {GOTW}", level="info")
+    elif EA:
         live_log.log(f"EA sync started ({how}{f' by {who}' if who else ''}{', forced rebuild' if FORCE else ''})", level="info")
         live_log.note_pull(os.environ.get("HOLD_UNTIL"))   # the bot's next 24 hour mark, for the timer
         n = live_log.sync_team_links(str(SIDE / "Data" / "discord_ids.csv"))

@@ -6,6 +6,8 @@
 # and saves the new one back to the EA_TOKEN_JSON secret, so the connection never lapses. When EA shows nothing
 # new since the last run, it doesn't rebuild; otherwise it pulls everything, writes the Neon-style files into Side
 # Scripts/Data, builds, and pushes both repos. Either way it then publishes the site to Cloudflare Pages (last step).
+# A run started with gotw_pick (the Discord bot's /gotw pick) doesn't touch EA: it marks that game as the week's
+# Game of the Week in Side Scripts/Data/MC_games.csv (publish.py --gotw), rebuilds and pushes.
 #
 # Secrets (Settings -> Secrets and variables -> Actions):
 #   EA_TOKEN_JSON     the EA connection (written by ea/ea_link.py, then kept fresh by this workflow)
@@ -33,6 +35,10 @@ on:
         default: ""
       hold_until:
         description: "The Discord bot's 24 hour mark (unix seconds; the bot fills it in). The timer counts its two hours from it"
+        type: string
+        default: ""
+      gotw_pick:
+        description: "The bot's /gotw pick, <week id>|<away>|<home>: mark it and rebuild the site, without pulling from EA"
         type: string
         default: ""
 
@@ -82,10 +88,15 @@ jobs:
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
           REQUESTED_BY: ${{ inputs.requested_by }}
           HOLD_UNTIL: ${{ inputs.hold_until }}
+          GOTW_PICK: ${{ inputs.gotw_pick }}
         run: |
           git config --global user.name "Magtus EA sync"
           git config --global user.email "magtus-ea-sync@users.noreply.github.com"
-          python publish.py --ea ${{ inputs.force && '--force' || '' }}
+          if [ -n "$GOTW_PICK" ]; then
+            python publish.py "--gotw=$GOTW_PICK"      # a game of the week pick from Discord: no EA pull
+          else
+            python publish.py --ea ${{ inputs.force && '--force' || '' }}
+          fi
 
       # Publish the site from here, after every run that worked (new data or not), to Cloudflare Pages. (Vercel's free
       # plan won't build a private repo's commits unless you wrote them, so it never built the sync's.) The files are
