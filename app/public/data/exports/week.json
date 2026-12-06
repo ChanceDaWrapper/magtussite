@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1796559556,
- "advancedAt": 1796554748,
+ "pulled": 1796564188,
+ "advancedAt": 1796559380,
  "id": "2-1-10",
  "season": 2,
  "year": 2028,
@@ -270,7 +270,7 @@
    "homeScore": null,
    "how": null,
    "forceWin": 2,
-   "timesPlayed": 0,
+   "timesPlayed": 1,
    "gameTime": "Sun 4:15 PM",
    "gotw": false,
    "ready": false
@@ -368,7 +368,7 @@
    "team": "Bills",
    "user": "xTOPESx",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "@ Rams"
   },
@@ -528,7 +528,7 @@
    "team": "Rams",
    "user": "Chi_Dinero",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "vs Bills"
   },
