@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1796509107,
- "advancedAt": 1796502340,
+ "pulled": 1796515896,
+ "advancedAt": 1796509129,
  "id": "2-1-10",
  "season": 2,
  "year": 2028,
@@ -97,15 +97,15 @@
    "awayHuman": true,
    "homeHuman": true,
    "kind": "uvu",
-   "played": false,
-   "awayScore": null,
-   "homeScore": null,
-   "how": null,
+   "played": true,
+   "awayScore": 28,
+   "homeScore": 29,
+   "how": "played",
    "forceWin": 2,
    "timesPlayed": 1,
    "gameTime": "Sun 1:00 PM",
    "gotw": false,
-   "ready": false
+   "ready": true
   },
   {
    "id": 545784013,
@@ -344,7 +344,7 @@
    "team": "49ers",
    "user": "Playboi_Kadi",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "vs Dolphins"
   },
@@ -352,9 +352,9 @@
    "team": "Bears",
    "user": "Spaz3rdBars",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
-   "game": "@ Lions"
+   "game": "Bears 28, Lions 29, (1 Start)"
   },
   {
    "team": "Bengals",
@@ -384,7 +384,7 @@
    "team": "Browns",
    "user": "In Da 347",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "Browns 21, Eagles 26, (1 Start)"
   },
@@ -496,9 +496,9 @@
    "team": "Lions",
    "user": "VotiveWord57113",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
-   "game": "vs Bears"
+   "game": "Bears 28, Lions 29, (1 Start)"
   },
   {
    "team": "Packers",
@@ -583,7 +583,7 @@
  ],
  "ready": {
   "games": 15,
-  "ready": 5
+  "ready": 6
  },
  "next": {
   "id": "2-1-11",
