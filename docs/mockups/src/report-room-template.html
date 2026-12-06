@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Magtus Scouting Department · mock-up</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@500;600;700&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* the site's dark tokens (app/src/styles.css) */
+  --bg: #0b0e16; --panel: #151a27; --panel2: #1b2131; --line: #252c3e; --ink: #f0efec; --muted: #8d8b85; --gold: #ffc93c; --accent: #ffc93c;
+  --t4: #ffc93c; --t3: #3ccf6a; --t2: #3987e5; --t1: #f0913a; --t0: #ff6b6b;
+  --paper: #151a27; --pink: #f0efec; --prule: #252c3e; --pmuted: #8d8b85; --off: #3987e5; --def: #d9534f; --st: #5d6478;
+  --cond: "Barlow Condensed", sans-serif; --disp: Anton, Impact, sans-serif; --serif: "Source Serif 4", Georgia, serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 Barlow, system-ui, sans-serif; }
+button { font: inherit; color: inherit; cursor: pointer; }
+a { color: inherit; }
+.label { font-family: var(--cond); font-weight: 700; font-size: 12px; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); }
+.muted { color: var(--muted); }
+.num { font-variant-numeric: tabular-nums; }
+img.logo { object-fit: contain; vertical-align: middle; }
+
+/* ---------- top bar ---------- */
+.top { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 22px; padding: 10px 22px; background: rgba(11,14,22,.94); backdrop-filter: blur(8px); box-shadow: 0 1px 0 var(--line); border-bottom: 1px solid var(--line); }
+.brand { display: flex; align-items: center; gap: 10px; font-family: var(--disp); font-size: 21px; letter-spacing: .03em; white-space: nowrap; }
+.brand small { display: block; font-family: var(--cond); font-size: 11px; letter-spacing: .14em; color: var(--muted); margin-top: -2px; }
+.brand .mark { width: 34px; height: 34px; border-radius: 9px; background: linear-gradient(135deg, #ffcf4d, #ff8a3d); display: grid; place-items: center; color: #1a1205; font-size: 19px; }
+.nav { display: flex; gap: 2px; flex-wrap: wrap; }
+.nav button { background: none; border: 0; padding: 8px 12px; border-radius: 8px; font-family: var(--cond); font-weight: 700; font-size: 15px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.nav button:hover { color: var(--ink); background: var(--panel); }
+.nav button.on { color: var(--ink); background: var(--panel2); box-shadow: inset 0 -2px 0 var(--accent); }
+.pill { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; border-radius: 999px; font-family: var(--cond); font-weight: 700; font-size: 12px; letter-spacing: .05em; text-transform: uppercase; background: var(--panel2); color: var(--muted); white-space: nowrap; }
+.pill.mock { margin-left: auto; border: 1px solid #6b5520; color: var(--gold); background: rgba(255,201,60,.08); }
+.wrap { max-width: 1480px; margin: 0 auto; padding: 18px 22px 60px; }
+
+/* ---------- prospects: list + report ---------- */
+.split { display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 20px; align-items: start; }
+.list { position: sticky; top: 72px; max-height: calc(100vh - 88px); display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.list .tools { padding: 14px 14px 10px; display: grid; gap: 9px; border-bottom: 1px solid var(--line); }
+.list .lt { display: flex; justify-content: space-between; align-items: baseline; }
+.list .lt b { font-family: var(--disp); font-weight: 400; font-size: 20px; text-transform: uppercase; letter-spacing: .02em; }
+.input, .select { width: 100%; background: var(--bg); border: 1px solid var(--line); color: var(--ink); border-radius: 9px; padding: 8px 11px; font: inherit; }
+.input:focus, .select:focus { outline: 2px solid rgba(255,201,60,.35); border-color: var(--accent); }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.pair .select { padding: 7px 9px; font-size: 14px; }
+.chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.chip { border: 1px solid var(--line); background: none; border-radius: 999px; padding: 2px 10px; font-family: var(--cond); font-weight: 700; font-size: 13px; letter-spacing: .03em; color: var(--muted); }
+.chip.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.seg2 { display: grid; grid-template-columns: repeat(5, 1fr); background: var(--bg); border-radius: 9px; padding: 3px; gap: 2px; }
+.seg2 button { border: 0; background: none; border-radius: 7px; padding: 4px 0; font-family: var(--cond); font-weight: 700; font-size: 12.5px; color: var(--muted); }
+.seg2 button.on { background: var(--line); color: var(--ink); }
+.rows { overflow-y: auto; flex: 1; }
+.grp { position: sticky; top: 0; z-index: 1; display: flex; justify-content: space-between; padding: 6px 14px; background: var(--panel2); border-bottom: 1px solid var(--line); font-family: var(--cond); font-weight: 700; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.row { display: grid; grid-template-columns: 28px 40px minmax(0, 1fr) auto; gap: 10px; align-items: center; width: 100%; text-align: left; padding: 9px 14px; background: none; border: 0; border-bottom: 1px solid var(--line); }
+.row:hover { background: var(--panel2); }
+.row.on { background: var(--panel2); box-shadow: inset 3px 0 0 var(--accent); }
+.row .rk { font-family: var(--disp); font-size: 16px; color: var(--muted); text-align: right; }
+.pb { font-family: var(--cond); font-weight: 700; font-size: 12px; text-align: center; padding: 2px 0; border-radius: 5px; color: #fff; }
+.pb.off { background: var(--off); } .pb.def { background: var(--def); } .pb.st { background: var(--st); }
+.row b { display: block; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row small { color: var(--muted); font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+.row .pj { font-family: var(--cond); font-weight: 700; font-size: 12px; color: var(--muted); text-align: right; white-space: nowrap; }
+.flag { font-size: 11px; margin-left: 4px; }
+.flag.up { color: var(--t3); } .flag.sl { color: var(--t2); } .flag.rd { color: var(--t0); }
+.count { padding: 7px 14px; font-size: 12.5px; color: var(--muted); border-top: 1px solid var(--line); background: var(--panel2); }
+
+/* hero */
+.hero { position: relative; overflow: hidden; border-radius: 16px; padding: 22px 26px 20px; background: radial-gradient(ellipse at top right, rgba(255,201,60,.10), transparent 55%), var(--panel); border: 1px solid var(--line); border-top: 3px solid var(--accent); }
+.hero .ghost { position: absolute; right: -10px; top: -30px; font-family: var(--disp); font-size: 210px; line-height: 1; color: rgba(255,255,255,.035); pointer-events: none; }
+.hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 20px; align-items: end; position: relative; }
+.kick { font-family: var(--cond); font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--gold); font-size: 14px; }
+.hero h1 { margin: 2px 0 4px; font-family: var(--disp); font-weight: 400; font-size: 52px; line-height: 1; letter-spacing: .01em; text-transform: uppercase; }
+.hero .sub { color: var(--muted); }
+.verdict-box { text-align: right; }
+.verdict-box .big { font-family: var(--disp); font-size: 30px; line-height: 1.05; color: var(--gold); text-transform: uppercase; }
+.verdict-box .row2 { display: flex; gap: 6px; justify-content: flex-end; margin-top: 8px; flex-wrap: wrap; }
+.star { background: none; border: 1px solid var(--line); border-radius: 999px; padding: 3px 11px; font-family: var(--cond); font-weight: 700; font-size: 13px; color: var(--muted); }
+.star.on { color: var(--gold); border-color: #6b5520; background: rgba(255,201,60,.08); }
+.meas { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); margin-top: 18px; border-top: 1px solid var(--line); padding-top: 12px; position: relative; }
+.meas div { padding: 0 10px; border-left: 1px solid var(--line); }
+.meas div:first-child { border-left: 0; padding-left: 0; }
+.meas b { display: block; font-family: var(--cond); font-size: 22px; font-weight: 700; line-height: 1.1; }
+
+.ptabs { display: flex; gap: 4px; margin: 16px 0 14px; border-bottom: 1px solid var(--line); }
+.ptabs button { background: none; border: 0; padding: 10px 14px; font-family: var(--cond); font-weight: 700; font-size: 15px; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.ptabs button.on { color: var(--ink); border-color: var(--gold); }
+
+.two { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 20px; align-items: start; }
+
+/* the written report: a sheet of paper */
+.paper { background: var(--paper); color: var(--pink); border-radius: 6px; padding: 30px 36px 34px; border: 1px solid var(--line); box-shadow: 0 10px 30px rgba(0,0,0,.25); }
+.lh { display: flex; justify-content: space-between; gap: 16px; align-items: flex-end; border-bottom: 3px double var(--pink); padding-bottom: 10px; }
+.lh .org { font-family: var(--cond); font-weight: 700; letter-spacing: .16em; font-size: 13px; text-transform: uppercase; }
+.lh .org b { display: block; font-family: var(--disp); font-weight: 400; font-size: 24px; letter-spacing: .02em; }
+.lh .meta { text-align: right; font-family: var(--cond); font-size: 13px; color: var(--pmuted); letter-spacing: .04em; text-transform: uppercase; }
+.gv { margin: 10px 0 0; font-size: 13.5px; color: var(--pmuted); }
+.gv b { color: var(--pink); font-weight: 600; }
+.paper h3 { font-family: var(--cond); font-weight: 700; font-size: 14px; letter-spacing: .14em; text-transform: uppercase; margin: 26px 0 8px; color: var(--pink); display: flex; align-items: center; gap: 10px; }
+.paper h3::after { content: ""; flex: 1; height: 1px; background: var(--prule); }
+.paper p, .tr-text { font-family: var(--serif); font-size: 16.5px; line-height: 1.62; margin: 0; }
+.pn { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
+.pn ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.pn li { position: relative; padding-left: 22px; font-size: 15px; line-height: 1.4; }
+.pn li::before { position: absolute; left: 0; top: 0; font-weight: 700; }
+.pn .pos li::before { content: "+"; color: var(--t3); }
+.pn .neg li::before { content: "–"; color: var(--t0); }
+.tr { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 18px; padding: 14px 0; border-top: 1px solid var(--prule); }
+.tr:first-of-type { border-top: 0; padding-top: 4px; }
+.tr-name { font-family: var(--cond); font-weight: 700; font-size: 16px; line-height: 1.15; }
+.tw { display: inline-block; margin-top: 6px; padding: 1px 8px; border-radius: 4px; font-family: var(--cond); font-weight: 700; font-size: 12.5px; letter-spacing: .06em; text-transform: uppercase; color: #fff; }
+.tw.t4 { background: #b8860b; } .tw.t3 { background: #1d8a57; } .tw.t2 { background: #4a6fa5; } .tw.t1 { background: #c76a17; } .tw.t0 { background: #c2411f; }
+.seg { display: flex; gap: 3px; margin-top: 7px; }
+.seg i { width: 22px; height: 5px; border-radius: 2px; background: var(--prule); }
+.seg.t4 i { background: #b8860b; } .seg.t3 i:nth-child(-n+4) { background: #1d8a57; } .seg.t2 i:nth-child(-n+3) { background: #4a6fa5; }
+.seg.t1 i:nth-child(-n+2) { background: #c76a17; } .seg.t0 i:nth-child(1) { background: #c2411f; }
+.ch { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 4px 14px; font-size: 15px; }
+.ch span:nth-child(odd) { font-family: var(--cond); font-weight: 700; letter-spacing: .04em; text-transform: uppercase; font-size: 13px; padding-top: 2px; }
+.dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 7px; }
+.dot.green { background: var(--t3); } .dot.yellow { background: #e0b020; } .dot.red { background: var(--t0); }
+.bl { margin-top: 26px; padding: 16px 20px; border-left: 4px solid var(--accent); background: rgba(255,201,60,.07); }
+.bl .label { color: var(--pink); }
+.bl p { font-size: 17.5px; font-weight: 600; }
+.sig { margin-top: 18px; display: flex; justify-content: space-between; font-family: var(--cond); font-size: 13px; color: var(--pmuted); letter-spacing: .05em; text-transform: uppercase; }
+
+/* side cards */
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 15px 16px; margin-bottom: 14px; }
+.card h4 { margin: 0 0 10px; font-family: var(--cond); font-weight: 700; font-size: 14px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.kv { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 7px 14px; font-size: 14px; }
+.kv span:nth-child(odd) { color: var(--muted); }
+.kv span:nth-child(even) { text-align: right; font-weight: 600; }
+.sure { display: inline-flex; gap: 3px; vertical-align: middle; }
+.sure i { width: 16px; height: 6px; border-radius: 2px; background: var(--line); }
+.sure i.on { background: var(--t2); }
+.fitrow { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 7px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.fitrow:first-of-type { border-top: 0; }
+.fitrow small { color: var(--muted); display: block; font-size: 12.5px; line-height: 1.3; }
+.need { font-family: var(--cond); font-weight: 700; font-size: 12px; letter-spacing: .04em; text-transform: uppercase; padding: 1px 7px; border-radius: 4px; }
+.need.big { background: rgba(255,107,107,.15); color: var(--t0); } .need.need { background: rgba(240,145,58,.15); color: var(--t1); }
+.need.some { background: rgba(57,135,229,.15); color: var(--t2); } .need.set { background: var(--panel2); color: var(--muted); }
+.comp { display: flex; gap: 10px; align-items: center; padding: 6px 0; }
+.comp b { display: block; }
+.linkbtn { background: none; border: 0; padding: 0; color: var(--ink); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; text-align: left; }
+.linkbtn:hover { text-decoration-color: var(--gold); }
+
+/* tables */
+table.t { width: 100%; border-collapse: collapse; font-size: 14px; }
+table.t th { text-align: right; font-family: var(--cond); font-weight: 700; letter-spacing: .05em; text-transform: uppercase; font-size: 12.5px; color: var(--muted); padding: 6px 8px; border-bottom: 1px solid var(--line); }
+table.t td { text-align: right; padding: 7px 8px; border-bottom: 1px solid var(--line); }
+table.t th:first-child, table.t td:first-child { text-align: left; }
+table.t tr.best td { background: rgba(255,201,60,.07); }
+table.t tr.tot td { font-weight: 700; border-top: 1px solid var(--line); }
+.bar { height: 7px; border-radius: 4px; background: var(--panel2); overflow: hidden; min-width: 110px; }
+.bar i { display: block; height: 100%; border-radius: 4px; background: var(--t2); }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.quote { font-family: var(--serif); font-style: italic; font-size: 16px; line-height: 1.5; margin: 0 0 4px; }
+.qby { font-size: 13px; color: var(--muted); margin-bottom: 14px; display: flex; gap: 8px; align-items: center; }
+.take { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 9px 0; border-top: 1px solid var(--line); }
+.take:first-of-type { border-top: 0; }
+.take .op { font-family: var(--cond); font-weight: 700; font-size: 13px; color: var(--gold); text-transform: uppercase; white-space: nowrap; }
+.tl { display: grid; gap: 0; }
+.tl div { display: grid; grid-template-columns: 120px 26px minmax(0, 1fr); gap: 10px; padding: 7px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.tl div:first-child { border-top: 0; }
+.mv { font-weight: 700; text-align: center; }
+.mv.u { color: var(--t3); } .mv.d { color: var(--t0); } .mv.f { color: var(--muted); }
+
+/* board / positions / needs / mock / compare */
+.head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 14px; }
+.head h2 { margin: 0; font-family: var(--disp); font-weight: 400; font-size: 38px; text-transform: uppercase; letter-spacing: .01em; }
+.head p { margin: 4px 0 0; color: var(--muted); max-width: 75ch; }
+.tierhead { margin: 22px 0 10px; display: flex; align-items: baseline; gap: 10px; }
+.tierhead b { font-family: var(--disp); font-weight: 400; font-size: 22px; text-transform: uppercase; color: var(--gold); }
+.bgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }
+.bcard { display: grid; grid-template-columns: 38px minmax(0, 1fr); gap: 12px; text-align: left; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+.bcard:hover { border-color: #39415a; background: var(--panel2); }
+.bcard .rk { font-family: var(--disp); font-size: 26px; color: var(--muted); line-height: 1; }
+.bcard b { font-size: 16px; }
+.bcard small { display: block; color: var(--muted); font-size: 13px; }
+.bcard .hl { margin-top: 6px; font-size: 13.5px; line-height: 1.4; color: var(--ink); }
+.tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 7px; }
+.tag { font-family: var(--cond); font-weight: 700; font-size: 11.5px; letter-spacing: .04em; text-transform: uppercase; padding: 1px 7px; border-radius: 4px; background: var(--panel2); color: var(--muted); }
+.tag.plus { color: var(--t3); background: rgba(60,207,106,.1); } .tag.minus { color: var(--t0); background: rgba(255,107,107,.1); }
+.cols { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+.li { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 10px; align-items: center; width: 100%; text-align: left; background: none; border: 0; border-top: 1px solid var(--line); padding: 7px 0; }
+.li:first-of-type { border-top: 0; }
+.li small { color: var(--muted); font-size: 12.5px; display: block; }
+.teams { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 14px; }
+.team { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.team-h { display: flex; align-items: center; gap: 12px; padding: 14px 16px; background: linear-gradient(100deg, var(--panel2), var(--panel)); border-bottom: 1px solid var(--line); }
+.team-h b { font-family: var(--disp); font-weight: 400; font-size: 22px; text-transform: uppercase; display: block; line-height: 1; }
+.team-h .np { margin-left: auto; text-align: right; font-size: 12.5px; color: var(--muted); }
+.team-h .np b { font-size: 20px; color: var(--ink); }
+.team-b { padding: 10px 16px 14px; }
+.nrow { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 10px; padding: 6px 0; border-top: 1px solid var(--line); font-size: 13.5px; }
+.nrow:first-child { border-top: 0; }
+.mock { display: grid; gap: 6px; }
+.mrow { display: grid; grid-template-columns: 44px 34px 140px minmax(0, 1fr) auto; gap: 12px; align-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: 11px; padding: 9px 14px; text-align: left; width: 100%; }
+.mrow:hover { background: var(--panel2); }
+.mrow .n { font-family: var(--disp); font-size: 22px; color: var(--muted); }
+.mrow small { display: block; color: var(--muted); font-size: 12.5px; }
+.cmp { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.cline { display: grid; grid-template-columns: minmax(0, 1fr) auto; padding: 6px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.cline.win b { color: var(--t3); }
+.cline b { font-weight: 700; }
+.empty { padding: 40px; text-align: center; color: var(--muted); }
+.foot { margin-top: 30px; color: var(--muted); font-size: 12.5px; max-width: 90ch; }
+
+@media (max-width: 1180px) { .two { grid-template-columns: 1fr; } .meas { grid-template-columns: repeat(4, 1fr); row-gap: 10px; } .meas div:nth-child(5) { border-left: 0; padding-left: 0; } }
+@media (max-width: 900px) {
+  .split { grid-template-columns: 1fr; } .list { position: static; max-height: 360px; }
+  .top { flex-wrap: wrap; gap: 8px; position: static; } .hero h1 { font-size: 38px; } .hero-grid { grid-template-columns: 1fr; } .verdict-box { text-align: left; } .verdict-box .row2 { justify-content: flex-start; }
+  .paper { padding: 22px 18px; } .tr, .pn, .grid2, .cmp { grid-template-columns: 1fr; } .tr { gap: 6px; } .mrow { grid-template-columns: 36px 30px minmax(0, 1fr); } .mrow .why, .mrow .pj { display: none; }
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="mark">M</span><span>MAGTUS SCOUTING<small>2029 DRAFT · PLAYER EVALUATIONS</small></span></div>
+  <nav class="nav" id="nav"></nav>
+  <span class="pill mock">Mock-up</span>
+</header>
+<div class="wrap" id="app"></div>
+
+<script>
+const D = /*DATA*/null
+const P = D.prospects, byId = Object.fromEntries(P.map(p => [p.id, p])), TEAMS = Object.fromEntries(D.teams.map(t => [t.team, t]))
+const TIERS = D.tiers
+const POS = ['QB', 'RB', 'FB', 'WR', 'TE', 'OT', 'IOL', 'EDGE', 'DT', 'LB', 'CB', 'S', 'K', 'P', 'LS']
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
+const slug = t => t.toLowerCase().replace(/ /g, '-')
+const logo = (t, s = 28) => `<img class="logo" src="../../app/public/logos/${slug(t)}.png" width="${s}" height="${s}" alt="">`
+const tw = t => `<span class="tw t${t}">${TIERS[t]}</span>`
+const needCls = l => ({ 'Big need': 'big', Need: 'need', 'Some need': 'some', Set: 'set' }[l] || 'some')
+const needOf = (team, g) => TEAMS[team]?.needs.find(n => n.group === g)
+const ft = i => `${Math.floor(i / 12)}'${i % 12}"`
+const watch = new Set(JSON.parse(localStorage.getItem('mgs-watch') || '[]'))
+const saveWatch = () => localStorage.setItem('mgs-watch', JSON.stringify([...watch]))
+const flagIcons = p => (p.flags.riser ? '<span class="flag up" title="Riser">▲</span>' : '') + (p.flags.sleeper ? '<span class="flag sl" title="Sleeper">◆</span>' : '') + (p.flags.red ? '<span class="flag rd" title="Red flag">⚑</span>' : '')
+const tag = id => { const t = D.tags[id]; return t ? `<span class="tag ${t[1]}" title="${esc(t[2] || '')}">${esc(t[0])}</span>` : '' }
+
+// ---------- routing: #/view/arg?tab ----------
+const VIEWS = [['prospects', 'Prospects'], ['board', 'Big board'], ['positions', 'By position'], ['needs', 'Team needs'], ['mock', 'Mock draft'], ['compare', 'Compare']]
+function route() {
+  const [path, q] = location.hash.slice(2).split('?')
+  const [view = 'prospects', arg] = path.split('/')
+  return { view: VIEWS.some(v => v[0] === view) ? view : 'prospects', arg, q: new URLSearchParams(q || '') }
+}
+const go = h => { location.hash = h }
+const st = { q: '', pos: 'ALL', show: 'all', sort: 'rank', ptab: 'report' }
+
+function render() {
+  const r = route()
+  document.getElementById('nav').innerHTML = VIEWS.map(([v, l]) => `<button class="${v === r.view ? 'on' : ''}" data-go="#/${v}">${l}</button>`).join('')
+  const app = document.getElementById('app')
+  app.innerHTML = r.view === 'board' ? board() : r.view === 'positions' ? positions() : r.view === 'needs' ? needs() : r.view === 'mock' ? mock()
+    : r.view === 'compare' ? compare(r.q.get('a'), r.q.get('b')) : prospects(r.arg)
+  if (r.view === 'prospects') document.querySelector('.row.on')?.scrollIntoView({ block: 'nearest' })
+}
+
+// ---------- prospects ----------
+function filtered() {
+  const s = st.q.toLowerCase().trim()
+  let out = P.filter(p => (st.pos === 'ALL' || p.pos === st.pos) && (st.show === 'all' || (st.show === 'watch' ? watch.has(p.id) : p.flags[st.show]))
+    && (!s || p.name.toLowerCase().includes(s) || p.school.toLowerCase().includes(s) || p.pos.toLowerCase() === s || p.arch.toLowerCase().includes(s) || p.tags.some(t => D.tags[t]?.[0].toLowerCase().includes(s))))
+  if (st.sort === 'forty') out = [...out].sort((a, b) => (a.combine?.forty ?? 9) - (b.combine?.forty ?? 9))
+  if (st.sort === 'age') out = [...out].sort((a, b) => a.age - b.age || a.rank - b.rank)
+  if (st.sort === 'school') out = [...out].sort((a, b) => a.school.localeCompare(b.school) || a.rank - b.rank)
+  return out
+}
+const SIDE = { QB: 'off', RB: 'off', FB: 'off', WR: 'off', TE: 'off', OT: 'off', IOL: 'off', EDGE: 'def', DT: 'def', LB: 'def', CB: 'def', S: 'def', K: 'st', P: 'st', LS: 'st' }
+const posBadge = p => `<span class="pb ${SIDE[p.pos] || 'st'}">${p.pos}</span>`
+function listRows(sel) {
+  const L = filtered().slice(0, 250)
+  const key = p => st.sort === 'rank' ? p.board : st.sort === 'school' ? p.school : ''
+  let last = null, out = ''
+  for (const p of L) {
+    const k = key(p)
+    if (k && k !== last) { out += `<div class="grp"><span>${esc(k)}</span><span>${L.filter(q => key(q) === k).length}</span></div>`; last = k }
+    out += `<button class="row${p.id === sel ? ' on' : ''}" data-go="#/prospects/${p.id}"><span class="rk">${p.rank}</span>${posBadge(p)}
+      <span style="min-width:0"><b>${watch.has(p.id) ? '<span style="color:var(--gold)">★ </span>' : ''}${esc(p.name)}${flagIcons(p)}</b><small>${esc(p.school)} · ${p.htText}, ${p.wt}${st.sort === 'forty' && p.combine?.forty ? ` · ${p.combine.forty.toFixed(2)}s` : ''}</small></span><span class="pj">${esc(p.projShort)}</span></button>`
+  }
+  const n = filtered().length
+  return (out || '<div class="empty">Nobody matches.</div>') + `<div class="count">${n} prospect${n === 1 ? '' : 's'}${n > 250 ? ' · showing the first 250' : ''}</div>`
+}
+function prospects(id) {
+  const p = byId[id] || filtered()[0] || P[0]
+  return `<div class="split">
+    <aside class="list"><div class="tools">
+      <div class="lt"><b>Prospects</b><span class="muted" style="font-size:13px">${D.meta.count} in the class</span></div>
+      <input class="input" id="q" type="search" placeholder="Search a name, school or trait" value="${esc(st.q)}">
+      <div class="pair"><select class="select" id="fpos" aria-label="Position"><option value="ALL">All positions</option>${POS.map(x => `<option value="${x}"${st.pos === x ? ' selected' : ''}>${x}</option>`).join('')}</select>
+        <select class="select" id="sort" aria-label="Sort">${[['rank', 'Board order'], ['forty', 'Fastest 40'], ['age', 'Youngest'], ['school', 'By school']].map(([v, l]) => `<option value="${v}"${st.sort === v ? ' selected' : ''}>${l}</option>`).join('')}</select></div>
+      <div class="seg2">${[['all', 'All'], ['riser', '▲ Risers'], ['sleeper', '◆ Sleepers'], ['red', '⚑ Flags'], ['watch', '★ Mine']].map(([v, l]) => `<button class="${st.show === v ? 'on' : ''}" data-show="${v}">${l}</button>`).join('')}</div>
+    </div><div class="rows" id="rows">${listRows(p.id)}</div></aside>
+    <main>${profile(p)}</main></div>`
+}
+
+function profile(p) {
+  const c = p.combine || {}
+  const meas = [['Height', p.htText], ['Weight', `${p.wt} lb`], ['Age', p.age], ['Arm', c.arm ? `${c.arm}"` : '—'], ['Hand', c.hand ? `${c.hand}"` : '—'], ['Wingspan', c.wing ? `${c.wing}"` : '—'],
+    ['40-yard', c.forty ? `${c.forty.toFixed(2)}s` : '—'], ['Vertical', c.vert ? `${c.vert}"` : '—']]
+  const tabs = [['report', 'Scouting report'], ['meas', 'Combine & college'], ['fit', 'Fit & landing spots'], ['room', 'The scouting room']]
+  return `<section class="hero"><span class="ghost">${p.pos}</span><div class="hero-grid">
+      <div><div class="kick">#${p.rank} overall · ${p.pos}${p.posRank} · ${esc(p.school)}</div><h1>${esc(p.name)}</h1>
+        <div class="sub">${esc(p.arch)} · ${esc(p.cls)} · #${p.num ?? '—'} · ${esc(p.home ?? '')}</div></div>
+      <div class="verdict-box"><div class="label">Board grade</div><div class="big">${esc(p.board)}</div>
+        <div class="row2"><span class="pill">Projected ${esc(p.proj)}</span><span class="pill">${esc(p.trend)}</span><button class="star${watch.has(p.id) ? ' on' : ''}" data-watch="${p.id}">${watch.has(p.id) ? '★ Watching' : '☆ Watch'}</button></div></div></div>
+    <div class="meas">${meas.map(([k, v]) => `<div><span class="label">${k}</span><b>${esc(v)}</b></div>`).join('')}</div></section>
+    <nav class="ptabs">${tabs.map(([k, l]) => `<button class="${st.ptab === k ? 'on' : ''}" data-ptab="${k}">${l}</button>`).join('')}</nav>
+    ${st.ptab === 'meas' ? measTab(p) : st.ptab === 'fit' ? fitTab(p) : st.ptab === 'room' ? roomTab(p) : reportTab(p)}
+    <p class="foot">Mock-up. The prospects, combine numbers, college careers, team needs and league comparisons are the site's real 2029 class data. The written evaluations are generated from how each player's traits combine; quotes, interviews, medicals and stock moves are invented flavor. No rating or overall appears anywhere.</p>`
+}
+
+function reportTab(p) {
+  const R = p.report
+  const surew = ['', 'Still a projection', 'Fairly confident', 'Confident'][p.sure]
+  return `<div class="two"><article class="paper">
+      <div class="lh"><div class="org">Magtus Scouting Department<b>Player evaluation</b></div>
+        <div class="meta">${D.meta.year} draft · ${esc(R.region)} area<br>${esc(p.pos)} · ${esc(p.name)}</div></div>
+      <p class="gv">Games viewed: ${p.games.map(([o, y]) => `<b>${esc(o)}</b> (${y})`).join(' · ')}</p>
+      <h3>Summary</h3><p>${esc(R.summary)}</p>
+      <div class="pn" style="margin-top:22px"><div><h3 style="margin-top:0">Positives</h3><ul class="pos">${R.positives.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
+        <div><h3 style="margin-top:0">Negatives</h3><ul class="neg">${R.negatives.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div></div>
+      <h3>Trait evaluation</h3>
+      ${R.traits.map(t => `<div class="tr"><div><div class="tr-name">${esc(t.n)}</div>${tw(t.t)}<div class="seg t${t.t}"><i></i><i></i><i></i><i></i><i></i></div></div><div class="tr-text">${esc(t.text)}</div></div>`).join('')}
+      <h3>Character &amp; medical</h3>
+      <div class="ch">${p.off.map(([k, light, txt]) => `<span>${esc(k)}</span><span><i class="dot ${light}"></i>${esc(txt)}</span>`).join('')}</div>
+      <div class="bl"><div class="label">Bottom line</div><p>${esc(R.bottom)}</p></div>
+      <div class="sig"><span>Area scout, ${esc(R.region)} region</span><span>Cross-check: ${esc(p.consensus)}</span></div>
+    </article>
+    <aside>
+      <div class="card"><h4>At a glance</h4><div class="kv">
+        <span>Board grade</span><span>${esc(p.board)}</span><span>Projection</span><span>${esc(p.proj)}</span>
+        <span>Year 1</span><span>${esc(p.roles.y1)}</span><span>Year 3</span><span>${esc(p.roles.y3)}</span>
+        <span>How sure</span><span title="${surew}"><span class="sure">${[1, 2, 3].map(i => `<i class="${i <= p.sure ? 'on' : ''}"></i>`).join('')}</span></span>
+        <span>Stock</span><span>${esc(p.trend)}</span></div>
+        <div class="tags" style="margin-top:12px">${p.tags.map(tag).join('')}</div></div>
+      ${p.fits.length ? `<div class="card"><h4>Best landing spots</h4>${p.fits.slice(0, 4).map(([t, , pick]) => { const n = needOf(t, p.group); return `<div class="fitrow">${logo(t, 30)}<span><b>${esc(t)}</b><small>${esc(n?.why?.[0] ?? '')}</small></span><span style="text-align:right"><span class="need ${needCls(n?.label)}">${esc(n?.label ?? '')}</span><small>Pick ${pick}</small></span></div>` }).join('')}</div>` : ''}
+      ${p.ceil ? `<div class="card"><h4>League comparisons</h4>
+        <div class="comp">${logo(p.ceil[1], 34)}<span><span class="label">Ceiling</span><b>${esc(p.ceil[0])}</b><small class="muted">${esc(p.ceil[2])} · ${esc(p.ceil[1])}</small></span></div>
+        ${p.floor ? `<div class="comp">${logo(p.floor[1], 34)}<span><span class="label">Floor</span><b>${esc(p.floor[0])}</b><small class="muted">${esc(p.floor[2])} · ${esc(p.floor[1])}</small></span></div>` : ''}</div>` : ''}
+      ${p.comps.length ? `<div class="card"><h4>Plays a lot like</h4>${p.comps.filter(i => byId[i]).map(i => { const o = byId[i]; return `<div class="fitrow" style="grid-template-columns:32px minmax(0,1fr) auto"><span class="rk" style="font-family:var(--disp);color:var(--muted)">${o.rank}</span><span><button class="linkbtn" data-go="#/prospects/${o.id}">${esc(o.name)}</button><small>${o.pos} · ${esc(o.school)}</small></span><small>${esc(o.projShort)}</small></div>` }).join('')}
+        <button class="star" style="margin-top:8px" data-go="#/compare?a=${p.id}&b=${p.comps[0]}">Compare side by side →</button></div>` : ''}
+    </aside></div>`
+}
+
+const COMBINE = [['40-yard dash', 'forty', v => `${v.toFixed(2)}s`, true], ['10-yard split', 'split', v => `${v.toFixed(2)}s`, true], ['Vertical jump', 'vert', v => `${v.toFixed(1)}"`, false],
+  ['Broad jump', 'broad', v => ft(v), false], ['Bench press', 'bench', v => `${v} reps`, false], ['3-cone drill', 'cone', v => `${v.toFixed(2)}s`, true], ['20-yard shuttle', 'shuttle', v => `${v.toFixed(2)}s`, true]]
+function pctile(p, k, low) {
+  const v = p.combine?.[k]; if (v == null) return null
+  const vals = P.filter(q => q.fam === p.fam && q.combine?.[k] != null).map(q => q.combine[k])
+  const better = vals.filter(x => (low ? x > v : x < v)).length, same = vals.filter(x => x === v).length
+  return Math.max(2, Math.min(99, Math.round(100 * (better + same / 2) / vals.length)))
+}
+const per = (a, b, n = 1) => ((a ?? 0) / Math.max(1, b ?? 0)).toFixed(n)
+const STAT = { QB: [['Cmp', 'cmp'], ['Att', 'att'], ['Pct', s => (100 * (s.cmp ?? 0) / Math.max(1, s.att ?? 0)).toFixed(1)], ['Yds', 'yds'], ['Y/A', s => per(s.yds, s.att)], ['TD', 'td'], ['Int', 'int'], ['Rush yds', 'ryds'], ['Rush TD', 'rtd']],
+  HB: [['Att', 'att'], ['Yds', 'yds'], ['Avg', s => per(s.yds, s.att)], ['TD', 'td'], ['Long', 'long'], ['Rec', 'rec'], ['Rec yds', 'ryds'], ['Fum', 'fum']],
+  WR: [['Rec', 'rec'], ['Yds', 'yds'], ['Avg', s => per(s.yds, s.rec)], ['TD', 'td'], ['Long', 'long'], ['Drops', 'drops']],
+  OT: [['Snaps', 'snaps'], ['Sacks allowed', 'sacks'], ['Pressures', 'pressures'], ['Pancakes', 'pancakes'], ['Penalties', 'pen']],
+  DE: [['Tkl', 'tkl'], ['TFL', 'tfl'], ['Sacks', 'sacks'], ['QB hits', 'qbh'], ['FF', 'ff'], ['PD', 'pd']],
+  LB: [['Tkl', 'tkl'], ['TFL', 'tfl'], ['Sacks', 'sacks'], ['Int', 'int'], ['PD', 'pd'], ['FF', 'ff']],
+  CB: [['Tkl', 'tkl'], ['Int', 'int'], ['PD', 'pd'], ['Targets', 'targets'], ['Allowed', 'allowed'], ['Comp %', s => (s.targets ? Math.round(100 * (s.allowed ?? 0) / s.targets) + '%' : '—')]],
+  S: [['Tkl', 'tkl'], ['Int', 'int'], ['PD', 'pd'], ['TFL', 'tfl'], ['FF', 'ff']],
+  K: [['FGM', 'fgm'], ['FGA', 'fga'], ['Pct', s => (100 * (s.fgm ?? 0) / Math.max(1, s.fga ?? 0)).toFixed(1)], ['Long', 'long'], ['XPM', 'xpm'], ['XPA', 'xpa']],
+  P: [['Punts', 'punts'], ['Avg', s => (s.avg ?? 0).toFixed(1)], ['Inside 20', 'in20'], ['Long', 'long'], ['TB', 'tb']], LS: [['Snaps', 'snaps'], ['Bad snaps', 'bad'], ['Tkl', 'tkl']] }
+STAT.FB = STAT.HB; STAT.TE = STAT.WR; STAT.IOL = STAT.OT; STAT.DT = STAT.DE
+
+function measTab(p) {
+  const cols = STAT[p.fam] || [], car = p.career
+  const cell = (s, c) => typeof c[1] === 'function' ? c[1](s) : (s[c[1]] ?? '—')
+  const tot = { gp: 0, gs: 0 }
+  for (const s of car) for (const [k, v] of Object.entries(s)) if (typeof v === 'number' && k !== 'year') tot[k] = (tot[k] ?? 0) + v
+  tot.long = Math.max(0, ...car.map(s => s.long ?? 0))
+  if (p.fam === 'P') tot.avg = car.reduce((a, s) => a + (s.avg ?? 0) * (s.punts ?? 0), 0) / Math.max(1, tot.punts ?? 0)
+  return `<div class="grid2">
+    <div class="card"><h4>Combine · against the ${p.pos}s in this class</h4><table class="t"><tbody>
+      ${COMBINE.filter(c => p.combine?.[c[1]] != null).map(([l, k, f, low]) => { const pc = pctile(p, k, low); return `<tr><td>${l}</td><td class="num"><b>${f(p.combine[k])}</b></td><td style="width:42%"><div class="bar" title="Better than ${pc}% of the class's ${p.pos}s"><i style="width:${pc}%"></i></div></td><td class="muted" style="width:90px">${esc(p.comb[k]?.[0] ?? '')}</td></tr>` }).join('')}
+    </tbody></table></div>
+    <div class="card"><h4>${esc(p.school)} · ${esc(p.conf)}</h4><div class="kv"><span>Class</span><span>${esc(p.cls)}</span><span>Hometown</span><span>${esc(p.home ?? '')}</span><span>Seasons</span><span>${car.length}</span><span>Starts</span><span>${tot.gs}</span></div>
+      <h4 style="margin-top:14px">Honors</h4>${p.awards.length ? `<ul style="margin:0;padding-left:18px">${p.awards.map(a => `<li>${esc(a)}</li>`).join('')}</ul>` : '<p class="muted" style="margin:0">No major honors.</p>'}</div>
+  </div>
+  <div class="card"><h4>College career</h4><div style="overflow-x:auto"><table class="t"><thead><tr><th>Season</th><th>GP</th><th>GS</th>${cols.map(c => `<th>${c[0]}</th>`).join('')}</tr></thead><tbody>
+    ${car.map(s => `<tr><td>${s.year}</td><td>${s.gp}</td><td>${s.gs}</td>${cols.map(c => `<td>${cell(s, c)}</td>`).join('')}</tr>`).join('')}
+    <tr class="tot"><td>Career</td><td>${tot.gp}</td><td>${tot.gs}</td>${cols.map(c => `<td>${cell(tot, c)}</td>`).join('')}</tr></tbody></table></div></div>
+  <div class="grid2"><div class="card"><h4>College teammates now in the league</h4>${p.pros.length ? p.pros.map(([n, t, pos, yrs]) => `<div class="fitrow">${logo(t, 28)}<span><b>${esc(n)}</b><small>${esc(pos)} · ${esc(t)}</small></span><small>${esc(yrs)}</small></div>`).join('') : '<p class="muted" style="margin:0">None.</p>'}</div>
+    <div class="card"><h4>Teammates also in this class</h4>${p.mates.filter(i => byId[i]).map(i => { const m = byId[i]; return `<div class="fitrow" style="grid-template-columns:32px minmax(0,1fr) auto"><span style="font-family:var(--disp);color:var(--muted)">${m.rank}</span><span><button class="linkbtn" data-go="#/prospects/${m.id}">${esc(m.name)}</button><small>${m.pos}</small></span><small>${esc(m.projShort)}</small></div>` }).join('') || '<p class="muted" style="margin:0">None.</p>'}</div></div>`
+}
+
+function fitTab(p) {
+  const order = D.order, firstPick = t => order.find(o => o[2] === t)?.[0] ?? 999
+  const who = p.group ? D.teams.map(t => ({ t: t.team, n: needOf(t.team, p.group) })).filter(x => x.n && x.n.label !== 'Set').sort((a, b) => ['Big need', 'Need', 'Some need'].indexOf(a.n.label) - ['Big need', 'Need', 'Some need'].indexOf(b.n.label) || firstPick(a.t) - firstPick(b.t)) : []
+  return `<div class="grid2"><div>
+    <div class="card"><h4>Best team fits</h4>${p.fits.length ? p.fits.map(([t, , pick]) => { const n = needOf(t, p.group); return `<div class="fitrow" style="grid-template-columns:40px minmax(0,1fr) auto">${logo(t, 38)}<span><b>${esc(t)}</b> <span class="need ${needCls(n?.label)}">${esc(n?.label ?? '')} at ${esc(p.group ?? p.pos)}</span><small>${(n?.why ?? []).map(esc).join(' · ')}${n?.starters?.length ? ` · Starting now: ${n.starters.map(s => esc(s[0])).join(', ')}` : ''}</small></span><span style="text-align:right"><small>Picks at</small><b>No. ${pick}</b></span></div>` }).join('') : `<p class="muted">No team both needs a ${p.pos} and picks near where he projects.</p>`}</div>
+    <div class="card"><h4>His role</h4><div class="kv"><span>Year 1</span><span>${esc(p.roles.y1)}</span><span>Year 3</span><span>${esc(p.roles.y3)}</span></div>
+      <h4 style="margin-top:14px">Development plan</h4><ul style="margin:0;padding-left:18px">${p.develop.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
+    <div class="card"><h4>Scheme fit</h4>${p.schemes.map(([s, w]) => `<div class="cline"><span>${esc(s)}</span><b style="color:${w === 'Ideal' ? 'var(--t3)' : w === 'Square peg' ? 'var(--t0)' : 'var(--muted)'}">${esc(w)}</b></div>`).join('')}</div>
+  </div>
+  <div class="card"><h4>Every team that needs ${esc(p.group ?? p.pos)} help</h4>${who.map(x => `<div class="fitrow">${logo(x.t, 28)}<span><b>${esc(x.t)}</b><small>${esc(x.n.why[0] ?? '')}</small></span><span style="text-align:right"><span class="need ${needCls(x.n.label)}">${esc(x.n.label)}</span><small>First pick No. ${firstPick(x.t)}</small></span></div>`).join('') || '<p class="muted">Nobody.</p>'}</div></div>`
+}
+
+function roomTab(p) {
+  const mv = m => m > 0 ? '<span class="mv u">▲</span>' : m < 0 ? '<span class="mv d">▼</span>' : '<span class="mv f">•</span>'
+  return `<div class="grid2"><div>
+    <div class="card"><h4>What the league's scouts say · ${esc(p.consensus)}</h4>${p.room.map(([t, op, why]) => `<div class="take">${logo(t, 28)}<span><b>${esc(t)}</b><small class="muted" style="display:block">${esc(why)}</small></span><span class="op">${esc(op)}</span></div>`).join('')}</div>
+    <div class="card"><h4>Overheard</h4>${p.quotes.map(([q, t, who]) => `<p class="quote">“${esc(q)}”</p><div class="qby">${logo(t, 18)} ${esc(who)}, ${esc(t)}</div>`).join('')}</div></div>
+    <div><div class="card"><h4>Stock through the process · ${esc(p.trend)}</h4><div class="tl">${p.stock.map(([ph, m, note]) => `<div><span class="label" style="padding-top:2px">${esc(ph)}</span>${mv(m)}<span>${esc(note)}</span></div>`).join('')}</div></div>
+    <div class="card"><h4>Tape notes</h4><div class="kv" style="grid-template-columns:110px minmax(0,1fr)">
+      <span>Best game</span><span style="text-align:left;font-weight:400">vs ${esc(p.film.best.opp)} (${p.film.best.year}): ${esc(p.film.best.note)}</span>
+      <span>Toughest game</span><span style="text-align:left;font-weight:400">vs ${esc(p.film.worst.opp)} (${p.film.worst.year}): ${esc(p.film.worst.note)}</span>
+      <span>Signature play</span><span style="text-align:left;font-weight:400">${esc(p.film.signature)}</span></div></div></div></div>`
+}
+
+// ---------- big board ----------
+function board() {
+  const s = st.q.toLowerCase().trim()
+  const L = P.filter(p => (st.pos === 'ALL' || p.pos === st.pos) && (!s || p.name.toLowerCase().includes(s) || p.school.toLowerCase().includes(s)))
+  const groups = [...new Set(L.map(p => p.board))]
+  return `<div class="head"><div><h2>Big board</h2><p>All ${D.meta.count} prospects in board order, grouped by the scouts' grade. Click anyone for the full report.</p></div>
+    <input class="input" id="q" type="search" placeholder="Search" value="${esc(st.q)}" style="max-width:260px"></div>
+    <div class="chips">${['ALL', ...POS].map(x => `<button class="chip${st.pos === x ? ' on' : ''}" data-pos="${x}">${x}</button>`).join('')}</div>
+    ${groups.map(g => { const ps = L.filter(p => p.board === g); return `<div class="tierhead"><b>${esc(g)}</b><span class="muted">${ps.length} prospect${ps.length === 1 ? '' : 's'}</span></div>
+      <div class="bgrid">${ps.slice(0, 120).map(p => `<button class="bcard" data-go="#/prospects/${p.id}"><span class="rk">${p.rank}</span><span><b>${esc(p.name)}</b>${flagIcons(p)}<small>${p.pos}${p.posRank} · ${esc(p.school)} · ${p.htText}, ${p.wt}${p.combine?.forty ? ` · ${p.combine.forty.toFixed(2)}` : ''}</small>
+        <div class="hl"><span style="color:var(--t3)">+</span> ${esc(p.report.positives[0] ?? '')}<br><span style="color:var(--t0)">–</span> ${esc(p.report.negatives[0] ?? '')}</div><div class="tags">${p.tags.filter(t => D.tags[t]?.[1] !== 'meta').slice(0, 3).map(tag).join('')}</div></span></button>`).join('')}</div>` }).join('') || '<div class="empty">Nobody matches.</div>'}`
+}
+
+// ---------- by position ----------
+function positions() {
+  return `<div class="head"><div><h2>By position</h2><p>The top ten at every position, in board order.</p></div></div><div class="cols">
+    ${POS.map(pos => { const ps = P.filter(p => p.pos === pos); return ps.length ? `<div class="card"><h4>${pos} · ${ps.length} in the class</h4>${ps.slice(0, 10).map((p, i) => `<button class="li" data-go="#/prospects/${p.id}"><span class="muted num">${i + 1}</span><span><b>${esc(p.name)}</b>${flagIcons(p)}<small>${esc(p.school)} · #${p.rank} overall</small></span><span class="pill">${esc(p.projShort)}</span></button>`).join('')}</div>` : '' }).join('')}</div>`
+}
+
+// ---------- team needs ----------
+function needs() {
+  const first = t => D.order.find(o => o[2] === t)?.[0] ?? 999
+  const list = [...D.teams].sort((a, b) => first(a.team) - first(b.team))
+  return `<div class="head"><div><h2>Team needs</h2><p>Worked out from each team's real roster as of ${esc(D.meta.built)}: where its starters rank against the league, who's getting old, whose contract is ending and where there's no depth. In draft order.</p></div></div>
+  <div class="teams">${list.map(T => { const picks = D.order.filter(o => o[2] === T.team); const best = T.needs.slice(0, 2).flatMap(n => P.filter(p => p.group === n.group).slice(0, 2)); return `<div class="team">
+    <div class="team-h">${logo(T.team, 46)}<span><b>${esc(T.team)}</b><small class="muted">${T.rec[0]}-${T.rec[1]}</small></span><span class="np">First pick<b class="num" style="display:block">No. ${picks[0]?.[0] ?? '—'}</b>${picks.length} in rounds 1–7</span></div>
+    <div class="team-b">${T.needs.slice(0, 4).map(n => `<div class="nrow"><span class="need ${needCls(n.label)}" style="text-align:center">${esc(n.group)}</span><span><b>${esc(n.label)}</b> <span class="muted">· ${n.why.map(esc).join(' · ')}</span></span></div>`).join('')}
+      <div class="label" style="margin-top:10px">Best in the class at those spots</div><div class="chips" style="margin-top:6px">${best.map(p => `<button class="chip" data-go="#/prospects/${p.id}">${esc(p.name)} · ${p.pos} · #${p.rank}</button>`).join('')}</div></div></div>` }).join('')}</div>`
+}
+
+// ---------- mock draft: each team takes the best player, nudged toward its needs ----------
+function mock() {
+  const BONUS = { 'Big need': 14, Need: 7, 'Some need': 2, Set: -6 }
+  const taken = new Set(), picks = []
+  for (const [n, rd, team] of D.order.filter(o => o[1] <= 2)) {
+    let best = null, score = Infinity
+    for (const p of P) {
+      if (taken.has(p.id) || (rd === 1 && ['K', 'P', 'LS', 'FB'].includes(p.pos))) continue
+      if (p.rank > n + 40) break
+      const nd = needOf(team, p.group)
+      const s = p.rank - (BONUS[nd?.label] ?? 0)
+      if (s < score) { score = s; best = p }
+    }
+    taken.add(best.id); picks.push({ n, rd, team, p: best, nd: needOf(team, best.group) })
+  }
+  return `<div class="head"><div><h2>Mock draft</h2><p>Rounds 1 and 2. Every team takes the best player on the board, nudged toward its biggest needs.</p></div></div>
+  ${[1, 2].map(rd => `<div class="tierhead"><b>Round ${rd}</b></div><div class="mock">${picks.filter(x => x.rd === rd).map(x => `<button class="mrow" data-go="#/prospects/${x.p.id}"><span class="n">${x.n}</span>${logo(x.team, 30)}<span><b>${esc(x.team)}</b><small>${TEAMS[x.team].rec.join('-')}</small></span>
+    <span><b>${esc(x.p.name)}</b> <span class="muted">${x.p.pos} · ${esc(x.p.school)} · #${x.p.rank} on the board</span><small class="why">${x.nd && x.nd.label !== 'Set' ? `${esc(x.nd.label)} at ${esc(x.p.group)}: ${esc(x.nd.why[0] ?? '')}` : 'Best player available'}</small></span><span class="pill pj">${esc(x.p.board)}</span></button>`).join('')}</div>`).join('')}`
+}
+
+// ---------- compare ----------
+function compare(a, b) {
+  const A = byId[a] || P[0], B = byId[b] || P.find(p => p.fam === A.fam && p.id !== A.id) || P[1]
+  const sel = (v, other, first) => `<select class="select" data-cmp="${first ? 'a' : 'b'}" data-other="${other.id}">${P.map(p => `<option value="${p.id}"${p.id === v.id ? ' selected' : ''}>#${p.rank} ${esc(p.name)} (${p.pos}, ${esc(p.school)})</option>`).join('')}</select>`
+  const same = A.fam === B.fam
+  const card = (X, Y) => `<div class="card"><h4>#${X.rank} · ${X.pos}${X.posRank} · ${esc(X.school)}</h4><div style="font-family:var(--disp);font-size:30px;text-transform:uppercase;line-height:1">${esc(X.name)}</div>
+    <div class="muted" style="margin:4px 0 10px">${X.htText}, ${X.wt} lb · age ${X.age} · ${esc(X.board)}</div>
+    ${same ? X.report.traits.map((t, i) => `<div class="cline${t.t > (Y.report.traits[i]?.t ?? 9) ? ' win' : ''}"><span>${esc(t.n)}</span><b>${TIERS[t.t]}</b></div>`).join('') : '<p class="muted">Trait words compare within a position.</p>'}
+    ${COMBINE.filter(c => X.combine?.[c[1]] != null).map(([l, k, f, low]) => { const x = X.combine[k], y = Y.combine?.[k]; return `<div class="cline${y != null && (low ? x < y : x > y) ? ' win' : ''}"><span>${l}</span><b class="num">${f(x)}</b></div>` }).join('')}
+    <h4 style="margin-top:14px">Bottom line</h4><p style="margin:0">${esc(X.report.bottom)}</p>
+    <button class="star" style="margin-top:12px" data-go="#/prospects/${X.id}">Open the full report →</button></div>`
+  return `<div class="head"><div><h2>Compare</h2><p>Two prospects side by side. Green marks the better of the two.</p></div></div>
+    <div class="cmp" style="margin-bottom:14px">${sel(A, B, true)}${sel(B, A, false)}</div><div class="cmp">${card(A, B)}${card(B, A)}</div>`
+}
+
+// ---------- events ----------
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-go],[data-pos],[data-show],[data-ptab],[data-watch]')
+  if (!el) return
+  if (el.dataset.go) { if (el.dataset.go.startsWith('#/prospects/') && route().view !== 'prospects') st.ptab = 'report'; go(el.dataset.go); window.scrollTo({ top: 0 }); return }
+  if (el.dataset.pos) st.pos = el.dataset.pos
+  if (el.dataset.show) st.show = el.dataset.show
+  if (el.dataset.ptab) st.ptab = el.dataset.ptab
+  if (el.dataset.watch) { const id = el.dataset.watch; watch.has(id) ? watch.delete(id) : watch.add(id); saveWatch() }
+  render()
+})
+document.addEventListener('input', e => {
+  if (e.target.id !== 'q') return
+  st.q = e.target.value
+  const rows = document.getElementById('rows')
+  if (rows) rows.innerHTML = listRows(route().arg)
+  else { render(); const q = document.getElementById('q'); q.focus(); q.setSelectionRange(q.value.length, q.value.length) }
+})
+document.addEventListener('change', e => {
+  if (e.target.id === 'sort') { st.sort = e.target.value; render() }
+  if (e.target.id === 'fpos') { st.pos = e.target.value; render() }
+  if (e.target.dataset.cmp) { const v = e.target.value, o = e.target.dataset.other; go(e.target.dataset.cmp === 'a' ? `#/compare?a=${v}&b=${o}` : `#/compare?a=${o}&b=${v}`) }
+})
+window.addEventListener('hashchange', render)
+render()
+</script>
+</body>
+</html>
