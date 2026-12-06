@@ -32,7 +32,7 @@ on:
         type: string
         default: ""
       hold_until:
-        description: "The Discord bot's next 24 hour mark (unix seconds; the bot fills it in). The timer skips the two hours before it"
+        description: "The Discord bot's 24 hour mark (unix seconds; the bot fills it in). The timer counts its two hours from it"
         type: string
         default: ""
 

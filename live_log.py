@@ -42,8 +42,8 @@ def log(what, details=None, level="info", area="ea"):
 
 
 def note_pull(hold_until=None):
-    """Give the EA timer (supabase/ea_timer.sql) the Discord bot's next 24 hour mark (unix seconds, as text): the
-    timer skips its run in the two hours before it, because the bot pulls then. Empty keeps the mark already saved."""
+    """Give the EA timer (supabase/ea_timer.sql) the Discord bot's 24 hour mark (unix seconds, as text): the timer
+    counts its two hours from it, so the mark lands on a run (the bot's). Empty keeps the mark already saved."""
     if not ON:
         return
     try:

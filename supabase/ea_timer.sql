@@ -4,10 +4,14 @@
 -- once in 33 hours, so games sat unpublished until someone pressed Run workflow. Supabase runs pg_cron on time, and
 -- pg_net lets it make the same "Run workflow" request the Admin page's import button makes.
 --
--- The Discord bot pulls at each week's 24 hour mark (scheduling closes, unscheduled games are fair simmed). It passes
--- that time to every run it starts (the hold_until input; each run saves it here through public.ea_timer_note, called
--- by live_log.note_pull), and the timer skips its one run in the two hours before the mark, so the bot's pull isn't
--- doubled up by a timer run shortly before it. Every other run stays on the two-hour schedule.
+-- The two hours are counted from the Discord bot's 24 hour mark, so the mark always lands on a run. `/advance` pulls
+-- as it sets up a week and passes the new week's mark (on the hour, 24 hours after the advance, rounded up) as the
+-- hold_until input; each run saves it here through public.ea_timer_note (called by live_log.note_pull). Advance at
+-- 7:13 pm and the mark is 8 pm the next day, so the timer runs at 10 pm, midnight, 2 am... 6 pm, and again at 10 pm
+-- after the mark, every two hours until the next advance moves it. It skips two runs:
+--   * the one at the advance's own hour (8 pm that night): /advance just pulled;
+--   * the one at the mark itself: the bot pulls then, before fair simming unscheduled games.
+-- Until a mark has been saved, it runs at the top of every even hour (UTC).
 --
 -- Setup (Supabase -> SQL Editor), once:
 --   1. Put the GitHub token in the vault. It's the same kind of token as Vercel's GITHUB_DISPATCH_TOKEN: fine-grained,
@@ -37,8 +41,8 @@ alter table public.ea_timer add column if not exists hold_until timestamptz;
 alter table public.ea_timer enable row level security;     -- no policies: nobody reads it through the API
 revoke all on public.ea_timer from anon, authenticated;
 
--- Called by each EA sync run as it starts (live_log.note_pull, with the secret key). p_hold_until is the bot's next
--- 24 hour mark in unix seconds: null keeps the one already saved, 0 or less clears it.
+-- Called by each EA sync run as it starts (live_log.note_pull, with the secret key). p_hold_until is the bot's 24 hour
+-- mark in unix seconds: null keeps the one already saved, 0 or less clears it (back to even UTC hours).
 create or replace function public.ea_timer_note(p_hold_until bigint default null) returns void
 language plpgsql security definer set search_path = public as $$
 begin
@@ -59,11 +63,21 @@ declare
   prev public.ea_timer;
   res record;
   rid bigint;
+  h int;
 begin
   select * into prev from public.ea_timer where id = 1;
 
-  -- 1. skip the run in the two hours before the bot's 24 hour mark: the bot pulls then
-  if prev.hold_until is not null and now() >= prev.hold_until - interval '2 hours' and now() < prev.hold_until then
+  -- 1. is this hour a run? Hours from the bot's 24 hour mark (negative before it): even ones run, except the
+  --    advance's hour (-24, /advance just pulled) and the mark itself (0, the bot pulls)
+  if prev.hold_until is null then
+    h := extract(hour from now() at time zone 'utc')::int;
+  else
+    h := round(extract(epoch from date_trunc('hour', now()) - date_trunc('hour', prev.hold_until)) / 3600)::int;
+    if h in (0, -24) then
+      return;
+    end if;
+  end if;
+  if h % 2 <> 0 then
     return;
   end if;
 
@@ -100,13 +114,13 @@ end $$;
 
 revoke execute on function public._ea_timer_tick() from public, anon, authenticated;
 
--- every two hours, at 17 past (UTC), the same slots GitHub's schedule was meant to use
+-- at the top of every hour; the tick decides which hours run (above)
 do $$
 begin
   if exists (select 1 from cron.job where jobname = 'ea-sync-timer') then
     perform cron.unschedule('ea-sync-timer');
   end if;
-  perform cron.schedule('ea-sync-timer', '17 */2 * * *', 'select public._ea_timer_tick()');
+  perform cron.schedule('ea-sync-timer', '0 * * * *', 'select public._ea_timer_tick()');
 end $$;
 
 -- Check it:   select * from cron.job_run_details order by start_time desc limit 5;
