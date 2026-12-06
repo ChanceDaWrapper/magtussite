@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1796530702,
- "advancedAt": 1796522840,
+ "pulled": 1796537956,
+ "advancedAt": 1796531835,
  "id": "2-1-10",
  "season": 2,
  "year": 2028,
@@ -165,7 +165,7 @@
    "homeScore": null,
    "how": null,
    "forceWin": 2,
-   "timesPlayed": 0,
+   "timesPlayed": 1,
    "gameTime": "Sun 1:00 PM",
    "gotw": false,
    "ready": true
@@ -464,7 +464,7 @@
    "team": "Falcons",
    "user": "n8faz",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "vs Saints"
   },
