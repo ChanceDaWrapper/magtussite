@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1796523545,
- "advancedAt": 1796515683,
+ "pulled": 1796527159,
+ "advancedAt": 1796519297,
  "id": "2-1-10",
  "season": 2,
  "year": 2028,
@@ -448,7 +448,7 @@
    "team": "Dolphins",
    "user": "RiverMonster23",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "@ 49ers"
   },
@@ -480,7 +480,7 @@
    "team": "Jaguars",
    "user": "darb2626",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "vs Chargers"
   },
