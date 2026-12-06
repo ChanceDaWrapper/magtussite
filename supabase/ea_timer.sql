@@ -4,15 +4,10 @@
 -- once in 33 hours, so games sat unpublished until someone pressed Run workflow. Supabase runs pg_cron on time, and
 -- pg_net lets it make the same "Run workflow" request the Admin page's import button makes.
 --
--- "Every two hours" counts from the last pull, whoever started it: the timer checks every 15 minutes and starts a run
--- once two hours have passed since the last one. So a pull started by hand, or by the Discord bot, resets the clock
--- instead of being followed by a timer run minutes later. Each run records itself here as it starts
--- (public.ea_timer_note, called by live_log.note_pull in the sync).
---
 -- The Discord bot pulls at each week's 24 hour mark (scheduling closes, unscheduled games are fair simmed). It passes
--- that time to every run it starts (the hold_until input), and the timer skips the two hours before it, so the pull
--- just before the mark doesn't happen and the bot's pull takes its place. If the bot's pull doesn't come (every game
--- got scheduled, say), the timer starts again 20 minutes after the mark.
+-- that time to every run it starts (the hold_until input; each run saves it here through public.ea_timer_note, called
+-- by live_log.note_pull), and the timer skips its one run in the two hours before the mark, so the bot's pull isn't
+-- doubled up by a timer run shortly before it. Every other run stays on the two-hour schedule.
 --
 -- Setup (Supabase -> SQL Editor), once:
 --   1. Put the GitHub token in the vault. It's the same kind of token as Vercel's GITHUB_DISPATCH_TOKEN: fine-grained,
@@ -31,14 +26,13 @@
 create extension if not exists pg_cron;
 create extension if not exists pg_net;
 
--- the last request sent, so the next tick can see GitHub's answer (pg_net is asynchronous); when the last run started;
--- and the Discord bot's next 24 hour mark
+-- the last request sent, so the next tick can see GitHub's answer (pg_net is asynchronous); and the Discord bot's next
+-- 24 hour mark
 create table if not exists public.ea_timer (
   id int primary key default 1 check (id = 1),
   request_id bigint,
   sent_at timestamptz
 );
-alter table public.ea_timer add column if not exists last_pull timestamptz;
 alter table public.ea_timer add column if not exists hold_until timestamptz;
 alter table public.ea_timer enable row level security;     -- no policies: nobody reads it through the API
 revoke all on public.ea_timer from anon, authenticated;
@@ -48,10 +42,9 @@ revoke all on public.ea_timer from anon, authenticated;
 create or replace function public.ea_timer_note(p_hold_until bigint default null) returns void
 language plpgsql security definer set search_path = public as $$
 begin
-  insert into public.ea_timer (id, last_pull, hold_until)
-  values (1, now(), case when p_hold_until > 0 then to_timestamp(p_hold_until) end)
+  insert into public.ea_timer (id, hold_until)
+  values (1, case when p_hold_until > 0 then to_timestamp(p_hold_until) end)
   on conflict (id) do update set
-    last_pull = now(),
     hold_until = case when p_hold_until is null then public.ea_timer.hold_until
                       when p_hold_until > 0 then to_timestamp(p_hold_until) end;
 end $$;
@@ -69,13 +62,8 @@ declare
 begin
   select * into prev from public.ea_timer where id = 1;
 
-  -- 1. is a pull due? Not in the two hours before the bot's 24 hour mark (it pulls then), nor within two hours of
-  --    the last pull (115 minutes, so a quarter-hour tick a minute early doesn't wait another 15)
-  if prev.hold_until is not null and now() >= prev.hold_until - interval '2 hours'
-     and now() < prev.hold_until + interval '20 minutes' then
-    return;
-  end if;
-  if greatest(prev.sent_at, prev.last_pull) > now() - interval '115 minutes' then
+  -- 1. skip the run in the two hours before the bot's 24 hour mark: the bot pulls then
+  if prev.hold_until is not null and now() >= prev.hold_until - interval '2 hours' and now() < prev.hold_until then
     return;
   end if;
 
@@ -112,16 +100,15 @@ end $$;
 
 revoke execute on function public._ea_timer_tick() from public, anon, authenticated;
 
--- every 15 minutes; the tick itself decides whether two hours have passed (above)
+-- every two hours, at 17 past (UTC), the same slots GitHub's schedule was meant to use
 do $$
 begin
   if exists (select 1 from cron.job where jobname = 'ea-sync-timer') then
     perform cron.unschedule('ea-sync-timer');
   end if;
-  perform cron.schedule('ea-sync-timer', '2,17,32,47 * * * *', 'select public._ea_timer_tick()');
+  perform cron.schedule('ea-sync-timer', '17 */2 * * *', 'select public._ea_timer_tick()');
 end $$;
 
 -- Check it:   select * from cron.job_run_details order by start_time desc limit 5;
 --             select * from public.ea_timer;
--- Run once now (to test the token):   update public.ea_timer set sent_at = null, last_pull = null, hold_until = null;
---                                     select public._ea_timer_tick();
+-- Run once now (to test the token):   select public._ea_timer_tick();
