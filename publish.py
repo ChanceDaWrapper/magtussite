@@ -423,6 +423,7 @@ def run():
         how, who = "scheduled run", ""
     if EA:
         live_log.log(f"EA sync started ({how}{f' by {who}' if who else ''}{', forced rebuild' if FORCE else ''})", level="info")
+        live_log.note_pull(os.environ.get("HOLD_UNTIL"))   # resets the timer's two hours; the bot's next 24 hour mark
         n = live_log.sync_team_links(str(SIDE / "Data" / "discord_ids.csv"))
         if n:
             say(f"   Discord links: {n}")

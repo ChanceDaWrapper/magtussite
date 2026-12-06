@@ -41,6 +41,22 @@ def log(what, details=None, level="info", area="ea"):
         print(f"   (couldn't write to the activity log: {e})", flush=True)
 
 
+def note_pull(hold_until=None):
+    """Tell the EA timer (supabase/ea_timer.sql) a pull just started, so its two hours count from now. `hold_until`
+    is the Discord bot's next 24 hour mark (unix seconds, as text): the timer skips the two hours before it, because
+    the bot pulls then. Empty keeps the mark already saved."""
+    if not ON:
+        return
+    try:
+        mark = int(str(hold_until).strip()) if str(hold_until or "").strip() else None
+    except ValueError:
+        mark = None
+    try:
+        _call("rpc/ea_timer_note", {"p_hold_until": mark}, prefer="return=minimal")
+    except (urllib.error.URLError, OSError, ValueError) as e:
+        print(f"   (couldn't tell the EA timer about this run: {e})", flush=True)
+
+
 class Timer:
     """Seconds since it was made, for "took 74s" in the log."""
     def __init__(self):

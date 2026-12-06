@@ -31,6 +31,10 @@ on:
         description: "Who asked for this run (filled in by the site's Admin page)"
         type: string
         default: ""
+      hold_until:
+        description: "The Discord bot's next 24 hour mark (unix seconds; the bot fills it in). The timer skips the two hours before it"
+        type: string
+        default: ""
 
 # One run at a time: two runs renewing the same token at once would lock the connection out.
 concurrency:
@@ -77,6 +81,7 @@ jobs:
           SUPABASE_URL: https://ramwmjzdrizkzdpxedif.supabase.co      # not secret: the site's own database address
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
           REQUESTED_BY: ${{ inputs.requested_by }}
+          HOLD_UNTIL: ${{ inputs.hold_until }}
         run: |
           git config --global user.name "Magtus EA sync"
           git config --global user.email "magtus-ea-sync@users.noreply.github.com"
