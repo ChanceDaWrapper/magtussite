@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1796588353,
- "advancedAt": 1796581162,
+ "pulled": 1796594194,
+ "advancedAt": 1796590365,
  "id": "2-1-10",
  "season": 2,
  "year": 2028,
@@ -344,7 +344,7 @@
    "team": "49ers",
    "user": "Playboi_Kadi",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "vs Dolphins"
   },
@@ -416,7 +416,7 @@
    "team": "Chiefs",
    "user": "WildHawk307",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "vs Raiders"
   },
