@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1796573904,
- "advancedAt": 1796567928,
+ "pulled": 1796581163,
+ "advancedAt": 1796577711,
  "id": "2-1-10",
  "season": 2,
  "year": 2028,
@@ -118,15 +118,15 @@
    "awayHuman": true,
    "homeHuman": true,
    "kind": "uvu",
-   "played": false,
-   "awayScore": null,
-   "homeScore": null,
-   "how": null,
+   "played": true,
+   "awayScore": 35,
+   "homeScore": 21,
+   "how": "played",
    "forceWin": 2,
-   "timesPlayed": 2,
+   "timesPlayed": 3,
    "gameTime": "Sun 1:00 PM",
    "gotw": false,
-   "ready": false
+   "ready": true
   },
   {
    "id": 545784014,
@@ -570,7 +570,7 @@
    "readyToAdvance": false,
    "online": false,
    "autoPilot": false,
-   "game": "vs Vikings"
+   "game": "Vikings 35, Titans 21, (3 Starts)"
   },
   {
    "team": "Vikings",
@@ -578,12 +578,12 @@
    "readyToAdvance": false,
    "online": false,
    "autoPilot": false,
-   "game": "@ Titans"
+   "game": "Vikings 35, Titans 21, (3 Starts)"
   }
  ],
  "ready": {
   "games": 15,
-  "ready": 8
+  "ready": 9
  },
  "next": {
   "id": "2-1-11",
