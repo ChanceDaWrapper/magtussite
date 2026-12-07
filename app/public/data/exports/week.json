@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1796614444,
- "advancedAt": 1796604829,
+ "pulled": 1796624311,
+ "advancedAt": 1796614696,
  "id": "2-1-11",
  "season": 2,
  "year": 2028,
@@ -97,15 +97,15 @@
    "awayHuman": true,
    "homeHuman": true,
    "kind": "uvu",
-   "played": false,
-   "awayScore": null,
-   "homeScore": null,
-   "how": null,
+   "played": true,
+   "awayScore": 41,
+   "homeScore": 12,
+   "how": "played",
    "forceWin": 2,
    "timesPlayed": 1,
    "gameTime": "Sun 1:00 PM",
    "gotw": false,
-   "ready": false
+   "ready": true
   },
   {
    "id": 545784035,
@@ -286,15 +286,15 @@
    "awayHuman": true,
    "homeHuman": true,
    "kind": "uvu",
-   "played": false,
-   "awayScore": null,
-   "homeScore": null,
-   "how": null,
+   "played": true,
+   "awayScore": 28,
+   "homeScore": 38,
+   "how": "played",
    "forceWin": 2,
    "timesPlayed": 1,
    "gameTime": "Thu 12:30 PM",
    "gotw": false,
-   "ready": false
+   "ready": true
   },
   {
    "id": 545784025,
@@ -344,7 +344,7 @@
    "team": "49ers",
    "user": "Playboi_Kadi",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "vs Cardinals"
   },
@@ -408,7 +408,7 @@
    "team": "Chargers",
    "user": "Primeape_13",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "Chargers 24, Texans 13, (2 Starts)"
   },
@@ -448,7 +448,7 @@
    "team": "Dolphins",
    "user": "RiverMonster23",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "vs Ravens"
   },
@@ -464,9 +464,9 @@
    "team": "Falcons",
    "user": "n8faz",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
-   "game": "@ Vikings"
+   "game": "Falcons 41, Vikings 12, (1 Start)"
   },
   {
    "team": "Giants",
@@ -480,7 +480,7 @@
    "team": "Jaguars",
    "user": "darb2626",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "vs Packers"
   },
@@ -496,9 +496,9 @@
    "team": "Lions",
    "user": "VotiveWord57113",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
-   "game": "vs Titans"
+   "game": "Titans 28, Lions 38, (1 Start)"
   },
   {
    "team": "Packers",
@@ -568,22 +568,22 @@
    "team": "Titans",
    "user": "Hadcore Sloth",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
-   "game": "@ Lions"
+   "game": "Titans 28, Lions 38, (1 Start)"
   },
   {
    "team": "Vikings",
    "user": "SIEGE A 13",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
-   "game": "vs Falcons"
+   "game": "Falcons 41, Vikings 12, (1 Start)"
   }
  ],
  "ready": {
   "games": 15,
-  "ready": 3
+  "ready": 5
  },
  "next": {
   "id": "2-1-12",
