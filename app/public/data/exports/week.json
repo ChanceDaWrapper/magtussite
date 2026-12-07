@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1796607835,
- "advancedAt": 1796598220,
+ "pulled": 1796609908,
+ "advancedAt": 1796600293,
  "id": "2-1-11",
  "season": 2,
  "year": 2028,
@@ -384,7 +384,7 @@
    "team": "Browns",
    "user": "In Da 347",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "vs Bengals"
   },
@@ -408,7 +408,7 @@
    "team": "Chargers",
    "user": "Primeape_13",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "@ Texans"
   },
@@ -432,7 +432,7 @@
    "team": "Commanders",
    "user": "IamDouG777",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "@ Giants"
   },
@@ -512,7 +512,7 @@
    "team": "Panthers",
    "user": "biggoose8351",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "@ Rams"
   },
@@ -576,7 +576,7 @@
    "team": "Vikings",
    "user": "SIEGE A 13",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "vs Falcons"
   }
