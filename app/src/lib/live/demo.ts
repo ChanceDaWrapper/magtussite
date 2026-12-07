@@ -5,7 +5,7 @@
 // works here works the same against the real thing. Other tabs of the same browser see changes live.
 //
 // Who you are signed in as: localStorage "liveDemoAs" = "u-admin" (default), "u-owner" or "u-fan".
-import type { Activity, Backend, DraftStatus, LiveDraft, Member, Perm, TeamLink } from './types'
+import type { Activity, Backend, DraftStatus, LiveDraft, Member, MoveKind, Perm, TeamLink, Wallet, WalletMove } from './types'
 
 type Store = { links: TeamLink[]; members: Member[]; me: string | null; watch: Record<string, string[]>; drafts: Record<string, LiveDraft>; activity: Activity[] }
 const KEY = 'liveDemo'
@@ -13,9 +13,9 @@ const seed = (): Store => ({
   me: null, watch: {}, drafts: {}, activity: [],
   links: [{ discordId: '370370401722826752', team: '49ers', ownerName: 'Playboi_Kadi', source: 'league file', member: null }],
   members: [
-    { id: 'u-admin', username: 'Commissioner (demo)', avatar: null, team: 'Broncos', role: 'admin', perms: [], lastSeen: null },
-    { id: 'u-owner', username: 'Faz (demo)', avatar: null, team: 'Falcons', role: 'member', perms: [], lastSeen: null },
-    { id: 'u-fan', username: 'Fan (demo)', avatar: null, team: null, role: 'member', perms: [], lastSeen: null },
+    { id: 'u-admin', discordId: '100000000000000001', username: 'Commissioner (demo)', avatar: null, team: 'Broncos', role: 'admin', perms: [], lastSeen: null },
+    { id: 'u-owner', discordId: '100000000000000002', username: 'Faz (demo)', avatar: null, team: 'Falcons', role: 'member', perms: [], lastSeen: null },
+    { id: 'u-fan', discordId: '100000000000000003', username: 'Fan (demo)', avatar: null, team: null, role: 'member', perms: [], lastSeen: null },
   ],
 })
 const read = (): Store => { try { return { ...seed(), ...JSON.parse(localStorage.getItem(KEY) ?? '{}') } } catch { return seed() } }
@@ -150,5 +150,59 @@ export function demoBackend(): Backend {
       await act(s => { need(s, 'ea.import', 'start an EA import'); log(s, 'ea', `EA import started${force ? ' (forced)' : ''} (demo: nothing was run)`) })
       return 'Demo: the EA import would start now.'
     },
+
+    wallet: async discordId => {
+      await new Promise(r => setTimeout(r, 250))
+      const m = me(read())
+      if (!m) throw new Error('Sign in first.')
+      const id = discordId ?? DEMO_IDS[m.id] ?? '100000000000000009'
+      if (id !== DEMO_IDS[m.id] && !(m.team || m.role === 'admin' || m.perms.includes('mc.view'))) throw new Error('Only team owners can open someone else’s wallet.')
+      return demoWallet(id, id === DEMO_IDS[m.id])
+    },
+    circulation: async () => {
+      await new Promise(r => setTimeout(r, 250))
+      need(read(), 'mc.view', 'see every wallet')
+      const members = DEMO_BOARD.map(([id, cash, bank], i) => ({ id, cash, bank, total: cash + bank, rank: i + 1 }))
+      return { symbol: '', live: true, at: Math.floor(Date.now() / 1000), total: members.reduce((a, x) => a + x.total, 0), holders: members.filter(x => x.total > 0).length, unlimited: 1, members }
+    },
+  }
+}
+
+// ---------- made-up MC (the same shapes app/functions/api/wallet.js answers with) ----------
+const DEMO_IDS: Record<string, string> = { 'u-admin': '100000000000000001', 'u-owner': '100000000000000002', 'u-fan': '100000000000000003' }
+/** id, cash, bank: richest first */
+const DEMO_BOARD: [string, number, number][] = [
+  ['100000000000000004', 61200, 15000], ['100000000000000001', 48350, 0], ['370370401722826752', 39900, 2500], ['100000000000000005', 27410, 0],
+  ['100000000000000002', 18725, 4000], ['100000000000000006', 9300, 0], ['100000000000000007', 4150, 0], ['100000000000000003', 600, 0], ['100000000000000008', 0, 0],
+]
+/** hours ago, MC, why: newest first */
+const DEMO_MOVES: [number, number, string][] = [
+  [3, 1900, 'GOTW won: Bears -3.5'], [30, -1000, 'GOTW bet: Bears -3.5 (-110)'], [52, 2500, 'Outside the bot (work, shop, admin, UnbelievaBoat itself)'],
+  [75, -5000, 'Trade T14: Broncos ↔ Falcons'], [196, -1500, 'GOTW bet changed: Under 47.5 -> Over 47.5 (-105)'],
+  [199, 1500, 'GOTW bet removed: Under 47.5'], [200, -1500, 'GOTW bet: Under 47.5 (-110)'], [340, 4200, 'GOTW won: Lions +120'], [366, -3500, 'GOTW bet: Lions +120'],
+  [510, 3000, 'Trade T9: Falcons ↔ Jets'], [530, 500, 'Award voting: Offensive Player of the Year ballot'], [680, 1000, 'GOTW push: Chiefs -7'], [700, -1000, 'GOTW bet: Chiefs -7 (-110)'],
+]
+const demoKind = (r: string): MoveKind => r.startsWith('Outside') ? 'outside' : /^GOTW bet\b/.test(r) ? 'bet' : r.startsWith('GOTW') ? 'payout' : r.startsWith('Trade') ? 'trade' : /award/i.test(r) ? 'award' : 'other'
+function demoWallet(id: string, mine: boolean): Wallet {
+  const now = Math.floor(Date.now() / 1000)
+  const row = DEMO_BOARD.find(b => b[0] === id), board = DEMO_BOARD.map(b => b[1] + b[2]), total = board.reduce((a, x) => a + x, 0)
+  const cash = row?.[1] ?? 0, bank = row?.[2] ?? 0
+  let after = cash
+  const moves: WalletMove[] = (row ? DEMO_MOVES : []).map(([hrs, delta, reason], i) => {
+    const m = { id: `demo-${i}`, delta, reason, balance: after, at: now - hrs * 3600, kind: demoKind(reason) }
+    after -= delta
+    return m
+  })
+  const by: Wallet['totals']['by'] = {}
+  let earned = 0, spent = 0
+  for (const m of moves) {
+    const k = (by[m.kind] ??= { in: 0, out: 0, n: 0 })
+    k.n++
+    if (m.delta > 0) { earned += m.delta; k.in += m.delta } else { spent -= m.delta; k.out -= m.delta }
+  }
+  return {
+    id, mine, symbol: '', moves, totals: { earned, spent, net: earned - spent, by }, since: moves.length ? moves[moves.length - 1].at : null,
+    balance: { cash, bank, total: cash + bank, unlimited: false, live: true, at: now },
+    server: { total, holders: board.filter(x => x > 0).length, held: cash + bank, share: total ? (cash + bank) / total : null, rank: row ? DEMO_BOARD.indexOf(row) + 1 : null },
   }
 }

@@ -6,16 +6,18 @@ import { projShort, useClassIndex, useDraftClass, useLiveDraft, useNow, type Dra
 import { clockLeft, onTheClock, PERMS, type Activity, type Backend, type LiveDraft, type Member, type Slot, type TeamLink } from '../lib/live/types'
 import { ago } from '../lib/format'
 import { Card, Loading, Logo, PageHead, Tabs } from '../components/ui'
+import Economy from './AdminEconomy'
 
 // The Admin page (/admin): everything that changes the site by hand, in one place. Each tab is its own component
 // and is listed in TABS below with the permission it needs, so adding an admin tool is: write the component, add
 // one line to TABS. What a member may do here is decided by the database (supabase/schema.sql), not by this page:
 // hiding a tab is only tidiness.
-type TabKey = 'draft' | 'members' | 'data' | 'activity'
+type TabKey = 'draft' | 'members' | 'mc' | 'data' | 'activity'
 type Ctx = { backend: Backend; me: Member; say: (msg: string, bad?: boolean) => void }
 const TABS: { key: TabKey; label: string; show: (can: ReturnType<typeof useAuth>['can']) => boolean; render: (c: Ctx) => ReactNode }[] = [
   { key: 'draft', label: 'Draft', show: can => can('draft.run') || can('draft.manage'), render: c => <DraftDesk {...c} /> },
   { key: 'members', label: 'Members', show: can => can('members.manage'), render: c => <Members {...c} /> },
+  { key: 'mc', label: 'MC', show: can => can('mc.view'), render: c => <Economy backend={c.backend} /> },
   { key: 'data', label: 'League data', show: can => can('ea.import'), render: c => <LeagueData {...c} /> },
   { key: 'activity', label: 'Activity', show: () => true, render: c => <ActivityLog {...c} /> },
 ]
@@ -27,7 +29,7 @@ export default function Admin() {
   const [note, setNote] = useState<{ msg: string; bad: boolean } | null>(null)
   const say = useCallback((msg: string, bad = false) => { setNote({ msg, bad }); window.setTimeout(() => setNote(n => (n?.msg === msg ? null : n)), bad ? 9000 : 4000) }, [])
 
-  const head = <PageHead eyebrow="Commissioner tools" title="Admin">Run the draft, manage who can do what, and pull fresh data from EA.</PageHead>
+  const head = <PageHead eyebrow="Commissioner tools" title="Admin">Run the draft, manage who can do what, see the MC in circulation, and pull fresh data from EA.</PageHead>
   if (!auth.configured) return <div>{head}<div className="empty">Sign-in isn’t set up on this site yet. The steps are in <code>docs/LIVE-SETUP.md</code>.</div></div>
   if (auth.loading) return <Loading />
   if (!auth.me || !auth.backend) return <div>{head}<div className="crash"><h2 className="display">Sign in to continue</h2><p className="muted">The Admin page is for commissioners and the people they’ve given a job to.</p><div className="crash-actions"><button className="btn" onClick={auth.signIn}>Sign in with Discord</button></div></div></div>

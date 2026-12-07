@@ -9,6 +9,7 @@ change by the second or belong to one person. Those live in a small database (Su
 | Each member's starred prospects | `watchlist` table | Only that member |
 | The live draft: status, order, clock, picks | `drafts`, `draft_picks` tables | People who run or manage the draft |
 | A log of every change made by hand | `activity` table | Written automatically |
+| MC wallets: balances and every MC move | Not here: UnbelievaBoat and the bot's own database. The site only reads them (step 9) | Nobody, from the site. MC moves in Discord |
 | The scouting data for a draft class | A static file, built by `draft_class.py` | Whoever runs the script and pushes |
 
 **Until the steps below are done, nothing breaks.** The site has no sign-in button, the Draft room shows scouting
@@ -181,6 +182,39 @@ Common changes:
 - **A different database some day**: write one new file that implements `Backend`. No page changes.
 - **Scouting wording, grades, how much is hidden**: `draft_class.py` (the knobs are commented where they're used).
 
+### 9. MC wallets (optional)
+A signed-in member sees their MC wallet on their Account page: the balance, every move the bot made for them (bets,
+payouts, trades) and their slice of the server's MC. Commissioners get **Admin → MC**: the MC in circulation and
+every wallet. All of it is read-only. The site never moves MC.
+
+The numbers aren't in Supabase. The bot writes every MC move to its own database (MongoDB Atlas), and UnbelievaBoat
+holds the balances. The site's server function `app/functions/api/wallet.js` reads both for whoever is signed in.
+
+1. **A read-only database user.** MongoDB Atlas → the bot's project → **Database Access → Add New Database User**:
+   password sign-in, built-in role **Only read any database**. Copy the cluster's connection string (**Connect →
+   Drivers**) and put that user's name and password in it.
+2. **Let Cloudflare in.** Atlas → **Network Access**: Cloudflare has no fixed addresses, so the list must allow
+   `0.0.0.0/0` (the bot on Railway very likely needs the same, so it is probably there already).
+3. Cloudflare → **Workers & Pages → magtussite → Settings → Variables and Secrets** (Production), type **Secret**:
+
+   | Name | Value |
+   |---|---|
+   | `MONGODB_URI_READONLY` | the connection string from step 1 |
+   | `UNBELIEVABOAT_TOKEN` | optional: the UnbelievaBoat application token the bot uses |
+   | `DISCORD_GUILD_ID` | optional (plain text is fine): the Discord server's id |
+
+   Without the last two, a wallet shows the balance the bot noted after its last move instead of the live one, and
+   there is no "share of the server" or bank balance. With them the site asks UnbelievaBoat directly (it only ever
+   reads). That token can also change balances, so it goes in as a Secret and nowhere else.
+4. Run **Actions → Publish site**. The publish turns on Cloudflare's Node.js mode for the project by itself (the
+   `nodejs_compat` flag, which the database driver needs). If Cloudflare ever refuses the wallet function, the publish
+   goes out without it and says so in Admin → Activity, so the league's data never waits on this.
+5. To let someone who isn't an admin see Admin → MC, tick **See every wallet** for them on Admin → Members.
+
+Who sees what: anyone signed in sees their own wallet. Members with a team can open another member's (like `/wallet`
+in Discord). Every wallet at once needs the `mc.view` permission. `node app/server/wallet.test.mjs` checks all of that
+against stand-ins.
+
 ### Working on it without touching the real database
 With the dev server running, in the browser console:
 
@@ -193,7 +227,8 @@ picks who you are. It follows the same rules as the database. It only exists in 
 `localStorage.removeItem('liveDemo.on')` turns it off.
 
 To develop against the real project instead, put the two `VITE_SUPABASE_…` values in `app/.env.local` (never
-committed).
+committed). With that file there, `npm --prefix app run dev -- --mode demo` still gives you the stand-in
+(`app/.env.demo` blanks the two values for that mode); it includes made-up MC wallets.
 
 ---
 

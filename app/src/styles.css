@@ -2436,6 +2436,34 @@ a:hover { color: var(--hue); }
 .acct-list { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
 .acct-row { grid-template-columns: 50px minmax(0, 1fr) auto; text-decoration: none; }
 .acct-row:hover { text-decoration: none; }
+/* MC wallet (components/Wallet.tsx) */
+.wal-top { display: flex; gap: 18px 28px; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; }
+.wal-bal { display: grid; gap: 2px; min-width: 0; }
+.wal-bal > b { font-size: clamp(38px, 8vw, 58px); line-height: 1; overflow-wrap: anywhere; }
+.wal-trail { display: grid; gap: 4px; justify-items: end; }
+.wal-tiles { margin-top: 16px; }
+.wal-tiles .tile .v.good { color: var(--good); }
+.wal-tiles .tile .v.bad { color: var(--bad); }
+.wal-kinds { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 14px; padding: 10px 14px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border); }
+.wal-kind { display: grid; gap: 1px; font-size: 14px; }
+.wal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px 16px; flex-wrap: wrap; margin: 22px 0 8px; }
+.wal-head h3 { margin: 0; font: 700 17px "Barlow Condensed", sans-serif; letter-spacing: .06em; text-transform: uppercase; }
+.wal-head h3 small { font: 600 13px Barlow, sans-serif; letter-spacing: 0; text-transform: none; margin-left: 6px; }
+.wal-list { list-style: none; margin: 0; padding: 0; }
+.wal-row { display: grid; grid-template-columns: 92px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 9px 2px; border-top: 1px solid var(--border); }
+.wal-row:first-child { border-top: 0; }
+.wal-amt { font-size: 17px; text-align: right; }
+.wal-why { display: grid; gap: 2px; min-width: 0; }
+.wal-why > span { overflow-wrap: anywhere; }
+.wal-why small { display: flex; gap: 8px; align-items: center; font-size: 12.5px; }
+.wal-after { font-size: 13px; white-space: nowrap; }
+.wal-more { margin-top: 10px; }
+.wal-refresh { padding: 4px 12px; font-size: 13px; }
+.wal-foot { margin: 16px 0 0; font-size: 12.5px; max-width: 86ch; }
+.wal-pick { cursor: pointer; }
+.wal-pick.on td { background: var(--surface-2); }
+.wal-share { display: grid; grid-template-columns: 52px minmax(40px, 120px); gap: 8px; align-items: center; justify-content: end; }
+@media (max-width: 560px) { .wal-row { grid-template-columns: 74px minmax(0, 1fr); } .wal-after { grid-column: 2; } .wal-trail { justify-items: start; } }
 
 /* ---- activity log: levels and details ---- */
 .dr-act { grid-template-columns: 120px auto minmax(0, 1fr); }

@@ -4,9 +4,10 @@ import { useAuth } from '../lib/live/auth'
 import { projShort, useClassIndex, useDraftClass, useWatchlist } from '../lib/live/draft'
 import { PERMS } from '../lib/live/types'
 import { Card, Loading, Logo, PageHead, slug } from '../components/ui'
+import { WalletCard } from '../components/Wallet'
 
 // The signed-in member's own page (/account): who the site thinks you are, your team, what you may do, and your
-// watchlist. Small on purpose; things a member can change about themselves go here as they're added.
+// MC wallet and your watchlist. Small on purpose; things a member can change about themselves go here as they're added.
 export default function Account() {
   const auth = useAuth()
   const { teams } = useLeague()
@@ -58,6 +59,8 @@ export default function Account() {
             : <p className="muted">Everything a member can: browse the site and keep a watchlist. A commissioner can give you more.</p>}
         </Card>
       </div>
+
+      <WalletCard className="section" title="Your MC wallet" />
 
       <Card className="section" title="Your watchlist" sub={cls ? `${cls.meta.year} draft class · ${starred.length} starred` : undefined}
         right={<Link className="card-more" to="/draft-room/prospects">Open the Draft room →</Link>}>

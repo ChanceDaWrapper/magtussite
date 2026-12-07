@@ -4,7 +4,7 @@
 // Reads go straight to the tables (row level security decides what comes back). Every change calls one of the
 // database functions in supabase/schema.sql, which check the caller's permissions themselves.
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
-import type { Activity, Backend, ClockAction, DraftStatus, LiveDraft, Member, Slot, TeamLink } from './types'
+import type { Activity, Backend, Circulation, ClockAction, DraftStatus, LiveDraft, Member, Slot, TeamLink, Wallet } from './types'
 
 type MemberRow = { id: string; discord_id?: string | null; username: string; avatar_url: string | null; team: string | null; role: 'member' | 'admin'; perms: string[] | null; last_seen: string | null }
 const member = (r: MemberRow): Member => ({ id: r.id, discordId: r.discord_id ?? null, username: r.username, avatar: r.avatar_url, team: r.team, role: r.role, perms: r.perms ?? [], lastSeen: r.last_seen })
@@ -32,6 +32,17 @@ export function supabaseBackend(url: string, anonKey: string): Backend {
   const db: SupabaseClient = createClient(url, anonKey, { auth: { flowType: 'pkce', detectSessionInUrl: true, persistSession: true } })
   const rpc = async (fn: string, args: Record<string, unknown> = {}) => { const { data, error } = await db.rpc(fn, args); fail(error); return data }
   let offset: Promise<number> | null = null
+  /** GET one of the site's own server functions as the signed-in member. */
+  const api = async <T,>(path: string): Promise<T> => {
+    const token = (await db.auth.getSession()).data.session?.access_token
+    if (!token) throw new Error('Sign in first')
+    const r = await fetch(path, { headers: { Authorization: `Bearer ${token}` } })
+    // The dev server has no server functions: it answers every address with the site's own page.
+    if (!(r.headers.get('content-type') ?? '').includes('json')) throw new Error(import.meta.env.DEV ? 'This comes from the site’s server, which the local dev server doesn’t run. It works on the published site.' : 'This isn’t connected on the site yet.')
+    const body = await r.json().catch(() => ({})) as T & { message?: string }
+    if (!r.ok) throw new Error(body.message ?? `The server said ${r.status}`)
+    return body
+  }
 
   return {
     kind: 'supabase',
@@ -154,5 +165,8 @@ export function supabaseBackend(url: string, anonKey: string): Backend {
       if (!r.ok) throw new Error(body.message ?? `The server said ${r.status}`)
       return body.message ?? 'EA import started'
     },
+    wallet: discordId => api<Wallet>(`/api/wallet${discordId ? `?id=${encodeURIComponent(discordId)}` : ''}`),
+    circulation: () => api<Circulation>('/api/wallet?all=1'),
   }
+
 }

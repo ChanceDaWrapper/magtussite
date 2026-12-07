@@ -15,6 +15,7 @@ export const PERMS = [
   { key: 'draft.manage', label: 'Manage the draft', about: 'Set up, activate, complete or reset a draft' },
   { key: 'members.manage', label: 'Manage members', about: 'Change which team a member owns' },
   { key: 'ea.import', label: 'Import from EA', about: 'Start an EA import from the Admin page' },
+  { key: 'mc.view', label: 'See every wallet', about: 'The MC in circulation and every member’s balance, on the Admin page' },
 ] as const
 export type Perm = (typeof PERMS)[number]['key']
 
@@ -39,6 +40,31 @@ export type Activity = { id: number; at: string; who: string | null; area: strin
 /** A Discord account linked to a team: an owner signing in with it lands on that team. */
 export type TeamLink = { discordId: string; team: string; ownerName: string | null; source: 'admin' | 'league file'; member: string | null }
 export type ClockAction = 'start' | 'pause' | 'resume' | 'add'
+
+/** MC wallets. UnbelievaBoat (in Discord) holds the balances; the bot writes down every MC move it makes. The site
+ *  only reads both, through its own server function (app/functions/api/wallet.js): it never moves MC. */
+export type MoveKind = 'bet' | 'payout' | 'trade' | 'award' | 'shop' | 'outside' | 'other'
+/** One MC move. `at`: unix seconds. `balance`: the cash afterwards. `unsaved`: the "outside the bot" gap as of right
+ *  now, which the bot hasn't written down yet. */
+export type WalletMove = { id: string; delta: number; reason: string; balance: number | null; at: number; kind: MoveKind; unsaved?: boolean }
+export type Wallet = {
+  /** the member's Discord user id */
+  id: string; mine: boolean; symbol: string
+  /** `live`: straight from UnbelievaBoat just now; otherwise the cash the bot noted after its last move (`at`). */
+  balance: { cash: number | null; bank: number | null; total: number | null; unlimited: boolean; live: boolean; at: number } | null
+  /** newest first */
+  moves: WalletMove[]
+  totals: { earned: number; spent: number; net: number; by: Partial<Record<MoveKind, { in: number; out: number; n: number }>> }
+  /** when the bot's notes for this wallet start (unix seconds) */
+  since: number | null
+  /** this wallet's slice of all the MC in the server; null when UnbelievaBoat isn't connected */
+  server: { total: number; holders: number; held: number; share: number | null; rank: number | null } | null
+}
+/** Every wallet (commissioners). `live`: from UnbelievaBoat's leaderboard; otherwise from the bot's notes (cash only). */
+export type Circulation = {
+  symbol: string; live: boolean; at: number; total: number; holders: number; unlimited: number
+  members: { id: string; cash: number; bank: number; total: number; rank: number }[]
+}
 
 export interface Backend {
   /** 'demo' shows a banner so nobody mistakes it for the real thing. */
@@ -80,6 +106,11 @@ export interface Backend {
   activity(limit?: number): Promise<Activity[]>
   /** Ask the site's server to start the EA sync. Resolves with a message to show. */
   eaImport(force: boolean): Promise<string>
+
+  /** A member's MC wallet: yours, or (team owners and commissioners) the one with that Discord id. */
+  wallet(discordId?: string): Promise<Wallet>
+  /** Every wallet and the MC in circulation (needs mc.view). */
+  circulation(): Promise<Circulation>
 }
 
 /** Admins can do everything; others only what's been ticked for them. */

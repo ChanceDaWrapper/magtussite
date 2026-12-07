@@ -46,6 +46,33 @@ fi
 host=$(python3 -c 'import json; print(json.load(open("/tmp/cf.json"))["result"]["subdomain"])')
 echo "Pages project $PROJECT -> https://$host"
 
+# 1b. /api/wallet reads the bot's MongoDB, and that driver only runs (and only bundles: wrangler reads this same
+#     setting) with Cloudflare's Node.js mode on: the "nodejs_compat" flag and a compatibility date of 2025-03-20 or
+#     later. Switch it on here if the project doesn't have it, so nobody has to find it in the dashboard. Only these
+#     two fields are sent; the project's variables and secrets are left as they are.
+patch=$(python3 - <<'PY'
+import json
+project = json.load(open("/tmp/cf.json")).get("result") or {}
+out = {}
+for env in ("production", "preview"):
+    conf = (project.get("deployment_configs") or {}).get(env) or {}
+    flags = list(conf.get("compatibility_flags") or [])
+    change = {}
+    if not any(f in ("nodejs_compat", "nodejs_compat_v2") for f in flags):
+        change["compatibility_flags"] = flags + ["nodejs_compat"]
+    if (conf.get("compatibility_date") or "2000-01-01") < "2025-04-01":
+        change["compatibility_date"] = "2025-04-01"
+    if change:
+        out[env] = change
+print(json.dumps({"deployment_configs": out}) if out else "")
+PY
+)
+if [ -n "$patch" ]; then
+  code=$(cf -X PATCH "$API/$PROJECT" -d "$patch")
+  if [ "$code" = "200" ]; then logline "Turned on Node.js compatibility for the Pages project (MC wallets need it)" "$patch" info
+  else echo "::warning::Couldn't turn on Node.js compatibility (HTTP $code: $(why)). Set the nodejs_compat flag by hand: Workers & Pages -> $PROJECT -> Settings -> Runtime."; fi
+fi
+
 # 2. Build. A sync check stamps the time now; anything else keeps the live site's time.
 cd app
 npm ci --no-audit --no-fund || fail "npm ci failed" "See the run's log on GitHub (Actions)."
@@ -54,8 +81,19 @@ npm run build || fail "the site's build failed" "See the run's log on GitHub (Ac
 
 # 3. Upload. Run from app/ so Cloudflare also picks up app/functions (the Import button's /api/ea-sync).
 start=$(date +%s)
-if npx --yes wrangler@4 pages deploy dist --project-name "$PROJECT" --branch main --commit-dirty=true; then
+upload() { npx --yes wrangler@4 pages deploy dist --project-name "$PROJECT" --branch main --commit-dirty=true; }
+if upload; then
   logline "Site published to Cloudflare ($(( $(date +%s) - start ))s)" "https://$host" info
+elif [ -f functions/api/wallet.js ]; then
+  # The one server function that needs Node.js mode (step 1b). If Cloudflare won't take it, the league's data must
+  # still go out: publish without it (wallets say "not connected") and say so, rather than publish nothing.
+  mkdir -p /tmp/held && mv functions/api/wallet.js /tmp/held/
+  if upload; then
+    logline "Site published WITHOUT MC wallets ($(( $(date +%s) - start ))s)" "The upload failed with /api/wallet in it and worked without. See the run's log on GitHub (Actions), and docs/LIVE-SETUP.md step 9." warn
+    echo "::warning::Published without /api/wallet: the upload failed with it. Check the nodejs_compat flag (docs/LIVE-SETUP.md step 9)."
+  else
+    fail "the upload to Cloudflare failed" "See the run's log on GitHub (Actions)."
+  fi
 else
   fail "the upload to Cloudflare failed" "See the run's log on GitHub (Actions)."
 fi
