@@ -582,6 +582,41 @@ def offseason_payload():
     return out
 
 
+# ---------- TRADE VALUES (for the Discord bot's /trade) ----------
+TRADE_YEAR_SHARE = (1.0, 0.6, 0.4)        # the next draft, the one after, the one after that
+
+
+def trade_payload(season, odds):
+    """trade.json: every pick of the next three drafts with its owner after the approved trades
+    (pick_ledger), where it should land and its chart value. odds: odds_now's result for this season.
+    Slots: the next draft's real order once the season is over, else the teams ranked by their
+    projected slot from the simulations (draft.avg); later drafts 16. Player values come later."""
+    from datetime import datetime, timezone
+    import pick_ledger as pl
+    first = pl.next_draft_year()
+    years = [first + i for i in range(len(TRADE_YEAR_SHARE))]
+    order = None
+    try:
+        order = quiet(pl.final_order, season)
+    except Exception as e:                                      # noqa: BLE001
+        print(f"    draft order: {e}")
+    if not order:
+        proj = {t: v["draft"]["avg"] for t, v in (odds or {}).get("teams", {}).items()
+                if (v.get("draft") or {}).get("avg") is not None}
+        order = {t: i + 1 for i, t in enumerate(sorted(proj, key=lambda t: (proj[t], t)))} if proj else {}
+    led = pl.Ledger(years, {first: order} if order else None)
+    picks = []
+    for i, year in enumerate(years):
+        for rnd in range(1, pl.ROUNDS + 1):
+            for team in led.teams:
+                p = led.picks[(year, rnd, team)]
+                slot = int(order.get(team, 16)) if i == 0 else 16
+                picks.append({"year": year, "rnd": rnd, "orig": team, "owner": p.owner, "slot": slot,
+                              "value": num(pl.chart_value(rnd, slot) * TRADE_YEAR_SHARE[i], 1)})
+    picks.sort(key=lambda p: (p["year"], p["rnd"], p["slot"], p["orig"]))
+    return {"draftYear": first, "updated": datetime.now(timezone.utc).isoformat(timespec="seconds"), "picks": picks}
+
+
 # ---------- SCHEDULE STRENGTH ----------
 def schedule_payload(season):
     """Strength of schedule (full / played / still ahead), the road ahead game by game with win chances,

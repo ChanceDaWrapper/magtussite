@@ -1185,7 +1185,12 @@ def build_season(season, current, ordinal):
     except Exception as e:                                      # noqa: BLE001
         print(f"    schedule strength skipped: {e}")
     if season == current:
-        write(base + "odds.json", odds_now(season))
+        odds = odds_now(season)
+        write(base + "odds.json", odds)
+        try:
+            write(base + "trade.json", site_extras.trade_payload(season, odds))
+        except Exception as e:                                  # noqa: BLE001
+            print(f"    trade values skipped: {e}")
         write(base + "matchups.json", matchups(season, games))
         extras(season, year, weeks, phase)
     if not QUICK:                                   # --quick keeps the saved award odds
