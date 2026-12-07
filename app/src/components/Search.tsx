@@ -70,7 +70,7 @@ export function PlayerSearch({ placeholder = 'Search players & teams', onPick, p
               {h.kind === 'team' ? <Logo team={h.name} size={26} /> : <Avatar player={h.p} size={26} />}
               <span style={{ minWidth: 0 }}>
                 <b style={{ display: 'block' }}>{h.kind === 'team' ? h.name : h.p.name}</b>
-                <small className="muted">{h.kind === 'team' ? h.sub : `${h.p.pos} · ${h.p.team ?? 'Free agent'} · ${h.p.ovr} OVR`}</small>
+                <small className="muted">{h.kind === 'team' ? h.sub : `${h.p.pos} · ${h.p.team ?? 'Free agent'} · ${h.p.ovr} OVR${h.p.tv != null ? ` · ${Math.round(h.p.tv).toLocaleString()} value` : ''}`}</small>
               </span>
             </button>
           ))}

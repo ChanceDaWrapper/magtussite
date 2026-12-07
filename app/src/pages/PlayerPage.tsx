@@ -147,6 +147,7 @@ export default function PlayerPage() {
   const sims = similar(p, role, peers, ratings)
   const history = info?.history ?? []
   const allRatings = Object.entries(me).filter(([, x]) => x !== null).sort((a, b) => b[1] - a[1])
+  const tvRank = p.tv != null ? f.players.filter(q => (q.tv ?? -Infinity) > p.tv!).length + 1 : null
   const tradeRank = info?.trade ? (Object.values(f.cards?.info ?? {}).filter(i => (i.trade ?? 0) > info.trade!).length + 1) : null
   const perYear = p.salary && p.years ? p.salary / p.years : null
   const born = info?.born && info.born[0] ? `${info.born[1] ? MONTHS[info.born[1] - 1] + ' ' : ''}${info.born[2] ?? ''}${info.born[2] ? ', ' : ''}${info.born[0]}` : null
@@ -201,6 +202,7 @@ export default function PlayerPage() {
             <div className="l">Overall</div>
             {ovrRank > 0 && <div className="s">{ordinal(ovrRank)} of {peers.length} {ROLE_NAME[role] ?? role}</div>}
             {info?.scheme && info.scheme !== p.ovr && <div className="s">{info.scheme} in scheme</div>}
+            {p.tv != null && <Link to="/trade-values" className="s pp-tv" title="The league's trade value (No. 1 pick = 3,000)"><b>{Math.round(p.tv).toLocaleString()}</b> trade value{tvRank ? ` · ${ordinal(tvRank)}` : ''}</Link>}
           </div>
         </div>
         {sig.length > 0 && (
@@ -311,7 +313,8 @@ export default function PlayerPage() {
             <dt>Cap hit</dt><dd>{money(p.capHit)}</dd>
             <dt>Years left</dt><dd>{p.left ?? '—'}{p.left === 0 || p.left === 1 ? <small className="muted"> · contract year</small> : null}</dd>
             <dt>If cut</dt><dd>{info?.cutSave || info?.cutPen ? <>saves {money(info?.cutSave)} <small className="muted">· {money(info?.cutPen)} dead</small></> : '—'}</dd>
-            <dt>Trade value</dt><dd>{info?.trade ? <>{info.trade.toLocaleString()} {tradeRank && <small className="muted">· {ordinal(tradeRank)} in the league</small>}</> : '—'}</dd>
+            <dt>Trade value</dt><dd>{p.tv != null ? <>{Math.round(p.tv).toLocaleString()} {tvRank && <small className="muted">· {ordinal(tvRank)} in the league</small>}</> : '—'}</dd>
+            <dt>Madden trade value</dt><dd>{info?.trade ? <>{info.trade.toLocaleString()} {tradeRank && <small className="muted">· {ordinal(tradeRank)} in the league</small>}</> : '—'}</dd>
           </dl>
         </Card>
         <Card title="Bio">

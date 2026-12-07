@@ -1150,6 +1150,14 @@ def build_season(season, current, ordinal):
     week = rankings.latest_week(reg)
     weeks, totals, logs, ids = stats_payload(season, games_out)
     players = player_rows(season, ids)
+    try:                                                        # the league's trade value (trade_values.py)
+        import trade_values
+        tv = trade_values.player_values(players)
+        for p in players:
+            if str(p["id"]) in tv:
+                p["tv"] = round(tv[str(p["id"])], 1)
+    except Exception as e:                                      # noqa: BLE001
+        print(f"    trade values skipped: {e}")
     base = edition.season_dir(season) + "/"
     phase = site_extras.phase_of(games_out)
     write(base + "league.json", {"season": ordinal, "idx": season, "key": edition.season_key(season),
@@ -1188,7 +1196,7 @@ def build_season(season, current, ordinal):
         odds = odds_now(season)
         write(base + "odds.json", odds)
         try:
-            write(base + "trade.json", site_extras.trade_payload(season, odds))
+            write(base + "trade.json", site_extras.trade_payload(season, odds, players))
         except Exception as e:                                  # noqa: BLE001
             print(f"    trade values skipped: {e}")
         write(base + "matchups.json", matchups(season, games))

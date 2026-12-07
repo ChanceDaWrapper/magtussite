@@ -55,6 +55,8 @@ export default function Stats() {
     { key: 'g', label: 'G', align: 'r', value: r => v(r, 'g') },
     ...cols.map(c => ({ key: c, label: COL_LABEL[c] ?? c, align: 'r' as const, value: (r: Row) => per(r, c),
       render: (r: Row) => { const x = per(r, c); return perGame && c !== 'lng' ? x.toFixed(1) : Number.isInteger(x) ? x.toLocaleString() : x.toFixed(1) } })),
+    { key: 'tv', label: 'Value', title: 'Trade value (No. 1 pick = 3,000)', align: 'r', value: r => players.get(Number(r.id))?.tv ?? -1,
+      render: r => { const t = players.get(Number(r.id))?.tv; return t != null ? Math.round(t).toLocaleString() : '—' } },
     ...(DERIVED[kind] ?? []).map(d => {
       const get = (r: Row) => d.get(r, lines.get(Number(r.id)) ?? {}, ctx)
       return { key: d.key, label: d.term ? <Term k={d.term}>{d.label}</Term> : d.label, title: d.title, align: 'r' as const, value: get,

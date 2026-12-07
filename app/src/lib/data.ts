@@ -34,6 +34,8 @@ export type Player = {
   draft: [number | null, number | null]; rookieYear: number | null; salary: number | null; years: number | null
   left: number | null; capHit: number | null; injury: string | null; injuryWeeks: number | null
   img: string | null; ratings: Record<string, number>
+  /** the league's trade value (trade_values.py, No. 1 pick = 3000); rostered players only */
+  tv?: number
 }
 export type Table = { cols: string[]; rows: (number | string | null)[][] }
 export type Kind = 'passing' | 'rushing' | 'receiving' | 'defense' | 'kicking' | 'punting'

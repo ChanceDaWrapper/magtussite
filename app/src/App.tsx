@@ -20,6 +20,7 @@ const Stats = lazy(() => import('./pages/Stats'))
 const Schedule = lazy(() => import('./pages/Schedule'))
 const TeamPage = lazy(() => import('./pages/TeamPage'))
 const PlayerPage = lazy(() => import('./pages/PlayerPage'))
+const TradeValues = lazy(() => import('./pages/TradeValues'))
 const GamePage = lazy(() => import('./pages/GamePage'))
 const Records = lazy(() => import('./pages/Records'))
 const Teams = lazy(() => import('./pages/Teams'))
@@ -229,6 +230,7 @@ function Shell({ index, checked }: { index: IndexFile; checked: string | null })
                   <Route path="/drives" element={<Drives />} />
                   <Route path="/matchup" element={<Matchup />} />
                   <Route path="/compare" element={<Compare />} />
+                  <Route path="/trade-values" element={<TradeValues />} />
                   <Route path="/owners" element={<Owners />} />
                   <Route path="/week" element={<Navigate to="/" replace />} />
                   <Route path="/week/:n" element={<WeekRedirect />} />

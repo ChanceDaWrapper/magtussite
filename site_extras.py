@@ -586,11 +586,12 @@ def offseason_payload():
 TRADE_YEAR_SHARE = (1.0, 0.6, 0.4)        # the next draft, the one after, the one after that
 
 
-def trade_payload(season, odds):
+def trade_payload(season, odds, players=None):
     """trade.json: every pick of the next three drafts with its owner after the approved trades
     (pick_ledger), where it should land and its chart value. odds: odds_now's result for this season.
     Slots: the next draft's real order once the season is over, else the teams ranked by their
-    projected slot from the simulations (draft.avg); later drafts 16. Player values come later."""
+    projected slot from the simulations (draft.avg); later drafts 16. players: players.json's rows with their
+    trade value ("tv", from trade_values.py), published as {player id: value}."""
     from datetime import datetime, timezone
     import pick_ledger as pl
     first = pl.next_draft_year()
@@ -614,7 +615,8 @@ def trade_payload(season, odds):
                 picks.append({"year": year, "rnd": rnd, "orig": team, "owner": p.owner, "slot": slot,
                               "value": num(pl.chart_value(rnd, slot) * TRADE_YEAR_SHARE[i], 1)})
     picks.sort(key=lambda p: (p["year"], p["rnd"], p["slot"], p["orig"]))
-    return {"draftYear": first, "updated": datetime.now(timezone.utc).isoformat(timespec="seconds"), "picks": picks}
+    return {"draftYear": first, "updated": datetime.now(timezone.utc).isoformat(timespec="seconds"), "picks": picks,
+            "players": {str(p["id"]): p["tv"] for p in players or [] if "tv" in p}}
 
 
 # ---------- SCHEDULE STRENGTH ----------
