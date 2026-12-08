@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1796746746,
- "advancedAt": 1796739557,
+ "pulled": 1796753917,
+ "advancedAt": 1796747887,
  "id": "2-1-11",
  "season": 2,
  "year": 2028,
@@ -207,7 +207,7 @@
    "homeScore": null,
    "how": null,
    "forceWin": 0,
-   "timesPlayed": 1,
+   "timesPlayed": 2,
    "gameTime": "Sun 4:15 PM",
    "gotw": false,
    "ready": true
@@ -333,7 +333,7 @@
    "homeScore": null,
    "how": null,
    "forceWin": 2,
-   "timesPlayed": 0,
+   "timesPlayed": 1,
    "gameTime": "Thu 8:00 PM",
    "gotw": false,
    "ready": false
@@ -360,7 +360,7 @@
    "team": "Bengals",
    "user": "Cool Roccet 856",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "@ Browns"
   },
@@ -376,7 +376,7 @@
    "team": "Broncos",
    "user": "chancedawrapper",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "vs Raiders"
   },
@@ -384,7 +384,7 @@
    "team": "Browns",
    "user": "In Da 347",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "vs Bengals"
   },
