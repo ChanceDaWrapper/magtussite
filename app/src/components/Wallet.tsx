@@ -29,17 +29,21 @@ const when = (at: number) => new Date(at * 1000).toLocaleString('en-US', { month
 /** Loads a wallet: the signed-in member's, or the one with that Discord id. */
 export function useWallet(discordId?: string | null) {
   const { backend, me } = useAuth()
+  // Only who is signed in matters here, not the member object itself. Every wallet request touches the member's own
+  // row (last seen), the database pushes that change back to this page, and `me` becomes a new object: depending on
+  // `me` would ask for the wallet again each time, without end whenever the answer is an error (errors aren't cached).
+  const myId = me?.id ?? null, myDiscord = me?.discordId ?? null
   const [state, setState] = useState<{ wallet: Wallet | null; error: string | null; loading: boolean }>({ wallet: null, error: null, loading: true })
   const [turn, setTurn] = useState(0)
   useEffect(() => {
-    if (!backend || !me) { setState({ wallet: null, error: null, loading: false }); return }
+    if (!backend || !myId) { setState({ wallet: null, error: null, loading: false }); return }
     let alive = true
     setState(s => ({ ...s, error: null, loading: true }))
     backend.wallet(discordId ?? undefined)
       .then(wallet => { if (alive) setState({ wallet, error: null, loading: false }) })
       .catch(e => { if (alive) setState({ wallet: null, error: e instanceof Error ? e.message : String(e), loading: false }) })
     return () => { alive = false }
-  }, [backend, me, discordId, turn])
+  }, [backend, myId, myDiscord, discordId, turn])
   const reload = useCallback(() => setTurn(t => t + 1), [])
   return { ...state, reload }
 }
