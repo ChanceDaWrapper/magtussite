@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1796696310,
- "advancedAt": 1796686318,
+ "pulled": 1796703575,
+ "advancedAt": 1796693583,
  "id": "2-1-11",
  "season": 2,
  "year": 2028,
@@ -265,15 +265,15 @@
    "awayHuman": true,
    "homeHuman": true,
    "kind": "uvu",
-   "played": false,
-   "awayScore": null,
-   "homeScore": null,
-   "how": null,
+   "played": true,
+   "awayScore": 21,
+   "homeScore": 31,
+   "how": "played",
    "forceWin": 2,
    "timesPlayed": 1,
    "gameTime": "Mon 8:30 PM",
    "gotw": false,
-   "ready": false
+   "ready": true
   },
   {
    "id": 545784036,
@@ -307,15 +307,15 @@
    "awayHuman": true,
    "homeHuman": true,
    "kind": "uvu",
-   "played": false,
-   "awayScore": null,
-   "homeScore": null,
-   "how": null,
+   "played": true,
+   "awayScore": 39,
+   "homeScore": 55,
+   "how": "played",
    "forceWin": 2,
    "timesPlayed": 1,
    "gameTime": "Thu 4:15 PM",
    "gotw": false,
-   "ready": false
+   "ready": true
   },
   {
    "id": 545784023,
@@ -368,9 +368,9 @@
    "team": "Bills",
    "user": "xTOPESx",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
-   "game": "@ Patriots"
+   "game": "Bills 21, Patriots 31, (1 Start)"
   },
   {
    "team": "Broncos",
@@ -440,15 +440,15 @@
    "team": "Cowboys",
    "user": "madmike08",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
-   "game": "vs Steelers"
+   "game": "Steelers 39, Cowboys 55, (1 Start)"
   },
   {
    "team": "Dolphins",
    "user": "RiverMonster23",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "Ravens 16, Dolphins 35, (1 Start)"
   },
@@ -488,7 +488,7 @@
    "team": "Jets",
    "user": "kamranH5216",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "@ Seahawks"
   },
@@ -520,9 +520,9 @@
    "team": "Patriots",
    "user": "FRIG0FF69",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
-   "game": "vs Bills"
+   "game": "Bills 21, Patriots 31, (1 Start)"
   },
   {
    "team": "Rams",
@@ -536,7 +536,7 @@
    "team": "Ravens",
    "user": "SmoothButter16",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "Ravens 16, Dolphins 35, (1 Start)"
   },
@@ -544,7 +544,7 @@
    "team": "Seahawks",
    "user": "BAG OF PHISH",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "vs Jets"
   },
@@ -552,9 +552,9 @@
    "team": "Steelers",
    "user": "WildCylinder422",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
-   "game": "@ Cowboys"
+   "game": "Steelers 39, Cowboys 55, (1 Start)"
   },
   {
    "team": "Texans",
@@ -583,7 +583,7 @@
  ],
  "ready": {
   "games": 15,
-  "ready": 9
+  "ready": 11
  },
  "next": {
   "id": "2-1-12",
