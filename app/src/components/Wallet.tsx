@@ -9,12 +9,25 @@ import { Card, Tabs } from './ui'
 // The same card as /wallet in Discord, with the whole history instead of the last dozen lines. Read-only: MC
 // only ever moves in Discord. Where the numbers come from: app/functions/api/wallet.js.
 
-/** "12,450 MC", or with the server's own symbol in front when it has a plain one (a custom Discord emoji can't be
- *  drawn here, so it falls back to "MC"). */
+/** Discord shortcodes the server's currency might be set to, as the emoji they stand for. */
+const SHORTCODES: Record<string, string> = {
+  hibiscus: '🌺', moneybag: '💰', coin: '🪙', dollar: '💵', gem: '💎', star: '⭐', cactus: '🌵', cherry_blossom: '🌸',
+  sunflower: '🌻', rose: '🌹', tulip: '🌷', blossom: '🌼', fire: '🔥', trophy: '🏆', crown: '👑', football: '🏈',
+}
+/** The server's currency symbol as something this page can draw: a plain symbol as it is, a Discord shortcode
+ *  (":hibiscus:") as its emoji, and '' for anything else (a custom Discord emoji, or a shortcode not listed above). */
+export function symbolText(symbol = '') {
+  const s = symbol.trim()
+  const code = /^:([a-z0-9_+-]+):$/i.exec(s)
+  if (code) return SHORTCODES[code[1].toLowerCase()] ?? ''
+  return /^<a?:/.test(s) || s.includes(':') ? '' : s
+}
+
+/** "🌺 12,450" with the server's own symbol when it can be drawn, else "12,450 MC". */
 export function mc(x: number | null | undefined, symbol = '') {
   if (x === null || x === undefined || !isFinite(x)) return '—'
-  const n = Math.round(x).toLocaleString('en-US')
-  return symbol && !/^<a?:/.test(symbol) ? `${symbol}${n}` : `${n} MC`
+  const n = Math.round(x).toLocaleString('en-US'), sym = symbolText(symbol)
+  return sym ? `${sym} ${n}` : `${n} MC`
 }
 const signed = (x: number) => `${x > 0 ? '+' : '−'}${Math.abs(Math.round(x)).toLocaleString('en-US')}`
 const share = (p: number | null) => (p === null ? '' : p > 0 && p < 0.001 ? 'under 0.1%' : `${(p * 100).toFixed(1)}%`)
