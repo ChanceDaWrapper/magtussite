@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { Fragment, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useLeague } from '../lib/league'
 import { useAuth } from '../lib/live/auth'
@@ -227,25 +227,49 @@ function FixAndTrade({ backend, draft, cls, byId, busy, act, teamNames }: { back
 }
 
 // ============================================================ MEMBERS ============================================================
+type Who = 'all' | 'owners' | 'noteam' | 'staff'
+const WHO: { v: Who; label: string }[] = [{ v: 'all', label: 'Everyone' }, { v: 'owners', label: 'Owners' }, { v: 'noteam', label: 'No team' }, { v: 'staff', label: 'Commissioners' }]
+
 function Members({ backend, me, say }: Ctx) {
   const { teams } = useLeague()
   const [list, setList] = useState<Member[] | null>(null)
+  const [links, setLinks] = useState<TeamLink[] | null>(null)
   const [q, setQ] = useState('')
+  const [who, setWho] = useState<Who>('all')
   const { busy, run } = useAction(say)
-  const load = useCallback(() => { backend.members().then(setList).catch(e => say(String(e?.message ?? e), true)) }, [backend, say])
+  const load = useCallback(() => {
+    backend.members().then(setList).catch(e => say(String(e?.message ?? e), true))
+    backend.teamLinks().then(setLinks).catch(e => say(String(e?.message ?? e), true))
+  }, [backend, say])
   useEffect(load, [load])
   if (!list) return <Loading what="Loading members" />
   const isAdmin = me.role === 'admin'
   const save = (m: Member, patch: Partial<Pick<Member, 'team' | 'role' | 'perms'>>) =>
     run(async () => { await backend.updateMember(m.id, { team: m.team, role: m.role, perms: m.perms, ...patch }); load() }, `${m.username} updated.`)
   const names = [...teams.keys()].sort()
-  const owners = new Map<string, number>(); list.forEach(m => m.team && owners.set(m.team, (owners.get(m.team) ?? 0) + 1))
-  const shown = list.filter(m => !q || `${m.username} ${m.team ?? ''}`.toLowerCase().includes(q.toLowerCase()))
-  const unowned = names.filter(t => !owners.has(t))
+  const byTeam = new Map<string, Member[]>()
+  list.forEach(m => { if (m.team) byTeam.set(m.team, [...(byTeam.get(m.team) ?? []), m]) })
+  /** Give a team to one member (or to nobody), taking it from whoever had it: one team, one member. */
+  const setOwner = (team: string, id: string) => {
+    const next = list.find(m => m.id === id) ?? null, had = byTeam.get(team) ?? []
+    run(async () => {
+      if (next) await backend.updateMember(next.id, { team, role: next.role, perms: next.perms })
+      for (const m of had) if (m.id !== next?.id) await backend.updateMember(m.id, { team: null, role: m.role, perms: m.perms })
+      load()
+    }, next ? `${next.username} now has the ${team}.` : `The ${team} have no member now.`)
+  }
+  const staff = (m: Member) => m.role === 'admin' || m.perms.length > 0
+  const count: Record<Who, number> = { all: list.length, owners: list.filter(m => m.team).length, noteam: list.filter(m => !m.team).length, staff: list.filter(staff).length }
+  const s = q.trim().toLowerCase()
+  const shown = list.filter(m => (who === 'all' || (who === 'owners' ? !!m.team : who === 'noteam' ? !m.team : staff(m)))
+    && (!s || `${m.username} ${m.team ?? ''} ${m.discordId ?? ''}`.toLowerCase().includes(s)))
+  const unowned = names.filter(t => !byTeam.has(t))
   return (
     <div className="grid" style={{ gap: 16 }}>
-      <Card title="Members" sub={`${list.length} signed in so far · ${list.filter(m => m.role === 'admin').length} admin(s) · ${unowned.length} team(s) with no member yet`}
-        right={<input className="input" type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="Find a member or team" aria-label="Find a member" />}>
+      <TeamBoard names={names} list={list} byTeam={byTeam} links={links} busy={busy} setOwner={setOwner} />
+      <Card title="Members" sub={`${list.length} signed in so far · ${list.filter(m => m.role === 'admin').length} admin(s) · ${count.noteam} without a team`}
+        right={<span className="dr-row"><Tabs value={who} options={WHO.map(w => ({ v: w.v, label: `${w.label} ${count[w.v]}` }))} onChange={setWho} />
+          <input className="input" type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="Name, team or Discord ID" aria-label="Find a member" /></span>}>
         <p className="muted" style={{ maxWidth: '75ch' }}>Someone appears here the first time they sign in with Discord. Give them their team, and tick anything they should be able to do. Admins can do everything, including this page.{!isAdmin && ' You can change teams; only an admin can change roles and permissions.'}</p>
         <div className="table-wrap">
           <table className="t dr-members">
@@ -253,15 +277,19 @@ function Members({ backend, me, say }: Ctx) {
             <tbody>
               {shown.map(m => (
                 <tr key={m.id}>
-                  <td><span className="dr-row">{m.avatar ? <img className="dr-avatar" src={m.avatar} alt="" /> : <span className="dr-avatar">{m.username[0]?.toUpperCase()}</span>}<b>{m.username}</b>{m.id === me.id && <span className="pill">you</span>}</span></td>
+                  <td><span className="dr-row">{m.avatar ? <img className="dr-avatar" src={m.avatar} alt="" /> : <span className="dr-avatar">{m.username[0]?.toUpperCase()}</span>}
+                    <span><b>{m.username}</b>{m.id === me.id && <> <span className="pill">you</span></>}<small className="dr-sub num" title="Discord ID">{m.discordId ?? 'no Discord ID on this sign-in'}</small></span></span></td>
                   <td><span className="dr-row">{m.team && <Logo team={m.team} size={22} />}
                     <select className="select" value={m.team ?? ''} disabled={busy} onChange={e => save(m, { team: e.target.value || null })} aria-label={`Team for ${m.username}`}>
-                      <option value="">No team</option>{names.map(t => <option key={t} value={t}>{t}{owners.has(t) && m.team !== t ? ' (has a member)' : ''}</option>)}
+                      <option value="">No team</option>{names.map(t => <option key={t} value={t}>{t}{byTeam.has(t) && m.team !== t ? ' (has a member)' : ''}</option>)}
                     </select></span></td>
                   <td><select className="select" value={m.role} disabled={busy || !isAdmin} onChange={e => save(m, { role: e.target.value as Member['role'] })} aria-label={`Role for ${m.username}`}><option value="member">Member</option><option value="admin">Admin</option></select></td>
                   <td>{m.role === 'admin' ? <span className="muted">Everything</span> : (
                     <span className="dr-perms">{PERMS.map(p => <label key={p.key} title={p.about}><input type="checkbox" checked={m.perms.includes(p.key)} disabled={busy || !isAdmin}
-                      onChange={e => save(m, { perms: e.target.checked ? [...m.perms, p.key] : m.perms.filter(x => x !== p.key) })} /> {p.label}</label>)}</span>)}</td>
+                      onChange={e => save(m, { perms: e.target.checked ? [...m.perms, p.key] : m.perms.filter(x => x !== p.key) })} /> {p.label}</label>)}
+                      {isAdmin && <span className="dr-permset">
+                        <button type="button" className="dr-link" disabled={busy || PERMS.every(p => m.perms.includes(p.key))} onClick={() => save(m, { perms: PERMS.map(p => p.key) })} aria-label={`Tick everything for ${m.username}`}>All</button>
+                        <button type="button" className="dr-link" disabled={busy || !m.perms.length} onClick={() => save(m, { perms: [] })} aria-label={`Untick everything for ${m.username}`}>None</button></span>}</span>)}</td>
                   <td className="muted">{m.lastSeen ? ago(Date.parse(m.lastSeen)) : '—'}</td>
                 </tr>
               ))}
@@ -270,7 +298,7 @@ function Members({ backend, me, say }: Ctx) {
         </div>
         {!shown.length && <div className="empty">Nobody matches.</div>}
       </Card>
-      <TeamLinks backend={backend} say={say} names={names} onChange={load} />
+      <TeamLinks backend={backend} say={say} names={names} links={links} onChange={load} />
       <Card title="What each permission allows">
         <ul className="dr-permlist">{PERMS.map(p => <li key={p.key}><b>{p.label}</b> <span className="muted">{p.about}</span></li>)}<li><b>Admin</b> <span className="muted">All of the above, plus changing roles and permissions. The last admin can’t be demoted.</span></li></ul>
         {unowned.length > 0 && <p className="muted">No member yet for: {unowned.join(', ')}.</p>}
@@ -279,16 +307,51 @@ function Members({ backend, me, say }: Ctx) {
   )
 }
 
+/** Every team on one screen: the member who has it on the site, who the league's own list says owns it, and whether
+ *  that owner has signed in yet. Pick a member here to hand a team over. */
+function TeamBoard({ names, list, byTeam, links, busy, setOwner }: { names: string[]; list: Member[]; byTeam: Map<string, Member[]>; links: TeamLink[] | null; busy: boolean; setOwner: (team: string, id: string) => void }) {
+  const free = list.filter(m => !m.team)
+  const rows = names.map(team => {
+    const owners = byTeam.get(team) ?? [], link = links?.find(l => l.team === team) ?? null
+    return { team, owners, link, state: owners.length ? 'in' as const : link ? 'wait' as const : 'none' as const }
+  })
+  const n = (state: string) => rows.filter(r => r.state === state).length
+  return (
+    <Card flush title="Every team" sub={`${n('in')} with a member · ${n('wait')} linked and waiting for a first sign-in · ${n('none')} with no one`}>
+      <div className="table-wrap">
+        <table className="t dr-members">
+          <thead><tr><th>Team</th><th>Member on the site</th><th>League’s list</th><th>Status</th><th>Last seen</th></tr></thead>
+          <tbody>
+            {rows.map(({ team, owners, link, state }) => {
+              const cur = owners[0]
+              return (
+                <tr key={team}>
+                  <td><span className="dr-row"><Logo team={team} size={22} /><b>{team}</b></span></td>
+                  <td><select className="select" value={cur?.id ?? ''} disabled={busy} onChange={e => setOwner(team, e.target.value)} aria-label={`Member for the ${team}`}>
+                    <option value="">No member</option>
+                    {cur && <option value={cur.id}>{cur.username}</option>}
+                    {free.map(m => <option key={m.id} value={m.id}>{m.username}</option>)}
+                  </select>{owners.length > 1 && <small className="dr-sub">also {owners.slice(1).map(m => m.username).join(', ')}</small>}</td>
+                  <td>{link ? <>{link.ownerName ?? <span className="muted">no name</span>}<small className="dr-sub num">{link.discordId}</small></> : <span className="muted">not listed</span>}</td>
+                  <td><span className={`pill ${state === 'in' ? 'in' : state === 'wait' ? 'gold' : 'out'}`}>{state === 'in' ? 'Signed in' : state === 'wait' ? 'Waiting for first sign-in' : 'No owner'}</span></td>
+                  <td className="muted">{cur?.lastSeen ? ago(Date.parse(cur.lastSeen)) : '—'}</td>
+                </tr>
+              )
+            })}
+          </tbody>
+        </table>
+      </div>
+    </Card>
+  )
+}
+
 /** Discord accounts linked to teams: an owner who signs in with a linked account lands on their team automatically.
  *  The league's own list (Side Scripts/Data/discord_ids.csv) arrives with every EA sync; links added here win over it. */
-function TeamLinks({ backend, say, names, onChange }: { backend: Backend; say: Ctx['say']; names: string[]; onChange: () => void }) {
-  const [links, setLinks] = useState<TeamLink[] | null>(null)
+function TeamLinks({ backend, say, names, links, onChange }: { backend: Backend; say: Ctx['say']; names: string[]; links: TeamLink[] | null; onChange: () => void }) {
   const [id, setId] = useState('')
   const [team, setTeam] = useState(names[0] ?? '')
   const { busy, run } = useAction(say)
-  const load = useCallback(() => { backend.teamLinks().then(setLinks).catch(e => say(String(e?.message ?? e), true)) }, [backend, say])
-  useEffect(load, [load])
-  const done = () => { load(); onChange() }
+  const done = onChange
   const unlinked = links ? names.filter(n => !links.some(l => l.team === n)) : []
   return (
     <Card title="Discord links" sub={links ? `${links.length} linked · ${links.filter(l => l.member).length} of them have signed in · ${unlinked.length} team(s) with no Discord ID` : undefined}>
@@ -331,8 +394,8 @@ function LeagueData({ backend, say }: Ctx) {
 }
 
 // ============================================================ ACTIVITY ============================================================
-const AREA_LABEL: Record<string, string> = { all: 'All', ea: 'EA sync', draft: 'Draft', members: 'Members' }
-const SOURCE_LABEL: Record<string, string> = { site: 'Admin page', sync: 'EA sync', database: 'Automatic' }
+const AREA_LABEL: Record<string, string> = { all: 'All', ea: 'EA sync', draft: 'Draft', members: 'Members', trades: 'Trades', mc: 'MC', shop: 'Shop', rules: 'Rules', awards: 'Awards', bot: 'Bot' }
+const SOURCE_LABEL: Record<string, string> = { site: 'Admin page', sync: 'EA sync', database: 'Automatic', bot: 'Discord bot' }
 
 /** Details as readable lines: a sentence stays a sentence, nested values become "key: value" rows. */
 function Details({ value }: { value: unknown }) {
@@ -346,35 +409,66 @@ function Details({ value }: { value: unknown }) {
 function ActivityLog({ backend, say }: Ctx) {
   const [rows, setRows] = useState<Activity[] | null>(null)
   const [area, setArea] = useState('all')
+  const [person, setPerson] = useState('')
+  const [q, setQ] = useState('')
   const [problems, setProblems] = useState(false)
+  const [limit, setLimit] = useState(300)
   const [open, setOpen] = useState<Set<number>>(new Set())
-  const load = useCallback(() => { backend.activity(300).then(setRows).catch(e => say(String(e?.message ?? e), true)) }, [backend, say])
+  const load = useCallback(() => { backend.activity(limit).then(setRows).catch(e => say(String(e?.message ?? e), true)) }, [backend, say, limit])
   useEffect(() => { load(); const t = setInterval(() => { if (!document.hidden) load() }, 30_000); return () => clearInterval(t) }, [load])
   if (!rows) return <Loading what="Loading activity" />
+  const name = (r: Activity) => r.who ?? SOURCE_LABEL[r.source] ?? 'Someone'
   const areas = ['all', ...new Set(rows.map(r => r.area))]
-  const shown = rows.filter(r => (area === 'all' || r.area === area) && (!problems || r.level !== 'info'))
+  const people = [...new Set(rows.map(name))].sort((a, b) => a.localeCompare(b))
+  const s = q.trim().toLowerCase()
+  const shown = rows.filter(r => (area === 'all' || r.area === area) && (!problems || r.level !== 'info') && (!person || name(r) === person)
+    && (!s || `${name(r)} ${r.what} ${r.details === null || r.details === undefined ? '' : JSON.stringify(r.details)}`.toLowerCase().includes(s)))
   const lastSync = rows.find(r => r.source === 'sync')
   const toggle = (id: number) => setOpen(o => { const n = new Set(o); if (n.has(id)) n.delete(id); else n.add(id); return n })
+  const day = (at: string) => {
+    const d = new Date(at), today = new Date(), yesterday = new Date(); yesterday.setDate(today.getDate() - 1)
+    return d.toDateString() === today.toDateString() ? 'Today' : d.toDateString() === yesterday.toDateString() ? 'Yesterday' : d.toLocaleDateString([], { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' })
+  }
+  /** What's on screen now, as a spreadsheet file. A cell that starts like a formula gets a leading ' so a spreadsheet shows it as text. */
+  const download = () => {
+    const cell = (v: unknown) => { const t = String(v ?? ''); return `"${(/^[=+\-@\t\r]/.test(t) ? `'${t}` : t).replace(/"/g, '""')}"` }
+    const lines = [['When', 'Who', 'Area', 'Level', 'From', 'What', 'Details'], ...shown.map(r => [new Date(r.at).toISOString(), name(r), AREA_LABEL[r.area] ?? r.area, r.level,
+      SOURCE_LABEL[r.source] ?? r.source, r.what, r.details === null || r.details === undefined ? '' : JSON.stringify(r.details)])].map(l => l.map(cell).join(','))
+    const a = document.createElement('a')
+    a.href = URL.createObjectURL(new Blob([lines.join('\r\n')], { type: 'text/csv' }))
+    a.download = `magtus-activity-${new Date().toISOString().slice(0, 10)}.csv`
+    a.click()
+    URL.revokeObjectURL(a.href)
+  }
   return (
     <Card title="Activity" sub={<>Every change made here, every sign-up, and every step of the EA sync, newest first. {lastSync ? <>Last word from the EA sync: {ago(Date.parse(lastSync.at))}.</> : 'Nothing from the EA sync yet.'}</>}
-      right={<span className="dr-row"><Tabs value={area} options={areas.map(a => ({ v: a, label: AREA_LABEL[a] ?? a }))} onChange={setArea} />
+      right={<span className="dr-row"><button type="button" className="btn ghost" onClick={load}>Refresh</button><button type="button" className="btn ghost" onClick={download} disabled={!shown.length}>Download</button></span>}>
+      <div className="dr-act-tools">
+        <Tabs value={area} options={areas.map(a => ({ v: a, label: AREA_LABEL[a] ?? a }))} onChange={setArea} />
+        <select className="select" value={person} onChange={e => setPerson(e.target.value)} aria-label="Who did it"><option value="">Anyone</option>{people.map(p => <option key={p}>{p}</option>)}</select>
+        <input className="input" type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="Search the log" aria-label="Search the log" />
         <label className="dr-row muted"><input type="checkbox" checked={problems} onChange={e => setProblems(e.target.checked)} /> Problems only</label>
-        <button type="button" className="btn ghost" onClick={load}>Refresh</button></span>}>
-      {shown.map(r => {
-        const has = r.details !== null && r.details !== undefined, on = open.has(r.id)
+      </div>
+      {shown.map((r, i) => {
+        const has = r.details !== null && r.details !== undefined, on = open.has(r.id), d = day(r.at)
         return (
-          <div key={r.id} className={`dr-act lv-${r.level}`}>
-            <time className="muted num" title={new Date(r.at).toLocaleString()}>{new Date(r.at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</time>
-            <span className="pill">{AREA_LABEL[r.area] ?? r.area}</span>
-            <div className="dr-act-body">
-              <div>{r.level !== 'info' && <b className="dr-act-lv">{r.level === 'error' ? 'Error' : 'Warning'}: </b>}<b>{r.who ?? SOURCE_LABEL[r.source] ?? 'Someone'}</b> {r.what}
-                {has && <button type="button" className="dr-link dr-act-more" onClick={() => toggle(r.id)} aria-expanded={on}>{on ? 'Hide details' : 'Details'}</button>}</div>
-              {has && on && <Details value={r.details} />}
+          <Fragment key={r.id}>
+            {(i === 0 || day(shown[i - 1].at) !== d) && <h4 className="dr-act-day">{d}</h4>}
+            <div className={`dr-act lv-${r.level}`}>
+              <time className="muted num" title={new Date(r.at).toLocaleString()}>{new Date(r.at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</time>
+              <span className="pill">{AREA_LABEL[r.area] ?? r.area}</span>
+              <div className="dr-act-body">
+                <div>{r.level !== 'info' && <b className="dr-act-lv">{r.level === 'error' ? 'Error' : 'Warning'}: </b>}<b>{name(r)}</b> {r.what}
+                  {has && <button type="button" className="dr-link dr-act-more" onClick={() => toggle(r.id)} aria-expanded={on}>{on ? 'Hide details' : 'Details'}</button>}</div>
+                {has && on && <Details value={r.details} />}
+              </div>
             </div>
-          </div>
+          </Fragment>
         )
       })}
-      {!shown.length && <div className="empty">{problems ? 'No problems logged.' : 'Nothing yet.'}</div>}
+      {!shown.length && <div className="empty">{problems ? 'No problems logged.' : rows.length ? 'Nothing matches.' : 'Nothing yet.'}</div>}
+      <p className="muted dr-act-foot">Showing {shown.length} of the latest {rows.length} lines.
+        {rows.length >= limit && <> <button type="button" className="dr-link" onClick={() => setLimit(l => l + 700)}>Load older ones</button></>}</p>
     </Card>
   )
 }
