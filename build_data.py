@@ -1172,7 +1172,13 @@ def build_season(season, current, ordinal):
     write(base + "power.json", power_rows(season, games))
     write(base + "players.json", players)
     try:
-        write(base + "cards.json", site_extras.cards_payload(season, {p["id"] for p in players}))
+        cards = site_extras.cards_payload(season, {p["id"] for p in players})
+        write(base + "cards.json", cards)
+        try:                                                    # who qualifies for which ability (abilities.py)
+            import abilities
+            write(base + "abilities.json", abilities.build_payload(players, json.loads(json.dumps(cards))))
+        except Exception as e:                                  # noqa: BLE001
+            print(f"    abilities skipped: {e}")
     except Exception as e:                                      # noqa: BLE001
         print(f"    player cards skipped: {e}")
     write(base + "stats.json", totals)

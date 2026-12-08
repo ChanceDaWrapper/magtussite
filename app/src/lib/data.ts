@@ -53,6 +53,19 @@ export type CardInfo = {
 }
 export type CardsFile = { cols: string[]; rows: Record<string, (number | null)[]>; info: Record<string, CardInfo>
   abilities: Record<string, { desc: string; on: string; off: string; passive: boolean }> }
+/** abilities.py: who qualifies for which ability (a player's id -> his row; ability -> who qualifies). */
+export type AbilityGap = { attr: string; have: number; need: number; short: number }
+export type AbilityPlayer = {
+  best: string | null; calc: number | null; ovr_match: 'exact' | 'close' | 'off'; arch: Record<string, number>; equipped: string[]
+  eligible: { ability: string; type: string; tier: string; slots: string; rating: number | null; estimated?: boolean }[]
+  close: { ability: string; type: string; tier: string; slots: string; missing: AbilityGap[]; estimated?: boolean }[]
+  missing?: { ability: string; reason: string }[]
+}
+export type AbilitiesFile = {
+  players: Record<string, AbilityPlayer>
+  index: Record<string, { id: number; pos: string; tier: string; rating: number | null; estimated?: boolean; has?: boolean; can?: boolean }[]>
+  unknown: Record<string, string[]>; catalog: Record<string, [string, string][]>; positions: Record<string, string>
+}
 export type MvpCase = { standout: number; value: number; record: number; qb: number; rookie?: number; standout_z: number; value_z: number; proj_wins: number }
 export type AwardsFile = {
   history: { week: number; races: Record<string, Record<string, number>> }[]

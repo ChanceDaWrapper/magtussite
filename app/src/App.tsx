@@ -33,6 +33,7 @@ const MvpValue = lazy(() => import('./pages/MvpValue'))
 const Drives = lazy(() => import('./pages/Drives'))
 const Matchup = lazy(() => import('./pages/Matchup'))
 const Compare = lazy(() => import('./pages/Compare'))
+const Abilities = lazy(() => import('./pages/Abilities'))
 const Owners = lazy(() => import('./pages/Owners'))
 const News = lazy(() => import('./pages/News'))
 const Props = lazy(() => import('./pages/Props'))
@@ -233,6 +234,7 @@ function Shell({ index, checked }: { index: IndexFile; checked: string | null })
                   <Route path="/drives" element={<Drives />} />
                   <Route path="/matchup" element={<Matchup />} />
                   <Route path="/compare" element={<Compare />} />
+                  <Route path="/abilities" element={<Abilities />} />
                   <Route path="/trade-values" element={<TradeValues />} />
                   <Route path="/trades" element={<Trades />} />
                   {/* these three before /trades/:id: "new" and "offers" are pages, not trade ids (the router prefers them anyway) */}

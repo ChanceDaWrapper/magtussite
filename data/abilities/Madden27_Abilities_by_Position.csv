@@ -1,0 +1,385 @@
+Position,Ability,Type,Archetype,Bronze,Silver,Gold,Silver Attributes,Gold Attributes,Ability Slots
+QB,Bazooka,X-Factor,Strong Arm,60 (no tiers),,,,,X-Factor slot
+QB,Blitz Radar,X-Factor,Improviser,60 (no tiers),,,,,X-Factor slot
+QB,Brick Wall,X-Factor,Field General,60 (no tiers),,,,,X-Factor slot
+QB,Dots,X-Factor,Field General,60 (no tiers),,,,,X-Factor slot
+QB,Escape Artist,X-Factor,Improviser,60 (no tiers),,,,,X-Factor slot
+QB,First One Free,X-Factor,Scrambler,60 (no tiers),,,,,X-Factor slot
+QB,Freight Train,X-Factor,Scrambler,60 (no tiers),,,,,X-Factor slot
+QB,Gambit,X-Factor,Improviser,60 (no tiers),,,,,X-Factor slot
+QB,Omaha,X-Factor,Field General,60 (no tiers),,,,,X-Factor slot
+QB,Pro Reads,X-Factor,Field General,60 (no tiers),,,,,X-Factor slot
+QB,Run & Gun,X-Factor,Improviser,60 (no tiers),,,,,X-Factor slot
+QB,Truzz,X-Factor,Any (Overall),70 (no tiers),,,,,X-Factor slot
+QB,Bulldozer,Superstar,Any (Overall),70,70,70,Break Tackle 80; Trucking 82,Break Tackle 90; Trucking 89,1 to 5
+QB,Clutch,Superstar,Any (Overall),70,70,70,Awareness 84; Stamina 86,Awareness 94; Stamina 95,1 to 5
+QB,Dashing Deadeye,Superstar,Improviser,90,90,90,Acceleration 85; Speed 84; Throw On The Run 89,Acceleration 86; Speed 87; Throw On The Run 93,1 to 5
+QB,Extender,Superstar,Strong Arm,80,80,80,Awareness 85; Break Sack 81,Awareness 88; Break Sack 87,1 to 5
+QB,Fastbreak,Superstar,Scrambler,85,85,85,Awareness 80; Change Of Direction 81; Speed 82,Awareness 89; Change Of Direction 85; Speed 86,1 to 5
+QB,Fearless,Superstar,Strong Arm,90,90,90,Awareness 83; Break Sack 83; Throw Under Pressure 87,Awareness 88; Break Sack 89; Throw Under Pressure 90,3 to 5
+QB,Field General,Superstar,Field General,85,85,85,Awareness 86; Play Action 89; Throw Under Pressure 87,Awareness 92; Play Action 92; Throw Under Pressure 91,1 to 5
+QB,Gift-Wrapped,Superstar (not equippable - granted only),Cannot be equipped,,,,,,
+QB,Gunslinger,Superstar,Strong Arm,90,90,90,Awareness 86; Medium Throw Accuracy 87; Throw Power 91,Awareness 90; Medium Throw Accuracy 90; Throw Power 94,3 to 5
+QB,High Point Deadeye,Superstar,Field General,80,80,80,Awareness 82; Medium Throw Accuracy 84; Short Throw Accuracy 86,Awareness 86; Medium Throw Accuracy 88; Short Throw Accuracy 88,3 to 5
+QB,Homer,Superstar,Any (Overall),70,70,70,Speed 83; Toughness 81,Speed 89; Toughness 86,1 to 5
+QB,Indoor Baller,Superstar,Any (Overall),60,60,60,Awareness 79; Toughness 80,Awareness 83; Toughness 86,1
+QB,Inside Deadeye,Superstar,Field General,85,85,85,Medium Throw Accuracy 86; Short Throw Accuracy 85; Throw Under Pressure 88,Medium Throw Accuracy 92; Short Throw Accuracy 91; Throw Under Pressure 90,3 to 5
+QB,Juke Box,Superstar,Scrambler,80,80,80,Agility 86; Juke Move 81,Agility 91; Juke Move 88,1 to 5
+QB,Lofting Deadeye,Superstar,Strong Arm,85,85,85,Play Action 88; Deep Throw Accuracy 87; Throw Power 91,Play Action 93; Deep Throw Accuracy 89; Throw Power 95,1 to 5
+QB,Long Range Deadeye,Superstar,Strong Arm,90,90,90,Deep Throw Accuracy 87; Medium Throw Accuracy 88; Throw Power 91,Deep Throw Accuracy 91; Medium Throw Accuracy 92; Throw Power 94,1 to 5
+QB,No-Look Deadeye,Superstar,Improviser,80,80,80,Speed 82; Medium Throw Accuracy 87; Throw On The Run 89,Speed 84; Medium Throw Accuracy 91; Throw On The Run 94,1 to 5
+QB,Persistent,Superstar,Any (Overall),80,80,80,Stamina 79; Toughness 72,Stamina 86; Toughness 83,1 to 5
+QB,Pocket Deadeye,Superstar,Field General,90,90,90,Deep Throw Accuracy 88; Medium Throw Accuracy 89; Short Throw Accuracy 87,Deep Throw Accuracy 92; Medium Throw Accuracy 91; Short Throw Accuracy 93,3 to 5
+QB,Protected,Superstar,Any (Overall),90,90,90,Awareness 88; Play Action 84; Throw Under Pressure 89,Awareness 91; Play Action 87; Throw Under Pressure 93,1 to 5
+QB,Red Zone Deadeye,Superstar,Any (Overall),85,85,85,Medium Throw Accuracy 86; Short Throw Accuracy 87,Medium Throw Accuracy 90; Short Throw Accuracy 91,1 to 5
+QB,Roaming Deadeye,Superstar,Improviser,90,90,90,Break Sack 84; Medium Throw Accuracy 89,Break Sack 87; Medium Throw Accuracy 92,3 to 5
+QB,Sideline Deadeye,Superstar,Strong Arm,85,85,85,Deep Throw Accuracy 87; Medium Throw Accuracy 88; Throw Power 90,Deep Throw Accuracy 93; Medium Throw Accuracy 91; Throw Power 92,3 to 5
+QB,Sleight of Hand,Superstar,Improviser,80,80,80,Play Action 83; Throw Under Pressure 86,Play Action 87; Throw Under Pressure 90,1 to 5
+QB,Spin Cycle,Superstar,Any (Overall),70,70,70,Agility 84; Spin Move 83,Agility 90; Spin Move 90,1 to 5
+QB,Threat Detector,Superstar,Improviser,90,n/a,n/a,,,1 to 5
+HB,Ankle Breaker,X-Factor,Not listed (site page broken),,,,,,X-Factor slot
+HB,First One Free,X-Factor,Elusive Back,70 (no tiers),,,,,X-Factor slot
+HB,Freight Train,X-Factor,Power Back,95 (no tiers),,,,,X-Factor slot
+HB,Max Security,X-Factor,Receiving Back,70 (no tiers),,,,,X-Factor slot
+HB,Phenom,X-Factor,Any (Overall),80 (no tiers),,,,,X-Factor slot
+HB,Satellite,X-Factor,Receiving Back,70 (no tiers),,,,,X-Factor slot
+HB,Truzz,X-Factor,Any (Overall),70 (no tiers),,,,,X-Factor slot
+HB,Wrecking Ball,X-Factor,Power Back,70 (no tiers),,,,,X-Factor slot
+HB,Arm Bar,Superstar,Power Back,85,85,85,Break Tackle 80; Stiff Arm 81,Break Tackle 88; Stiff Arm 90,1 to 4
+HB,Backfield Mismatch,Superstar,Receiving Back,85,85,85,Change Of Direction 87; Medium Route Running 75; Short Route Running 80,Change Of Direction 89; Medium Route Running 80; Short Route Running 86,1 to 4
+HB,Backlash,Superstar,Power Back,80,80,80,Carrying 89; Strength 75,Carrying 93; Strength 80,1 to 4
+HB,Balance Beam,Superstar,Elusive Back,80,80,80,Carrying 81; Change Of Direction 84,Carrying 87; Change Of Direction 89,1 to 4
+HB,Bruiser,Superstar,Power Back,90,90,90,Break Tackle 82; Stiff Arm 82; Trucking 81,Break Tackle 90; Stiff Arm 90; Trucking 90,3 or 4
+HB,Bulldozer,Superstar,Power Back,85,85,85,Break Tackle 80; Trucking 82,Break Tackle 90; Trucking 89,1 to 4
+HB,Closer,Superstar (not equippable - granted only),Cannot be equipped,,,,,,
+HB,Clutch,Superstar,Any (Overall),70,70,70,Awareness 84; Stamina 86,Awareness 94; Stamina 95,1 to 5
+HB,Energizer,Superstar,Any (Overall),75,75,75,Juke Move 84; Spin Move 83; Stamina 87,Juke Move 87; Spin Move 89; Stamina 90,1 to 4
+HB,Evasive,Superstar,Elusive Back,90,90,90,Agility 86; Juke Move 84; Spin Move 82,Agility 90; Juke Move 90; Spin Move 89,4
+HB,Goal Line Back,Superstar,Any (Overall),75,75,75,Carrying 88; Strength 80; Trucking 87,Carrying 91; Strength 85; Trucking 90,1 to 4
+HB,Grab-N-Go,Superstar,Receiving Back,80,n/a,n/a,,,1 to 4
+HB,Human Joystick,Superstar,Elusive Back,95,n/a,n/a,,,3 or 4
+HB,Juke Box,Superstar,Elusive Back,85,85,85,Agility 86; Juke Move 81,Agility 91; Juke Move 88,1 to 4
+HB,Matchup Nightmare,Superstar,Receiving Back,85,n/a,n/a,,,1 to 4
+HB,Persistent,Superstar,Any (Overall),80,80,80,Stamina 79; Toughness 72,Stamina 86; Toughness 83,1 to 4
+HB,Reach For It,Superstar,Any (Overall),80,80,80,Break Tackle 86; Carrying 87,Break Tackle 92; Carrying 91,1 to 4
+HB,Recuperation,Superstar,Any (Overall),75,75,75,Stamina 79; Strength 67,Stamina 91; Strength 85,1 to 4
+HB,Return Man,Superstar,Elusive Back,75,75,75,Release 85; Speed 90,Release 94; Speed 93,1 to 4
+HB,Route Technician,Superstar,Any (Overall),90,n/a,n/a,,,3 or 4
+HB,Second Wind,Superstar,Power Back,75,75,75,Acceleration 83; Stamina 82,Acceleration 90; Stamina 86,1 to 4
+HB,Short In Elite,Superstar,Receiving Back,75,75,75,Agility 88; Short Route Running 87,Agility 92; Short Route Running 91,1 to 4
+HB,Short Out Elite,Superstar,Any (Overall),75,75,75,Acceleration 85; Short Route Running 80,Acceleration 89; Short Route Running 85,1 to 4
+HB,Spin Cycle,Superstar,Elusive Back,80,80,80,Agility 84; Spin Move 83,Agility 90; Spin Move 90,1 to 4
+HB,Steamroller,Superstar,Any (Overall),75,n/a,n/a,,,1 to 4
+HB,Tank,Superstar,Power Back,80,80,80,Carrying 87; Trucking 83,Carrying 90; Trucking 86,1 to 4
+FB,All Day,Superstar,Blocking,70,70,70,Awareness 86; Pass Block 86; Run Block 87,Awareness 92; Pass Block 90; Run Block 90,1 to 4
+FB,Arm Bar,Superstar,Any (Overall),70,70,70,Break Tackle 80; Stiff Arm 81,Break Tackle 88; Stiff Arm 90,1
+FB,Backfield Mismatch,Superstar,Utility,80,80,80,Change Of Direction 87; Medium Route Running 75; Short Route Running 80,Change Of Direction 89; Medium Route Running 80; Short Route Running 86,1 to 4
+FB,Bulldozer,Superstar,Any (Overall),70,70,70,Break Tackle 80; Trucking 82,Break Tackle 90; Trucking 89,1
+FB,Energizer,Superstar,Any (Overall),70,n/a,n/a,,,1 to 4
+FB,Matador,Superstar,Blocking,80,n/a,n/a,,,1 to 4
+FB,Matchup Nightmare,Superstar,Any (Overall),85,n/a,n/a,,,1 to 4
+FB,Mid Out Elite,Superstar,Utility,80,n/a,n/a,,,1 to 4
+FB,Nasty Streak,Superstar,Blocking,80,80,80,Impact Blocking 86; Speed 69,Impact Blocking 89; Speed 73,1 to 4
+FB,Persistent,Superstar,Any (Overall),80,80,80,Stamina 79; Toughness 72,Stamina 86; Toughness 83,1 to 4
+FB,Reach For It,Superstar,Any (Overall),70,70,70,Break Tackle 86; Carrying 87,Break Tackle 92; Carrying 91,1 to 4
+FB,Recuperation,Superstar,Utility,70,70,70,Stamina 79; Strength 67,Stamina 91; Strength 85,1 to 4
+FB,Screen Protector,Superstar,Blocking,70,n/a,n/a,,,1 to 4
+FB,Second Wind,Superstar,Any (Overall),70,70,70,Acceleration 83; Stamina 82,Acceleration 90; Stamina 86,1 to 4
+FB,Secure Protector,Superstar,Blocking,70,n/a,n/a,,,3 or 4
+FB,Steamroller,Superstar,Any (Overall),75,n/a,n/a,,,1 to 4
+FB,Tank,Superstar,Utility,70,70,70,Carrying 87; Trucking 83,Carrying 90; Trucking 86,1 to 4
+WR,Ankle Breaker,X-Factor,Not listed (site page broken),,,,,,X-Factor slot
+WR,Double Me,X-Factor,Deep Threat,70 (no tiers),,,,,X-Factor slot
+WR,First One Free,X-Factor,Slot,70 (no tiers),,,,,X-Factor slot
+WR,Grab and Smash,X-Factor,Physical,70 (no tiers),,,,,X-Factor slot
+WR,Max Security,X-Factor,Physical,70 (no tiers),,,,,X-Factor slot
+WR,RAC 'em Up,X-Factor,Playmaker,70 (no tiers),,,,,X-Factor slot
+WR,Wrecking Ball,X-Factor,Physical,70 (no tiers),,,,,X-Factor slot
+WR,YAC 'Em Up,X-Factor,Any (Overall),70 (no tiers),,,,,X-Factor slot
+WR,Acrobat,Superstar,Any (Overall),90,90,90,Catch In Traffic 87; Jumping 92; Speed 89,Catch In Traffic 93; Jumping 96; Speed 91,1 to 4
+WR,Bruiser,Superstar,Physical,80,80,80,Break Tackle 82; Stiff Arm 82; Trucking 81,Break Tackle 90; Stiff Arm 90; Trucking 90,3 or 4
+WR,Deep Elite,Superstar,Any (Overall),90,n/a,n/a,,,3 or 4
+WR,Deep In Elite,Superstar,Deep Threat,80,n/a,n/a,,,1 to 4
+WR,Deep Out Elite,Superstar,Deep Threat,90,90,90,Deep Route Running 67; Spectacular Catch 85,Deep Route Running 72; Spectacular Catch 89,1 to 4
+WR,Energizer,Superstar,Any (Overall),75,75,75,Juke Move 84; Spin Move 83; Stamina 87,Juke Move 87; Spin Move 89; Stamina 90,1 to 4
+WR,Evasive,Superstar,Any (Overall),90,90,90,Agility 86; Juke Move 84; Spin Move 82,Agility 90; Juke Move 90; Spin Move 89,4
+WR,Grab-N-Go,Superstar,Playmaker,85,n/a,n/a,,,1 to 4
+WR,Honorary Lineman,Superstar,Physical,80,80,80,Impact Blocking 57; Run Block 57,Impact Blocking 61; Run Block 63,1 to 4
+WR,Ironman,Superstar,Any (Overall),75,75,75,Acceleration 90; Change Of Direction 91; Speed 90,Acceleration 94; Change Of Direction 93; Speed 92,1 to 4
+WR,Juke Box,Superstar,Slot,85,85,85,Agility 86; Juke Move 81,Agility 91; Juke Move 88,1 to 4
+WR,Matchup Nightmare,Superstar,Physical,75,n/a,n/a,,,1 to 4
+WR,Mid Elite,Superstar,Playmaker,90,n/a,n/a,,,3 or 4
+WR,Mid In Elite,Superstar,Any (Overall),85,85,85,Catch In Traffic 87; Medium Route Running 87,Catch In Traffic 91; Medium Route Running 90,1 to 4
+WR,Mid Out Elite,Superstar,Physical,85,n/a,n/a,,,1 to 4
+WR,Mossed,Superstar (not equippable - granted only),Cannot be equipped,,,,,,
+WR,Persistent,Superstar,Any (Overall),80,80,80,Stamina 79; Toughness 72,Stamina 86; Toughness 83,1 to 4
+WR,Quick Jump,Superstar,Any (Overall),80,80,80,Acceleration 82; Awareness 89; Stamina 81,Acceleration 86; Awareness 91; Stamina 86,1 to 4
+WR,Reach For It,Superstar,Any (Overall),80,80,80,Break Tackle 86; Carrying 87,Break Tackle 92; Carrying 91,1 to 4
+WR,Recuperation,Superstar,Any (Overall),75,75,75,Stamina 79; Strength 67,Stamina 91; Strength 85,1 to 4
+WR,Red Zone Threat,Superstar,Physical,90,90,90,Catch In Traffic 89; Jumping 91; Spectacular Catch 90,Catch In Traffic 94; Jumping 94; Spectacular Catch 93,1 to 4
+WR,Return Man,Superstar,Any (Overall),75,75,75,Release 85; Speed 90,Release 94; Speed 93,1 to 4
+WR,Route Technician,Superstar,Playmaker,90,90,90,Deep Route Running 87; Medium Route Running 88; Short Route Running 89,Deep Route Running 90; Medium Route Running 92; Short Route Running 93,3 or 4
+WR,Runoff Elite,Superstar,Deep Threat,80,80,80,Run Block 70; Strength 75,Run Block 78; Strength 81,1 to 4
+WR,Second Wind,Superstar,Physical,75,75,75,Acceleration 83; Stamina 82,Acceleration 90; Stamina 86,1 to 4
+WR,Short Elite,Superstar,Any (Overall),85,n/a,n/a,,,1 to 4
+WR,Short In Elite,Superstar,Slot,80,80,80,Agility 88; Short Route Running 87,Agility 92; Short Route Running 91,1 to 4
+WR,Short Out Elite,Superstar,Physical,80,80,80,Acceleration 85; Short Route Running 80,Acceleration 89; Short Route Running 85,1 to 4
+WR,Slot-O-Matic,Superstar,Slot,85,85,85,Catching 87; Change Of Direction 89; Short Route Running 89,Catching 92; Change Of Direction 91; Short Route Running 92,1 to 4
+WR,Spin Cycle,Superstar,Slot,80,80,80,Agility 84; Spin Move 83,Agility 90; Spin Move 90,1 to 4
+WR,Steamroller,Superstar,Any (Overall),75,n/a,n/a,,,1 to 4
+TE,Double Me,X-Factor,Vertical Threat,70 (no tiers),,,,,X-Factor slot
+TE,Grab and Smash,X-Factor,Vertical Threat,70 (no tiers),,,,,X-Factor slot
+TE,Max Security,X-Factor,Possession,70 (no tiers),,,,,X-Factor slot
+TE,RAC 'em Up,X-Factor,Vertical Threat,70 (no tiers),,,,,X-Factor slot
+TE,Vanguard,X-Factor,Blocking,70 (no tiers),,,,,X-Factor slot
+TE,Wrecking Ball,X-Factor,Blocking,70 (no tiers),,,,,X-Factor slot
+TE,YAC 'Em Up,X-Factor,Vertical Threat,70 (no tiers),,,,,X-Factor slot
+TE,3rd Down Threat,Superstar,Any (Overall),80,80,80,Catch In Traffic 87; Release 86,Catch In Traffic 92; Release 90,1 to 4
+TE,All Day,Superstar,Blocking,85,85,85,Awareness 86; Pass Block 86; Run Block 87,Awareness 92; Pass Block 90; Run Block 90,1 to 4
+TE,Arm Bar,Superstar,Any (Overall),80,80,80,Break Tackle 80; Stiff Arm 81,Break Tackle 88; Stiff Arm 90,1 to 4
+TE,Balance Beam,Superstar,Vertical Threat,80,80,80,Carrying 81; Change Of Direction 84,Carrying 87; Change Of Direction 89,1 to 4
+TE,Bruiser,Superstar,Any (Overall),85,85,85,Break Tackle 82; Stiff Arm 82; Trucking 81,Break Tackle 90; Stiff Arm 90; Trucking 90,3 or 4
+TE,Bulldozer,Superstar,Any (Overall),80,80,80,Break Tackle 80; Trucking 82,Break Tackle 90; Trucking 89,1 to 4
+TE,Deep In Elite,Superstar,Vertical Threat,90,n/a,n/a,,,1 to 4
+TE,Deep Out Elite,Superstar,Vertical Threat,85,85,85,Deep Route Running 67; Spectacular Catch 85,Deep Route Running 72; Spectacular Catch 89,1 to 4
+TE,Grab-N-Go,Superstar,Vertical Threat,85,n/a,n/a,,,1 to 4
+TE,Juke Box,Superstar,Vertical Threat,80,80,80,Agility 86; Juke Move 81,Agility 91; Juke Move 88,1 to 4
+TE,Matador,Superstar,Blocking,80,n/a,n/a,,,1 to 4
+TE,Matchup Nightmare,Superstar,Possession,85,n/a,n/a,,,1 to 4
+TE,Mid In Elite,Superstar,Possession,85,85,85,Catch In Traffic 83; Medium Route Running 70,Catch In Traffic 87; Medium Route Running 73,1 to 4
+TE,Mid Out Elite,Superstar,Possession,85,n/a,n/a,,,1 to 4
+TE,Mossed,Superstar (not equippable - granted only),Cannot be equipped,,,,,,
+TE,Pass Protector,Superstar,Any (Overall),80,80,80,Pass Block 86; Pass Block Finesse 84; Pass Block Power 85,Pass Block 92; Pass Block Finesse 93; Pass Block Power 91,1 to 4
+TE,Persistent,Superstar,Any (Overall),80,80,80,Stamina 79; Toughness 72,Stamina 86; Toughness 83,1 to 4
+TE,Reach For It,Superstar,Any (Overall),80,80,80,Break Tackle 86; Carrying 87,Break Tackle 92; Carrying 91,1 to 4
+TE,Recuperation,Superstar,Vertical Threat,75,75,75,Stamina 79; Strength 67,Stamina 91; Strength 85,1 to 4
+TE,Red Zone Threat,Superstar,Possession,90,90,90,Catch In Traffic 89; Jumping 91; Spectacular Catch 90,Catch In Traffic 94; Jumping 94; Spectacular Catch 93,1 to 4
+TE,Route Technician,Superstar,Vertical Threat,90,90,90,Deep Route Running 87; Medium Route Running 88; Short Route Running 89,Deep Route Running 90; Medium Route Running 92; Short Route Running 93,3 or 4
+TE,Run Protector,Superstar,Any (Overall),80,80,80,Run Block 87; Run Block Finesse 86; Run Block Power 85,Run Block 92; Run Block Finesse 91; Run Block Power 93,1 to 4
+TE,Screen Protector,Superstar,Blocking,80,80,80,Impact Blocking 84; Pass Block Finesse 86; Speed 68,Impact Blocking 89; Pass Block Finesse 90; Speed 72,1 to 4
+TE,Second Wind,Superstar,Any (Overall),75,75,75,Acceleration 83; Stamina 82,Acceleration 90; Stamina 86,1 to 4
+TE,Secure Protector,Superstar,Blocking,85,n/a,n/a,,,3 or 4
+TE,Short In Elite,Superstar,Vertical Threat,85,85,85,Agility 83; Short Route Running 80,Agility 88; Short Route Running 84,1 to 4
+TE,Short Out Elite,Superstar,Possession,80,80,80,Acceleration 85; Short Route Running 80,Acceleration 89; Short Route Running 85,1 to 4
+TE,Slot-O-Matic,Superstar,Possession,85,85,85,Catching 87; Change Of Direction 89; Short Route Running 89,Catching 92; Change Of Direction 91; Short Route Running 92,1 to 4
+TE,Spin Cycle,Superstar,Vertical Threat,80,80,80,Agility 84; Spin Move 83,Agility 90; Spin Move 90,1 to 4
+TE,Steamroller,Superstar,Any (Overall),75,n/a,n/a,,,1 to 4
+TE,Tank,Superstar,Possession,80,80,80,Carrying 87; Trucking 83,Carrying 90; Trucking 86,1 to 4
+OT,All Day,Superstar,Pass Protector,90,90,90,Awareness 86; Pass Block 86; Run Block 87,Awareness 92; Pass Block 90; Run Block 90,1 to 4
+OT,Edge Protector,Superstar,Pass Protector,90,90,90,Pass Block Finesse 88; Pass Block Power 87; Strength 89,Pass Block Finesse 93; Pass Block Power 91; Strength 91,1 to 4
+OT,Matador,Superstar,Power,85,n/a,n/a,,,1 to 4
+OT,Nasty Streak,Superstar,Any (Overall),75,75,75,Impact Blocking 86; Speed 69,Impact Blocking 89; Speed 73,1 to 4
+OT,Pass Protector,Superstar,Pass Protector,80,80,80,Pass Block 86; Pass Block Finesse 84; Pass Block Power 85,Pass Block 92; Pass Block Finesse 93; Pass Block Power 91,1 to 4
+OT,Post Up,Superstar,Any (Overall),85,85,85,Run Block Finesse 84; Run Block Power 84; Strength 88,Run Block Finesse 89; Run Block Power 87; Strength 92,1 to 4
+OT,Puller Elite,Superstar,Power,80,80,80,Run Block Finesse 83; Speed 67,Run Block Finesse 85; Speed 70,1 to 4
+OT,Resistant,Superstar,Pass Protector,70,n/a,n/a,,,1 to 4
+OT,Run Protector,Superstar,Any (Overall),80,80,80,Run Block 87; Run Block Finesse 86; Run Block Power 85,Run Block 92; Run Block Finesse 91; Run Block Power 93,1 to 4
+OT,Screen Protector,Superstar,Agile,80,80,80,Impact Blocking 84; Pass Block Finesse 86; Speed 68,Impact Blocking 89; Pass Block Finesse 90; Speed 72,1 to 4
+OT,Secure Protector,Superstar,Pass Protector,90,n/a,n/a,,,3 or 4
+OT,Threat Detector,Superstar,Any (Overall),85,85,85,Awareness 86; Pass Block 87; Run Block 86,Awareness 89; Pass Block 90; Run Block 90,1 to 4
+OT,Tough Nut,Superstar,Pass Protector,80,80,80,Pass Block Power 85; Run Block Power 83; Strength 86,Pass Block Power 88; Run Block Power 86; Strength 90,1 to 4
+OG,All Day,Superstar,Pass Protector,90,90,90,Awareness 86; Pass Block 86; Run Block 87,Awareness 92; Pass Block 90; Run Block 90,1 to 4
+OG,Matador,Superstar,Power,85,n/a,n/a,,,1 to 4
+OG,Nasty Streak,Superstar,Any (Overall),75,75,75,Impact Blocking 86; Speed 69,Impact Blocking 89; Speed 73,1 to 4
+OG,Pass Protector,Superstar,Pass Protector,80,80,80,Pass Block 86; Pass Block Finesse 84; Pass Block Power 85,Pass Block 92; Pass Block Finesse 93; Pass Block Power 91,1 to 4
+OG,Post Up,Superstar,Any (Overall),90,90,90,Run Block Finesse 84; Run Block Power 84; Strength 88,Run Block Finesse 89; Run Block Power 87; Strength 92,1 to 4
+OG,Puller Elite,Superstar,Power,80,80,80,Run Block Finesse 83; Speed 67,Run Block Finesse 85; Speed 70,1 to 4
+OG,Resistant,Superstar,Agile,75,n/a,n/a,,,1 to 4
+OG,Run Protector,Superstar,Any (Overall),80,80,80,Run Block 87; Run Block Finesse 86; Run Block Power 85,Run Block 92; Run Block Finesse 91; Run Block Power 93,1 to 4
+OG,Screen Protector,Superstar,Agile,80,80,80,Impact Blocking 84; Pass Block Finesse 86; Speed 68,Impact Blocking 89; Pass Block Finesse 90; Speed 72,1 to 4
+OG,Secure Protector,Superstar,Pass Protector,85,n/a,n/a,,,3 or 4
+OG,Threat Detector,Superstar,Any (Overall),85,85,85,Awareness 86; Pass Block 87; Run Block 86,Awareness 89; Pass Block 90; Run Block 90,1 to 4
+OG,Tough Nut,Superstar,Pass Protector,80,80,80,Pass Block Power 85; Run Block Power 83; Strength 86,Pass Block Power 88; Run Block Power 86; Strength 90,1 to 4
+C,All Day,Superstar,Pass Protector,90,90,90,Awareness 86; Pass Block 86; Run Block 87,Awareness 92; Pass Block 90; Run Block 90,1 to 4
+C,Linchpin,Superstar,Any (Overall),90,90,90,Awareness 89; Impact Blocking 88; Strength 91,Awareness 93; Impact Blocking 92; Strength 94,3 or 4
+C,Matador,Superstar,Power,85,n/a,n/a,,,1 to 4
+C,Nasty Streak,Superstar,Any (Overall),75,75,75,Impact Blocking 86; Speed 69,Impact Blocking 89; Speed 73,1 to 4
+C,Pass Protector,Superstar,Pass Protector,80,80,80,Pass Block 86; Pass Block Finesse 84; Pass Block Power 85,Pass Block 92; Pass Block Finesse 93; Pass Block Power 91,1 to 4
+C,Post Up,Superstar,Any (Overall),90,90,90,Run Block Finesse 84; Run Block Power 84; Strength 88,Run Block Finesse 89; Run Block Power 87; Strength 92,1 to 4
+C,Puller Elite,Superstar,Power,80,80,80,Run Block Finesse 83; Speed 67,Run Block Finesse 85; Speed 70,1 to 4
+C,Resistant,Superstar,Agile,75,n/a,n/a,,,1 to 4
+C,Run Protector,Superstar,Any (Overall),80,80,80,Run Block 87; Run Block Finesse 86; Run Block Power 85,Run Block 92; Run Block Finesse 91; Run Block Power 93,1 to 4
+C,Screen Protector,Superstar,Agile,80,80,80,Impact Blocking 84; Pass Block Finesse 86; Speed 68,Impact Blocking 89; Pass Block Finesse 90; Speed 72,1 to 4
+C,Secure Protector,Superstar,Pass Protector,85,n/a,n/a,,,3 or 4
+C,Threat Detector,Superstar,Any (Overall),85,85,85,Awareness 86; Pass Block 87; Run Block 86,Awareness 89; Pass Block 90; Run Block 90,1 to 4
+C,Tough Nut,Superstar,Pass Protector,80,80,80,Pass Block Power 85; Run Block Power 83; Strength 86,Pass Block Power 88; Run Block Power 86; Strength 90,1 to 4
+EDGE,Blitz,X-Factor,Any (Overall),70 (no tiers),,,,,X-Factor slot
+EDGE,Dual Threat,X-Factor,Any (Overall),98 (no tiers),,,,,X-Factor slot
+EDGE,Fearmonger,X-Factor,Speed Rusher,70 (no tiers),,,,,X-Factor slot
+EDGE,Momentum Shift,X-Factor,Any (Overall),70 (no tiers),,,,,X-Factor slot
+EDGE,Reinforcement,X-Factor,Run Stopper,70 (no tiers),,,,,X-Factor slot
+EDGE,Relentless,X-Factor,Any (Overall),70 (no tiers),,,,,X-Factor slot
+EDGE,Run Stuffer,X-Factor,Run Stopper,70 (no tiers),,,,,X-Factor slot
+EDGE,Unstoppable Force,X-Factor,Power Rusher,70 (no tiers),,,,,X-Factor slot
+EDGE,Adrenaline Rush,Superstar,Any (Overall),85,n/a,n/a,,,1 to 4
+EDGE,B.O.G.O.,Superstar,Any (Overall),80,n/a,n/a,,,1 to 4
+EDGE,Defensive Rally,Superstar,Any (Overall),80,80,80,Awareness 81; Stamina 87; Tackle 84,Awareness 91; Stamina 92; Tackle 91,1 to 4
+EDGE,Deflator,Superstar,Any (Overall),80,80,80,Hit Power 84; Tackle 86,Hit Power 89; Tackle 89,1 to 4
+EDGE,Demoralizer,Superstar,Run Stopper,80,80,80,Hit Power 83; Stamina 84; Toughness 87,Hit Power 87; Stamina 88; Toughness 91,1 to 4
+EDGE,Double Or Nothing,Superstar,Power Rusher,85,85,85,Power Moves 85; Stamina 85; Strength 81,Power Moves 89; Stamina 89; Strength 86,1 to 4
+EDGE,Edge Threat,Superstar,Speed Rusher,90,90,90,Finesse Moves 85; Power Moves 85; Pursuit 87,Finesse Moves 89; Power Moves 89; Pursuit 92,3 or 4
+EDGE,El Toro,Superstar,Power Rusher,90,90,90,Finesse Moves 86; Power Moves 84; Strength 81,Finesse Moves 89; Power Moves 88; Strength 84,1 to 4
+EDGE,Extra Credit,Superstar,Power Rusher,80,80,80,Stamina 89; Strength 91,Stamina 94; Strength 96,1 to 4
+EDGE,Goal Line Stuff,Superstar,Run Stopper,80,80,80,Block Shedding 84; Strength 84; Tackle 85,Block Shedding 90; Strength 88; Tackle 91,1 to 4
+EDGE,Inside Stuff,Superstar,Run Stopper,85,85,85,Block Shedding 86; Hit Power 85; Tackle 89,Block Shedding 90; Hit Power 88; Tackle 92,1 to 4
+EDGE,Instant Rebate,Superstar,Speed Rusher,80,80,80,Block Shedding 84; Stamina 83; Tackle 82,Block Shedding 91; Stamina 89; Tackle 89,1 to 4
+EDGE,Interior Threat,Superstar,Power Rusher,90,90,90,Power Moves 86; Strength 89; Tackle 87,Power Moves 90; Strength 93; Tackle 92,3 or 4
+EDGE,Lockout,Superstar,Any (Overall),80,80,80,Power Moves 84; Strength 83,Power Moves 87; Strength 87,1 to 4
+EDGE,Max Effort,Superstar,Speed Rusher,85,85,85,Block Shedding 80; Finesse Moves 81; Stamina 82,Block Shedding 89; Finesse Moves 86; Stamina 87,1 to 4
+EDGE,Mid Zone KO,Superstar,Any (Overall),80,n/a,n/a,,,1 to 4
+EDGE,Mr. Big Stop,Superstar,Speed Rusher,80,80,80,Stamina 82; Tackle 85,Stamina 87; Tackle 91,1 to 4
+EDGE,No Outsiders,Superstar,Run Stopper,85,85,85,Block Shedding 84; Pursuit 84; Tackle 88,Block Shedding 88; Pursuit 88; Tackle 92,1 to 4
+EDGE,Outmatched,Superstar,Any (Overall),85,n/a,n/a,,,1 to 4
+EDGE,Pass Committed,Superstar,Speed Rusher,90,90,90,Awareness 84; Finesse Moves 81; Power Moves 82,Awareness 89; Finesse Moves 87; Power Moves 86,1 to 4
+EDGE,Persistent,Superstar,Any (Overall),80,80,80,Stamina 79; Toughness 72,Stamina 86; Toughness 83,1 to 4
+EDGE,Quick Jump,Superstar,Any (Overall),80,80,80,Acceleration 82; Awareness 89; Stamina 81,Acceleration 86; Awareness 91; Stamina 86,1 to 4
+EDGE,Recuperation,Superstar,Any (Overall),75,75,75,Stamina 79; Strength 67,Stamina 91; Strength 85,1 to 4
+EDGE,Ripper,Superstar,Power Rusher,85,85,85,Finesse Moves 84; Stamina 86,Finesse Moves 89; Stamina 90,1 to 4
+EDGE,Run Committed,Superstar,Run Stopper,80,80,80,Block Shedding 84; Tackle 84,Block Shedding 88; Tackle 88,1 to 4
+EDGE,Run Stopper,Superstar,Run Stopper,85,85,85,Block Shedding 88; Strength 84,Block Shedding 93; Strength 89,1 to 4
+EDGE,Secure Tackler,Superstar,Any (Overall),80,80,80,Pursuit 85; Tackle 87,Pursuit 90; Tackle 92,1 to 4
+EDGE,Spinner,Superstar,Speed Rusher,80,80,80,Finesse Moves 82; Stamina 84,Finesse Moves 87; Stamina 88,1 to 4
+EDGE,Swim Club,Superstar,Speed Rusher,85,85,85,Finesse Moves 83; Speed 81,Finesse Moves 87; Speed 85,1 to 4
+EDGE,Under Pressure,Superstar,Power Rusher,85,85,85,Power Moves 84; Strength 83,Power Moves 89; Strength 87,1 to 4
+EDGE,Unpredictable,Superstar,Any (Overall),85,85,85,Finesse Moves 83; Power Moves 81,Finesse Moves 87; Power Moves 88,1 to 4
+DT,Blitz,X-Factor,Any (Overall),70 (no tiers),,,,,X-Factor slot
+DT,Fearmonger,X-Factor,Speed Rusher,70 (no tiers),,,,,X-Factor slot
+DT,Momentum Shift,X-Factor,Any (Overall),70 (no tiers),,,,,X-Factor slot
+DT,Reinforcement,X-Factor,Nose Tackle,70 (no tiers),,,,,X-Factor slot
+DT,Relentless,X-Factor,Any (Overall),70 (no tiers),,,,,X-Factor slot
+DT,Run Stuffer,X-Factor,Nose Tackle,70 (no tiers),,,,,X-Factor slot
+DT,Unstoppable Force,X-Factor,Power Rusher,70 (no tiers),,,,,X-Factor slot
+DT,Adrenaline Rush,Superstar,Any (Overall),80,n/a,n/a,,,1 to 4
+DT,B.O.G.O.,Superstar,Any (Overall),80,n/a,n/a,,,1 to 4
+DT,Defensive Rally,Superstar,Any (Overall),80,80,80,Awareness 81; Stamina 87; Tackle 84,Awareness 91; Stamina 92; Tackle 91,1 to 4
+DT,Double Or Nothing,Superstar,Power Rusher,85,85,85,Power Moves 85; Stamina 85; Strength 81,Power Moves 89; Stamina 89; Strength 86,1 to 4
+DT,El Toro,Superstar,Power Rusher,90,90,90,Finesse Moves 86; Power Moves 84; Strength 81,Finesse Moves 89; Power Moves 88; Strength 84,1 to 4
+DT,Extra Credit,Superstar,Speed Rusher,80,80,80,Stamina 89; Strength 91,Stamina 94; Strength 96,1 to 4
+DT,Goal Line Stuff,Superstar,Any (Overall),80,80,80,Block Shedding 84; Strength 84; Tackle 85,Block Shedding 90; Strength 88; Tackle 91,1 to 4
+DT,Inside Stuff,Superstar,Nose Tackle,90,90,90,Block Shedding 86; Hit Power 85; Tackle 89,Block Shedding 90; Hit Power 88; Tackle 92,1 to 4
+DT,Instant Rebate,Superstar,Speed Rusher,70,70,70,Block Shedding 84; Stamina 83; Tackle 82,Block Shedding 91; Stamina 89; Tackle 89,1 to 4
+DT,Interior Threat,Superstar,Power Rusher,90,90,90,Power Moves 86; Strength 89; Tackle 87,Power Moves 90; Strength 93; Tackle 92,3 or 4
+DT,Lockout,Superstar,Any (Overall),80,80,80,Power Moves 84; Strength 91,Power Moves 89; Strength 94,1 to 4
+DT,Max Effort,Superstar,Speed Rusher,80,80,80,Block Shedding 80; Finesse Moves 81; Stamina 82,Block Shedding 89; Finesse Moves 86; Stamina 87,1 to 4
+DT,Mr. Big Stop,Superstar,Speed Rusher,80,80,80,Stamina 82; Tackle 85,Stamina 87; Tackle 91,1 to 4
+DT,No Outsiders,Superstar,Any (Overall),85,85,85,Block Shedding 84; Pursuit 84; Tackle 88,Block Shedding 88; Pursuit 88; Tackle 92,1 to 4
+DT,Pass Committed,Superstar,Speed Rusher,90,90,90,Awareness 84; Finesse Moves 81; Power Moves 82,Awareness 89; Finesse Moves 87; Power Moves 86,1 to 4
+DT,Persistent,Superstar,Any (Overall),80,80,80,Stamina 79; Toughness 72,Stamina 86; Toughness 83,1 to 4
+DT,Quick Jump,Superstar,Any (Overall),80,80,80,Acceleration 82; Awareness 89; Stamina 81,Acceleration 86; Awareness 91; Stamina 86,1 to 4
+DT,Ripper,Superstar,Power Rusher,85,85,85,Finesse Moves 84; Stamina 86,Finesse Moves 89; Stamina 90,1 to 4
+DT,Run Committed,Superstar,Nose Tackle,70,70,70,Block Shedding 84; Tackle 84,Block Shedding 88; Tackle 88,1 to 4
+DT,Run Stopper,Superstar,Nose Tackle,85,85,85,Block Shedding 88; Strength 84,Block Shedding 93; Strength 89,1 to 4
+DT,Secure Tackler,Superstar,Any (Overall),80,80,80,Pursuit 85; Tackle 87,Pursuit 90; Tackle 92,1 to 4
+DT,Spinner,Superstar,Speed Rusher,80,80,80,Finesse Moves 82; Stamina 84,Finesse Moves 87; Stamina 88,1 to 4
+DT,Swim Club,Superstar,Speed Rusher,85,85,85,Finesse Moves 83; Speed 81,Finesse Moves 87; Speed 85,1 to 4
+DT,Under Pressure,Superstar,Power Rusher,85,85,85,Power Moves 84; Strength 83,Power Moves 89; Strength 87,1 to 4
+DT,Unpredictable,Superstar,Power Rusher,85,85,85,Finesse Moves 83; Power Moves 81,Finesse Moves 87; Power Moves 88,1 to 4
+MLB,Avalanche,X-Factor,Run Stopper,95 (no tiers),,,,,X-Factor slot
+MLB,Mind Reader,X-Factor,Field General,95 (no tiers),,,,,X-Factor slot
+MLB,Momentum Shift,X-Factor,Field General,70 (no tiers),,,,,X-Factor slot
+MLB,Reinforcement,X-Factor,Field General,70 (no tiers),,,,,X-Factor slot
+MLB,Run Stuffer,X-Factor,Run Stopper,70 (no tiers),,,,,X-Factor slot
+MLB,Selfless,X-Factor,Field General,70 (no tiers),,,,,X-Factor slot
+MLB,Shutdown,X-Factor,Pass Coverage,70 (no tiers),,,,,X-Factor slot
+MLB,Universal Coverage,X-Factor,Any (Overall),70 (no tiers),,,,,X-Factor slot
+MLB,Zone Hawk,X-Factor,Pass Coverage,70 (no tiers),,,,,X-Factor slot
+MLB,Closer,Superstar (not equippable - granted only),Cannot be equipped,,,,,,
+MLB,Deflator,Superstar,Run Stopper,85,85,85,Hit Power 84; Tackle 86,Hit Power 89; Tackle 89,1 to 4
+MLB,Demoralizer,Superstar,Field General,80,80,80,Hit Power 83; Stamina 84; Toughness 87,Hit Power 87; Stamina 88; Toughness 91,1 to 4
+MLB,Enforcer,Superstar,Run Stopper,90,90,90,Hit Power 86; Strength 75; Tackle 88,Hit Power 94; Strength 82; Tackle 93,1 to 4
+MLB,Film Study,Superstar,Field General,90,90,90,Man Coverage 87; Play Recognition 87; Zone Coverage 88,Man Coverage 90; Play Recognition 92; Zone Coverage 91,1 to 4
+MLB,Flat Zone KO,Superstar,Field General,85,n/a,n/a,,,1 to 4
+MLB,Inside Stuff,Superstar,Run Stopper,85,85,85,Block Shedding 74; Hit Power 85; Tackle 89,Block Shedding 78; Hit Power 88; Tackle 92,1 to 4
+MLB,Lumberjack,Superstar,Run Stopper,85,85,85,Hit Power 85; Strength 81; Tackle 87,Hit Power 89; Strength 85; Tackle 92,1 to 4
+MLB,Lurker,Superstar,Pass Coverage,90,90,90,Change Of Direction 87; Speed 85; Zone Coverage 86,Change Of Direction 92; Speed 89; Zone Coverage 90,1 to 4
+MLB,Medium Route KO,Superstar,Pass Coverage,85,85,85,Acceleration 83; Change Of Direction 73; Man Coverage 69,Acceleration 89; Change Of Direction 79; Man Coverage 74,1 to 4
+MLB,Mid Zone KO,Superstar,Pass Coverage,85,85,85,Awareness 87; Play Recognition 86; Zone Coverage 70,Awareness 91; Play Recognition 89; Zone Coverage 74,1 to 4
+MLB,No Outsiders,Superstar,Run Stopper,80,80,80,Block Shedding 84; Pursuit 87; Tackle 88,Block Shedding 88; Pursuit 91; Tackle 92,1 to 4
+MLB,Out My Way,Superstar,Run Stopper,80,80,80,Awareness 85; Block Shedding 82; Tackle 82,Awareness 89; Block Shedding 89; Tackle 84,1 to 4
+MLB,Outmatched,Superstar,Pass Coverage,85,85,85,Man Coverage 79; Tackle 85; Zone Coverage 79,Man Coverage 85; Tackle 87; Zone Coverage 85,1 to 4
+MLB,Persistent,Superstar,Any (Overall),80,80,80,Stamina 79; Toughness 72,Stamina 86; Toughness 83,1 to 4
+MLB,Recuperation,Superstar,Any (Overall),70,70,70,Stamina 79; Strength 67,Stamina 91; Strength 85,1 to 4
+MLB,Run Stopper,Superstar,Run Stopper,80,80,80,Block Shedding 88; Strength 84,Block Shedding 93; Strength 89,1 to 4
+MLB,Secure Tackler,Superstar,Any (Overall),85,85,85,Pursuit 85; Tackle 87,Pursuit 90; Tackle 92,1 to 4
+MLB,Short Route KO,Superstar,Any (Overall),85,85,85,Acceleration 85; Awareness 84; Man Coverage 67,Acceleration 89; Awareness 88; Man Coverage 71,1 to 4
+MLB,Under Pressure,Superstar,Field General,75,75,75,Power Moves 84; Strength 83,Power Moves 89; Strength 87,1 to 4
+OLB,Reinforcement,X-Factor,Run Stopper,70 (no tiers),,,,,X-Factor slot
+OLB,Run Stuffer,X-Factor,Run Stopper,70 (no tiers),,,,,X-Factor slot
+OLB,Selfless,X-Factor,Run Stopper,70 (no tiers),,,,,X-Factor slot
+OLB,Shutdown,X-Factor,Pass Coverage,70 (no tiers),,,,,X-Factor slot
+OLB,Zone Hawk,X-Factor,Pass Coverage,70 (no tiers),,,,,X-Factor slot
+OLB,Adrenaline Rush,Superstar,Any (Overall),70,n/a,n/a,,,1 to 4
+OLB,B.O.G.O.,Superstar,Any (Overall),80,n/a,n/a,,,1 to 4
+OLB,Demoralizer,Superstar,Run Stopper,80,80,80,Hit Power 83; Stamina 84; Toughness 87,Hit Power 87; Stamina 88; Toughness 91,1 to 4
+OLB,Flat Zone KO,Superstar,Pass Coverage,85,n/a,n/a,,,1 to 4
+OLB,Inside Stuff,Superstar,Run Stopper,80,80,80,Block Shedding 74; Hit Power 85; Tackle 89,Block Shedding 78; Hit Power 88; Tackle 92,1 to 4
+OLB,Lockout,Superstar,Any (Overall),80,n/a,n/a,,,1 to 4
+OLB,Lumberjack,Superstar,Run Stopper,85,85,85,Hit Power 85; Strength 81; Tackle 87,Hit Power 89; Strength 85; Tackle 92,1 to 4
+OLB,Lurker,Superstar,Pass Coverage,90,90,90,Change Of Direction 87; Speed 85; Zone Coverage 86,Change Of Direction 92; Speed 89; Zone Coverage 90,1 to 4
+OLB,Medium Route KO,Superstar,Pass Coverage,85,85,85,Acceleration 83; Change Of Direction 73; Man Coverage 69,Acceleration 89; Change Of Direction 79; Man Coverage 74,1 to 4
+OLB,Mid Zone KO,Superstar,Pass Coverage,85,85,85,Awareness 87; Play Recognition 86; Zone Coverage 70,Awareness 91; Play Recognition 89; Zone Coverage 74,1 to 4
+OLB,No Outsiders,Superstar,Any (Overall),85,85,85,Block Shedding 84; Pursuit 87; Tackle 88,Block Shedding 88; Pursuit 91; Tackle 92,1 to 4
+OLB,Out My Way,Superstar,Run Stopper,80,80,80,Awareness 85; Block Shedding 82; Tackle 82,Awareness 89; Block Shedding 89; Tackle 84,1 to 4
+OLB,Outmatched,Superstar,Pass Coverage,80,80,80,Man Coverage 79; Tackle 85; Zone Coverage 79,Man Coverage 85; Tackle 87; Zone Coverage 85,1 to 4
+OLB,Persistent,Superstar,Any (Overall),80,80,80,Stamina 79; Toughness 72,Stamina 86; Toughness 83,1 to 4
+OLB,Quick Jump,Superstar,Any (Overall),80,80,80,Acceleration 82; Awareness 89; Stamina 81,Acceleration 86; Awareness 91; Stamina 86,1 to 4
+OLB,Run Stopper,Superstar,Run Stopper,85,85,85,Block Shedding 88; Strength 84,Block Shedding 93; Strength 89,1 to 4
+OLB,Secure Tackler,Superstar,Any (Overall),85,85,85,Pursuit 85; Tackle 87,Pursuit 90; Tackle 92,1 to 4
+OLB,Short Route KO,Superstar,Pass Coverage,85,85,85,Acceleration 85; Awareness 84; Man Coverage 67,Acceleration 89; Awareness 88; Man Coverage 71,1 to 4
+CB,Bottleneck,X-Factor,Not listed (site page broken),,,,,,X-Factor slot
+CB,Reinforcement,X-Factor,Slot,70 (no tiers),,,,,X-Factor slot
+CB,Selfless,X-Factor,Slot,70 (no tiers),,,,,X-Factor slot
+CB,Shutdown,X-Factor,Man to Man,70 (no tiers),,,,,X-Factor slot
+CB,Universal Coverage,X-Factor,Any (Overall),70 (no tiers),,,,,X-Factor slot
+CB,Zone Hawk,X-Factor,Zone,70 (no tiers),,,,,X-Factor slot
+CB,Bench Press,Superstar,Man to Man,85,85,85,Catching 89; Strength 75,Catching 92; Strength 82,1 to 4
+CB,Chuck Out,Superstar,Zone,85,85,85,Play Recognition 85; Strength 78,Play Recognition 89; Strength 83,1 to 4
+CB,Closer,Superstar (not equippable - granted only),Cannot be equipped,,,,,,
+CB,Deep Out Zone KO,Superstar,Zone,85,85,85,Awareness 87; Speed 89; Zone Coverage 87,Awareness 90; Speed 92; Zone Coverage 90,1 to 4
+CB,Deep Route KO,Superstar,Man to Man,90,90,90,Jumping 89; Man Coverage 88; Speed 91,Jumping 92; Man Coverage 92; Speed 94,3 or 4
+CB,Deep Zone KO,Superstar,Zone,90,90,90,Awareness 87; Play Recognition 88; Zone Coverage 89,Awareness 91; Play Recognition 92; Zone Coverage 93,3 or 4
+CB,Flat Zone KO,Superstar,Zone,80,n/a,n/a,,,1 to 4
+CB,Inside Shade,Superstar,Man to Man,85,85,85,Man Coverage 87; Play Recognition 88,Man Coverage 91; Play Recognition 92,1 to 4
+CB,Ironman,Superstar,Any (Overall),75,75,75,Acceleration 90; Change Of Direction 91; Speed 90,Acceleration 94; Change Of Direction 93; Speed 92,1 to 4
+CB,Lurker,Superstar,Any (Overall),85,85,85,Change Of Direction 87; Speed 85; Zone Coverage 86,Change Of Direction 92; Speed 89; Zone Coverage 90,1 to 4
+CB,Medium Route KO,Superstar,Slot,85,85,85,Acceleration 90; Change Of Direction 90; Man Coverage 87,Acceleration 94; Change Of Direction 93; Man Coverage 91,1 to 4
+CB,Menace,Superstar,Any (Overall),75,75,75,Hit Power 88; Tackle 87; Zone Coverage 84,Hit Power 91; Tackle 91; Zone Coverage 87,1 to 4
+CB,Mid Zone KO,Superstar,Slot,80,80,80,Awareness 87; Play Recognition 86; Zone Coverage 84,Awareness 91; Play Recognition 89; Zone Coverage 88,1 to 4
+CB,On The Ball,Superstar,Any (Overall),80,80,80,Tackle 79,Tackle 86,1 to 4
+CB,One Step Ahead,Superstar,Man to Man,90,90,90,Change Of Direction 90; Man Coverage 89; Play Recognition 89,Change Of Direction 92; Man Coverage 91; Play Recognition 92,3 or 4
+CB,Outside Shade,Superstar,Man to Man,85,85,85,Change Of Direction 89; Man Coverage 87,Change Of Direction 92; Man Coverage 91,1 to 4
+CB,Persistent,Superstar,Any (Overall),80,80,80,Stamina 79; Toughness 72,Stamina 86; Toughness 83,1 to 4
+CB,Recuperation,Superstar,Any (Overall),75,75,75,Stamina 79; Strength 67,Stamina 91; Strength 85,1 to 4
+CB,Return Man,Superstar,Any (Overall),75,75,75,Release 85; Speed 90,Release 94; Speed 93,1 to 4
+CB,Short Route KO,Superstar,Man to Man,85,85,85,Acceleration 88; Awareness 84; Man Coverage 85,Acceleration 92; Awareness 88; Man Coverage 90,1 to 4
+S,Bottleneck,X-Factor,Not listed (site page broken),,,,,,X-Factor slot
+S,Momentum Shift,X-Factor,Any (Overall),70 (no tiers),,,,,X-Factor slot
+S,Reinforcement,X-Factor,Run Support,70 (no tiers),,,,,X-Factor slot
+S,Selfless,X-Factor,Run Support,70 (no tiers),,,,,X-Factor slot
+S,Shutdown,X-Factor,Hybrid,70 (no tiers),,,,,X-Factor slot
+S,Universal Coverage,X-Factor,Hybrid,70 (no tiers),,,,,X-Factor slot
+S,Zone Hawk,X-Factor,Zone,70 (no tiers),,,,,X-Factor slot
+S,Bench Press,Superstar,Any (Overall),75,75,75,Catching 89; Strength 75,Catching 92; Strength 82,1 to 4
+S,Deep In Zone KO,Superstar,Zone,85,85,85,Acceleration 89; Awareness 85; Zone Coverage 86,Acceleration 93; Awareness 89; Zone Coverage 91,1 to 4
+S,Deep Out Zone KO,Superstar,Zone,85,85,85,Awareness 87; Speed 89; Zone Coverage 87,Awareness 90; Speed 92; Zone Coverage 90,1 to 4
+S,Deep Route KO,Superstar,Zone,90,90,90,Jumping 89; Man Coverage 88; Speed 91,Jumping 92; Man Coverage 92; Speed 94,3 or 4
+S,Deflator,Superstar,Run Support,80,80,80,Hit Power 84; Tackle 86,Hit Power 89; Tackle 89,1 to 4
+S,Film Study,Superstar,Any (Overall),90,90,90,Man Coverage 87; Play Recognition 87; Zone Coverage 88,Man Coverage 90; Play Recognition 92; Zone Coverage 91,1 to 4
+S,Flat Zone KO,Superstar,Any (Overall),80,n/a,n/a,,,1 to 4
+S,Lumberjack,Superstar,Zone,85,85,85,Hit Power 85; Strength 81; Tackle 87,Hit Power 89; Strength 85; Tackle 92,1 to 4
+S,Lurker,Superstar,Run Support,85,85,85,Change Of Direction 87; Speed 85; Zone Coverage 86,Change Of Direction 92; Speed 89; Zone Coverage 90,1 to 4
+S,Medium Route KO,Superstar,Hybrid,85,85,85,Acceleration 90; Change Of Direction 90; Man Coverage 87,Acceleration 94; Change Of Direction 93; Man Coverage 91,1 to 4
+S,Menace,Superstar,Any (Overall),75,75,75,Hit Power 88; Tackle 87; Zone Coverage 84,Hit Power 91; Tackle 91; Zone Coverage 87,1 to 4
+S,Mid Zone KO,Superstar,Any (Overall),85,85,85,Awareness 87; Play Recognition 86; Zone Coverage 84,Awareness 91; Play Recognition 89; Zone Coverage 88,1 to 4
+S,No Outsiders,Superstar,Run Support,80,80,80,Block Shedding 84; Pursuit 84; Tackle 88,Block Shedding 88; Pursuit 88; Tackle 92,1 to 4
+S,One Step Ahead,Superstar,Any (Overall),90,90,90,Change Of Direction 90; Man Coverage 89; Play Recognition 89,Change Of Direction 92; Man Coverage 91; Play Recognition 92,3 or 4
+S,Out My Way,Superstar,Run Support,80,80,80,Awareness 85; Block Shedding 82; Tackle 82,Awareness 89; Block Shedding 89; Tackle 84,1 to 4
+S,Outmatched,Superstar,Hybrid,80,80,80,Man Coverage 79; Tackle 85; Zone Coverage 79,Man Coverage 85; Tackle 87; Zone Coverage 85,1 to 4
+S,Persistent,Superstar,Any (Overall),80,80,80,Stamina 79; Toughness 72,Stamina 86; Toughness 83,1 to 4
+S,Recuperation,Superstar,Any (Overall),75,75,75,Stamina 79; Strength 67,Stamina 91; Strength 85,1 to 4
+S,Secure Tackler,Superstar,Any (Overall),85,85,85,Pursuit 85; Tackle 87,Pursuit 90; Tackle 92,1 to 4
+S,Short Route KO,Superstar,Hybrid,85,85,85,Acceleration 88; Awareness 84; Man Coverage 85,Acceleration 92; Awareness 88; Man Coverage 90,1 to 4
+K/P,Clutch Kicker,Superstar,Any (Overall),70,70,70,Kick Accuracy 91; Kick Power 92,Kick Accuracy 93; Kick Power 94,1 to 4
+K/P,Focused Kicker,Superstar,Not listed (site page broken),,,,,,
+K/P,Precision Kicker,Superstar,Any (Overall),70,70,70,Awareness 87; Kick Accuracy 90; Kick Power 90,Awareness 89; Kick Accuracy 92; Kick Power 93,1 to 4
+K/P,Zen Kicker,Superstar,Any (Overall),70,70,70,Awareness 87; Kick Power 90,Awareness 89; Kick Power 92,1 to 4

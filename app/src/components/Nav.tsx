@@ -71,6 +71,7 @@ export function menus(ph: PhaseInfo | null, offers?: { waiting: number } | null)
       { to: '/awards', label: 'Award races', sub: 'MVP, OPOY, DPOY, rookies' },
       { to: '/mvp', label: 'MVP value', sub: 'Who carries his team' },
       { to: '/compare', label: 'Compare players', sub: 'Up to three side by side' },
+      { to: '/abilities', label: 'Abilities', sub: 'Who qualifies for each ability', tag: 'New' },
       { to: '/trade-values', label: 'Trade values', sub: 'Every player’s worth, sortable', tag: 'New' },
     ] },
     { label: 'History', color: '#9085e9', items: [

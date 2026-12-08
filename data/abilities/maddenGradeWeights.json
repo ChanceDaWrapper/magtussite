@@ -1,0 +1,977 @@
+{
+ "_meta": {
+  "what": "Madden's own per-archetype grade tables -- the weights the game uses to compute a player's Overall. A player's Overall is the BEST grade across every archetype valid for his position, and that winning archetype is the one Madden considers him.",
+  "formula": "normalized_i = ((rating_i - desiredLow) / (desiredHigh - desiredLow)) * 99;  overall = round( sum(normalized_i * weight_i) / sum(weight_i) ).  Affine in the ratings, so it inverts cleanly for applyOverallShift.",
+  "validation": "Checked against 3,114 real players in a Madden 26 franchise save (every player carrying a real OverallRating): 98.97% reproduced EA stored Overall EXACTLY, 99.49% within +/-1, mean error -0.027, mean absolute error 0.043. 20 of 22 positions were 100% exact; QB 98.5%, CB/WR/HB ~99.5%, and LS is calibrated separately (see lsCalibration). Re-runnable at any time with: node tools/validateMaddenGrading.js \"<CAREER-* save>\"",
+  "lsCalibration": "Long snapper was the only position that missed: with desiredHigh 99 it read a systematic +4.02 high on Madden 26 (0/41 exact). Sweeping that single parameter against those same 41 real long snappers put it at 105 (mean error +0.15, MAE 1.07, 15/41 exact) -- EA's weight shape is kept, only the scale is corrected. Measured from Pipeline's own Madden 26 data.",
+  "positionGroups": "Madden grades by position GROUP, not by the 22 individual positions -- LT/RT share OT, LG/RG share G, LE/RE share DE, LOLB/ROLB share OLB, FS/SS share S, K/P share KP.",
+  "archetypeCount": 48,
+  "note": "Zero-weight ratings are omitted -- a rating a table does not weight has no effect on that archetype's grade.",
+  "guards": "Two robustness rules were added after that validation run, both from real failures in it: the grade is capped at 99 (a 99-everything player computes to ~101 -- Saquon Barkley graded 101 against a stored 99), and an archetype is only graded when at least half its weight is actually present in the ratings object (two malformed Player rows carrying almost no ratings graded -91 and 17 against stored Overalls of 12 and 91, because a single surviving rating became 100% of the grade).",
+  "provenance": "These are Madden own archetype grade tables -- a factual description of how the game computes Overall, in the same category as the EA schema, draft-class templates and college lookups Pipeline already ships. The table was NOT taken on trust: it is corroborated two independent ways against the user own Madden data. (1) OUTPUT: it reproduces EA stored Overall exactly for 98.97% of 3,114 real players. (2) WEIGHTS: refitting each archetype from scratch off those same players (Overall is affine in the ratings, so ordinary least squares recovers them) returns the shipped shape with a median correlation of 0.9915 -- 33 of the 35 archetypes with enough players to fit come back at r > 0.95. Both checks are re-runnable: tools/validateMaddenGrading.js <save> and the same command with --weights.",
+  "whyNotRefit": "A from-scratch refit was measured and is WORSE as a product, which is why the exact table ships instead. Ratings are heavily collinear and Overall is stored rounded, so individual coefficients are not identifiable from a few dozen players: QB_FieldGeneral (54 players) collapses to a correlation of 0.09, and 13 archetypes have too few players in a full roster to fit at all. The shipped table is exact where a refit is approximate."
+ },
+ "positionGroups": {
+  "QB": "QB",
+  "HB": "HB",
+  "FB": "FB",
+  "WR": "WR",
+  "TE": "TE",
+  "LT": "OT",
+  "RT": "OT",
+  "LG": "G",
+  "RG": "G",
+  "C": "C",
+  "LE": "DE",
+  "RE": "DE",
+  "DT": "DT",
+  "LOLB": "OLB",
+  "ROLB": "OLB",
+  "MLB": "MLB",
+  "CB": "CB",
+  "FS": "S",
+  "SS": "S",
+  "K": "KP",
+  "P": "KP",
+  "LS": "LS"
+ },
+ "archetypes": [
+  {
+   "pos": "C",
+   "archetype": "C_Agile",
+   "desiredLow": 33,
+   "desiredHigh": 95,
+   "weights": {
+    "AccelerationRating": 0.2,
+    "AgilityRating": 0.3,
+    "AwarenessRating": 1.5,
+    "ImpactBlockingRating": 0.5,
+    "LeadBlockRating": 0.6,
+    "PassBlockFinesseRating": 2,
+    "PassBlockRating": 0.4,
+    "RunBlockFinesseRating": 2.1,
+    "RunBlockRating": 0.8,
+    "SpeedRating": 0.3,
+    "StrengthRating": 1.3
+   }
+  },
+  {
+   "pos": "C",
+   "archetype": "C_PassProtector",
+   "desiredLow": 33,
+   "desiredHigh": 95,
+   "weights": {
+    "AccelerationRating": 0.2,
+    "AgilityRating": 0.2,
+    "AwarenessRating": 2.1,
+    "ImpactBlockingRating": 0.4,
+    "PassBlockFinesseRating": 2.9,
+    "PassBlockPowerRating": 2.9,
+    "PassBlockRating": 1,
+    "StrengthRating": 0.3
+   }
+  },
+  {
+   "pos": "C",
+   "archetype": "C_Power",
+   "desiredLow": 33,
+   "desiredHigh": 95,
+   "weights": {
+    "AccelerationRating": 0.2,
+    "AgilityRating": 0.2,
+    "AwarenessRating": 1.5,
+    "ImpactBlockingRating": 0.6,
+    "LeadBlockRating": 0.6,
+    "PassBlockPowerRating": 2,
+    "PassBlockRating": 0.2,
+    "RunBlockPowerRating": 2.1,
+    "RunBlockRating": 1,
+    "SpeedRating": 0.2,
+    "StrengthRating": 1.4
+   }
+  },
+  {
+   "pos": "CB",
+   "archetype": "CB_MantoMan",
+   "desiredLow": 40,
+   "desiredHigh": 95,
+   "weights": {
+    "AccelerationRating": 1.8,
+    "AgilityRating": 0.3,
+    "AwarenessRating": 1.1,
+    "CatchingRating": 0.2,
+    "ChangeOfDirectionRating": 0.5,
+    "JumpingRating": 0.2,
+    "ManCoverageRating": 2.2,
+    "PlayRecognitionRating": 0.5,
+    "PressRating": 0.7,
+    "SpeedRating": 2,
+    "TackleRating": 0.3,
+    "ZoneCoverageRating": 0.2
+   }
+  },
+  {
+   "pos": "CB",
+   "archetype": "CB_Slot",
+   "desiredLow": 39,
+   "desiredHigh": 92,
+   "weights": {
+    "AccelerationRating": 1.4,
+    "AgilityRating": 0.5,
+    "AwarenessRating": 0.8,
+    "BlockSheddingRating": 0.2,
+    "CatchingRating": 0.2,
+    "ChangeOfDirectionRating": 0.8,
+    "JumpingRating": 0.2,
+    "ManCoverageRating": 1.4,
+    "PlayRecognitionRating": 0.9,
+    "PressRating": 0.3,
+    "PursuitRating": 0.4,
+    "SpeedRating": 1.2,
+    "TackleRating": 1.2,
+    "ZoneCoverageRating": 0.5
+   }
+  },
+  {
+   "pos": "CB",
+   "archetype": "CB_Zone",
+   "desiredLow": 40,
+   "desiredHigh": 95,
+   "weights": {
+    "AccelerationRating": 2,
+    "AgilityRating": 0.3,
+    "AwarenessRating": 1.1,
+    "CatchingRating": 0.2,
+    "ChangeOfDirectionRating": 0.4,
+    "JumpingRating": 0.2,
+    "ManCoverageRating": 0.4,
+    "PlayRecognitionRating": 0.7,
+    "PressRating": 0.4,
+    "SpeedRating": 1.8,
+    "TackleRating": 0.5,
+    "ZoneCoverageRating": 2
+   }
+  },
+  {
+   "pos": "DE",
+   "archetype": "DE_PowerRusher",
+   "desiredLow": 35,
+   "desiredHigh": 94,
+   "weights": {
+    "AccelerationRating": 1,
+    "AgilityRating": 0.6,
+    "AwarenessRating": 1.2,
+    "FinesseMovesRating": 0.1,
+    "HitPowerRating": 0.2,
+    "PlayRecognitionRating": 0.2,
+    "PowerMovesRating": 2.3,
+    "PursuitRating": 0.7,
+    "SpeedRating": 0.7,
+    "StrengthRating": 1.5,
+    "TackleRating": 1.5
+   }
+  },
+  {
+   "pos": "DE",
+   "archetype": "DE_RunStopper",
+   "desiredLow": 35,
+   "desiredHigh": 94,
+   "weights": {
+    "AccelerationRating": 0.8,
+    "AgilityRating": 0.5,
+    "AwarenessRating": 0.6,
+    "BlockSheddingRating": 1.8,
+    "FinesseMovesRating": 0.2,
+    "HitPowerRating": 0.3,
+    "PlayRecognitionRating": 1.2,
+    "PowerMovesRating": 0.2,
+    "PursuitRating": 0.9,
+    "SpeedRating": 0.5,
+    "StrengthRating": 1.2,
+    "TackleRating": 1.8
+   }
+  },
+  {
+   "pos": "DE",
+   "archetype": "DE_SmallerSpeedRusher",
+   "desiredLow": 35,
+   "desiredHigh": 94,
+   "weights": {
+    "AccelerationRating": 1.4,
+    "AgilityRating": 0.9,
+    "AwarenessRating": 1.2,
+    "FinesseMovesRating": 2.3,
+    "HitPowerRating": 0.2,
+    "PlayRecognitionRating": 0.2,
+    "PowerMovesRating": 0.1,
+    "PursuitRating": 0.7,
+    "SpeedRating": 1,
+    "StrengthRating": 0.5,
+    "TackleRating": 1.5
+   }
+  },
+  {
+   "pos": "DT",
+   "archetype": "DT_NoseTackle",
+   "desiredLow": 36,
+   "desiredHigh": 94,
+   "weights": {
+    "AccelerationRating": 0.6,
+    "AgilityRating": 0.3,
+    "AwarenessRating": 0.4,
+    "BlockSheddingRating": 2.2,
+    "HitPowerRating": 0.3,
+    "PlayRecognitionRating": 1.2,
+    "PursuitRating": 0.8,
+    "SpeedRating": 0.4,
+    "StrengthRating": 2.1,
+    "TackleRating": 1.7
+   }
+  },
+  {
+   "pos": "DT",
+   "archetype": "DT_PowerRusher",
+   "desiredLow": 36,
+   "desiredHigh": 94,
+   "weights": {
+    "AccelerationRating": 0.6,
+    "AgilityRating": 0.2,
+    "AwarenessRating": 1.2,
+    "BlockSheddingRating": 0.6,
+    "FinesseMovesRating": 0.1,
+    "HitPowerRating": 0.3,
+    "PlayRecognitionRating": 0.6,
+    "PowerMovesRating": 2.2,
+    "PursuitRating": 0.5,
+    "SpeedRating": 0.5,
+    "StrengthRating": 1.9,
+    "TackleRating": 1.3
+   }
+  },
+  {
+   "pos": "DT",
+   "archetype": "DT_SpeedRusher",
+   "desiredLow": 36,
+   "desiredHigh": 94,
+   "weights": {
+    "AccelerationRating": 0.8,
+    "AgilityRating": 0.4,
+    "AwarenessRating": 1.3,
+    "BlockSheddingRating": 0.4,
+    "FinesseMovesRating": 2.2,
+    "HitPowerRating": 0.2,
+    "PlayRecognitionRating": 0.3,
+    "PowerMovesRating": 0.1,
+    "PursuitRating": 0.7,
+    "SpeedRating": 0.6,
+    "StrengthRating": 1.7,
+    "TackleRating": 1.3
+   }
+  },
+  {
+   "pos": "FB",
+   "archetype": "FB_Blocking",
+   "desiredLow": 33,
+   "desiredHigh": 84,
+   "weights": {
+    "AccelerationRating": 0.2,
+    "AgilityRating": 0.2,
+    "AwarenessRating": 1,
+    "BreakTackleRating": 0.6,
+    "CarryingRating": 0.5,
+    "CatchInTrafficRating": 0.2,
+    "CatchingRating": 0.2,
+    "ImpactBlockingRating": 0.7,
+    "LeadBlockRating": 1.8,
+    "PassBlockFinesseRating": 0.1,
+    "PassBlockPowerRating": 0.1,
+    "PassBlockRating": 0.4,
+    "RunBlockFinesseRating": 0.3,
+    "RunBlockPowerRating": 0.5,
+    "RunBlockRating": 1,
+    "ShortRouteRunningRating": 0.5,
+    "SpeedRating": 0.1,
+    "StrengthRating": 0.9,
+    "TruckingRating": 0.7
+   }
+  },
+  {
+   "pos": "FB",
+   "archetype": "FB_Utility",
+   "desiredLow": 33,
+   "desiredHigh": 85,
+   "weights": {
+    "AccelerationRating": 0.5,
+    "AgilityRating": 0.6,
+    "AwarenessRating": 1,
+    "BCVisionRating": 0.6,
+    "BreakTackleRating": 0.4,
+    "CarryingRating": 0.7,
+    "CatchInTrafficRating": 0.2,
+    "CatchingRating": 0.8,
+    "ChangeOfDirectionRating": 0.2,
+    "ImpactBlockingRating": 1.1,
+    "LeadBlockRating": 0.5,
+    "PassBlockRating": 0.2,
+    "RunBlockRating": 0.3,
+    "ShortRouteRunningRating": 0.9,
+    "SpeedRating": 0.5,
+    "StiffArmRating": 0.4,
+    "StrengthRating": 0.6,
+    "TruckingRating": 0.5
+   }
+  },
+  {
+   "pos": "G",
+   "archetype": "G_Agile",
+   "desiredLow": 31,
+   "desiredHigh": 95,
+   "weights": {
+    "AccelerationRating": 0.2,
+    "AgilityRating": 0.3,
+    "AwarenessRating": 1,
+    "ImpactBlockingRating": 0.6,
+    "LeadBlockRating": 0.8,
+    "PassBlockFinesseRating": 2.3,
+    "PassBlockRating": 0.4,
+    "RunBlockFinesseRating": 2,
+    "RunBlockRating": 0.8,
+    "SpeedRating": 0.2,
+    "StrengthRating": 1.4
+   }
+  },
+  {
+   "pos": "G",
+   "archetype": "G_PassProtector",
+   "desiredLow": 31,
+   "desiredHigh": 95,
+   "weights": {
+    "AccelerationRating": 0.2,
+    "AgilityRating": 0.2,
+    "AwarenessRating": 1.5,
+    "ImpactBlockingRating": 0.5,
+    "PassBlockFinesseRating": 3,
+    "PassBlockPowerRating": 3,
+    "PassBlockRating": 1,
+    "SpeedRating": 0.2,
+    "StrengthRating": 0.4
+   }
+  },
+  {
+   "pos": "G",
+   "archetype": "G_Power",
+   "desiredLow": 31,
+   "desiredHigh": 95,
+   "weights": {
+    "AccelerationRating": 0.2,
+    "AgilityRating": 0.2,
+    "AwarenessRating": 1.1,
+    "ImpactBlockingRating": 0.7,
+    "LeadBlockRating": 0.8,
+    "PassBlockPowerRating": 2.2,
+    "PassBlockRating": 0.2,
+    "RunBlockPowerRating": 1.9,
+    "RunBlockRating": 1,
+    "SpeedRating": 0.2,
+    "StrengthRating": 1.5
+   }
+  },
+  {
+   "pos": "HB",
+   "archetype": "HB_ElusiveBack",
+   "desiredLow": 54,
+   "desiredHigh": 94,
+   "weights": {
+    "AccelerationRating": 1.3,
+    "AgilityRating": 1.2,
+    "AwarenessRating": 1.1,
+    "BCVisionRating": 1,
+    "BreakTackleRating": 0.5,
+    "CarryingRating": 1.1,
+    "ChangeOfDirectionRating": 0.8,
+    "JukeMoveRating": 0.9,
+    "SpeedRating": 1.3,
+    "SpinMoveRating": 0.8
+   }
+  },
+  {
+   "pos": "HB",
+   "archetype": "HB_PowerBack",
+   "desiredLow": 52,
+   "desiredHigh": 94,
+   "weights": {
+    "AccelerationRating": 0.9,
+    "AgilityRating": 0.4,
+    "AwarenessRating": 1.1,
+    "BCVisionRating": 0.9,
+    "BreakTackleRating": 1.2,
+    "CarryingRating": 1.3,
+    "SpeedRating": 0.9,
+    "StiffArmRating": 1,
+    "StrengthRating": 1,
+    "TruckingRating": 1.3
+   }
+  },
+  {
+   "pos": "HB",
+   "archetype": "HB_ReceivingBack",
+   "desiredLow": 53,
+   "desiredHigh": 90,
+   "weights": {
+    "AccelerationRating": 1.1,
+    "AgilityRating": 0.8,
+    "AwarenessRating": 1.1,
+    "BCVisionRating": 0.5,
+    "CarryingRating": 0.6,
+    "CatchInTrafficRating": 0.8,
+    "CatchingRating": 1.3,
+    "ChangeOfDirectionRating": 0.6,
+    "JukeMoveRating": 0.5,
+    "ReleaseRating": 0.1,
+    "ShortRouteRunningRating": 1,
+    "SpeedRating": 1.1,
+    "SpinMoveRating": 0.5
+   }
+  },
+  {
+   "pos": "KP",
+   "archetype": "KP_Accurate",
+   "desiredLow": 12,
+   "desiredHigh": 99,
+   "weights": {
+    "AwarenessRating": 3.5,
+    "KickAccuracyRating": 4.9,
+    "KickPowerRating": 1.6
+   }
+  },
+  {
+   "pos": "KP",
+   "archetype": "KP_Accurate",
+   "desiredLow": 12,
+   "desiredHigh": 99,
+   "weights": {
+    "AwarenessRating": 3.5,
+    "KickAccuracyRating": 4.9,
+    "KickPowerRating": 1.6
+   }
+  },
+  {
+   "pos": "KP",
+   "archetype": "KP_Power",
+   "desiredLow": 12,
+   "desiredHigh": 99,
+   "weights": {
+    "AwarenessRating": 4.1,
+    "KickAccuracyRating": 2.1,
+    "KickPowerRating": 3.8
+   }
+  },
+  {
+   "pos": "KP",
+   "archetype": "KP_Power",
+   "desiredLow": 12,
+   "desiredHigh": 99,
+   "weights": {
+    "AwarenessRating": 4.1,
+    "KickAccuracyRating": 2.1,
+    "KickPowerRating": 3.8
+   }
+  },
+  {
+   "pos": "LS",
+   "archetype": "LS_Accurate",
+   "desiredLow": 0,
+   "desiredHigh": 105,
+   "weights": {
+    "AccelerationRating": 0.8,
+    "AwarenessRating": 2,
+    "LongSnapRating": 5,
+    "SpeedRating": 0.4,
+    "StrengthRating": 0.3,
+    "TackleRating": 1.5
+   }
+  },
+  {
+   "pos": "LS",
+   "archetype": "LS_Power",
+   "desiredLow": 0,
+   "desiredHigh": 105,
+   "weights": {
+    "AccelerationRating": 0.3,
+    "AwarenessRating": 2,
+    "LongSnapRating": 5,
+    "SpeedRating": 0.3,
+    "StrengthRating": 0.7,
+    "TackleRating": 1.7
+   }
+  },
+  {
+   "pos": "MLB",
+   "archetype": "MLB_FieldGeneral",
+   "desiredLow": 40,
+   "desiredHigh": 91,
+   "weights": {
+    "AccelerationRating": 0.9,
+    "AgilityRating": 0.4,
+    "AwarenessRating": 0.9,
+    "BlockSheddingRating": 0.7,
+    "ChangeOfDirectionRating": 0.3,
+    "ManCoverageRating": 0.4,
+    "PlayRecognitionRating": 0.9,
+    "PursuitRating": 1.4,
+    "SpeedRating": 0.5,
+    "StrengthRating": 0.8,
+    "TackleRating": 1.8,
+    "ZoneCoverageRating": 1
+   }
+  },
+  {
+   "pos": "MLB",
+   "archetype": "MLB_PassCoverage",
+   "desiredLow": 40,
+   "desiredHigh": 91,
+   "weights": {
+    "AccelerationRating": 1,
+    "AgilityRating": 0.6,
+    "AwarenessRating": 1,
+    "ChangeOfDirectionRating": 0.4,
+    "ManCoverageRating": 0.9,
+    "PlayRecognitionRating": 0.4,
+    "PursuitRating": 1.2,
+    "SpeedRating": 0.7,
+    "StrengthRating": 0.4,
+    "TackleRating": 1.5,
+    "ZoneCoverageRating": 1.9
+   }
+  },
+  {
+   "pos": "MLB",
+   "archetype": "MLB_RunStopper",
+   "desiredLow": 40,
+   "desiredHigh": 92,
+   "weights": {
+    "AccelerationRating": 0.8,
+    "AgilityRating": 0.4,
+    "AwarenessRating": 0.5,
+    "BlockSheddingRating": 1,
+    "ChangeOfDirectionRating": 0.2,
+    "HitPowerRating": 0.2,
+    "ManCoverageRating": 0.2,
+    "PlayRecognitionRating": 1.2,
+    "PursuitRating": 1.5,
+    "SpeedRating": 0.4,
+    "StrengthRating": 1.1,
+    "TackleRating": 2,
+    "ZoneCoverageRating": 0.5
+   }
+  },
+  {
+   "pos": "OLB",
+   "archetype": "OLB_PassCoverage",
+   "desiredLow": 38,
+   "desiredHigh": 92,
+   "weights": {
+    "AccelerationRating": 1.1,
+    "AgilityRating": 0.3,
+    "AwarenessRating": 1.5,
+    "ChangeOfDirectionRating": 0.4,
+    "ManCoverageRating": 0.7,
+    "PlayRecognitionRating": 0.7,
+    "PursuitRating": 1.1,
+    "SpeedRating": 0.9,
+    "StrengthRating": 0.2,
+    "TackleRating": 1.4,
+    "ZoneCoverageRating": 1.7
+   }
+  },
+  {
+   "pos": "OLB",
+   "archetype": "OLB_RunStopper",
+   "desiredLow": 38,
+   "desiredHigh": 92,
+   "weights": {
+    "AccelerationRating": 0.9,
+    "AgilityRating": 0.2,
+    "AwarenessRating": 0.4,
+    "BlockSheddingRating": 1.6,
+    "ChangeOfDirectionRating": 0.2,
+    "HitPowerRating": 0.3,
+    "ManCoverageRating": 0.2,
+    "PlayRecognitionRating": 0.9,
+    "PursuitRating": 1.6,
+    "SpeedRating": 0.6,
+    "StrengthRating": 1,
+    "TackleRating": 1.6,
+    "ZoneCoverageRating": 0.5
+   }
+  },
+  {
+   "pos": "OT",
+   "archetype": "OT_Agile",
+   "desiredLow": 29,
+   "desiredHigh": 96,
+   "weights": {
+    "AccelerationRating": 0.2,
+    "AgilityRating": 0.3,
+    "AwarenessRating": 1,
+    "ImpactBlockingRating": 0.3,
+    "LeadBlockRating": 0.2,
+    "PassBlockFinesseRating": 2.5,
+    "PassBlockRating": 0.6,
+    "RunBlockFinesseRating": 2.4,
+    "RunBlockRating": 0.8,
+    "SpeedRating": 0.3,
+    "StrengthRating": 1.4
+   }
+  },
+  {
+   "pos": "OT",
+   "archetype": "OT_PassProtector",
+   "desiredLow": 31,
+   "desiredHigh": 96,
+   "weights": {
+    "AccelerationRating": 0.2,
+    "AgilityRating": 0.2,
+    "AwarenessRating": 1.4,
+    "ImpactBlockingRating": 0.2,
+    "PassBlockFinesseRating": 3.2,
+    "PassBlockPowerRating": 3.2,
+    "PassBlockRating": 1,
+    "SpeedRating": 0.2,
+    "StrengthRating": 0.4
+   }
+  },
+  {
+   "pos": "OT",
+   "archetype": "OT_Power",
+   "desiredLow": 29,
+   "desiredHigh": 96,
+   "weights": {
+    "AccelerationRating": 0.2,
+    "AgilityRating": 0.2,
+    "AwarenessRating": 1,
+    "ImpactBlockingRating": 0.4,
+    "LeadBlockRating": 0.2,
+    "PassBlockPowerRating": 2.4,
+    "PassBlockRating": 0.4,
+    "RunBlockPowerRating": 2.5,
+    "RunBlockRating": 1,
+    "SpeedRating": 0.2,
+    "StrengthRating": 1.5
+   }
+  },
+  {
+   "pos": "QB",
+   "archetype": "QB_FieldGeneral",
+   "desiredLow": 46,
+   "desiredHigh": 96,
+   "weights": {
+    "AwarenessRating": 1.6,
+    "PlayActionRating": 0.3,
+    "ThrowAccuracyDeepRating": 1.2,
+    "ThrowAccuracyMidRating": 1.8,
+    "ThrowAccuracyShortRating": 1.8,
+    "ThrowOnTheRunRating": 0.3,
+    "ThrowPowerRating": 2.5,
+    "ThrowUnderPressureRating": 0.5
+   }
+  },
+  {
+   "pos": "QB",
+   "archetype": "QB_Improviser",
+   "desiredLow": 46,
+   "desiredHigh": 95,
+   "weights": {
+    "AccelerationRating": 0.1,
+    "AgilityRating": 0.2,
+    "AwarenessRating": 1.5,
+    "BreakSackRating": 0.8,
+    "ChangeOfDirectionRating": 0.1,
+    "SpeedRating": 0.2,
+    "ThrowAccuracyDeepRating": 1.5,
+    "ThrowAccuracyMidRating": 0.4,
+    "ThrowAccuracyShortRating": 0.8,
+    "ThrowOnTheRunRating": 1.2,
+    "ThrowPowerRating": 1.7,
+    "ThrowUnderPressureRating": 1.5
+   }
+  },
+  {
+   "pos": "QB",
+   "archetype": "QB_Scrambler",
+   "desiredLow": 46,
+   "desiredHigh": 96,
+   "weights": {
+    "AccelerationRating": 0.3,
+    "AgilityRating": 0.2,
+    "AwarenessRating": 0.7,
+    "BCVisionRating": 0.3,
+    "BreakSackRating": 1,
+    "CarryingRating": 0.2,
+    "ChangeOfDirectionRating": 0.1,
+    "SpeedRating": 0.6,
+    "ThrowAccuracyMidRating": 1.3,
+    "ThrowAccuracyShortRating": 1.4,
+    "ThrowOnTheRunRating": 1,
+    "ThrowPowerRating": 2.2,
+    "ThrowUnderPressureRating": 0.7
+   }
+  },
+  {
+   "pos": "QB",
+   "archetype": "QB_StrongArm",
+   "desiredLow": 46,
+   "desiredHigh": 96,
+   "weights": {
+    "AwarenessRating": 1.2,
+    "BreakSackRating": 0.3,
+    "PlayActionRating": 0.2,
+    "ThrowAccuracyDeepRating": 1.8,
+    "ThrowAccuracyMidRating": 2.2,
+    "ThrowPowerRating": 3.3,
+    "ThrowUnderPressureRating": 1
+   }
+  },
+  {
+   "pos": "S",
+   "archetype": "S_Hybrid",
+   "desiredLow": 38,
+   "desiredHigh": 92,
+   "weights": {
+    "AccelerationRating": 1.1,
+    "AgilityRating": 0.7,
+    "AwarenessRating": 1.4,
+    "ChangeOfDirectionRating": 0.4,
+    "JumpingRating": 0.3,
+    "ManCoverageRating": 1.4,
+    "PlayRecognitionRating": 0.6,
+    "PressRating": 0.3,
+    "PursuitRating": 0.4,
+    "SpeedRating": 1.4,
+    "StrengthRating": 0.2,
+    "TackleRating": 1.1,
+    "ZoneCoverageRating": 0.7
+   }
+  },
+  {
+   "pos": "S",
+   "archetype": "S_RunSupport",
+   "desiredLow": 37,
+   "desiredHigh": 91,
+   "weights": {
+    "AccelerationRating": 0.8,
+    "AgilityRating": 0.6,
+    "AwarenessRating": 0.8,
+    "BlockSheddingRating": 0.2,
+    "ChangeOfDirectionRating": 0.3,
+    "HitPowerRating": 0.5,
+    "JumpingRating": 0.3,
+    "ManCoverageRating": 0.5,
+    "PlayRecognitionRating": 1.6,
+    "PressRating": 0.1,
+    "PursuitRating": 0.9,
+    "SpeedRating": 0.9,
+    "StrengthRating": 0.2,
+    "TackleRating": 1.5,
+    "ZoneCoverageRating": 0.8
+   }
+  },
+  {
+   "pos": "S",
+   "archetype": "S_Zone",
+   "desiredLow": 37,
+   "desiredHigh": 93,
+   "weights": {
+    "AccelerationRating": 1,
+    "AgilityRating": 0.6,
+    "AwarenessRating": 2,
+    "ChangeOfDirectionRating": 0.4,
+    "JumpingRating": 0.3,
+    "PlayRecognitionRating": 0.3,
+    "PursuitRating": 0.7,
+    "SpeedRating": 1.4,
+    "StrengthRating": 0.2,
+    "TackleRating": 0.9,
+    "ZoneCoverageRating": 2.2
+   }
+  },
+  {
+   "pos": "TE",
+   "archetype": "TE_Blocking",
+   "desiredLow": 37,
+   "desiredHigh": 80,
+   "weights": {
+    "AwarenessRating": 0.9,
+    "BreakTackleRating": 0.2,
+    "CatchInTrafficRating": 0.3,
+    "CatchingRating": 0.3,
+    "ImpactBlockingRating": 0.9,
+    "LeadBlockRating": 0.8,
+    "MediumRouteRunningRating": 0.4,
+    "PassBlockFinesseRating": 0.6,
+    "PassBlockPowerRating": 0.6,
+    "PassBlockRating": 0.8,
+    "RunBlockFinesseRating": 0.9,
+    "RunBlockPowerRating": 0.9,
+    "RunBlockRating": 1,
+    "ShortRouteRunningRating": 0.5,
+    "StiffArmRating": 0.2,
+    "StrengthRating": 0.6,
+    "TruckingRating": 0.1
+   }
+  },
+  {
+   "pos": "TE",
+   "archetype": "TE_Possession",
+   "desiredLow": 37,
+   "desiredHigh": 84,
+   "weights": {
+    "AccelerationRating": 0.4,
+    "AgilityRating": 0.4,
+    "AwarenessRating": 0.9,
+    "BCVisionRating": 0.1,
+    "BreakTackleRating": 0.2,
+    "CatchInTrafficRating": 1.4,
+    "CatchingRating": 1,
+    "ImpactBlockingRating": 0.4,
+    "LeadBlockRating": 0.2,
+    "MediumRouteRunningRating": 0.6,
+    "PassBlockFinesseRating": 0.2,
+    "PassBlockPowerRating": 0.2,
+    "PassBlockRating": 0.3,
+    "ReleaseRating": 0.2,
+    "RunBlockFinesseRating": 0.4,
+    "RunBlockPowerRating": 0.4,
+    "RunBlockRating": 0.5,
+    "ShortRouteRunningRating": 1.2,
+    "SpectacularCatchRating": 0.1,
+    "SpeedRating": 0.3,
+    "StiffArmRating": 0.2,
+    "StrengthRating": 0.3,
+    "TruckingRating": 0.1
+   }
+  },
+  {
+   "pos": "TE",
+   "archetype": "TE_VerticalThreat",
+   "desiredLow": 38,
+   "desiredHigh": 86,
+   "weights": {
+    "AccelerationRating": 0.7,
+    "AgilityRating": 0.5,
+    "AwarenessRating": 0.9,
+    "BCVisionRating": 0.2,
+    "BreakTackleRating": 0.3,
+    "CatchInTrafficRating": 0.8,
+    "CatchingRating": 1.1,
+    "ChangeOfDirectionRating": 0.1,
+    "DeepRouteRunningRating": 0.5,
+    "JumpingRating": 0.3,
+    "MediumRouteRunningRating": 0.9,
+    "PassBlockFinesseRating": 0.1,
+    "PassBlockPowerRating": 0.1,
+    "PassBlockRating": 0.2,
+    "ReleaseRating": 0.3,
+    "RunBlockFinesseRating": 0.3,
+    "RunBlockPowerRating": 0.3,
+    "RunBlockRating": 0.3,
+    "ShortRouteRunningRating": 0.7,
+    "SpectacularCatchRating": 0.4,
+    "SpeedRating": 0.7,
+    "StiffArmRating": 0.2,
+    "TruckingRating": 0.1
+   }
+  },
+  {
+   "pos": "WR",
+   "archetype": "WR_DeepThreat",
+   "desiredLow": 41,
+   "desiredHigh": 96,
+   "weights": {
+    "AccelerationRating": 1.2,
+    "AgilityRating": 0.8,
+    "AwarenessRating": 0.9,
+    "CatchInTrafficRating": 0.8,
+    "CatchingRating": 1.2,
+    "ChangeOfDirectionRating": 0.2,
+    "DeepRouteRunningRating": 1.5,
+    "JukeMoveRating": 0.1,
+    "JumpingRating": 0.1,
+    "MediumRouteRunningRating": 0.6,
+    "ReleaseRating": 0.9,
+    "SpectacularCatchRating": 0.4,
+    "SpeedRating": 1.2,
+    "SpinMoveRating": 0.1
+   }
+  },
+  {
+   "pos": "WR",
+   "archetype": "WR_Physical",
+   "desiredLow": 41,
+   "desiredHigh": 96,
+   "weights": {
+    "AccelerationRating": 0.6,
+    "AgilityRating": 0.3,
+    "AwarenessRating": 0.5,
+    "BreakTackleRating": 0.3,
+    "CatchInTrafficRating": 1.6,
+    "CatchingRating": 1,
+    "JumpingRating": 0.9,
+    "MediumRouteRunningRating": 0.3,
+    "ReleaseRating": 1.2,
+    "ShortRouteRunningRating": 0.7,
+    "SpectacularCatchRating": 1.5,
+    "SpeedRating": 0.4,
+    "StiffArmRating": 0.2,
+    "StrengthRating": 0.4,
+    "TruckingRating": 0.1
+   }
+  },
+  {
+   "pos": "WR",
+   "archetype": "WR_Playmaker",
+   "desiredLow": 41,
+   "desiredHigh": 96,
+   "weights": {
+    "AccelerationRating": 1,
+    "AgilityRating": 1,
+    "AwarenessRating": 0.6,
+    "BCVisionRating": 0.7,
+    "BreakTackleRating": 0.4,
+    "CatchInTrafficRating": 0.3,
+    "CatchingRating": 0.5,
+    "ChangeOfDirectionRating": 0.4,
+    "DeepRouteRunningRating": 0.6,
+    "JukeMoveRating": 1,
+    "JumpingRating": 0.2,
+    "MediumRouteRunningRating": 1.2,
+    "ShortRouteRunningRating": 0.5,
+    "SpectacularCatchRating": 0.3,
+    "SpeedRating": 1,
+    "SpinMoveRating": 0.3
+   }
+  },
+  {
+   "pos": "WR",
+   "archetype": "WR_Slot",
+   "desiredLow": 40,
+   "desiredHigh": 96,
+   "weights": {
+    "AccelerationRating": 1,
+    "AgilityRating": 1.2,
+    "AwarenessRating": 1.2,
+    "BreakTackleRating": 0.1,
+    "CarryingRating": 0.1,
+    "CatchInTrafficRating": 1.4,
+    "CatchingRating": 1.3,
+    "ChangeOfDirectionRating": 0.2,
+    "DeepRouteRunningRating": 0.1,
+    "JukeMoveRating": 0.1,
+    "MediumRouteRunningRating": 0.7,
+    "ShortRouteRunningRating": 1.9,
+    "SpeedRating": 0.6,
+    "SpinMoveRating": 0.1
+   }
+  }
+ ]
+}
