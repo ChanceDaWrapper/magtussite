@@ -45,6 +45,9 @@ import site_extras  # noqa: E402  (League Website/site_extras.py)
 import statsdata
 import team_value
 import vegas
+import cpu_odds  # noqa: E402  (League Website/cpu_odds.py: the fixed odds for games with a CPU side)
+
+cpu_odds.install()
 
 APP = HERE / "app" / "public"
 OUT = APP / "data"
@@ -229,6 +232,8 @@ def game_rows(season):
         if p is not None:
             row["line"] = {"spread": round(float(p["spread"]), 1), "hp": round(float(p["home_pts"]), 1),
                            "ap": round(float(p["away_pts"]), 1), "hwp": round(float(p["home_win_prob"]), 3)}
+            if p.get("cpu"):
+                row["line"]["cpu"] = True
         rows.append(row)
     return games, rows
 
@@ -346,7 +351,7 @@ def odds_week(season, w, games):
     """Playoff and division odds as they stood after week w (cached: past weeks don't change)."""
     reg = games[(games["stageIndex"] == 1) & (games["weekIndex"] < REG_WEEKS)]
     shown = reg[reg["weekIndex"] < w][["weekIndex", "homeTeam", "awayTeam", "homeScore", "awayScore", "status"]]
-    key = stamp(season, w, shown.to_csv(index=False), len(reg), HISTORY_SIMS)
+    key = stamp(season, w, shown.to_csv(index=False), len(reg), HISTORY_SIMS, cpu_odds.fingerprint())
     path = CACHE / f"odds_s{season}_w{w:02d}_{key}.json"
     if path.exists():
         return json.loads(path.read_text())

@@ -26,6 +26,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+import cpu_odds
+
 for sub in ("graphics", "posts"):                       # scripts the extras borrow from
     if sub not in sys.path:
         sys.path.insert(0, sub)
@@ -307,6 +309,7 @@ def gotw_payload(season):
     import gotw_schedule as gs
     import predictmadden as pm
     import vegas
+    cpu_odds.install()
     league = pm.League(season=season)
     if not len(league.rem_home):
         return None
@@ -381,6 +384,7 @@ def clinch_payload(season):
     already in, out, or holding a division."""
     import clinch
     import predictmadden as pm
+    cpu_odds.install()
     league = pm.League(season=season)
     if not len(league.rem_home):
         return None
@@ -630,6 +634,7 @@ def schedule_payload(season):
     import schedule_luck as sl
     import schedule_strength as ss
     import vegas
+    cpu_odds.install()
     s = quiet(ra.situation, str(vegas.season_year(season)))
     sch = ss.schedules(s)
     vic = {r["team"]: r for r in ss.victories(s)} if not s["preseason"] else {}
@@ -639,8 +644,13 @@ def schedule_payload(season):
     try:                                                    # game-by-game win chances and schedule luck
         league = quiet(pm.League, season=season)
         idx = {t: i for i, t in enumerate(league.teams)}
-        def wp(team, opp, home):
+        owners = cpu_odds._owners_of(pm)
+
+        def wp(team, opp, home, week):
             a, b = idx[team], idx[opp]
+            fixed = cpu_odds.override(team if home else opp, opp if home else team, week, cpu_odds.outs(), owners)
+            if fixed is not None:                                   # a CPU side: the league's fixed odds
+                return fixed if home else 1 - fixed
             p = vegas.win_probability(league.spread[a, b] if home else league.spread[b, a])
             return p if home else 1 - p
         E = sl.expected_wins(league)
@@ -664,7 +674,7 @@ def schedule_payload(season):
                 us, them = (g.homeScore, g.awayScore) if home else (g.awayScore, g.homeScore)
                 row.update(res="W" if us > them else "L" if us < them else "T", pf=int(us), pa=int(them))
             elif wp is not None:
-                row["winP"] = round(float(wp(t, opp, home)), 3)
+                row["winP"] = round(float(wp(t, opp, home, wk + 1)), 3)
             games.append(row)
         v = vic.get(t, {})
         teams[t] = {"rating": num(s["rating"][t], 2), "rank": int(s["rank"][t]), "record": s["record"][t],
@@ -690,6 +700,7 @@ def playoff_odds(season, sims=PLAYOFF_SIMS):
     import math
     import predictmadden as pm
     import vegas
+    cpu_odds.install()
     league = quiet(pm.League, season=season)
     seeds, _ = pm.current_seeds(league)
     games = vegas.load_games(season=season)
@@ -727,7 +738,7 @@ def playoff_odds(season, sims=PLAYOFF_SIMS):
             w = done[k]
         else:
             neutral = (league.spread[a, b] - league.spread[b, a]) / 2 + shocks[a] - shocks[b]
-            w = a if rng.random() < 0.5 * (1 + math.erf(neutral / (pm.GAME_SD * math.sqrt(2)))) else b
+            w = a if rng.random() < cpu_odds.sb_chance(league, a, b, 0.5 * (1 + math.erf(neutral / (pm.GAME_SD * math.sqrt(2))))) else b
         exit_[i, w], exit_[i, b if w == a else a] = 5, 4
 
     reg = games[(games["stageIndex"] == 1) & (games["weekIndex"] < REG_WEEKS) & (games["status"] >= vegas.PLAYED)]
