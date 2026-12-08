@@ -23,6 +23,13 @@ export default function Trades() {
 function StatusPill({ status }: { status: TradeStatus }) {
   return <span className={`pill tcard-st ${STATUS[status].tone}`}>{STATUS[status].label}</span>
 }
+/** How a pending trade got to the committee: both owners agreed to it in an offer, or one side submitted it directly. */
+function HowPill({ trade }: { trade: TradeCard }) {
+  if (trade.status !== 'pending') return null
+  return trade.viaOffer
+    ? <span className="pill tcard-st good" title="An offer both owners approved in their trade chat">Both agreed</span>
+    : <span className="pill tcard-st" title="One owner sent it to the committee; the other didn’t confirm it through the bot">Submitted directly</span>
+}
 /** Which way the committee is leaning, on a trade it's voting on. */
 function LeanPill({ trade }: { trade: TradeCard }) {
   if (trade.status !== 'pending') return null
@@ -77,7 +84,7 @@ function One({ id }: { id: string }) {
           <span className="label">Trade {trade.id}</span>
           <svg viewBox="0 0 48 30" width="54" height="34" aria-hidden="true"><path d="M3 9h36m-7-6 7 6-7 6M45 21H9m7-6-7 6 7 6" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
           <StatusPill status={trade.status} />
-          <LeanPill trade={trade} />
+          <LeanPill trade={trade} /> <HowPill trade={trade} />
         </div>
         <HeroTeam side={f.b} city={B?.city} owner={B?.owner} won={f.winner === f.b.team} b />
       </section>
@@ -233,7 +240,7 @@ function Row({ f }: { f: Filled }) {
         <span className="label">Trade {t.id}</span>
         <StatusPill status={t.status} />
         <b className="tcard-row-verdict">{f.winner ? <>Leans {f.winner}</> : f.a.value + f.b.value > 0 ? 'Even' : ''}</b>
-        {t.votes && t.status === 'pending' && <><LeanPill trade={t} /><span className="muted" style={{ fontSize: 12 }}>{t.votes.approve} approve · {t.votes.veto} veto</span></>}
+        {t.votes && t.status === 'pending' && <><LeanPill trade={t} /><HowPill trade={t} /><span className="muted" style={{ fontSize: 12 }}>{t.votes.approve} approve · {t.votes.veto} veto</span></>}
         {t.expires && <span className="muted" style={{ fontSize: 12 }}>Wiped in {left(t.expires)}</span>}
         <span className="muted" style={{ fontSize: 12 }}>{date(t.at.done ?? t.at.decided ?? t.at.submitted ?? t.at.created)}</span>
       </div>

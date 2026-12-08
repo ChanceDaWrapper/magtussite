@@ -13,6 +13,8 @@ import { aggregate, driveRows, rates } from '../lib/drives'
 import { OutcomeBar } from '../components/DriveBar'
 import { divisions, playerMap, records, POS_GROUPS, recStr, standingsOrder, splitStr, type TeamRecord } from '../lib/derive'
 import { useLeague } from '../lib/league'
+import { useOuts } from '../lib/outs'
+import { outLabel } from '../../server/outs.js'
 import { CAT, fmtCat, leaders, seasonLines, statLine } from '../lib/stats'
 import { DEFENSE, GROUP_NAME, OFFENSE, SPECIAL, groupAverages, lineup, rostersByTeam, type Slot } from '../lib/lineup'
 import { money, ordinal, pct, signed } from '../lib/format'
@@ -50,8 +52,10 @@ function Form({ last5 }: { last5: string[] }) {
 export default function TeamPage() {
   const { slug: s } = useParams()
   const [sp, setSp] = useSearchParams()
-  const { season } = useSeason()
+  const { season, current } = useSeason()
   const { league, recs } = useLeague()
+  const liveOuts = useOuts()
+  const outs = season === current ? liveOuts : []          // the out list is about now, not a past season
   const team = league.teams.find(t => slug(t.name) === s)
   const f = useFiles<{ power: PowerRow[]; odds: OddsNow | null; hist: OddsWeek[] | null; players: Player[]; stats: Stats; logs: Logs; drives: DrivesFile | null; value: ValueRow[] | null; style: TeamStyleFile | null; model: RosterModel | null }>({
     power: sf(season, 'power'), odds: sf(season, 'odds'), hist: sf(season, 'odds_history'), players: sf(season, 'players'),
@@ -153,7 +157,7 @@ export default function TeamPage() {
         <div className="th-id">
           <Logo team={team.name} size={78} />
           <div style={{ minWidth: 0 }}>
-            <div className="label">{team.div} · {team.owner ? `Owner ${team.owner}` : 'CPU team'}</div>
+            <div className="label">{team.div} · {outLabel(team.name, outs) ?? (team.owner ? `Owner ${team.owner}` : 'CPU team')}</div>
             <h1 className="display">{team.city} {team.name}</h1>
             <div className="th-line">
               <b>{recStr(rec)}</b><span>{ordinal(divPlace)} in the {team.div}</span>

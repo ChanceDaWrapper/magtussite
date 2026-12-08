@@ -55,6 +55,7 @@ check('a decided trade links its result post: the committee’s is deleted', tra
   && tradeView(base({ status: 'vetoed', result_channel_id: 6, result_message_id: 5, pending_channel_id: undefined, pending_message_id: undefined }), null).post === 'https://discord.com/channels/9/6/5'
   && tradeView(base({ status: 'approved' }), null).post === 'https://discord.com/channels/9/8/7'
   && tradeView(base({ status: 'approved', pending_channel_id: undefined, pending_message_id: undefined }), null).post === null)
+check('viaOffer: true only when the trade has an offer_id', tradeView(base({ offer_id: 'O7' }), null).viaOffer === true && tradeView(base(), null).viaOffer === false && tradeView(base({ offer_id: '' }), null).viaOffer === false)
 check('a fan signed in: the vote names too, still no history', tradeView(base(), fan).votes.list.length === 2 && tradeView(base(), fan).history === null)
 v = tradeView(base(), owner)
 check('which way it leans', v.votes.lean === 'split' && lean(2, 1) === 'approve' && lean(0, 3) === 'veto' && lean(1, 1) === 'split' && lean(0, 0) === null, v.votes)

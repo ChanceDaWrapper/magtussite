@@ -37,7 +37,7 @@ export function dealAsTrade(id: string, teams: [string, string], sides: Record<s
   }
   return {
     id, n: 0, status: 'open', teams, sides: { [teams[0]]: side(teams[0]), [teams[1]]: side(teams[1]) }, frozen: false, votes: null,
-    myVote: null, canVote: false, involved: false,
+    myVote: null, canVote: false, involved: false, viaOffer: false,
     at: { created: at?.created ?? null, submitted: null, decided: null, done: null, updated: at?.moved ?? null },
     history: null, expires: null, note: null, held: null, stuck: [], post: null,
   }

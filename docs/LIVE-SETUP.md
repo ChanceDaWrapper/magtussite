@@ -351,3 +351,18 @@ committed). With that file there, `npm --prefix app run dev -- --mode demo` stil
   comes back into view.
 - **Not built yet**: the Discord bot doesn't read or write this database, so it won't announce picks or sync owners
   until it's taught to (same tables, same rules).
+
+## Owners who are out (CPU teams)
+
+When an admin marks an owner out (`/activity out` in the bot), their team plays as a CPU team until they're back. The bot
+saves the list as the `activity_outs` document (`team`, `since_week`, `return_week`; no Discord ids or names) every 5
+minutes and right after `/activity out` / `/activity in`. `app/functions/api/outs.js` reads it with the same
+`MONGODB_URI_READONLY` secret (nothing new to set up; without it nobody shows as out).
+
+- The team page and game previews say "CPU until Wk N" ("CPU" with no return week): `app/src/lib/outs.ts`.
+- Odds: for a game still to play, a person against a CPU team (no owner, or out that week) is 90% / 10%, CPU against CPU
+  is 50 / 50. `applyCpuOdds` (`app/server/outs.js`) does it once when `league.json` loads (`fetchJson` in `lib/data.ts`), so
+  every page that reads a game's `line.hwp` (team pages, previews, the home page, the schedule, What-If) gets it.
+  What it can't change: numbers the site's Python build computes ahead of time with no view of the live out list (playoff,
+  seed, clinch, draft and awards odds, the Game of the Week ranking, projected wins), and `/matchup`'s what-if picker.
+  They use the model's win chances until the next publish.

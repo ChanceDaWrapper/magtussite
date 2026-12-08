@@ -8,6 +8,7 @@ import { GotwHero } from '../pages/HomeParts'
 import { valuate, type RosterModel } from './RosterPower'
 import { tierOf } from './TeamRoster'
 import { watchList, type UsageFile } from '../lib/usage'
+import { ownerLabel, useOuts } from '../lib/outs'
 
 // The preview of a game not played yet. Everything here is read from the site's data files, so every upload
 // (new rosters, a new power week, new odds, new props, the record book) refreshes it on its own.
@@ -22,6 +23,7 @@ const GROUPS: [string, string][] = [['QB', 'Quarterback'], ['RB', 'Backfield'], 
   ['EDGE', 'Edge rush'], ['DT', 'Interior D-line'], ['LB', 'Linebackers'], ['CB', 'Corners'], ['S', 'Safeties']]
 
 export default function GamePreview({ g, league, teams, recs, players, power, odds, gotw, props, records: book, model, prevLeague, usage }: Props) {
+  const outs = useOuts()
   const A = teams.get(g.away)!, H = teams.get(g.home)!
   const weeks = [...new Set((power ?? []).map(r => r.week))].sort((a, b) => a - b)
   const now = (power ?? []).filter(r => r.week === weeks.at(-1))
@@ -102,7 +104,7 @@ export default function GamePreview({ g, league, teams, recs, players, power, od
         {[A, H].map(t => {
           const f5 = form(t.name), ly = lastYear(t.name), p = prev(t.name), n = next(t.name)
           return (
-            <Card key={t.name} title={<span className="gp-th"><Logo team={t.name} size={24} />{t.name}</span>} sub={`${recStr(recs.get(t.name))} · ${t.owner || 'CPU'} · ${t.div}`} className="gp-team" >
+            <Card key={t.name} title={<span className="gp-th"><Logo team={t.name} size={24} />{t.name}</span>} sub={`${recStr(recs.get(t.name))} · ${ownerLabel(t, outs, g.week)} · ${t.div}`} className="gp-team" >
               <div className="gp-sec">
                 <span className="label">{f5.length ? 'Last five' : `${league.year - 1} finish`}</span>
                 {f5.length ? (

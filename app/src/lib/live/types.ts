@@ -100,6 +100,8 @@ export type TradeCard = {
   canVote: boolean
   /** the signed-in member's team (by Discord account, or the team they hold) is one of the two in it */
   involved: boolean
+  /** An offer both owners approved made this trade; false: it was submitted straight to the committee. */
+  viaOffer: boolean
   /** null before it's submitted. `list` (who voted which way, and each veto's reason): public. `needed`: how many
    *  votes decide it, when the bot wrote that down. */
   votes: { approve: number; veto: number; lean: 'approve' | 'veto' | 'split' | null; needed: number | null; committee: number | null; list: TradeVote[] | null } | null

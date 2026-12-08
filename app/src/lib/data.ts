@@ -1,4 +1,6 @@
 import { createContext, useContext, useEffect, useState } from 'react'
+import { applyCpuOdds } from '../../server/outs.js'
+import { loadOuts } from './outs'
 
 // ---------- TYPES (web/build_data.py writes these) ----------
 export type Team = {
@@ -8,7 +10,8 @@ export type Team = {
   offYdsRank: number; defYdsRank: number; offPassRank: number; offRushRank: number; defPassRank: number; defRushRank: number
   toDiff: number; capSpent: number; capRoom: number; capAvail: number
 }
-export type Line = { spread: number; hp: number; ap: number; hwp: number }
+/** cpu: hwp is the fixed CPU rule (90/10, 50/50), not the model's (server/outs.js applyCpuOdds) */
+export type Line = { spread: number; hp: number; ap: number; hwp: number; cpu?: boolean }
 export type Game = {
   id: number; week: number; label: string; playoff: boolean; home: string; away: string
   status: 'final' | 'simmed' | 'fw' | 'upcoming'; hs: number | null; as: number | null
@@ -178,10 +181,12 @@ const cache = new Map<string, Promise<unknown>>()
 
 export function fetchJson<T>(path: string): Promise<T> {
   if (!cache.has(path)) {
-    const p = fetch(`/data/${path}`).then(r => {
+    let p: Promise<unknown> = fetch(`/data/${path}`).then(r => {
       if (!r.ok) throw new Error(`${path}: ${r.status}`)
       return r.json()
     })
+    // A game with a CPU side (no owner, or out) gets the fixed odds, with the bot's live out list (lib/outs.ts).
+    if (path.endsWith('/league.json')) p = p.then(async l => applyCpuOdds(l as League, await loadOuts()))
     p.catch(() => cache.delete(path))
     cache.set(path, p)
   }

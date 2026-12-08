@@ -200,6 +200,8 @@ export function tradeView(doc, me, now = Date.now() / 1000, roles = null) {
     myVote: pending && mine && (mine.vote === 'approve' || mine.vote === 'veto') ? mine.vote : null,
     canVote: pending && !!(roles && roles.committee) && !involved,
     involved,
+    // whether an offer both owners approved made this trade (false: one owner sent it straight to the committee)
+    viaOffer: !!doc.offer_id,
     votes: voted ? {
       approve, veto, lean: lean(approve, veto),
       // how many decide it and how big the committee is, when the bot wrote them on the trade
