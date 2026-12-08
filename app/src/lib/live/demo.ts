@@ -5,13 +5,17 @@
 // works here works the same against the real thing. Other tabs of the same browser see changes live.
 //
 // Who you are signed in as: localStorage "liveDemoAs" = "u-admin" (default), "u-owner" or "u-fan".
-import type { Activity, Backend, DraftStatus, LiveDraft, Member, MoveKind, Perm, TeamLink, Wallet, WalletMove } from './types'
+import type { Activity, Backend, DraftStatus, LiveDraft, Member, MoveKind, OfferRequest, Perm, TeamLink, Wallet, WalletMove } from './types'
 import { tradeList, tradeView, type TradeDoc } from '../../../server/trades.js'
+import { NO_TEAM, checkRequest, offerList, offerView, prefView, type OfferDoc } from '../../../server/offers.js'
+import { demoBot, demoCommittee, demoOffers, demoRoles, type DemoOffer, type DemoPref } from './demoOffers'
 
-type Store = { links: TeamLink[]; members: Member[]; me: string | null; watch: Record<string, string[]>; drafts: Record<string, LiveDraft>; activity: Activity[] }
+/** `offers`, `made` (trades the stand-in bot made from offers or direct submits) and `prefs` (the DM switch, by Discord id) are the stand-in bot's records. */
+type Store = { links: TeamLink[]; members: Member[]; me: string | null; watch: Record<string, string[]>; drafts: Record<string, LiveDraft>; activity: Activity[]
+  offers: DemoOffer[]; made: TradeDoc[]; prefs: Record<string, DemoPref>; removed: string[] }
 const KEY = 'liveDemo'
 const seed = (): Store => ({
-  me: null, watch: {}, drafts: {}, activity: [],
+  me: null, watch: {}, drafts: {}, activity: [], offers: demoOffers(), made: [], prefs: {}, removed: [],
   links: [{ discordId: '370370401722826752', team: '49ers', ownerName: 'Playboi_Kadi', source: 'league file', member: null }],
   members: [
     { id: 'u-admin', discordId: '100000000000000001', username: 'Commissioner (demo)', avatar: null, team: 'Broncos', role: 'admin', perms: [], lastSeen: null },
@@ -169,15 +173,73 @@ export function demoBackend(): Backend {
 
     trade: async id => {
       await new Promise(r => setTimeout(r, 250))
-      const m = me(read())
-      const doc = demoTrades().find(t => t.id === id.toUpperCase())
-      const view = doc ? tradeView(doc, m) : null
+      const s = read(), m = me(s), roles = demoRoles(m?.discordId)
+      const doc = allTrades(s).find(t => t.id === id.toUpperCase())
+      const view = doc ? tradeView(doc, m, undefined, roles) : null
       if (!view) throw new Error(m ? `There is no trade ${id.toUpperCase()} that you can see.` : `There is no trade ${id.toUpperCase()} to show. If it’s still being built, sign in as one of its two owners.`)
+      return { ...view, me: roles }
+    },
+    trades: async () => {
+      await new Promise(r => setTimeout(r, 250))
+      const s = read(), m = me(s)
+      return tradeList(allTrades(s), m, undefined, demoRoles(m?.discordId))
+    },
+
+    // Offers: read through the same rules as the server (app/server/offers.js). A request is answered at once by a
+    // stand-in for the bot (demoOffers.ts), which changes the records above.
+    offers: async () => {
+      await new Promise(r => setTimeout(r, 200))
+      const s = read(), m = signedIn(s)
+      return { offers: offerList(s.offers as unknown as OfferDoc[], viewer(m)), ...prefView(m.discordId ? s.prefs[m.discordId] ?? null : null) }
+    },
+    offer: async id => {
+      await new Promise(r => setTimeout(r, 200))
+      const s = read(), m = signedIn(s)
+      const doc = (s.offers as unknown as OfferDoc[]).find(o => String(o.id).toUpperCase() === id.toUpperCase())
+      const view = doc ? offerView(doc, viewer(m)) : null
+      if (!view) throw new Error(`There is no offer ${id.toUpperCase()} that you can see.`)
       return view
     },
-    trades: async () => { await new Promise(r => setTimeout(r, 250)); return tradeList(demoTrades(), me(read())) },
+    askOffers: async (action, payload) => {
+      await new Promise(r => setTimeout(r, 300))
+      const s = read(), m = signedIn(s)
+      if (!m.discordId) throw new Error('Your sign-in has no Discord account on it, so the bot can’t tell who you are.')
+      if (!NO_TEAM.includes(action) && !m.team) throw new Error('Only team owners can make trades. A commissioner links your Discord account to your team on the Admin page.')
+      const checked = checkRequest(action, payload, m)
+      if (!checked.payload) throw new Error(checked.error)
+      const result = action === 'trade.vote' || action === 'trade.force' || action === 'trade.cancel'
+        ? demoCommittee(s, m, action, checked.payload, id => {
+          const doc = allTrades(s).find(t => t.id === id)
+          if (doc && !s.made.includes(doc)) s.made.unshift(doc)             // a made-up trade comes into the stand-in bot's records once it's touched
+          return doc ?? null
+        })
+        : demoBot(s, m, action, checked.payload)
+      write(s)
+      const id = `demo${(++requestSeq).toString(16).padStart(20, '0')}`
+      answers.set(id, { status: result.ok ? 'done' : 'failed', result })
+      return { request: id }
+    },
+    request: async id => {
+      await new Promise(r => setTimeout(r, 100))
+      const a = answers.get(id)
+      if (!a) throw new Error('There is no such request.')
+      return a
+    },
   }
 }
+
+/** Every trade the stand-in bot has: the ones it made (or changed), then the made-up ones it hasn't touched or removed. */
+const allTrades = (s: Store): TradeDoc[] => [...s.made, ...demoTrades().filter(t => !s.made.some(x => x.id === t.id) && !s.removed.includes(String(t.id)))]
+
+function signedIn(s: Store): Member {
+  const m = s.me ? s.members.find(x => x.id === s.me) ?? null : null
+  if (!m) throw new Error('Sign in first.')
+  return m
+}
+const viewer = (m: Member) => ({ discordId: m.discordId ?? null, team: m.team, role: m.role, perms: m.perms })
+let requestSeq = 0
+/** What the stand-in bot answered, by request id (it answers at once; lost on reload, which is fine for a demo). */
+const answers = new Map<string, OfferRequest>()
 
 // ---------- made-up trades (the bot's own records, read through the same rules as the server: app/server/trades.js) ----------
 const HOUR = 3600
@@ -192,6 +254,13 @@ function demoTrades(): TradeDoc[] {
       votes: votes([['Kadi', 'approve', '', 5], ['Mags', 'approve', '', 4], ['Tus', 'veto', 'Judkins for a safety and change is light. Add a pick and I’m in.', 2.5]]),
       created_by: 'Commissioner (demo)', created_at: ago(9), submitted_at: ago(6), updated_at: ago(2.5),
       history: [{ at: ago(9), by: 'Commissioner (demo)', what: 'started the trade' }, { at: ago(7), by: 'Faz (demo)', what: 'Falcons: added 150 MC' }, { at: ago(6), by: 'Faz (demo)', what: 'submitted to the trade committee' }] },
+    // pending between two teams nobody signed in runs, so the commissioner (committee and override) and the Falcons' owner (committee) can vote on it
+    { id: 'T19', n: 19, status: 'pending', teams: ['Bears', 'Chiefs'], owners: { Bears: '100000000000000004', Chiefs: '100000000000000007' }, ...post,
+      sides: { Bears: { players: ['555224014'], picks: [], mc: 40 }, Chiefs: { players: ['555222297'], picks: ['2029-3-Chiefs'], mc: 0 } },
+      accepted: { Bears: true, Chiefs: true }, votes_needed: 4, committee_size: 7,
+      votes: votes([['Kadi', 'approve', '', 3], ['Rell', 'veto', '', 2]]),
+      created_by: 'Bears owner', created_at: ago(5), submitted_at: ago(4), updated_at: ago(2),
+      history: [{ at: ago(5), by: 'Bears owner', what: 'started the trade' }, { at: ago(4), by: 'Chiefs owner', what: 'submitted to the trade committee' }] },
     { id: 'T17', n: 17, status: 'open', teams: ['Falcons', 'Jets'], owners: { Falcons: DEMO_IDS['u-owner'], Jets: '100000000000000005' },
       sides: { Falcons: { players: ['555224246'], picks: [], mc: 0 }, Jets: { players: ['555223913'], picks: ['2030-2-Jets'], mc: 25 } },
       accepted: { Falcons: true, Jets: false }, votes: {}, created_by: 'Faz (demo)', created_at: ago(3), updated_at: ago(1),

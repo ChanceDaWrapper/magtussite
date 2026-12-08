@@ -3,7 +3,7 @@
 // files, and adds each side up the same way the bot does (bot/trades.py: side_value, verdict).
 import { useCallback, useEffect, useState } from 'react'
 import { useAuth } from './live/auth'
-import type { TradeCard, TradeStatus } from './live/types'
+import type { TradeCard, TradeDetail, TradeRoles, TradeStatus } from './live/types'
 import type { Player } from './data'
 import { madeInGame } from '../../server/trades.js'
 
@@ -113,11 +113,11 @@ export async function askSite<T>(path: string, token?: string | null): Promise<T
   return body
 }
 
-type Loaded<T> = { data: T | null; error: string | null; loading: boolean }
+export type Loaded<T> = { data: T | null; error: string | null; loading: boolean }
 
 /** Load something about trades, again when who is signed in changes, and every `every` seconds while that's set
  *  (a trade being voted on). Works signed out, and on a build with no sign-in at all. */
-function useLoad<T>(key: string, load: () => Promise<T>, every = 0): Loaded<T> & { reload: () => void } {
+export function useLoad<T>(key: string, load: () => Promise<T>, every = 0): Loaded<T> & { reload: () => void } {
   const { backend, me, loading: signingIn } = useAuth()
   // Only who is signed in matters, not the member object (it is replaced each time the database pushes a change).
   const myId = me?.id ?? null
@@ -145,11 +145,20 @@ function useLoad<T>(key: string, load: () => Promise<T>, every = 0): Loaded<T> &
 
 const LIVE: TradeStatus[] = ['open', 'pending']
 
-/** One trade ("T12"). Refreshes itself while it can still change. */
+let changedAt = 0
+/** A request about a trade (a vote, a force, a cancel) has just been answered: the next read skips the server's few seconds of cache. */
+export const tradeChanged = () => { changedAt = Date.now() }
+const NO_ROLES: TradeRoles = { committee: false, override: false }
+
+/** One trade ("T12"), and what the signed-in member may do with it (`me`). Refreshes itself while it can still change. */
 export function useTrade(id: string) {
   const { backend } = useAuth()
   const [live, setLive] = useState(false)
-  const r = useLoad<TradeCard>(`trade:${id}`, () => (backend ? backend.trade(id) : askSite<{ trade: TradeCard }>(`/api/trades?id=${encodeURIComponent(id)}`).then(x => x.trade)), live ? 30 : 0)
+  const r = useLoad<TradeDetail>(`trade:${id}`, () => {
+    const fresh = Date.now() - changedAt < 10000
+    return backend ? backend.trade(id, fresh)
+      : askSite<{ trade: TradeCard; me?: TradeRoles }>(`/api/trades?id=${encodeURIComponent(id)}${fresh ? '&fresh=1' : ''}`).then(x => ({ ...x.trade, me: x.me ?? NO_ROLES }))
+  }, live ? 30 : 0)
   const status = r.data?.status
   useEffect(() => { setLive(!!status && LIVE.includes(status)) }, [status])
   return r

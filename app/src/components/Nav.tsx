@@ -5,14 +5,16 @@ import type { Team } from '../lib/data'
 import { divisions } from '../lib/derive'
 import { logoOf, slug } from './ui'
 import { useAuth } from '../lib/live/auth'
+import { useOffers } from '../lib/offers'
 
-/** `match`: a path prefix that also lights the item up (its other tabs, or its detail pages). */
-type Item = { to: string; label: string; sub: string; tag?: string; match?: string }
+/** `match`: a path prefix that also lights the item up (its other tabs, or its detail pages); `not`: paths under it that
+ *  belong to another item. `badge`: a count shown on the item (offers waiting on you). */
+type Item = { to: string; label: string; sub: string; tag?: string; match?: string; not?: string[]; badge?: number }
 type Menu = { label: string; color: string; items: Item[] }
 
 /** Every page, grouped. What's in them follows the calendar (lib/phase.ts): the offseason pages lead after the
  *  Super Bowl and before week 1, the tank-o-meter and clinch scenarios join late in the season. */
-export function menus(ph: PhaseInfo | null): Menu[] {
+export function menus(ph: PhaseInfo | null, offers?: { waiting: number } | null): Menu[] {
   const late = !!ph?.late, clinch = !!ph?.clinch, off = !!ph?.offseason
   const draftRoom: Item = { to: '/draft-room', label: 'Draft room', sub: 'Scouting, and the live board on draft night', tag: 'New', match: '/draft-room/' }
   const offseasonItems: Item[] = [
@@ -55,7 +57,12 @@ export function menus(ph: PhaseInfo | null): Menu[] {
       { to: '/rosters/units', label: 'Roster lab', sub: 'What every roster is worth', match: '/rosters/' },
       { to: '/matchup', label: 'Matchup machine', sub: 'Any two teams head to head' },
       { to: '/owners', label: 'Owners', sub: 'Every owner’s record and rings' },
-      { to: '/trades', label: 'Trade cards', sub: 'Every trade made in Discord and the committee’s vote', tag: 'New', match: '/trades/' },
+      { to: '/trades', label: 'Trade cards', sub: 'Every trade made in Discord and the committee’s vote', tag: 'New', match: '/trades/', not: ['/trades/new', '/trades/offers'] },
+      // for owners (a member with a team): build a trade, and the offers you're in
+      ...(offers ? [
+        { to: '/trades/new', label: 'Make a trade', sub: 'Build an offer for another owner' },
+        { to: '/trades/offers', label: 'My offers', sub: 'Offers waiting on you and on them', match: '/trades/offers/', badge: offers.waiting },
+      ] : []),
     ] },
     { label: 'Players', color: '#e87ba4', items: [
       { to: '/stats', label: 'Stats', sub: 'Leaders and the full stat explorer', match: '/players/' },
@@ -103,7 +110,7 @@ function Account() {
 /** What each group shows on the slim rail. */
 const RAIL: Record<string, string> = { 'This week': 'WK', Offseason: 'OFF', League: 'LG', Teams: 'TM', Players: 'PL', History: 'HIS', 'Teams by division': 'DIV' }
 
-const isOn = (it: Item, path: string) => path === it.to || (!!it.match && path.startsWith(it.match))
+const isOn = (it: Item, path: string) => path === it.to || (!!it.match && path.startsWith(it.match) && !it.not?.some(n => path === n || path.startsWith(`${n}/`)))
 
 function load(key: string): string[] {
   try { const v = JSON.parse(localStorage.getItem(key) ?? '[]'); return Array.isArray(v) ? v : [] } catch { return [] }
@@ -128,7 +135,10 @@ export function Sidebar({ phase, teams, min, setMin, open, setOpen }: {
   const { pathname } = useLocation()
   const go = useNavigate()
   const scroller = useRef<HTMLDivElement>(null)
-  const list = menus(phase)
+  // Owners get "Make a trade" and "My offers" under Teams; the badge counts offers waiting on them.
+  const { me } = useAuth()
+  const offers = useOffers()
+  const list = menus(phase, me?.team ? { waiting: offers.data?.offers.filter(o => o.status === 'live' && o.myTurn).length ?? 0 } : null)
 
   useEffect(() => { setOpen(false); setQ('') }, [pathname]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
@@ -207,7 +217,7 @@ export function Sidebar({ phase, teams, min, setMin, open, setOpen }: {
                 </button>
                 {!shut && items.map(it => (
                   <Link key={it.to + it.label} to={it.to} title={it.sub} className={`sn-item${isOn(it, pathname) ? ' active' : ''}`}>
-                    {it.label}{it.tag && <span className="sn-tag">{it.tag}</span>}
+                    {it.label}{it.tag && <span className="sn-tag">{it.tag}</span>}{!!it.badge && <span className="sn-badge" title={`${it.badge} waiting on you`}>{it.badge}</span>}
                   </Link>
                 ))}
               </section>

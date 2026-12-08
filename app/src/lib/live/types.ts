@@ -88,9 +88,19 @@ export type TradeCardSide = {
   value: number | null
 }
 export type TradeVote = { name: string; vote: 'approve' | 'veto'; reason: string; at: number | null }
+/** What the bot's "trade_roles" document says about the signed-in member (the bot refreshes it every 10 minutes). It only
+ *  decides which buttons the page shows: the bot checks the member's Discord roles again when a request arrives.
+ *  committee: may vote (Approve / Veto) · override: holds the trade override role (Force approve / Force deny, Cancel / Remove) */
+export type TradeRoles = { committee: boolean; override: boolean }
 export type TradeCard = {
   id: string; n: number; status: TradeStatus; teams: [string, string]; sides: Record<string, TradeCardSide>; frozen: boolean
-  /** null before it's submitted. `list` (who, and each veto's reason): team owners and staff only. `needed`: how many
+  /** the signed-in member's own vote on this pending trade; null when none, or when it isn't pending */
+  myVote: 'approve' | 'veto' | null
+  /** a committee member on a pending trade whose own team isn't in it: may vote */
+  canVote: boolean
+  /** the signed-in member's team (by Discord account, or the team they hold) is one of the two in it */
+  involved: boolean
+  /** null before it's submitted. `list` (who voted which way, and each veto's reason): public. `needed`: how many
    *  votes decide it, when the bot wrote that down. */
   votes: { approve: number; veto: number; lean: 'approve' | 'veto' | 'split' | null; needed: number | null; committee: number | null; list: TradeVote[] | null } | null
   /** unix seconds */
@@ -104,9 +114,47 @@ export type TradeCard = {
   held: string | null
   /** MC the bot took from one owner but couldn't hand to the other */
   stuck: { from: string; to: string; amount: number }[]
-  /** the committee's post in Discord */
+  /** the trade's post in Discord: the result post once decided (the committee's post is deleted then), else the committee's */
   post: string | null
 }
+
+/** One trade, and what the signed-in member may do with it (`me`: both false when signed out). */
+export type TradeDetail = TradeCard & { me: TradeRoles }
+
+/** A trade offer: one owner's private proposal to another, made with the bot (by DM) or on the site. The bot keeps the
+ *  record and is the only writer; the site reads it (app/functions/api/offers.js; who sees what is in
+ *  app/server/offers.js: only its two owners) and files requests for the bot to act on.
+ *  live: waiting on someone · agreed: both approved, it became a trade (`tradeId`) · denied · cancelled · expired */
+export type OfferStatus = 'live' | 'agreed' | 'denied' | 'cancelled' | 'expired'
+/** What one team SENDS: roster ids, pick keys ("2029-1-Bears"), MC. The page fills in names and values (lib/trades.ts). */
+export type OfferSide = { players: string[]; picks: string[]; mc: number }
+export type OfferCard = {
+  id: string; n: number; status: OfferStatus; teams: [string, string]; sides: Record<string, OfferSide>
+  /** +1 on every counter; an answer names the revision it's answering */
+  rev: number
+  /** who wrote this revision, and whose move it is (null once it's over) */
+  author: string | null; turn: string | null
+  /** who has approved this revision */
+  approved: Record<string, boolean>
+  /** the viewer's team in this offer, and whether it's their move */
+  mine: string; myTurn: boolean
+  /** unix seconds. `expires`: it lapses if nobody moves by then. */
+  at: { created: number | null; moved: number | null; expires: number | null }
+  history: { at: number | null; by: string; what: string }[]
+  /** the trade it became, once both owners approved */
+  tradeId: string | null
+  origin: 'discord' | 'site' | null
+}
+/** Your offers, and whether the bot may DM you about them. `quietUntil`: while the DM switch is off, the bot won't ask
+ *  in a channel again before this time (unix seconds). */
+export type OfferList = { offers: OfferCard[]; dm: 'on' | 'off'; quietUntil: number | null }
+/** What the site can ask the bot to do. The payloads are checked by app/server/offers.js (checkRequest). */
+export type OfferAction = 'offer.new' | 'offer.approve' | 'offer.counter' | 'offer.deny' | 'offer.cancel' | 'offer.cancel_all' | 'trade.new' | 'trade.vote' | 'trade.force' | 'trade.cancel' | 'pref.dm'
+export type OfferPayload = Record<string, unknown>
+/** The bot's answer to a request. `pending`: the bot hasn't answered yet (this site-side note is not from the bot). */
+export type OfferResult = { ok: boolean; message: string; offer_id?: string; trade_id?: string; pending?: boolean }
+/** A request on its way: new (filed) · working (the bot has it) · done · failed. */
+export type OfferRequest = { status: 'new' | 'working' | 'done' | 'failed'; result: OfferResult | null }
 
 export interface Backend {
   /** 'demo' shows a banner so nobody mistakes it for the real thing. */
@@ -155,9 +203,18 @@ export interface Backend {
   circulation(): Promise<Circulation>
 
   /** One trade made with the bot ("T12"). Works signed out for a trade that has been sent to the committee. */
-  trade(id: string): Promise<TradeCard>
+  trade(id: string, fresh?: boolean): Promise<TradeDetail>
   /** Every trade you may see, newest first. */
   trades(): Promise<TradeCard[]>
+
+  /** Your trade offers and the DM switch (sign-in required). `fresh`: skip the server's few seconds of cache (after you changed something). */
+  offers(fresh?: boolean): Promise<OfferList>
+  /** One of your offers ("O7"). */
+  offer(id: string, fresh?: boolean): Promise<OfferCard>
+  /** Ask the bot to do something (offers.ts sendRequest waits for its answer). Resolves with the request's id. */
+  askOffers(action: OfferAction, payload: OfferPayload): Promise<{ request: string }>
+  /** How a request is going, and the bot's answer once it has one. */
+  request(id: string): Promise<OfferRequest>
 }
 
 /** Admins can do everything; others only what's been ticked for them. */

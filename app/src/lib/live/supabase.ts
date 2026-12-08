@@ -4,7 +4,7 @@
 // Reads go straight to the tables (row level security decides what comes back). Every change calls one of the
 // database functions in supabase/schema.sql, which check the caller's permissions themselves.
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
-import type { Activity, Backend, Circulation, ClockAction, DraftStatus, LiveDraft, Member, Slot, TeamLink, TradeCard, Wallet } from './types'
+import type { Activity, Backend, Circulation, ClockAction, DraftStatus, LiveDraft, Member, OfferCard, OfferList, OfferRequest, Slot, TeamLink, TradeCard, TradeRoles, Wallet } from './types'
 import { askSite } from '../trades'
 
 type MemberRow = { id: string; discord_id?: string | null; username: string; avatar_url: string | null; team: string | null; role: 'member' | 'admin'; perms: string[] | null; last_seen: string | null }
@@ -34,10 +34,12 @@ export function supabaseBackend(url: string, anonKey: string): Backend {
   const rpc = async (fn: string, args: Record<string, unknown> = {}) => { const { data, error } = await db.rpc(fn, args); fail(error); return data }
   let offset: Promise<number> | null = null
   /** GET one of the site's own server functions as the signed-in member. */
-  const api = async <T,>(path: string): Promise<T> => {
+  const api = async <T,>(path: string, send?: unknown): Promise<T> => {
     const token = (await db.auth.getSession()).data.session?.access_token
     if (!token) throw new Error('Sign in first')
-    const r = await fetch(path, { headers: { Authorization: `Bearer ${token}` } })
+    // `send`: a JSON body, which makes it a POST
+    const r = await fetch(path, send === undefined ? { headers: { Authorization: `Bearer ${token}` } }
+      : { method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify(send) })
     // The dev server has no server functions: it answers every address with the site's own page.
     if (!(r.headers.get('content-type') ?? '').includes('json')) throw new Error(import.meta.env.DEV ? 'This comes from the site’s server, which the local dev server doesn’t run. It works on the published site.' : 'This isn’t connected on the site yet.')
     const body = await r.json().catch(() => ({})) as T & { message?: string }
@@ -170,8 +172,13 @@ export function supabaseBackend(url: string, anonKey: string): Backend {
     },
     wallet: discordId => api<Wallet>(`/api/wallet${discordId ? `?id=${encodeURIComponent(discordId)}` : ''}`),
     circulation: () => api<Circulation>('/api/wallet?all=1'),
-    trade: async id => (await open<{ trade: TradeCard }>(`/api/trades?id=${encodeURIComponent(id)}`)).trade,
+    trade: async (id, fresh) => { const r = await open<{ trade: TradeCard; me?: TradeRoles }>(`/api/trades?id=${encodeURIComponent(id)}${fresh ? '&fresh=1' : ''}`); return { ...r.trade, me: r.me ?? { committee: false, override: false } } },
     trades: async () => (await open<{ trades: TradeCard[] }>('/api/trades')).trades,
+
+    offers: fresh => api<OfferList>(`/api/offers${fresh ? '?fresh=1' : ''}`),
+    offer: async (id, fresh) => (await api<{ offer: OfferCard }>(`/api/offers?id=${encodeURIComponent(id)}${fresh ? '&fresh=1' : ''}`)).offer,
+    askOffers: (action, payload) => api<{ request: string }>('/api/offers', { action, payload }),
+    request: id => api<OfferRequest>(`/api/offers?request=${encodeURIComponent(id)}`),
   }
 
 }

@@ -22,6 +22,8 @@ const TeamPage = lazy(() => import('./pages/TeamPage'))
 const PlayerPage = lazy(() => import('./pages/PlayerPage'))
 const TradeValues = lazy(() => import('./pages/TradeValues'))
 const Trades = lazy(() => import('./pages/Trades'))
+const TradeBuilder = lazy(() => import('./pages/TradeBuilder'))
+const Offers = lazy(() => import('./pages/Offers'))
 const GamePage = lazy(() => import('./pages/GamePage'))
 const Records = lazy(() => import('./pages/Records'))
 const Teams = lazy(() => import('./pages/Teams'))
@@ -233,6 +235,10 @@ function Shell({ index, checked }: { index: IndexFile; checked: string | null })
                   <Route path="/compare" element={<Compare />} />
                   <Route path="/trade-values" element={<TradeValues />} />
                   <Route path="/trades" element={<Trades />} />
+                  {/* these three before /trades/:id: "new" and "offers" are pages, not trade ids (the router prefers them anyway) */}
+                  <Route path="/trades/new" element={<TradeBuilder />} />
+                  <Route path="/trades/offers" element={<Offers />} />
+                  <Route path="/trades/offers/:id" element={<Offers />} />
                   <Route path="/trades/:id" element={<Trades />} />
                   <Route path="/owners" element={<Owners />} />
                   <Route path="/week" element={<Navigate to="/" replace />} />

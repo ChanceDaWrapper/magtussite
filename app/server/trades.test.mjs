@@ -1,7 +1,9 @@
 // node app/server/trades.test.mjs      Checks the trade rules and the /api/trades function with stand-ins for the
 // database and the bot's records. Nothing here touches a real service.
+import { BSON, Long } from 'mongodb'
 import { trades } from '../functions/api/trades.js'
-import { BUILD_HOURS, gone, inTrade, isDraft, lean, madeInGame, mcValue, sight, tradeList, tradeView } from './trades.js'
+import { kept, plain } from './bot.js'
+import { BUILD_HOURS, gone, inTrade, isDraft, lean, madeInGame, mcPick, mcValue, rolesOf, sight, tradeList, tradeView } from './trades.js'
 
 let failed = 0
 const check = (name, ok, got) => { console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${ok ? '' : `   got ${JSON.stringify(got)}`}`); if (!ok) failed++ }
@@ -11,6 +13,17 @@ check('MC: the table’s own rows', [2, 20, 100, 250, 400].map(mcValue).join() =
 check('MC: between two rows', mcValue(75) === 416.9 && mcValue(1) === 47.9 && mcValue(362.5) === 1367.3, [mcValue(75), mcValue(1), mcValue(362.5)])
 check('MC: past the top row, the last slope', mcValue(500) === 1874.8, mcValue(500))
 check('MC: nothing, junk', mcValue(0) === 0 && mcValue(-5) === 0 && mcValue('x') === 0 && mcValue(null) === 0)
+// Python's round(x, 1) where Math.round(x * 10) / 10 is a tenth off. The numbers are the bot's own mc_value (trades.py).
+const BOT_MC = [[0.5, 23.9], [1, 47.9], [3, 102.7], [10, 151.8], [17, 200.9], [60, 398.9], [75, 416.9], [165, 648.2], [175, 670.1], [185, 692], [225, 817.2],
+  [362.5, 1367.3], [500, 1874.8], [999, 3716.4]]
+check('MC: the bot’s own numbers, where the old rounding was 0.1 off (17, 165, 175, 185, 225)', BOT_MC.every(([m, v]) => mcValue(m) === v), BOT_MC.filter(([m, v]) => mcValue(m) !== v).map(([m]) => [m, mcValue(m)]))
+check('MC: 17 is 200.9', mcValue(17) === 200.9, mcValue(17))
+// What MC is about worth as a draft pick: the expected strings are the bot's own trades.mc_pick (run in Python), so both agree.
+// (A sweep of 0 to 2000 MC was compared against the bot by hand when this was written.)
+const BOT_PICKS = [[0, ''],[1, 'not worth a pick'],[2, 'about a mid 7th'],[3, 'about a mid 7th'],[10, 'about an early 6th'],[17, 'about an early 5th'],[19, 'about a late 4th'],[20, 'about a late 4th'],[24, 'about a mid 4th'],[25, 'about a mid 4th'],[29, 'about an early 4th'],[30, 'about an early 4th'],[34, 'about a late 3rd'],[35, 'about a late 3rd'],[49, 'about a mid 3rd'],[50, 'about a mid 3rd'],[75, 'about a mid 3rd'],[99, 'about an early 3rd'],[100, 'about an early 3rd'],[124, 'about a late 2nd'],[125, 'about a late 2nd'],[149, 'about a mid 2nd'],[150, 'about a mid 2nd'],[199, 'about an early 2nd'],[200, 'about an early 2nd'],[249, 'about a late 1st'],[250, 'about a late 1st'],[324, 'about a mid 1st'],[325, 'about a mid 1st'],[399, 'about an early 1st'],[400, 'about an early 1st'],[401, 'about an early 1st'],[450, 'about an early 1st'],[600, 'about the No. 1 pick'],[1000, 'about the No. 1 pick']]
+check('MC pick: the bot’s own words at 35 amounts, 0 to 1000', BOT_PICKS.every(([m, s]) => mcPick(m) === s), BOT_PICKS.filter(([m, s]) => mcPick(m) !== s).map(([m]) => [m, mcPick(m)]))
+check('MC pick: the spec’s examples', mcPick(50) === 'about a mid 3rd' && mcPick(400) === 'about an early 1st' && mcPick(25) === 'about a mid 4th' && mcPick(2) === 'about a mid 7th')
+check('MC pick: junk and nothing give none, under the lowest row is not worth a pick', mcPick(0) === '' && mcPick(-5) === '' && mcPick('x') === '' && mcPick(null) === '' && mcPick(1) === 'not worth a pick' && mcPick(1.9) === 'not worth a pick')
 
 // ---------- the bot's records ----------
 const NOW = Math.floor(Date.now() / 1000), HOUR = 3600
@@ -33,12 +46,16 @@ const helper = { id: 'h', discordId: '777777777777777777', team: null, role: 'me
 // ---------- who sees what ----------
 let v = tradeView(base(), null)
 check('pending, signed out: shown', !!v && v.status === 'pending' && v.teams.join() === 'Bears,Jets', v)
-check('pending, signed out: the count, no names', v.votes.approve === 1 && v.votes.veto === 1 && v.votes.list === null && v.history === null, v.votes)
+check('pending, signed out: the count AND who voted which way, no history', v.votes.approve === 1 && v.votes.veto === 1 && v.votes.list.map(x => x.name + ':' + x.vote).join() === 'Bo:veto,Ann:approve' && v.votes.list[0].reason === 'Too lopsided' && v.history === null, v.votes)
 check('pending: pieces by id, MC valued, no total yet', v.sides.Bears.players.map(p => p.id).join() === '501,502' && v.sides.Bears.picks[0].key === '2029-1-Bears'
   && v.sides.Bears.mc === 100 && v.sides.Bears.mcValue === 446.9 && v.sides.Bears.value === null && v.sides.Jets.mcValue === 0 && !v.frozen, v.sides)
 check('no Discord ids leave the server', !JSON.stringify(v).includes(BEARS) && !JSON.stringify(tradeView(base(), admin)).includes(VOTER))
 check('the committee’s post', v.post === 'https://discord.com/channels/9/8/7', v.post)
-check('a fan signed in: still no names', tradeView(base(), fan).votes.list === null)
+check('a decided trade links its result post: the committee’s is deleted', tradeView(base({ status: 'approved', result_channel_id: 6, result_message_id: 5 }), null).post === 'https://discord.com/channels/9/6/5'
+  && tradeView(base({ status: 'vetoed', result_channel_id: 6, result_message_id: 5, pending_channel_id: undefined, pending_message_id: undefined }), null).post === 'https://discord.com/channels/9/6/5'
+  && tradeView(base({ status: 'approved' }), null).post === 'https://discord.com/channels/9/8/7'
+  && tradeView(base({ status: 'approved', pending_channel_id: undefined, pending_message_id: undefined }), null).post === null)
+check('a fan signed in: the vote names too, still no history', tradeView(base(), fan).votes.list.length === 2 && tradeView(base(), fan).history === null)
 v = tradeView(base(), owner)
 check('which way it leans', v.votes.lean === 'split' && lean(2, 1) === 'approve' && lean(0, 3) === 'veto' && lean(1, 1) === 'split' && lean(0, 0) === null, v.votes)
 check('a team owner: names, oldest vote first, the veto’s reason', v.votes.list.map(x => x.name).join() === 'Bo,Ann' && v.votes.list[0].reason === 'Too lopsided' && v.votes.list[1].reason === '', v.votes.list)
@@ -97,8 +114,10 @@ check('the list: newest first, private ones left out', tradeList(all, null).map(
 
 // ---------- the function ----------
 const ENV = { VITE_SUPABASE_URL: 'https://db.test', VITE_SUPABASE_ANON_KEY: 'anon', MONGODB_URI_READONLY: 'mongodb://x' }
-const members = { 'tok-fan': fan, 'tok-bears': bears, 'tok-owner': owner, 'tok-admin': admin }
-function world({ docs = all, down = false } = {}) {
+const voterM = { id: 'v', discordId: VOTER, team: null, role: 'member', perms: [] }
+const members = { 'tok-fan': fan, 'tok-bears': bears, 'tok-owner': owner, 'tok-admin': admin, 'tok-voter': voterM }
+const ROLES = { committee: [VOTER, BEARS, 4444444444444444], override: [admin.discordId], at: 1 }
+function world({ docs = all, down = false, roles = ROLES, rolesDown = false } = {}) {
   const seen = { reads: 0, who: 0 }
   return {
     seen,
@@ -109,6 +128,7 @@ function world({ docs = all, down = false } = {}) {
       return m ? Response.json({ id: m.id, discord_id: m.discordId, username: 'x', team: m.team, role: m.role, perms: m.perms }) : new Response('{}', { status: 401 })
     },
     docs: async (env, kind) => { seen.reads++; if (down) throw new Error('down'); if (kind !== 'trade') throw new Error(kind); return docs },
+    doc: async (env, kind, id) => { seen.doc = [kind, id]; if (rolesDown) throw new Error('down'); return roles },
     kept: async (name, seconds, make) => make(),
   }
 }
@@ -118,7 +138,7 @@ const ask = async (query, token, io = world(), env = ENV) => {
 }
 
 let r = await ask('?id=T10')
-check('signed out: a submitted trade', r.status === 200 && r.body.trade.id === 'T10' && r.body.signedIn === false && r.body.trade.votes.list === null && r.io.seen.who === 0, r)
+check('signed out: a submitted trade', r.status === 200 && r.body.trade.id === 'T10' && r.body.signedIn === false && r.body.trade.votes.list.length === 2 && r.body.trade.history === null && r.io.seen.who === 0, r)
 check('never cached by a browser (the answer depends on who asks)', r.cache === 'no-store', r.cache)
 r = await ask('?id=t10')
 check('the id in any case', r.status === 200 && r.body.trade.id === 'T10', r)
@@ -131,7 +151,7 @@ check('its owner: shown', r.status === 200 && r.body.trade.status === 'open' && 
 r = await ask('?id=T10', 'tok-owner')
 check('a team owner: the names', r.status === 200 && r.body.trade.votes.list.length === 2, r)
 r = await ask('?id=T10', 'tok-gone')
-check('an expired sign-in: the public view, not an error', r.status === 200 && r.body.signedIn === false && r.body.trade.votes.list === null, r)
+check('an expired sign-in: the public view, not an error', r.status === 200 && r.body.signedIn === false && r.body.trade.votes.list.length === 2, r)
 r = await ask('?id=T999')
 check('no such trade', r.status === 404, r)
 r = await ask('?id=12;drop')
@@ -146,6 +166,77 @@ r = await ask('?id=T10', null, world(), { VITE_SUPABASE_URL: 'x', VITE_SUPABASE_
 check('the bot’s database not connected: says so', r.status === 503 && r.body.setup === true, r)
 r = await ask('?id=T10', null, world({ down: true }))
 check('the database is down: a plain message', r.status === 502 && !/down/.test(r.body.message), r)
+
+// Discord ids come back from the database as BSON Long (longer than a JS number holds); the edge cache stores documents as
+// JSON, which turns a Long into {low, high, unsigned}. plain() (bot.js) writes them as decimal strings before that.
+const fromDb = BSON.deserialize(BSON.serialize({ ...open, id: 'T20', n: 20, owners: { Bears: Long.fromString(BEARS), Jets: Long.fromString(JETS) },
+  votes: { [VOTER]: { vote: 'approve', name: 'Ann', reason: '', at: 20, by: Long.fromString(VOTER) } } }))
+check('the driver hands the owners back as Long', fromDb.owners.Bears._bsontype === 'Long' && inTrade(fromDb, bears) === true)
+check('…and JSON ruins them: nobody is the owner any more', inTrade(JSON.parse(JSON.stringify(fromDb)), bears) === false && tradeView(JSON.parse(JSON.stringify(fromDb)), bears) === null)
+const clean = plain(fromDb)
+check('plain: owners and anything else 64-bit become decimal strings; the rest is untouched', clean.owners.Bears === BEARS && clean.owners.Jets === JETS && clean.votes[VOTER].by === VOTER
+  && clean.status === 'open' && clean.teams.join() === 'Bears,Jets' && clean.sides.Bears.mc === 100 && clean.sides.Bears.players.join() === '501,502', clean)
+const cached = JSON.parse(JSON.stringify(clean))
+check('a Long owner survives plain → JSON: inTrade by Discord id', inTrade(cached, bears) === true && inTrade(cached, { ...bears, discordId: JETS }) === true
+  && inTrade(cached, fan) === false && inTrade(cached, owner) === false && inTrade(cached, { ...fan, discordId: '' }) === false)
+check('…and a trade still being built is shown to its owner, still not to a stranger', tradeView(cached, bears)?.status === 'open' && tradeView(cached, bears).sides.Bears.owner === true
+  && tradeView(cached, fan) === null && tradeView(cached, null) === null)
+check('…and the votes are still read', tradeView({ ...cached, status: 'pending' }, owner).votes.list.length === 1 && tradeView({ ...cached, status: 'pending' }, owner).votes.approve === 1)
+
+// ---------- the committee's buttons ----------
+const voter = voterM
+const boss = { ...admin }
+const R = (who, doc = ROLES) => rolesOf(doc, who)
+check('roles: committee and override by Discord id, as strings', R(voter).committee && !R(voter).override && R(boss).override && !R(boss).committee && !R(fan).committee && !R(null).committee
+  && rolesOf({ committee: [Number(4444444444444444)] }, { discordId: '4444444444444444' }).committee)
+check('roles: no document, junk, no Discord account: neither', [null, undefined, {}, { committee: 'x', override: 5 }].every(d => !rolesOf(d, voter).committee && !rolesOf(d, voter).override) && !R({ ...voter, discordId: null }).committee)
+v = tradeView(base(), voter, undefined, R(voter))
+check('a committee member on a pending trade: can vote, no vote yet is its current vote', v.canVote && v.myVote === 'approve' && !v.involved, v)
+v = tradeView(base({ votes: {} }), voter, undefined, R(voter))
+check('…no vote yet: null', v.canVote && v.myVote === null, v)
+v = tradeView(base({ votes: { [VOTER]: { vote: 'veto', name: 'Ann', reason: '', at: 2 } } }), voter, undefined, R(voter))
+check('…a veto is shown as theirs', v.myVote === 'veto')
+v = tradeView(base(), voter, undefined, null)
+check('without roles: no buttons (and the vote is still theirs)', !v.canVote && v.myVote === 'approve')
+const owned = { ...voter, discordId: BEARS }
+check('a committee member who owns a team in it: can’t vote, by Discord id', !tradeView(base(), owned, undefined, R(owned)).canVote && tradeView(base(), owned, undefined, R(owned)).involved)
+const byTeam = { ...voter, team: 'Jets' }
+check('…or by the team they hold on the site', !tradeView(base(), byTeam, undefined, R(byTeam)).canVote && tradeView(base(), byTeam, undefined, R(byTeam)).involved)
+check('a fan: no vote, no buttons', !tradeView(base(), fan, undefined, R(fan)).canVote && tradeView(base(), fan, undefined, R(fan)).myVote === null && !tradeView(base(), null).canVote)
+check('not pending: no voting and no current vote shown', ['approved', 'vetoed', 'done'].every(status => { const t = tradeView(base({ status }), voter, undefined, R(voter)); return !t.canVote && t.myVote === null }))
+check('still no Discord ids leave the server', !JSON.stringify(tradeView(base(), voter, undefined, R(voter))).includes(VOTER))
+
+r = await ask('?id=T20', 'tok-voter', world({ docs: [base({ id: 'T20', n: 20 })] }))
+check('GET one trade, signed in: me, myVote and canVote', r.status === 200 && r.body.me.committee === true && r.body.me.override === false && r.body.trade.canVote && r.body.trade.myVote === 'approve' && r.io.seen.doc.join() === 'trade_roles,current', r)
+r = await ask('?id=T20', 'tok-admin', world({ docs: [base({ id: 'T20', n: 20 })] }))
+check('the override role shows in me', r.body.me.override === true && r.body.me.committee === false && !r.body.trade.canVote, r)
+r = await ask('?id=T20', null, world({ docs: [base({ id: 'T20', n: 20 })] }))
+check('signed out: no me, and the roles aren’t even read', r.status === 200 && !('me' in r.body) && !r.io.seen.doc && r.body.trade.canVote === false, r)
+r = await ask('', 'tok-voter', world({ docs: [base({ id: 'T20', n: 20 })] }))
+check('the list: me and canVote on each trade', r.body.me.committee === true && r.body.trades[0].canVote === true, r)
+r = await ask('?id=T20', 'tok-voter', world({ docs: [base({ id: 'T20', n: 20 })], rolesDown: true }))
+check('the roles unreadable: the page still loads, with no buttons', r.status === 200 && r.body.me.committee === false && r.body.trade.canVote === false, r)
+r = await ask('?id=T20', 'tok-voter', world({ docs: [base({ id: 'T20', n: 20 })], roles: null }))
+check('the bot hasn’t saved the roles yet: no buttons', r.status === 200 && r.body.me.committee === false && r.body.trade.canVote === false, r)
+r = await ask('?id=T20', 'tok-fan', world({ docs: [base({ id: 'T20', n: 20 })] }))
+check('a signed-in fan: me is all false', r.body.me.committee === false && r.body.me.override === false && r.body.trade.involved === false, r)
+
+// through the real edge cache (kept): the second read is a cache hit on JSON
+const store = new Map()
+globalThis.caches = { default: { match: async k => store.get(k.url)?.clone(), put: async (k, res) => { store.set(k.url, res) } } }
+const viaCache = docs => ({ ...world({ docs }), kept })
+r = await ask('?id=T20', 'tok-bears', viaCache(plain([fromDb])))
+const miss = r.status
+r = await ask('?id=T20', 'tok-bears', viaCache([]))
+check('through the real cache: a miss, then a hit; the owner sees the trade both times', miss === 200 && r.status === 200 && r.body.trade.id === 'T20' && store.has('https://kept.magtus.invalid/bot-trades'), r)
+r = await ask('?id=T20', 'tok-fan', viaCache([]))
+check('…and a fan still gets “not there” from the cached copy', r.status === 404, r)
+store.clear()
+await ask('?id=T20', 'tok-bears', viaCache([fromDb]))
+r = await ask('?id=T20', 'tok-bears', viaCache([]))
+check('(without plain the cached read would lose the owner: this is the bug it prevents)', r.status === 404, r)
+store.clear()
+delete globalThis.caches
 
 console.log(failed ? `\n${failed} FAILED` : '\nAll passed')
 process.exit(failed ? 1 : 0)

@@ -32,7 +32,7 @@
 -- ---------- tables ----------
 create table if not exists public.members (
   id          uuid primary key references auth.users on delete cascade,
-  discord_id  text,
+  discord_id  text,                                  -- always the Discord sign-in record's id (auth.identities), set by sync_me() on every sign-in; never user_metadata
   username    text not null default 'member',
   avatar_url  text,
   team        text,                                  -- the team's name as the site spells it ("Broncos"), or null
@@ -139,25 +139,51 @@ begin
 end $$;
 
 -- ---------- members ----------
+-- One member per Discord account. A member's Discord id decides whose wallet they see and which team they are
+-- given, so it must never be a value the member can type. (If this line is skipped, it is because two members
+-- already share an id: see the notice it prints.)
+do $$
+declare dups int;
+begin
+  select count(*) into dups
+    from (select discord_id from public.members where discord_id is not null group by discord_id having count(*) > 1) d;
+  if dups > 0 then
+    raise notice 'members_discord_id_key was NOT created: % Discord id(s) are on more than one member. Find them with: select discord_id, count(*), array_agg(username) from public.members where discord_id is not null group by discord_id having count(*) > 1; Clear the wrong ones (update public.members set discord_id = null where id = ''...''), then run this file again.', dups;
+  else
+    create unique index if not exists members_discord_id_key on public.members (discord_id) where discord_id is not null;
+  end if;
+end $$;
+
 -- A new sign-in gets a members row. The very first person to sign in becomes the admin (that should be you:
 -- sign in before sharing the site), everyone after is a plain member until an admin changes that.
+--
+-- The Discord id is left empty here on purpose. It must come from auth.identities (the sign-in record Supabase
+-- writes itself; a member cannot edit it), never from raw_user_meta_data (a member can change that with
+-- auth.updateUser). Supabase inserts the identity row AFTER the auth.users row, in the same transaction, so it
+-- is not there yet when this trigger runs. sync_me() fills the id in from the identity right after sign-in
+-- (the site calls it every time) and then gives the member the team their Discord account is linked to. Setting
+-- it here whenever the identity happens to be visible would add nothing, and a clash with the unique index
+-- would make this trigger fail and block the sign-up itself. The name and avatar are still looked up on the
+-- identity first (display only), with the sign-in metadata as the fallback.
 create or replace function public.handle_new_user() returns trigger
-language plpgsql security definer set search_path = public as $$
+language plpgsql security definer set search_path = public, pg_temp as $$
 declare meta jsonb := coalesce(new.raw_user_meta_data, '{}'::jsonb);
+        idata jsonb; dname text; davatar text;
 begin
+  select i.identity_data into idata
+    from auth.identities i where i.user_id = new.id and i.provider = 'discord'
+    order by i.created_at limit 1;
+  dname := coalesce(nullif(idata -> 'custom_claims' ->> 'global_name', ''), nullif(idata ->> 'full_name', ''),
+                    nullif(idata ->> 'name', ''), nullif(idata ->> 'user_name', ''),
+                    nullif(meta -> 'custom_claims' ->> 'global_name', ''), nullif(meta ->> 'full_name', ''),
+                    nullif(meta ->> 'name', ''), nullif(meta ->> 'user_name', ''));
+  davatar := coalesce(nullif(idata ->> 'avatar_url', ''), nullif(meta ->> 'avatar_url', ''));
   insert into members (id, discord_id, username, avatar_url, role)
-  values (new.id,
-          meta ->> 'provider_id',
-          coalesce(nullif(meta -> 'custom_claims' ->> 'global_name', ''), nullif(meta ->> 'full_name', ''),
-                   nullif(meta ->> 'name', ''), nullif(meta ->> 'user_name', ''), 'member'),
-          meta ->> 'avatar_url',
+  values (new.id, null, coalesce(dname, 'member'), davatar,
           case when exists (select 1 from members where role = 'admin') then 'member' else 'admin' end)
   on conflict (id) do nothing;
-  perform _log2('members', format('%s joined the site', coalesce(nullif(meta -> 'custom_claims' ->> 'global_name', ''), nullif(meta ->> 'full_name', ''), meta ->> 'name', 'Someone')),
-                jsonb_build_object('discord id', meta ->> 'provider_id',
-                                   'role', (select role from members where id = new.id)), 'info',
-                coalesce(nullif(meta -> 'custom_claims' ->> 'global_name', ''), nullif(meta ->> 'full_name', ''), meta ->> 'name'));
-  perform _apply_link(new.id);
+  perform _log2('members', format('%s joined the site', coalesce(dname, 'Someone')),
+                jsonb_build_object('role', (select role from members where id = new.id)), 'info', dname);
   return new;
 end $$;
 
@@ -165,23 +191,70 @@ drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created after insert on auth.users
   for each row execute function public.handle_new_user();
 
--- Called by the site after each sign-in: refresh my name and avatar from Discord, and return my row.
+-- Called by the site after each sign-in: refresh my name and avatar from Discord, set my Discord id from the
+-- sign-in record, and return my row.
+--
+-- The Discord id is read from auth.identities (provider 'discord'), which a member cannot edit, and that record
+-- always wins: Supabase links a Discord account to at most one sign-in, so it is the one id that can be trusted.
+-- The id on file is overwritten with it every time (and emptied if the sign-in has no Discord identity), so a
+-- wrong id left by an older version of this function, which trusted the editable sign-in metadata
+-- (auth.jwt() -> 'user_metadata'), is corrected the next time its owner or its real owner signs in. That
+-- metadata is used for the display name and avatar only, and only when the identity has none. If the identity's
+-- id is on file for ANOTHER member, that row is the wrong one: its id is emptied first (so the unique index
+-- cannot fail the sign-in) and a warning goes to the Activity log. A corrected id is logged as a warning too.
+-- Both are written at most once a day per case, so repeated calls cannot flood the log. Nobody's team is
+-- changed here: the log text says an admin should check it (Admin -> Members).
 create or replace function public.sync_me() returns public.members
-language plpgsql security definer set search_path = public as $$
-declare meta jsonb := coalesce(auth.jwt() -> 'user_metadata', '{}'::jsonb);
+language plpgsql security definer set search_path = public, pg_temp as $$
+declare uid uuid := auth.uid();
+        meta jsonb := coalesce(auth.jwt() -> 'user_metadata', '{}'::jsonb);
+        idata jsonb; did text; dname text; davatar text;
+        old_did text; cleared text; warn_what text;
         me members;
 begin
-  if auth.uid() is null then raise exception 'Not signed in'; end if;
+  if uid is null then raise exception 'Not signed in'; end if;
+  select nullif(coalesce(i.provider_id, i.identity_data ->> 'provider_id', i.identity_data ->> 'sub'), ''), i.identity_data
+    into did, idata
+    from auth.identities i where i.user_id = uid and i.provider = 'discord'
+    order by i.created_at limit 1;
+  dname := coalesce(nullif(idata -> 'custom_claims' ->> 'global_name', ''), nullif(idata ->> 'full_name', ''),
+                    nullif(idata ->> 'name', ''), nullif(idata ->> 'user_name', ''),
+                    nullif(meta -> 'custom_claims' ->> 'global_name', ''), nullif(meta ->> 'full_name', ''),
+                    nullif(meta ->> 'name', ''), nullif(meta ->> 'user_name', ''));
+  davatar := coalesce(nullif(idata ->> 'avatar_url', ''), nullif(meta ->> 'avatar_url', ''));
+  select m.discord_id into old_did from members m where m.id = uid;
+  if did is not null then
+    select string_agg(m.username, ', ' order by m.username) into cleared
+      from members m where m.discord_id = did and m.id <> uid;
+    if cleared is not null then
+      update members set discord_id = null where discord_id = did and id <> uid;
+    end if;
+  end if;
   insert into members (id, discord_id, username, avatar_url, role)
-  values (auth.uid(), meta ->> 'provider_id',
-          coalesce(nullif(meta -> 'custom_claims' ->> 'global_name', ''), nullif(meta ->> 'full_name', ''),
-                   nullif(meta ->> 'name', ''), nullif(meta ->> 'user_name', ''), 'member'),
-          meta ->> 'avatar_url',
+  values (uid, did, coalesce(dname, 'member'), davatar,
           case when exists (select 1 from members where role = 'admin') then 'member' else 'admin' end)
   on conflict (id) do update
     set username = excluded.username, avatar_url = excluded.avatar_url,
-        discord_id = coalesce(excluded.discord_id, members.discord_id), last_seen = now()
+        discord_id = excluded.discord_id, last_seen = now()
   returning * into me;
+  if cleared is not null then
+    warn_what := format('%s signed in as Discord account %s, which was on file for %s. It was removed from %s. An admin should check the team of both.',
+                        me.username, did, cleared, cleared);
+    if not exists (select 1 from activity a where a.actor = uid and a.level = 'warn' and a.what = warn_what
+                   and a.at > now() - interval '1 day') then
+      perform _log2('members', warn_what, jsonb_build_object('discord id from sign-in', did, 'removed from', cleared),
+                    'warn', me.username);
+    end if;
+  end if;
+  if old_did is not null and old_did is distinct from did then
+    warn_what := format('%s: the Discord id on file (%s) didn''t match the sign-in (%s); it was corrected. An admin should check their team.',
+                        me.username, old_did, coalesce(did, 'none'));
+    if not exists (select 1 from activity a where a.actor = uid and a.level = 'warn' and a.what = warn_what
+                   and a.at > now() - interval '1 day') then
+      perform _log2('members', warn_what, jsonb_build_object('discord id on file', old_did, 'discord id from sign-in', did),
+                    'warn', me.username);
+    end if;
+  end if;
   if me.team is null and _apply_link(me.id) is not null then
     select * into me from members where id = me.id;
   end if;

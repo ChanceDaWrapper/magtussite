@@ -4,15 +4,19 @@
 //   whoIs     who is asking, decided by the database from THEIR sign-in (so it can't be faked)
 //   botDocs   the bot's documents of one kind, read with a READ-ONLY database user. Nothing here can write.
 //   economy   UnbelievaBoat, which holds the MC balances. GET only: the site never moves MC.
+//   inbox     the one place the site WRITES: a request the bot picks up (a trade offer, say). The bot checks it with
+//             the same rules as Discord and answers in the same row. A separate database user that can only insert.
 //
 // Settings (Cloudflare -> Workers & Pages -> the site -> Settings -> Variables and Secrets, Production):
 //   VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY   already there for the Import button
 //   MONGODB_URI_READONLY   secret: the bot's MongoDB Atlas cluster, with a user that can only read
+//   MONGODB_URI_INBOX      secret, optional: the same cluster, with a user whose only right is `insert` on site_inbox.
+//                          Without it the site shows trade offers but can't make or answer one.
 //   MONGODB_DB_NAME        optional, default "magtusbot"
 //   UNBELIEVABOAT_TOKEN    secret, optional: live balances and MC in circulation. Without it a wallet shows the
 //   DISCORD_GUILD_ID       balance from the bot's last note instead. (The server's id, plain text.)
 // The MongoDB driver needs the "nodejs_compat" compatibility flag (Settings -> Runtime). See docs/LIVE-SETUP.md.
-import { MongoClient } from 'mongodb'
+import { MongoClient, ObjectId } from 'mongodb'
 
 export const reply = (status, body, cache = 'no-store') => Response.json(body, { status, headers: { 'Cache-Control': cache } })
 export const say = (status, message, extra) => reply(status, { message, ...extra })
@@ -41,7 +45,23 @@ export const can = (me, perm) => !!me && (me.role === 'admin' || (me.perms || []
 /** Is the bot's database connected on this server? */
 export const hasBot = env => !!env.MONGODB_URI_READONLY
 
-/** The bot's documents of one kind (and one parent, if given): the `data` of each. Read-only; one short connection. */
+/** A document from the bot's database with every 64-bit integer written as a decimal string. A Discord id is longer
+ *  than a JS number holds, so the driver hands it back as a BSON `Long`, which JSON (the edge cache stores documents
+ *  as JSON) turns into {"low","high","unsigned"}: an owner could then never be matched to their Discord account. As a
+ *  string it survives the cache, and the site compares every id as a string anyway. Numbers that fit stay numbers
+ *  (the driver already returns those as plain numbers); dates, arrays and everything else are left as they are. */
+export function plain(v) {
+  if (typeof v === 'bigint') return v.toString()
+  if (Array.isArray(v)) return v.map(plain)
+  if (v && typeof v === 'object') {
+    if (v._bsontype === 'Long') return v.toString()
+    const proto = Object.getPrototypeOf(v)
+    if (proto === Object.prototype || proto === null) return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, plain(x)]))
+  }
+  return v
+}
+
+/** The bot's documents of one kind (and one parent, if given): the `data` of each (see plain). Read-only; one short connection. */
 export async function botDocs(env, kind, parent) {
   const client = new MongoClient(env.MONGODB_URI_READONLY, { maxPoolSize: 1, serverSelectionTimeoutMS: 6000, connectTimeoutMS: 6000 })
   try {
@@ -50,11 +70,46 @@ export async function botDocs(env, kind, parent) {
     if (parent !== undefined && parent !== null) query.parent = String(parent)
     const rows = await client.db(env.MONGODB_DB_NAME || 'magtusbot').collection('betting_docs')
       .find(query, { projection: { _id: 0, data: 1 } }).limit(20000).toArray()
-    return rows.map(r => r.data).filter(Boolean)
+    return rows.map(r => plain(r.data)).filter(Boolean)
   } finally {
     await client.close().catch(() => {})
   }
 }
+
+// ---------- the inbox (requests the site files for the bot) ----------
+/** Can this server file requests for the bot? (Reading the bot's answers also needs MONGODB_URI_READONLY: hasBot.) */
+export const hasInbox = env => !!env.MONGODB_URI_INBOX
+
+/** One short connection to the bot's database as the user in `uri`, closed afterwards whatever happens. */
+async function withDb(env, uri, use) {
+  const client = new MongoClient(uri, { maxPoolSize: 1, serverSelectionTimeoutMS: 6000, connectTimeoutMS: 6000 })
+  try {
+    await client.connect()
+    return await use(client.db(env.MONGODB_DB_NAME || 'magtusbot'))
+  } finally {
+    await client.close().catch(() => {})
+  }
+}
+
+/** One document of the bot's by kind and id (a member's "trade_pref", say): its `data` (see plain), or null. Read-only. */
+export const botDoc = (env, kind, id) => withDb(env, env.MONGODB_URI_READONLY, async db => {
+  const row = await db.collection('betting_docs').findOne({ kind, doc_id: String(id) }, { projection: { _id: 0, data: 1 } })
+  return row && row.data ? plain(row.data) : null
+})
+
+/** File a request for the bot (`site_inbox`), written by the insert-only user. Returns the new row's id (a string). */
+export const inboxAdd = (env, row) => withDb(env, env.MONGODB_URI_INBOX, async db => String((await db.collection('site_inbox').insertOne(row)).insertedId))
+
+/** A request and the bot's answer so far (see plain), or null when there is no such row. Read with the read-only user. */
+export const inboxGet = (env, id) => withDb(env, env.MONGODB_URI_READONLY, async db => {
+  let _id
+  try { _id = new ObjectId(String(id)) } catch { return null }
+  return plain(await db.collection('site_inbox').findOne({ _id }, { projection: { _id: 0, by_discord_id: 1, status: 1, result: 1 } }))
+})
+
+/** How many requests this member has filed since `since` (a Date), for the rate limit. */
+export const inboxCount = (env, discordId, since) => withDb(env, env.MONGODB_URI_READONLY, db =>
+  db.collection('site_inbox').countDocuments({ by_discord_id: String(discordId), at: { $gte: since } }))
 
 // ---------- UnbelievaBoat (MC balances) ----------
 const UB = 'https://unbelievaboat.com/api/v1'

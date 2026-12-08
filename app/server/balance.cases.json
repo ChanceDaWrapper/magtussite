@@ -1,0 +1,942 @@
+{
+  "cases": [
+    {
+      "name": "cb_example_replacement_then_picks",
+      "input": {
+        "teams": ["Bears", "Lions"],
+        "sides": {
+          "Bears": {"players": ["101"], "picks": [], "mc": 0},
+          "Lions": {"players": ["201"], "picks": [], "mc": 0}
+        },
+        "fill": null,
+        "replace": true,
+        "players": [
+          {"id": "101", "name": "Marcus Hale", "team": "Bears", "pos": "CB", "group": "DB", "ovr": 88, "value": 1800, "rookie": false},
+          {"id": "102", "name": "Ty Brooks", "team": "Bears", "pos": "WR", "group": "WR", "ovr": 79, "value": 700, "rookie": false},
+          {"id": "201", "name": "Tyler Reed", "team": "Lions", "pos": "WR", "group": "WR", "ovr": 81, "value": 900, "rookie": false},
+          {"id": "202", "name": "Cole Finn", "team": "Lions", "pos": "CB", "group": "DB", "ovr": 58, "value": 1100, "rookie": false},
+          {"id": "203", "name": "Al Cruz", "team": "Lions", "pos": "CB", "group": "DB", "ovr": 64, "value": 500, "rookie": false},
+          {"id": "204", "name": "Ben Ortiz", "team": "Lions", "pos": "CB", "group": "DB", "ovr": 71, "value": 600, "rookie": false},
+          {"id": "205", "name": "Reg Dunn", "team": "Lions", "pos": "CB", "group": "DB", "ovr": 80, "value": 850, "rookie": false},
+          {"id": "206", "name": "Kai Moss", "team": "Lions", "pos": "CB", "group": "DB", "ovr": 55, "value": 300, "rookie": true},
+          {"id": "207", "name": "Sam Pike", "team": "Lions", "pos": "CB", "group": "DB", "ovr": 62, "value": 450, "rookie": false},
+          {"id": "208", "name": "Dre Webb", "team": "Lions", "pos": "CB", "group": "DB", "ovr": 64, "value": 520, "rookie": false},
+          {"id": "209", "name": "Lee Hart", "team": "Lions", "pos": "S", "group": "DB", "ovr": 50, "value": 200, "rookie": false},
+          {"id": "210", "name": "Gus Lane", "team": "Lions", "pos": "CB", "group": "DB", "ovr": 57, "value": null, "rookie": false}
+        ],
+        "picks": [
+          {"key": "2029-1-Bears", "year": 2029, "rnd": 1, "orig": "Bears", "owner": "Bears", "slot": 16, "value": 1000},
+          {"key": "2029-2-Bears", "year": 2029, "rnd": 2, "orig": "Bears", "owner": "Bears", "slot": 16, "value": 400},
+          {"key": "2029-2-Lions", "year": 2029, "rnd": 2, "orig": "Lions", "owner": "Lions", "slot": 16, "value": 380},
+          {"key": "2029-3-Lions", "year": 2029, "rnd": 3, "orig": "Lions", "owner": "Lions", "slot": 16, "value": 200},
+          {"key": "2029-4-Lions", "year": 2029, "rnd": 4, "orig": "Lions", "owner": "Lions", "slot": 16, "value": 150},
+          {"key": "2030-1-Lions", "year": 2030, "rnd": 1, "orig": "Lions", "owner": "Lions", "slot": 16, "value": 700},
+          {"key": "2030-2-Lions", "year": 2030, "rnd": 2, "orig": "Lions", "owner": "Lions", "slot": 16, "value": 240},
+          {"key": "2030-5-Lions", "year": 2030, "rnd": 5, "orig": "Lions", "owner": "Lions", "slot": 16, "value": 90}
+        ],
+        "locked": ["207"]
+      },
+      "expect": {
+        "fill": "Lions",
+        "players": ["203"],
+        "picks": ["2029-2-Lions"],
+        "before": {"Bears": 1800, "Lions": 900},
+        "after": {"Bears": 1800, "Lions": 1780},
+        "even": true,
+        "note": "Even"
+      }
+    },
+    {
+      "name": "replace_off_picks_only",
+      "input": {
+        "teams": ["Bears", "Lions"],
+        "sides": {
+          "Bears": {"players": ["101"], "picks": [], "mc": 0},
+          "Lions": {"players": ["201"], "picks": [], "mc": 0}
+        },
+        "fill": "Lions",
+        "replace": false,
+        "players": [
+          {"id": "101", "name": "Marcus Hale", "team": "Bears", "pos": "CB", "group": "DB", "ovr": 88, "value": 1800, "rookie": false},
+          {"id": "102", "name": "Ty Brooks", "team": "Bears", "pos": "WR", "group": "WR", "ovr": 79, "value": 700, "rookie": false},
+          {"id": "201", "name": "Tyler Reed", "team": "Lions", "pos": "WR", "group": "WR", "ovr": 81, "value": 900, "rookie": false},
+          {"id": "202", "name": "Cole Finn", "team": "Lions", "pos": "CB", "group": "DB", "ovr": 58, "value": 1100, "rookie": false},
+          {"id": "203", "name": "Al Cruz", "team": "Lions", "pos": "CB", "group": "DB", "ovr": 64, "value": 500, "rookie": false},
+          {"id": "204", "name": "Ben Ortiz", "team": "Lions", "pos": "CB", "group": "DB", "ovr": 71, "value": 600, "rookie": false},
+          {"id": "205", "name": "Reg Dunn", "team": "Lions", "pos": "CB", "group": "DB", "ovr": 80, "value": 850, "rookie": false},
+          {"id": "206", "name": "Kai Moss", "team": "Lions", "pos": "CB", "group": "DB", "ovr": 55, "value": 300, "rookie": true},
+          {"id": "207", "name": "Sam Pike", "team": "Lions", "pos": "CB", "group": "DB", "ovr": 62, "value": 450, "rookie": false},
+          {"id": "208", "name": "Dre Webb", "team": "Lions", "pos": "CB", "group": "DB", "ovr": 64, "value": 520, "rookie": false},
+          {"id": "209", "name": "Lee Hart", "team": "Lions", "pos": "S", "group": "DB", "ovr": 50, "value": 200, "rookie": false},
+          {"id": "210", "name": "Gus Lane", "team": "Lions", "pos": "CB", "group": "DB", "ovr": 57, "value": null, "rookie": false}
+        ],
+        "picks": [
+          {"key": "2029-1-Bears", "year": 2029, "rnd": 1, "orig": "Bears", "owner": "Bears", "slot": 16, "value": 1000},
+          {"key": "2029-2-Bears", "year": 2029, "rnd": 2, "orig": "Bears", "owner": "Bears", "slot": 16, "value": 400},
+          {"key": "2029-2-Lions", "year": 2029, "rnd": 2, "orig": "Lions", "owner": "Lions", "slot": 16, "value": 380},
+          {"key": "2029-3-Lions", "year": 2029, "rnd": 3, "orig": "Lions", "owner": "Lions", "slot": 16, "value": 200},
+          {"key": "2029-4-Lions", "year": 2029, "rnd": 4, "orig": "Lions", "owner": "Lions", "slot": 16, "value": 150},
+          {"key": "2030-1-Lions", "year": 2030, "rnd": 1, "orig": "Lions", "owner": "Lions", "slot": 16, "value": 700},
+          {"key": "2030-2-Lions", "year": 2030, "rnd": 2, "orig": "Lions", "owner": "Lions", "slot": 16, "value": 240},
+          {"key": "2030-5-Lions", "year": 2030, "rnd": 5, "orig": "Lions", "owner": "Lions", "slot": 16, "value": 90}
+        ],
+        "locked": ["207"]
+      },
+      "expect": {
+        "fill": "Lions",
+        "players": [],
+        "picks": ["2029-3-Lions", "2030-1-Lions"],
+        "before": {"Bears": 1800, "Lions": 900},
+        "after": {"Bears": 1800, "Lions": 1800},
+        "even": true,
+        "note": "Even"
+      }
+    },
+    {
+      "name": "already_even",
+      "input": {
+        "teams": ["Bears", "Lions"],
+        "sides": {
+          "Bears": {"players": ["101"], "picks": [], "mc": 0},
+          "Lions": {"players": ["201"], "picks": [], "mc": 0}
+        },
+        "fill": null,
+        "replace": true,
+        "players": [
+          {"id": "101", "name": "Dan Cole", "team": "Bears", "pos": "QB", "group": "QB", "ovr": 85, "value": 1000, "rookie": false},
+          {"id": "201", "name": "Ed Ross", "team": "Lions", "pos": "QB", "group": "QB", "ovr": 84, "value": 960, "rookie": false},
+          {"id": "202", "name": "Jim Lowe", "team": "Lions", "pos": "HB", "group": "HB", "ovr": 70, "value": 300, "rookie": false}
+        ],
+        "picks": [
+          {"key": "2029-1-Lions", "year": 2029, "rnd": 1, "orig": "Lions", "owner": "Lions", "slot": 16, "value": 500}
+        ],
+        "locked": []
+      },
+      "expect": {
+        "fill": "Lions",
+        "players": [],
+        "picks": [],
+        "before": {"Bears": 1000, "Lions": 960},
+        "after": {"Bears": 1000, "Lions": 960},
+        "even": true,
+        "note": "Already even"
+      }
+    },
+    {
+      "name": "exactly_five_percent_is_even",
+      "input": {
+        "teams": ["Bears", "Lions"],
+        "sides": {
+          "Bears": {"players": [], "picks": ["2029-1-Bears"], "mc": 0},
+          "Lions": {"players": [], "picks": ["2029-1-Lions"], "mc": 0}
+        },
+        "fill": null,
+        "replace": true,
+        "players": [],
+        "picks": [
+          {"key": "2029-1-Bears", "year": 2029, "rnd": 1, "orig": "Bears", "owner": "Bears", "slot": 16, "value": 1000},
+          {"key": "2029-1-Lions", "year": 2029, "rnd": 1, "orig": "Lions", "owner": "Lions", "slot": 16, "value": 950},
+          {"key": "2029-2-Lions", "year": 2029, "rnd": 2, "orig": "Lions", "owner": "Lions", "slot": 16, "value": 400}
+        ],
+        "locked": []
+      },
+      "expect": {
+        "fill": "Lions",
+        "players": [],
+        "picks": [],
+        "before": {"Bears": 1000, "Lions": 950},
+        "after": {"Bears": 1000, "Lions": 950},
+        "even": true,
+        "note": "Already even"
+      }
+    },
+    {
+      "name": "empty_trade_is_even",
+      "input": {
+        "teams": ["Bears", "Lions"],
+        "sides": {
+          "Bears": {"players": [], "picks": [], "mc": 0},
+          "Lions": {"players": [], "picks": [], "mc": 0}
+        },
+        "fill": null,
+        "replace": true,
+        "players": [
+          {"id": "201", "name": "Ed Ross", "team": "Lions", "pos": "QB", "group": "QB", "ovr": 84, "value": 960, "rookie": false}
+        ],
+        "picks": [
+          {"key": "2029-1-Lions", "year": 2029, "rnd": 1, "orig": "Lions", "owner": "Lions", "slot": 16, "value": 500}
+        ],
+        "locked": []
+      },
+      "expect": {
+        "fill": "Lions",
+        "players": [],
+        "picks": [],
+        "before": {"Bears": 0, "Lions": 0},
+        "after": {"Bears": 0, "Lions": 0},
+        "even": true,
+        "note": "Already even"
+      }
+    },
+    {
+      "name": "half_a_tenth_rounds_up",
+      "input": {
+        "teams": ["Bears", "Lions"],
+        "sides": {
+          "Bears": {"players": ["101"], "picks": [], "mc": 0},
+          "Lions": {"players": [], "picks": ["2029-1-Lions"], "mc": 0}
+        },
+        "fill": null,
+        "replace": true,
+        "players": [
+          {"id": "101", "name": "Dan Cole", "team": "Bears", "pos": "QB", "group": "QB", "ovr": 85, "value": 1000.1, "rookie": false},
+          {"id": "201", "name": "Ed Ross", "team": "Lions", "pos": "HB", "group": "HB", "ovr": 70, "value": 300, "rookie": false}
+        ],
+        "picks": [
+          {"key": "2029-1-Lions", "year": 2029, "rnd": 1, "orig": "Lions", "owner": "Lions", "slot": 16, "value": 950.05},
+          {"key": "2029-2-Lions", "year": 2029, "rnd": 2, "orig": "Lions", "owner": "Lions", "slot": 16, "value": 400}
+        ],
+        "locked": []
+      },
+      "expect": {
+        "fill": "Lions",
+        "players": [],
+        "picks": [],
+        "before": {"Bears": 1000.1, "Lions": 950.1},
+        "after": {"Bears": 1000.1, "Lions": 950.1},
+        "even": true,
+        "note": "Already even"
+      }
+    },
+    {
+      "name": "fill_side_already_has_five_picks",
+      "input": {
+        "teams": ["Bears", "Lions"],
+        "sides": {
+          "Bears": {"players": ["101"], "picks": [], "mc": 0},
+          "Lions": {"players": [], "picks": ["2029-1-Lions", "2029-2-Lions", "2029-3-Lions", "2029-4-Lions", "2029-5-Lions"], "mc": 0}
+        },
+        "fill": null,
+        "replace": true,
+        "players": [
+          {"id": "101", "name": "Dan Cole", "team": "Bears", "pos": "QB", "group": "QB", "ovr": 90, "value": 2000, "rookie": false},
+          {"id": "202", "name": "Hal Penn", "team": "Lions", "pos": "QB", "group": "QB", "ovr": 70, "value": 1100, "rookie": false},
+          {"id": "203", "name": "Moe Hess", "team": "Lions", "pos": "QB", "group": "QB", "ovr": 66, "value": 1500, "rookie": false}
+        ],
+        "picks": [
+          {"key": "2029-1-Lions", "year": 2029, "rnd": 1, "orig": "Lions", "owner": "Lions", "slot": 16, "value": 200},
+          {"key": "2029-2-Lions", "year": 2029, "rnd": 2, "orig": "Lions", "owner": "Lions", "slot": 16, "value": 150},
+          {"key": "2029-3-Lions", "year": 2029, "rnd": 3, "orig": "Lions", "owner": "Lions", "slot": 16, "value": 100},
+          {"key": "2029-4-Lions", "year": 2029, "rnd": 4, "orig": "Lions", "owner": "Lions", "slot": 16, "value": 80},
+          {"key": "2029-5-Lions", "year": 2029, "rnd": 5, "orig": "Lions", "owner": "Lions", "slot": 16, "value": 70},
+          {"key": "2030-1-Lions", "year": 2030, "rnd": 1, "orig": "Lions", "owner": "Lions", "slot": 16, "value": 300}
+        ],
+        "locked": []
+      },
+      "expect": {
+        "fill": "Lions",
+        "players": ["202"],
+        "picks": [],
+        "before": {"Bears": 2000, "Lions": 600},
+        "after": {"Bears": 2000, "Lions": 1700},
+        "even": false,
+        "note": "Still leans Lions by 300"
+      }
+    },
+    {
+      "name": "fill_side_holds_three_picks_so_two_more_at_most",
+      "input": {
+        "teams": ["Bears", "Lions"],
+        "sides": {
+          "Bears": {"players": [], "picks": ["2029-1-Bears", "2029-2-Bears"], "mc": 0},
+          "Lions": {"players": [], "picks": ["2029-1-Lions", "2029-2-Lions", "2029-3-Lions"], "mc": 0}
+        },
+        "fill": null,
+        "replace": true,
+        "players": [],
+        "picks": [
+          {"key": "2029-1-Bears", "year": 2029, "rnd": 1, "orig": "Bears", "owner": "Bears", "slot": 16, "value": 1000},
+          {"key": "2029-2-Bears", "year": 2029, "rnd": 2, "orig": "Bears", "owner": "Bears", "slot": 16, "value": 1000},
+          {"key": "2029-1-Lions", "year": 2029, "rnd": 1, "orig": "Lions", "owner": "Lions", "slot": 16, "value": 500},
+          {"key": "2029-2-Lions", "year": 2029, "rnd": 2, "orig": "Lions", "owner": "Lions", "slot": 16, "value": 500},
+          {"key": "2029-3-Lions", "year": 2029, "rnd": 3, "orig": "Lions", "owner": "Lions", "slot": 16, "value": 400},
+          {"key": "2031-1-Lions", "year": 2031, "rnd": 1, "orig": "Lions", "owner": "Lions", "slot": 16, "value": 100},
+          {"key": "2031-2-Lions", "year": 2031, "rnd": 2, "orig": "Lions", "owner": "Lions", "slot": 16, "value": 100},
+          {"key": "2031-3-Lions", "year": 2031, "rnd": 3, "orig": "Lions", "owner": "Lions", "slot": 16, "value": 100},
+          {"key": "2031-4-Lions", "year": 2031, "rnd": 4, "orig": "Lions", "owner": "Lions", "slot": 16, "value": 100}
+        ],
+        "locked": []
+      },
+      "expect": {
+        "fill": "Lions",
+        "players": [],
+        "picks": ["2031-1-Lions", "2031-2-Lions"],
+        "before": {"Bears": 2000, "Lions": 1400},
+        "after": {"Bears": 2000, "Lions": 1600},
+        "even": false,
+        "note": "Still leans Lions by 400"
+      }
+    },
+    {
+      "name": "five_picks_in_all_is_allowed",
+      "input": {
+        "teams": ["Bears", "Lions"],
+        "sides": {
+          "Bears": {"players": ["101"], "picks": [], "mc": 0},
+          "Lions": {"players": [], "picks": [], "mc": 0}
+        },
+        "fill": null,
+        "replace": true,
+        "players": [
+          {"id": "101", "name": "Dan Cole", "team": "Bears", "pos": "QB", "group": "QB", "ovr": 85, "value": 500, "rookie": false}
+        ],
+        "picks": [
+          {"key": "2029-1-Lions", "year": 2029, "rnd": 1, "orig": "Lions", "owner": "Lions", "slot": 16, "value": 100},
+          {"key": "2029-2-Lions", "year": 2029, "rnd": 2, "orig": "Lions", "owner": "Lions", "slot": 16, "value": 100},
+          {"key": "2029-3-Lions", "year": 2029, "rnd": 3, "orig": "Lions", "owner": "Lions", "slot": 16, "value": 100},
+          {"key": "2029-4-Lions", "year": 2029, "rnd": 4, "orig": "Lions", "owner": "Lions", "slot": 16, "value": 100},
+          {"key": "2029-5-Lions", "year": 2029, "rnd": 5, "orig": "Lions", "owner": "Lions", "slot": 16, "value": 100},
+          {"key": "2029-6-Lions", "year": 2029, "rnd": 6, "orig": "Lions", "owner": "Lions", "slot": 16, "value": 100},
+          {"key": "2029-7-Lions", "year": 2029, "rnd": 7, "orig": "Lions", "owner": "Lions", "slot": 16, "value": 100}
+        ],
+        "locked": []
+      },
+      "expect": {
+        "fill": "Lions",
+        "players": [],
+        "picks": ["2029-1-Lions", "2029-2-Lions", "2029-3-Lions", "2029-4-Lions", "2029-5-Lions"],
+        "before": {"Bears": 500, "Lions": 0},
+        "after": {"Bears": 500, "Lions": 500},
+        "even": true,
+        "note": "Even"
+      }
+    },
+    {
+      "name": "no_player_at_pos_falls_back_to_group",
+      "input": {
+        "teams": ["Bears", "Lions"],
+        "sides": {
+          "Bears": {"players": ["101"], "picks": [], "mc": 0},
+          "Lions": {"players": ["201"], "picks": [], "mc": 0}
+        },
+        "fill": null,
+        "replace": true,
+        "players": [
+          {"id": "101", "name": "Marcus Hale", "team": "Bears", "pos": "CB", "group": "DB", "ovr": 88, "value": 1500, "rookie": false},
+          {"id": "201", "name": "Tyler Reed", "team": "Lions", "pos": "WR", "group": "WR", "ovr": 81, "value": 400, "rookie": false},
+          {"id": "202", "name": "Ned Fry", "team": "Lions", "pos": "SS", "group": "DB", "ovr": 66, "value": 700, "rookie": false},
+          {"id": "203", "name": "Pat Roe", "team": "Lions", "pos": "FS", "group": "DB", "ovr": 60, "value": 900, "rookie": false},
+          {"id": "204", "name": "Lou Vick", "team": "Lions", "pos": "MLB", "group": "LB", "ovr": 40, "value": 100, "rookie": false}
+        ],
+        "picks": [
+          {"key": "2029-3-Lions", "year": 2029, "rnd": 3, "orig": "Lions", "owner": "Lions", "slot": 16, "value": 200},
+          {"key": "2029-4-Lions", "year": 2029, "rnd": 4, "orig": "Lions", "owner": "Lions", "slot": 16, "value": 120}
+        ],
+        "locked": []
+      },
+      "expect": {
+        "fill": "Lions",
+        "players": ["203"],
+        "picks": ["2029-3-Lions"],
+        "before": {"Bears": 1500, "Lions": 400},
+        "after": {"Bears": 1500, "Lions": 1500},
+        "even": true,
+        "note": "Even"
+      }
+    },
+    {
+      "name": "players_at_pos_exist_but_none_fits_so_no_group_fallback",
+      "input": {
+        "teams": ["Bears", "Lions"],
+        "sides": {
+          "Bears": {"players": ["101"], "picks": [], "mc": 0},
+          "Lions": {"players": [], "picks": [], "mc": 0}
+        },
+        "fill": null,
+        "replace": true,
+        "players": [
+          {"id": "101", "name": "Marcus Hale", "team": "Bears", "pos": "CB", "group": "DB", "ovr": 88, "value": 1500, "rookie": false},
+          {"id": "202", "name": "Cole Finn", "team": "Lions", "pos": "CB", "group": "DB", "ovr": 70, "value": 2000, "rookie": false},
+          {"id": "203", "name": "Ned Fry", "team": "Lions", "pos": "SS", "group": "DB", "ovr": 55, "value": 300, "rookie": false}
+        ],
+        "picks": [
+          {"key": "2029-1-Lions", "year": 2029, "rnd": 1, "orig": "Lions", "owner": "Lions", "slot": 16, "value": 1000},
+          {"key": "2029-2-Lions", "year": 2029, "rnd": 2, "orig": "Lions", "owner": "Lions", "slot": 16, "value": 450}
+        ],
+        "locked": []
+      },
+      "expect": {
+        "fill": "Lions",
+        "players": [],
+        "picks": ["2029-1-Lions", "2029-2-Lions"],
+        "before": {"Bears": 1500, "Lions": 0},
+        "after": {"Bears": 1500, "Lions": 1450},
+        "even": true,
+        "note": "Even"
+      }
+    },
+    {
+      "name": "no_pos_or_group_match_picks_only",
+      "input": {
+        "teams": ["Bears", "Lions"],
+        "sides": {
+          "Bears": {"players": ["101"], "picks": [], "mc": 0},
+          "Lions": {"players": [], "picks": [], "mc": 0}
+        },
+        "fill": null,
+        "replace": true,
+        "players": [
+          {"id": "101", "name": "Dan Cole", "team": "Bears", "pos": "QB", "group": "QB", "ovr": 90, "value": 1200, "rookie": false},
+          {"id": "202", "name": "Jay Orr", "team": "Lions", "pos": "WR", "group": "WR", "ovr": 60, "value": 500, "rookie": false},
+          {"id": "203", "name": "Ken Ames", "team": "Lions", "pos": "OL", "group": "OL", "ovr": 55, "value": 300, "rookie": false}
+        ],
+        "picks": [
+          {"key": "2029-2-Lions", "year": 2029, "rnd": 2, "orig": "Lions", "owner": "Lions", "slot": 16, "value": 700},
+          {"key": "2029-3-Lions", "year": 2029, "rnd": 3, "orig": "Lions", "owner": "Lions", "slot": 16, "value": 480},
+          {"key": "2029-4-Lions", "year": 2029, "rnd": 4, "orig": "Lions", "owner": "Lions", "slot": 16, "value": 60}
+        ],
+        "locked": []
+      },
+      "expect": {
+        "fill": "Lions",
+        "players": [],
+        "picks": ["2029-2-Lions", "2029-3-Lions"],
+        "before": {"Bears": 1200, "Lions": 0},
+        "after": {"Bears": 1200, "Lions": 1180},
+        "even": true,
+        "note": "Even"
+      }
+    },
+    {
+      "name": "fill_side_already_has_that_pos_no_replacement",
+      "input": {
+        "teams": ["Bears", "Lions"],
+        "sides": {
+          "Bears": {"players": ["101"], "picks": [], "mc": 0},
+          "Lions": {"players": ["201"], "picks": [], "mc": 0}
+        },
+        "fill": null,
+        "replace": true,
+        "players": [
+          {"id": "101", "name": "Marcus Hale", "team": "Bears", "pos": "CB", "group": "DB", "ovr": 88, "value": 1500, "rookie": false},
+          {"id": "201", "name": "Rod Tate", "team": "Lions", "pos": "CB", "group": "DB", "ovr": 75, "value": 400, "rookie": false},
+          {"id": "202", "name": "Cole Finn", "team": "Lions", "pos": "CB", "group": "DB", "ovr": 60, "value": 300, "rookie": false}
+        ],
+        "picks": [
+          {"key": "2029-1-Lions", "year": 2029, "rnd": 1, "orig": "Lions", "owner": "Lions", "slot": 16, "value": 1000},
+          {"key": "2029-2-Lions", "year": 2029, "rnd": 2, "orig": "Lions", "owner": "Lions", "slot": 16, "value": 700},
+          {"key": "2029-3-Lions", "year": 2029, "rnd": 3, "orig": "Lions", "owner": "Lions", "slot": 16, "value": 400}
+        ],
+        "locked": []
+      },
+      "expect": {
+        "fill": "Lions",
+        "players": [],
+        "picks": ["2029-2-Lions", "2029-3-Lions"],
+        "before": {"Bears": 1500, "Lions": 400},
+        "after": {"Bears": 1500, "Lions": 1500},
+        "even": true,
+        "note": "Even"
+      }
+    },
+    {
+      "name": "two_heavy_players_at_one_pos_get_one_replacement",
+      "input": {
+        "teams": ["Bears", "Lions"],
+        "sides": {
+          "Bears": {"players": ["101", "102"], "picks": [], "mc": 0},
+          "Lions": {"players": [], "picks": [], "mc": 0}
+        },
+        "fill": null,
+        "replace": true,
+        "players": [
+          {"id": "101", "name": "Marcus Hale", "team": "Bears", "pos": "CB", "group": "DB", "ovr": 88, "value": 1000, "rookie": false},
+          {"id": "102", "name": "Ty Brooks", "team": "Bears", "pos": "CB", "group": "DB", "ovr": 80, "value": 900, "rookie": false},
+          {"id": "202", "name": "Cole Finn", "team": "Lions", "pos": "CB", "group": "DB", "ovr": 61, "value": 300, "rookie": false},
+          {"id": "203", "name": "Ben Ortiz", "team": "Lions", "pos": "CB", "group": "DB", "ovr": 66, "value": 350, "rookie": false}
+        ],
+        "picks": [
+          {"key": "2029-1-Lions", "year": 2029, "rnd": 1, "orig": "Lions", "owner": "Lions", "slot": 16, "value": 1580}
+        ],
+        "locked": []
+      },
+      "expect": {
+        "fill": "Lions",
+        "players": ["202"],
+        "picks": ["2029-1-Lions"],
+        "before": {"Bears": 1900, "Lions": 0},
+        "after": {"Bears": 1900, "Lions": 1880},
+        "even": true,
+        "note": "Even"
+      }
+    },
+    {
+      "name": "replacement_stops_as_soon_as_even",
+      "input": {
+        "teams": ["Bears", "Lions"],
+        "sides": {
+          "Bears": {"players": ["101", "102"], "picks": [], "mc": 0},
+          "Lions": {"players": [], "picks": [], "mc": 0}
+        },
+        "fill": null,
+        "replace": true,
+        "players": [
+          {"id": "101", "name": "Marcus Hale", "team": "Bears", "pos": "CB", "group": "DB", "ovr": 88, "value": 900, "rookie": false},
+          {"id": "102", "name": "Ty Brooks", "team": "Bears", "pos": "WR", "group": "WR", "ovr": 79, "value": 800, "rookie": false},
+          {"id": "201", "name": "Rod Tate", "team": "Lions", "pos": "CB", "group": "DB", "ovr": 70, "value": 1650, "rookie": false},
+          {"id": "202", "name": "Jay Orr", "team": "Lions", "pos": "WR", "group": "WR", "ovr": 50, "value": 40, "rookie": false}
+        ],
+        "picks": [
+          {"key": "2029-1-Lions", "year": 2029, "rnd": 1, "orig": "Lions", "owner": "Lions", "slot": 16, "value": 30}
+        ],
+        "locked": []
+      },
+      "expect": {
+        "fill": "Lions",
+        "players": ["201"],
+        "picks": [],
+        "before": {"Bears": 1700, "Lions": 0},
+        "after": {"Bears": 1700, "Lions": 1650},
+        "even": true,
+        "note": "Even"
+      }
+    },
+    {
+      "name": "replacement_value_equal_to_the_gap_fits",
+      "input": {
+        "teams": ["Bears", "Lions"],
+        "sides": {
+          "Bears": {"players": ["101"], "picks": [], "mc": 0},
+          "Lions": {"players": [], "picks": [], "mc": 0}
+        },
+        "fill": null,
+        "replace": true,
+        "players": [
+          {"id": "101", "name": "Ty Brooks", "team": "Bears", "pos": "WR", "group": "WR", "ovr": 79, "value": 800, "rookie": false},
+          {"id": "202", "name": "Jay Orr", "team": "Lions", "pos": "WR", "group": "WR", "ovr": 70, "value": 800, "rookie": false},
+          {"id": "203", "name": "Wes Kidd", "team": "Lions", "pos": "WR", "group": "WR", "ovr": 75, "value": 790, "rookie": false},
+          {"id": "204", "name": "Bo Lamb", "team": "Lions", "pos": "WR", "group": "WR", "ovr": 90, "value": 700, "rookie": false}
+        ],
+        "picks": [
+          {"key": "2029-1-Lions", "year": 2029, "rnd": 1, "orig": "Lions", "owner": "Lions", "slot": 16, "value": 30}
+        ],
+        "locked": []
+      },
+      "expect": {
+        "fill": "Lions",
+        "players": ["202"],
+        "picks": [],
+        "before": {"Bears": 800, "Lions": 0},
+        "after": {"Bears": 800, "Lions": 800},
+        "even": true,
+        "note": "Even"
+      }
+    },
+    {
+      "name": "replacement_ties_go_to_lower_value_then_smaller_id_as_text",
+      "input": {
+        "teams": ["Bears", "Lions"],
+        "sides": {
+          "Bears": {"players": ["101"], "picks": [], "mc": 0},
+          "Lions": {"players": [], "picks": [], "mc": 0}
+        },
+        "fill": null,
+        "replace": true,
+        "players": [
+          {"id": "101", "name": "Dex Moore", "team": "Bears", "pos": "DT", "group": "DL", "ovr": 90, "value": 2000, "rookie": false},
+          {"id": "9", "name": "Al Nix", "team": "Lions", "pos": "DT", "group": "DL", "ovr": 60, "value": 400, "rookie": false},
+          {"id": "10", "name": "Bo Nix", "team": "Lions", "pos": "DT", "group": "DL", "ovr": 60, "value": 400, "rookie": false},
+          {"id": "100", "name": "Cy Nix", "team": "Lions", "pos": "DT", "group": "DL", "ovr": 60, "value": 400, "rookie": false},
+          {"id": "11", "name": "Di Nix", "team": "Lions", "pos": "DT", "group": "DL", "ovr": 60, "value": 450, "rookie": false},
+          {"id": "12", "name": "Ed Nix", "team": "Lions", "pos": "DT", "group": "DL", "ovr": 65, "value": 100, "rookie": false}
+        ],
+        "picks": [
+          {"key": "2029-1-Lions", "year": 2029, "rnd": 1, "orig": "Lions", "owner": "Lions", "slot": 16, "value": 1550}
+        ],
+        "locked": []
+      },
+      "expect": {
+        "fill": "Lions",
+        "players": ["10"],
+        "picks": ["2029-1-Lions"],
+        "before": {"Bears": 2000, "Lions": 0},
+        "after": {"Bears": 2000, "Lions": 1950},
+        "even": true,
+        "note": "Even"
+      }
+    },
+    {
+      "name": "rookies_locked_and_dealt_pieces_are_never_chosen",
+      "input": {
+        "teams": ["Bears", "Lions"],
+        "sides": {
+          "Bears": {"players": ["101"], "picks": [], "mc": 0},
+          "Lions": {"players": [], "picks": ["2029-4-Lions"], "mc": 0}
+        },
+        "fill": null,
+        "replace": true,
+        "players": [
+          {"id": "101", "name": "Hank Boyd", "team": "Bears", "pos": "HB", "group": "HB", "ovr": 85, "value": 1500, "rookie": false},
+          {"id": "202", "name": "Rex Dill", "team": "Lions", "pos": "HB", "group": "HB", "ovr": 50, "value": 600, "rookie": true},
+          {"id": "203", "name": "Vic Hale", "team": "Lions", "pos": "HB", "group": "HB", "ovr": 52, "value": 700, "rookie": false},
+          {"id": "204", "name": "Dan Moss", "team": "Lions", "pos": "HB", "group": "HB", "ovr": 75, "value": 1210, "rookie": false},
+          {"id": "205", "name": "Zed Cook", "team": "Lions", "pos": "HB", "group": "HB", "ovr": 40, "value": null, "rookie": false}
+        ],
+        "picks": [
+          {"key": "2029-1-Lions", "year": 2029, "rnd": 1, "orig": "Lions", "owner": "Lions", "slot": 16, "value": 180},
+          {"key": "2029-2-Lions", "year": 2029, "rnd": 2, "orig": "Lions", "owner": "Lions", "slot": 16, "value": 105},
+          {"key": "2029-3-Lions", "year": 2029, "rnd": 3, "orig": "Lions", "owner": "Lions", "slot": 16, "value": 20},
+          {"key": "2029-4-Lions", "year": 2029, "rnd": 4, "orig": "Lions", "owner": "Lions", "slot": 16, "value": 110},
+          {"key": "2029-5-Lions", "year": 2029, "rnd": 5, "orig": "Lions", "owner": "Lions", "slot": 16, "value": null},
+          {"key": "2029-6-Lions", "year": 2029, "rnd": 6, "orig": "Lions", "owner": "Lions", "slot": 16, "value": 0}
+        ],
+        "locked": ["203", "2029-1-Lions"]
+      },
+      "expect": {
+        "fill": "Lions",
+        "players": ["204"],
+        "picks": ["2029-2-Lions"],
+        "before": {"Bears": 1500, "Lions": 110},
+        "after": {"Bears": 1500, "Lions": 1425},
+        "even": true,
+        "note": "Even"
+      }
+    },
+    {
+      "name": "every_pick_locked_and_no_player_to_offer",
+      "input": {
+        "teams": ["Bears", "Lions"],
+        "sides": {
+          "Bears": {"players": ["101"], "picks": [], "mc": 0},
+          "Lions": {"players": [], "picks": [], "mc": 0}
+        },
+        "fill": null,
+        "replace": true,
+        "players": [
+          {"id": "101", "name": "Dan Cole", "team": "Bears", "pos": "QB", "group": "QB", "ovr": 90, "value": 2500, "rookie": false}
+        ],
+        "picks": [
+          {"key": "2029-1-Lions", "year": 2029, "rnd": 1, "orig": "Lions", "owner": "Lions", "slot": 16, "value": 1000},
+          {"key": "2029-2-Lions", "year": 2029, "rnd": 2, "orig": "Lions", "owner": "Lions", "slot": 16, "value": 600}
+        ],
+        "locked": ["2029-1-Lions", "2029-2-Lions"]
+      },
+      "expect": {
+        "fill": "Lions",
+        "players": [],
+        "picks": [],
+        "before": {"Bears": 2500, "Lions": 0},
+        "after": {"Bears": 2500, "Lions": 0},
+        "even": false,
+        "note": "Still leans Lions by 2,500"
+      }
+    },
+    {
+      "name": "unknown_values_count_zero_and_are_never_offered",
+      "input": {
+        "teams": ["Bears", "Lions"],
+        "sides": {
+          "Bears": {"players": ["101", "102"], "picks": [], "mc": 0},
+          "Lions": {"players": ["999"], "picks": ["2029-1-Lions", "2031-7-Lions"], "mc": 0}
+        },
+        "fill": null,
+        "replace": true,
+        "players": [
+          {"id": "101", "name": "Ty Brooks", "team": "Bears", "pos": "WR", "group": "WR", "ovr": 70, "value": null, "rookie": false},
+          {"id": "102", "name": "Ross Katz", "team": "Bears", "pos": "TE", "group": "TE", "ovr": 72, "value": 600, "rookie": false},
+          {"id": "201", "name": "Jay Orr", "team": "Lions", "pos": "WR", "group": "WR", "ovr": 60, "value": 400, "rookie": false},
+          {"id": "202", "name": "Ian Rye", "team": "Lions", "pos": "WR", "group": "WR", "ovr": 50, "value": null, "rookie": false},
+          {"id": "203", "name": "Tom Bell", "team": "Lions", "pos": "TE", "group": "TE", "ovr": 45, "value": 450, "rookie": false}
+        ],
+        "picks": [
+          {"key": "2029-1-Lions", "year": 2029, "rnd": 1, "orig": "Lions", "owner": "Lions", "slot": 16, "value": 100},
+          {"key": "2029-2-Lions", "year": 2029, "rnd": 2, "orig": "Lions", "owner": "Lions", "slot": 16, "value": 100},
+          {"key": "2029-3-Lions", "year": 2029, "rnd": 3, "orig": "Lions", "owner": "Lions", "slot": 16, "value": null}
+        ],
+        "locked": []
+      },
+      "expect": {
+        "fill": "Lions",
+        "players": ["201"],
+        "picks": ["2029-2-Lions"],
+        "before": {"Bears": 600, "Lions": 100},
+        "after": {"Bears": 600, "Lions": 600},
+        "even": true,
+        "note": "Even"
+      }
+    },
+    {
+      "name": "gap_smaller_than_the_cheapest_pick_adds_nothing_when_that_is_closer",
+      "input": {
+        "teams": ["Bears", "Lions"],
+        "sides": {
+          "Bears": {"players": ["101"], "picks": [], "mc": 0},
+          "Lions": {"players": ["201"], "picks": [], "mc": 0}
+        },
+        "fill": null,
+        "replace": true,
+        "players": [
+          {"id": "101", "name": "Dan Cole", "team": "Bears", "pos": "QB", "group": "QB", "ovr": 90, "value": 1000, "rookie": false},
+          {"id": "201", "name": "Jim Lowe", "team": "Lions", "pos": "HB", "group": "HB", "ovr": 70, "value": 880, "rookie": false}
+        ],
+        "picks": [
+          {"key": "2029-2-Lions", "year": 2029, "rnd": 2, "orig": "Lions", "owner": "Lions", "slot": 16, "value": 250},
+          {"key": "2029-3-Lions", "year": 2029, "rnd": 3, "orig": "Lions", "owner": "Lions", "slot": 16, "value": 400}
+        ],
+        "locked": []
+      },
+      "expect": {
+        "fill": "Lions",
+        "players": [],
+        "picks": [],
+        "before": {"Bears": 1000, "Lions": 880},
+        "after": {"Bears": 1000, "Lions": 880},
+        "even": false,
+        "note": "Still leans Lions by 120"
+      }
+    },
+    {
+      "name": "gap_smaller_than_the_cheapest_pick_overshoots_when_that_is_closer",
+      "input": {
+        "teams": ["Bears", "Lions"],
+        "sides": {
+          "Bears": {"players": ["101"], "picks": [], "mc": 0},
+          "Lions": {"players": ["201"], "picks": [], "mc": 0}
+        },
+        "fill": null,
+        "replace": true,
+        "players": [
+          {"id": "101", "name": "Dan Cole", "team": "Bears", "pos": "QB", "group": "QB", "ovr": 90, "value": 1000, "rookie": false},
+          {"id": "201", "name": "Jim Lowe", "team": "Lions", "pos": "HB", "group": "HB", "ovr": 70, "value": 860, "rookie": false}
+        ],
+        "picks": [
+          {"key": "2029-2-Lions", "year": 2029, "rnd": 2, "orig": "Lions", "owner": "Lions", "slot": 16, "value": 250.5},
+          {"key": "2029-3-Lions", "year": 2029, "rnd": 3, "orig": "Lions", "owner": "Lions", "slot": 16, "value": 400}
+        ],
+        "locked": []
+      },
+      "expect": {
+        "fill": "Lions",
+        "players": [],
+        "picks": ["2029-2-Lions"],
+        "before": {"Bears": 1000, "Lions": 860},
+        "after": {"Bears": 1000, "Lions": 1110.5},
+        "even": false,
+        "note": "Still leans Bears by 111"
+      }
+    },
+    {
+      "name": "gap_as_far_from_even_as_the_cheapest_pick_adds_nothing",
+      "input": {
+        "teams": ["Bears", "Lions"],
+        "sides": {
+          "Bears": {"players": ["101"], "picks": [], "mc": 0},
+          "Lions": {"players": ["201"], "picks": [], "mc": 0}
+        },
+        "fill": null,
+        "replace": true,
+        "players": [
+          {"id": "101", "name": "Dan Cole", "team": "Bears", "pos": "QB", "group": "QB", "ovr": 90, "value": 1000, "rookie": false},
+          {"id": "201", "name": "Jim Lowe", "team": "Lions", "pos": "HB", "group": "HB", "ovr": 70, "value": 875, "rookie": false}
+        ],
+        "picks": [
+          {"key": "2029-2-Lions", "year": 2029, "rnd": 2, "orig": "Lions", "owner": "Lions", "slot": 16, "value": 250}
+        ],
+        "locked": []
+      },
+      "expect": {
+        "fill": "Lions",
+        "players": [],
+        "picks": [],
+        "before": {"Bears": 1000, "Lions": 875},
+        "after": {"Bears": 1000, "Lions": 875},
+        "even": false,
+        "note": "Still leans Lions by 125"
+      }
+    },
+    {
+      "name": "fewer_picks_beat_a_closer_set_inside_the_band",
+      "input": {
+        "teams": ["Bears", "Lions"],
+        "sides": {
+          "Bears": {"players": ["101"], "picks": [], "mc": 0},
+          "Lions": {"players": ["201"], "picks": [], "mc": 0}
+        },
+        "fill": null,
+        "replace": true,
+        "players": [
+          {"id": "101", "name": "Dan Cole", "team": "Bears", "pos": "QB", "group": "QB", "ovr": 90, "value": 2000, "rookie": false},
+          {"id": "201", "name": "Jim Lowe", "team": "Lions", "pos": "HB", "group": "HB", "ovr": 70, "value": 1000, "rookie": false}
+        ],
+        "picks": [
+          {"key": "2029-1-Lions", "year": 2029, "rnd": 1, "orig": "Lions", "owner": "Lions", "slot": 16, "value": 960},
+          {"key": "2029-2-Lions", "year": 2029, "rnd": 2, "orig": "Lions", "owner": "Lions", "slot": 16, "value": 600},
+          {"key": "2029-3-Lions", "year": 2029, "rnd": 3, "orig": "Lions", "owner": "Lions", "slot": 16, "value": 400}
+        ],
+        "locked": []
+      },
+      "expect": {
+        "fill": "Lions",
+        "players": [],
+        "picks": ["2029-1-Lions"],
+        "before": {"Bears": 2000, "Lions": 1000},
+        "after": {"Bears": 2000, "Lions": 1960},
+        "even": true,
+        "note": "Even"
+      }
+    },
+    {
+      "name": "tie_goes_to_the_first_set_in_iteration_order",
+      "input": {
+        "teams": ["Bears", "Lions"],
+        "sides": {
+          "Bears": {"players": ["101"], "picks": [], "mc": 0},
+          "Lions": {"players": ["201"], "picks": [], "mc": 0}
+        },
+        "fill": null,
+        "replace": true,
+        "players": [
+          {"id": "101", "name": "Dan Cole", "team": "Bears", "pos": "QB", "group": "QB", "ovr": 90, "value": 4000, "rookie": false},
+          {"id": "201", "name": "Jim Lowe", "team": "Lions", "pos": "HB", "group": "HB", "ovr": 70, "value": 3400, "rookie": false}
+        ],
+        "picks": [
+          {"key": "2029-1-Lions", "year": 2029, "rnd": 1, "orig": "Lions", "owner": "Lions", "slot": 16, "value": 250},
+          {"key": "2029-2-Lions", "year": 2029, "rnd": 2, "orig": "Lions", "owner": "Lions", "slot": 16, "value": 290},
+          {"key": "2029-3-Lions", "year": 2029, "rnd": 3, "orig": "Lions", "owner": "Lions", "slot": 16, "value": 310},
+          {"key": "2029-4-Lions", "year": 2029, "rnd": 4, "orig": "Lions", "owner": "Lions", "slot": 16, "value": 350}
+        ],
+        "locked": []
+      },
+      "expect": {
+        "fill": "Lions",
+        "players": [],
+        "picks": ["2029-1-Lions", "2029-4-Lions"],
+        "before": {"Bears": 4000, "Lions": 3400},
+        "after": {"Bears": 4000, "Lions": 4000},
+        "even": true,
+        "note": "Even"
+      }
+    },
+    {
+      "name": "none_inside_the_band_the_smallest_miss_wins_and_a_tie_goes_to_the_first_set",
+      "input": {
+        "teams": ["Bears", "Lions"],
+        "sides": {
+          "Bears": {"players": ["101"], "picks": [], "mc": 0},
+          "Lions": {"players": [], "picks": [], "mc": 0}
+        },
+        "fill": null,
+        "replace": true,
+        "players": [
+          {"id": "101", "name": "Dan Cole", "team": "Bears", "pos": "QB", "group": "QB", "ovr": 90, "value": 3000, "rookie": false}
+        ],
+        "picks": [
+          {"key": "2029-1-Lions", "year": 2029, "rnd": 1, "orig": "Lions", "owner": "Lions", "slot": 16, "value": 2000},
+          {"key": "2029-2-Lions", "year": 2029, "rnd": 2, "orig": "Lions", "owner": "Lions", "slot": 16, "value": 1400},
+          {"key": "2029-3-Lions", "year": 2029, "rnd": 3, "orig": "Lions", "owner": "Lions", "slot": 16, "value": 1300}
+        ],
+        "locked": []
+      },
+      "expect": {
+        "fill": "Lions",
+        "players": [],
+        "picks": ["2029-1-Lions", "2029-3-Lions"],
+        "before": {"Bears": 3000, "Lions": 0},
+        "after": {"Bears": 3000, "Lions": 3300},
+        "even": false,
+        "note": "Still leans Bears by 300"
+      }
+    },
+    {
+      "name": "fill_given_as_the_heavy_side",
+      "input": {
+        "teams": ["Bears", "Lions"],
+        "sides": {
+          "Bears": {"players": ["101"], "picks": [], "mc": 0},
+          "Lions": {"players": ["201"], "picks": [], "mc": 0}
+        },
+        "fill": "Bears",
+        "replace": true,
+        "players": [
+          {"id": "101", "name": "Marcus Hale", "team": "Bears", "pos": "CB", "group": "DB", "ovr": 88, "value": 1800, "rookie": false},
+          {"id": "201", "name": "Tyler Reed", "team": "Lions", "pos": "WR", "group": "WR", "ovr": 81, "value": 900, "rookie": false},
+          {"id": "102", "name": "Ty Brooks", "team": "Bears", "pos": "WR", "group": "WR", "ovr": 79, "value": 700, "rookie": false}
+        ],
+        "picks": [
+          {"key": "2029-1-Bears", "year": 2029, "rnd": 1, "orig": "Bears", "owner": "Bears", "slot": 16, "value": 1000}
+        ],
+        "locked": []
+      },
+      "expect": {
+        "fill": "Bears",
+        "players": [],
+        "picks": [],
+        "before": {"Bears": 1800, "Lions": 900},
+        "after": {"Bears": 1800, "Lions": 900},
+        "even": false,
+        "note": "That side already sends more"
+      }
+    },
+    {
+      "name": "first_team_is_the_lighter_one",
+      "input": {
+        "teams": ["Lions", "Bears"],
+        "sides": {
+          "Lions": {"players": ["201"], "picks": [], "mc": 0},
+          "Bears": {"players": ["101"], "picks": [], "mc": 0}
+        },
+        "fill": null,
+        "replace": true,
+        "players": [
+          {"id": "101", "name": "Dan Cole", "team": "Bears", "pos": "QB", "group": "QB", "ovr": 90, "value": 1000, "rookie": false},
+          {"id": "201", "name": "Jim Lowe", "team": "Lions", "pos": "HB", "group": "HB", "ovr": 70, "value": 600, "rookie": false}
+        ],
+        "picks": [
+          {"key": "2029-2-Lions", "year": 2029, "rnd": 2, "orig": "Lions", "owner": "Lions", "slot": 16, "value": 380}
+        ],
+        "locked": []
+      },
+      "expect": {
+        "fill": "Lions",
+        "players": [],
+        "picks": ["2029-2-Lions"],
+        "before": {"Lions": 600, "Bears": 1000},
+        "after": {"Lions": 980, "Bears": 1000},
+        "even": true,
+        "note": "Even"
+      }
+    },
+    {
+      "name": "mc_on_both_sides_is_counted_with_mc_value",
+      "input": {
+        "teams": ["Bears", "Lions"],
+        "sides": {
+          "Bears": {"players": ["101"], "picks": [], "mc": 100},
+          "Lions": {"players": [], "picks": [], "mc": 2}
+        },
+        "fill": null,
+        "replace": true,
+        "players": [
+          {"id": "101", "name": "Ty Brooks", "team": "Bears", "pos": "WR", "group": "WR", "ovr": 79, "value": 553.1, "rookie": false},
+          {"id": "201", "name": "Ken Ames", "team": "Lions", "pos": "OL", "group": "OL", "ovr": 55, "value": 300, "rookie": false}
+        ],
+        "picks": [
+          {"key": "2029-1-Lions", "year": 2029, "rnd": 1, "orig": "Lions", "owner": "Lions", "slot": 16, "value": 1100},
+          {"key": "2029-2-Lions", "year": 2029, "rnd": 2, "orig": "Lions", "owner": "Lions", "slot": 16, "value": 600},
+          {"key": "2029-3-Lions", "year": 2029, "rnd": 3, "orig": "Lions", "owner": "Lions", "slot": 16, "value": 300.5},
+          {"key": "2029-4-Lions", "year": 2029, "rnd": 4, "orig": "Lions", "owner": "Lions", "slot": 16, "value": 60}
+        ],
+        "locked": []
+      },
+      "expect": {
+        "fill": "Lions",
+        "players": [],
+        "picks": ["2029-2-Lions", "2029-3-Lions"],
+        "before": {"Bears": 1000, "Lions": 95.7},
+        "after": {"Bears": 1000, "Lions": 996.2},
+        "even": true,
+        "note": "Even"
+      }
+    }
+  ]
+}

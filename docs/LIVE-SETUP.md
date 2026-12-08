@@ -44,6 +44,51 @@ does that when there's no top-level `404.html`); a missing file under `/data/` g
 2. In the project: **SQL Editor → New query**, paste all of [`supabase/schema.sql`](../supabase/schema.sql), press **Run**.
    It creates the tables, the rules for who may do what, and switches on live updates. It's safe to run again
    whenever that file changes.
+
+   A member's Discord id is read from Supabase's own sign-in record (`auth.identities`), which members can't edit,
+   and that record always wins: every sign-in sets the id on file to the one Discord signed them in with, and
+   empties it if they have no Discord sign-in. Supabase links a Discord account to at most one sign-in, so a wrong
+   id on another member's row (left from an older version that trusted editable metadata) is emptied when the
+   real owner signs in, and both cases are written to **Activity** as warnings (once a day each). Nobody's
+   **team** is changed by that: the warning says an admin should check it. The script also makes one Discord id
+   belong to one member (index `members_discord_id_key`). If two members already share an id it skips that
+   index and prints a `NOTICE` saying how to find them. Clear the wrong ones, then run the script again.
+
+   **How to check it** (after running the script; any signed-in member can do this, ideally on a spare account):
+   1. On the signed-in site, open the browser console and try to change your own Discord id the way a member could.
+      The site's client isn't reachable from the console, so this calls Supabase's sign-in API directly (the
+      publishable key is public; use your own Project URL and key, which you note in the next item):
+      ```js
+      const BASE = 'https://<Project ID>.supabase.co', KEY = 'sb_publishable_…'
+      const s = JSON.parse(localStorage[Object.keys(localStorage).find(k => /^sb-.+-auth-token$/.test(k))])
+      await fetch(`${BASE}/auth/v1/user`, { method: 'PUT', headers: { apikey: KEY, Authorization: `Bearer ${s.access_token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ data: { provider_id: '1' } }) }).then(r => r.json())
+      ```
+      The answer's `user_metadata.provider_id` should now read `"1"`: the change is accepted, which is why the
+      database must not trust it. (No console handy? In the dashboard's SQL editor,
+      `update auth.users set raw_user_meta_data = raw_user_meta_data || '{"provider_id":"1"}' where id = '<the member's id>';`
+      does the same.)
+   2. Sign out and sign in again.
+   3. **Admin → Members**: your Discord id (under your name) and your team are the same as before, not `1`.
+      Nothing about it appears in **Activity** either, because the forged value is simply never read.
+   4. **Before turning on website trade requests**, once: list the members whose Discord id on file isn't the one
+      Discord signed them in with (left over from before this fix). Run this in the SQL editor:
+      ```sql
+      select m.username, m.team, m.discord_id as on_file, i.provider_id as signed_in_as
+      from public.members m
+      left join auth.identities i on i.user_id = m.id and i.provider = 'discord'
+      where m.discord_id is distinct from i.provider_id
+      order by m.username;
+      ```
+      A row means that member's id (or lack of one) is wrong, and a wrong id decides who sees a trade offer, so
+      these need fixing first. They fix themselves the next time each person signs in (`sync_me()` sets
+      `discord_id` to `signed_in_as`, and empties it from another member's row that holds it); you can also make
+      them sign in again, or fix a row by hand with
+      `update public.members set discord_id = '<signed_in_as>' where id = '<the member's id>';` (empty the other
+      holder's id first: one id fits one member). Either way, check the **team** of every member listed: the
+      script never changes a team, so one given through a wrong id stays until you change it in **Admin → Members**.
+      An empty `on_file` next to a `signed_in_as` just means that person hasn't signed in since this fix; it
+      fills in at their next sign-in.
 3. Note two values:
    - **Project URL**: `https://<Project ID>.supabase.co`, with the Project ID from **Project Settings → General**.
    - **Publishable key** (`sb_publishable_…`): from **Project Settings → API Keys**. It is meant to be public.
@@ -225,7 +270,8 @@ It reads the bot's records through `app/functions/api/trades.js`, with the same 
 wallets (step 9). It needs nothing else, and works without sign-in being set up at all.
 
 Who sees what (`app/server/trades.js`): anyone with the link sees a trade once it has been sent to the committee,
-with the vote count. Signed-in team owners and staff also see who voted, each veto's reason and the trade's history.
+with the vote count and who voted which way (a veto takes no reason now; older trades keep theirs), all public (signed
+out included). Signed-in team owners and staff also see the trade's history.
 A trade still being built is shown only to its two owners and staff. `node app/server/trades.test.mjs` checks all of
 that against stand-ins.
 
@@ -237,6 +283,44 @@ While the committee votes, the card says which way it's leaning.
 
 What MC counts for in a trade is the commissioner's table, copied from the bot (`MC_POINTS` in
 `app/server/trades.js`, the bot's `MC_PICKS`). If the table changes in the bot, change it there too.
+
+### 11. Making trades on the site (offers)
+`/trades/new` builds a deal. **Send offer** sends it privately to the other owner (both approve, then it goes to the
+committee); **Submit trade** sends it straight to the committee. `/trades/offers` lists a member's offers. Only the
+two owners ever see an offer. **Auto-balance** uses `app/server/balance.js`, a copy of the bot's
+`bot/trade_balance.py`; both run the same cases (`app/server/balance.cases.json` must stay byte-identical to the bot's
+`tests/fixtures/balance_cases.json`).
+
+The site never changes a trade itself. It writes a request into the `site_inbox` collection in the bot's database;
+the bot picks it up within a few seconds, checks it with the same rules as Discord, and writes back the answer.
+
+Turn it on, in this order:
+1. **Do step 1.2's check first.** The schema fix must be applied (re-run `supabase/schema.sql`) and the "Before turning
+   on website trade requests" query must come back clean. Until then a member could pose as another owner.
+2. **MongoDB Atlas → Database Access → Custom Roles → Add**: name `siteInbox`, action **insert** on collection
+   `site_inbox` of the bot's database (`magtusbot` unless `MONGODB_DB_NAME` says otherwise). Nothing else.
+3. **Database Users → Add New Database User**: password login, role `siteInbox` only. Copy its connection string.
+4. Check the read-only user from step 9 can read every collection in that database (role `read` on the database);
+   the site reads the bot's answers from `site_inbox` with it.
+5. **Cloudflare → the Pages project → Settings → Variables and Secrets → Production → Add**: `MONGODB_URI_INBOX` =
+   that connection string, type **Secret**.
+6. **GitHub → Actions → Publish site → Run workflow**, so the setting takes effect.
+7. In Discord, `/settings set` the **Trade offer channel**: where the bot asks an owner who has trade DMs off whether it may DM
+   them (at most once every 48 hours per owner). Without it the bot just doesn't ask.
+
+**Committee voting on the site.** On `/trades/T12` a member of the trade committee sees **Approve** / **Veto** for a pending
+trade (and can change their vote) unless their own team is in it. A member holding the **trade override role**
+(the bot's *Trade override role* setting, nobody else, not even other Discord admins) also sees **Force approve** /
+**Force deny** and **Cancel trade** (open or voting) / **Remove** (vetoed or completed; an approved trade can't be
+removed, because its MC has moved). These go through the same inbox (`trade.vote`, `trade.force`, `trade.cancel`; no
+team needed) and the bot checks the member's Discord roles itself, with the same rules as the Discord buttons. Which
+buttons show comes from the bot's `trade_roles` document (kind `trade_roles`, id `current`: the committee and
+override members' Discord ids), which the bot refreshes every 10 minutes, so a newly added committee member may need
+up to 10 minutes before the buttons appear. It needs the bot's **Server Members Intent**, as the committee's size does.
+No extra setting is needed on the site.
+
+Without `MONGODB_URI_INBOX` the builder still shows, and sending says the site isn't connected yet.
+`node app/server/offers.test.mjs` and `node app/server/balance.test.mjs` check the rules against stand-ins.
 
 ### Working on it without touching the real database
 With the dev server running, in the browser console:

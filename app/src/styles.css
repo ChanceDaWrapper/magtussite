@@ -2798,3 +2798,104 @@ a.tcard-row:hover { transform: translateY(-1px); border-color: color-mix(in srgb
   .trade.tcard-row { grid-template-columns: 1fr; }
   .tcard-history > div { grid-template-columns: 1fr; gap: 0; }
 }
+
+/* ---------- trade offers and the trade builder (pages/Offers.tsx, pages/TradeBuilder.tsx) ---------- */
+.sn-badge { margin-left: auto; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; display: inline-grid; place-items: center; font-size: 11.5px; font-weight: 800; background: var(--bad); color: #fff; }
+.sn-tag + .sn-badge { margin-left: 6px; }
+
+.toff-section { margin-top: 26px; }
+.toff-section .card-head h2 { font-size: 24px; }
+.toff-section .card-head small { font: 600 14px Barlow, sans-serif; }
+.toff-dm .tabs button { min-width: 54px; }
+.toff-dm-line { margin: 0; font-size: 14px; }
+.toff-row.mine { border-color: color-mix(in srgb, var(--accent) 65%, var(--border)); }
+.toff-note { margin: 0 0 12px; padding: 10px 14px; border-radius: 12px; font-size: 14.5px; background: var(--surface-2); border: 1px solid var(--border); overflow-wrap: anywhere; }
+.toff-note.ok { background: color-mix(in srgb, var(--good) 12%, var(--surface)); border-color: color-mix(in srgb, var(--good) 40%, transparent); }
+.toff-note.bad { background: color-mix(in srgb, var(--bad) 12%, var(--surface)); border-color: color-mix(in srgb, var(--bad) 40%, transparent); }
+.toff-note.busy { color: var(--muted); }
+.toff-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 14px; }
+.toff-confirm { margin: 12px 0; padding: 12px 14px; border-radius: 12px; background: color-mix(in srgb, var(--accent) 12%, var(--surface)); border: 1px solid color-mix(in srgb, var(--accent) 50%, transparent); }
+.toff-confirm p { margin: 0 0 10px; font-size: 14.5px; }
+.toff-history > div { display: grid; grid-template-columns: 118px minmax(0, 1fr); gap: 10px; padding: 6px 0; font-size: 13.5px; border-top: 1px solid var(--border); }
+.toff-history > div:first-child { border-top: 0; }
+.toff .tcard-hero + .tcard-line { margin-top: 14px; }
+
+.tbuild-pick { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 0 0 16px; }
+.tbuild-pick .select { min-width: min(320px, 100%); }
+.tbuild-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 16px; align-items: start; }
+.tbuild-col { padding: 0; overflow: hidden; }
+.tbuild-sel { display: flex; flex-wrap: wrap; gap: 6px; padding: 12px 18px 4px; min-height: 40px; }
+.tbuild-chip { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 5px 9px 5px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-2); color: var(--ink); font: 600 13.5px Barlow, sans-serif; cursor: pointer; text-align: left; }
+.tbuild-chip small { color: var(--muted); font-weight: 500; font-size: 12px; }
+.tbuild-chip i { font-style: normal; color: var(--muted); font-size: 11px; }
+.tbuild-chip:hover { border-color: var(--bad); }
+.tbuild-chip.warn { border-color: var(--bad); color: var(--bad); }
+.tbuild-mc { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 8px 18px; }
+.tbuild-mc .input { width: 130px; }
+.tbuild-tools { display: flex; align-items: center; gap: 12px; padding: 8px 18px; border-top: 1px solid var(--border); }
+.tbuild-tools .input { flex: 1; min-width: 0; }
+.tbuild-tools .tcard-link { white-space: nowrap; font-size: 13.5px; }
+.tbuild-h { margin: 0; padding: 10px 18px 4px; font: 700 12.5px "Barlow Condensed", sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.tbuild-none { padding: 6px 18px 10px; font-size: 13.5px; }
+.tbuild-sel .tbuild-none { padding: 6px 0; }
+.tbuild-group { border-top: 1px solid var(--border); }
+.tbuild-gh { display: flex; align-items: center; gap: 8px; width: 100%; padding: 9px 18px; background: none; border: 0; color: var(--ink); font: 700 14.5px Barlow, sans-serif; cursor: pointer; text-align: left; }
+.tbuild-gh:hover { background: var(--surface-2); }
+.tbuild-gh i { margin-left: auto; font-style: normal; font-weight: 700; color: var(--muted); }
+.tbuild-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%; padding: 8px 18px; background: none; border: 0; border-top: 1px solid var(--border); color: var(--ink); text-align: left; cursor: pointer; font: inherit; }
+.tbuild-row:hover:not(:disabled) { background: var(--surface-2); }
+.tbuild-row.on { background: color-mix(in srgb, var(--good) 12%, transparent); box-shadow: inset 3px 0 0 var(--good); }
+.tbuild-row.locked, .tbuild-row:disabled { opacity: .55; cursor: not-allowed; }
+.tbuild-row .tcard-badge { width: 34px; height: 34px; font-size: 13px; }
+.tbuild-row .tcard-val { font-size: 17px; }
+.tbuild-id { display: block; min-width: 0; }
+.tbuild-id b { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 15px; }
+.tbuild-id small { display: block; margin-top: 1px; font-size: 12.5px; color: var(--muted); }
+.tbuild-id .pill { font-size: 11px; }
+.tbuild-bar { position: sticky; bottom: 0; z-index: 4; margin-top: 16px; padding: 12px 16px; border-radius: 14px 14px 0 0; background: var(--surface); border: 1px solid var(--border); box-shadow: 0 -8px 24px rgba(0, 0, 0, .18); }
+.tbuild-verdict { display: flex; flex-direction: column; margin-bottom: 8px; font-size: 14.5px; }
+.tbuild-buttons { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.tbuild-bar .toff-note { margin: 10px 0 0; }
+.tbuild-bar .tcard-actions { margin-top: 10px; }
+/* Auto-balance, in the bar: the controls, the one-line hint, and the preview as a panel above the bar (it scrolls, so it never swallows a phone) */
+.tbuild-ab { flex: 1 1 100%; min-width: 0; margin-top: 2px; padding-top: 10px; border-top: 1px solid var(--border); }
+.tbuild-ab-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; }
+.tbuild-ab-fill { display: flex; align-items: center; gap: 8px; min-width: 0; max-width: 100%; }
+.tbuild-ab-fill .select { min-width: 0; max-width: 100%; text-overflow: ellipsis; }
+.tbuild-ab-check { display: flex; align-items: center; gap: 7px; font-size: 14px; cursor: pointer; }
+.tbuild-ab-check input { flex: none; width: 16px; height: 16px; margin: 0; accent-color: var(--accent); }
+.tbuild-ab-controls .btn { padding: 6px 14px; font-size: 13.5px; }
+.tbuild-ab-hint { margin: 6px 0 0; font-size: 12.5px; }
+.tbuild-ab .toff-note { margin: 8px 0 0; }
+.tbuild-ab-preview { position: absolute; left: 0; right: 0; bottom: calc(100% + 8px); max-height: min(60vh, 440px); overflow-y: auto; padding: 14px 16px; border-radius: 14px;
+  background: var(--surface); border: 1px solid var(--border); box-shadow: 0 -8px 24px rgba(0, 0, 0, .22); }
+.tbuild-ab-head { margin: 0 0 6px; font: 700 12.5px "Barlow Condensed", sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.tbuild-ab-list { list-style: none; margin: 0 0 10px; padding: 0; }
+.tbuild-ab-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 7px 0; border-top: 1px solid var(--border); }
+.tbuild-ab-list li:first-child { border-top: 0; }
+.tbuild-ab-list b { display: block; font-size: 14.5px; overflow-wrap: anywhere; }
+.tbuild-ab-list small { display: block; margin-top: 1px; font-size: 12.5px; color: var(--muted); }
+.tbuild-ab-list .tcard-val { font-size: 17px; }
+.tbuild-ab-totals { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 0 0 8px; }
+.tbuild-ab-totals > div { display: flex; flex-direction: column; min-width: 0; }
+.tbuild-ab-totals b { font-size: 15px; }
+.tbuild-ab-note { margin: 0 0 10px; font-size: 14.5px; }
+.tbuild-ab-note.ok b { color: var(--good); }
+.tbuild-ab-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.tbuild-ab-actions .btn { padding: 6px 16px; font-size: 13.5px; }
+
+@container tcard (max-width: 720px) {
+  .tbuild-cols { grid-template-columns: minmax(0, 1fr); }
+  .tbuild-sel, .tbuild-mc, .tbuild-tools, .tbuild-gh, .tbuild-row, .tbuild-h { padding-left: 14px; padding-right: 14px; }
+}
+@media (max-width: 640px) {
+  .toff-history > div { grid-template-columns: 1fr; gap: 0; }
+  .tbuild-bar { border-radius: 14px; }
+}
+
+/* the trade committee's bar on a trade's page (components/CommitteeBar.tsx) */
+.tcard-committee { padding: 14px 16px; }
+.tcard-committee .card-head h3 { margin: 0 0 8px; font-size: 15px; }
+.tcard-committee .tcard-note { margin: 0 0 10px; font-size: 14px; }
+.tcard-reason { display: grid; gap: 4px; margin: 0 0 10px; font-size: 13px; }
+.tcard-reason textarea { width: 100%; padding: 8px 10px; border-radius: 9px; border: 1px solid var(--border); background: var(--surface-2); color: var(--ink); font: inherit; resize: vertical; }
