@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1796689182,
- "advancedAt": 1796679190,
+ "pulled": 1796695454,
+ "advancedAt": 1796685462,
  "id": "2-1-11",
  "season": 2,
  "year": 2028,
@@ -144,7 +144,7 @@
    "homeScore": null,
    "how": null,
    "forceWin": 2,
-   "timesPlayed": 0,
+   "timesPlayed": 1,
    "gameTime": "Sun 1:00 PM",
    "gotw": false,
    "ready": false
@@ -270,7 +270,7 @@
    "homeScore": null,
    "how": null,
    "forceWin": 2,
-   "timesPlayed": 0,
+   "timesPlayed": 1,
    "gameTime": "Mon 8:30 PM",
    "gotw": false,
    "ready": false
@@ -360,7 +360,7 @@
    "team": "Bengals",
    "user": "Cool Roccet 856",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "@ Browns"
   },
@@ -368,7 +368,7 @@
    "team": "Bills",
    "user": "xTOPESx",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "@ Patriots"
   },
@@ -440,7 +440,7 @@
    "team": "Cowboys",
    "user": "madmike08",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "vs Steelers"
   },
@@ -448,7 +448,7 @@
    "team": "Dolphins",
    "user": "RiverMonster23",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "vs Ravens"
   },
@@ -472,7 +472,7 @@
    "team": "Giants",
    "user": "lil querque",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "Commanders 37, Giants 14, (1 Start)"
   },
@@ -520,7 +520,7 @@
    "team": "Patriots",
    "user": "FRIG0FF69",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "vs Bills"
   },
@@ -552,7 +552,7 @@
    "team": "Steelers",
    "user": "WildCylinder422",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "@ Cowboys"
   },
