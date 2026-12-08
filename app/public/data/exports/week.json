@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1796706389,
- "advancedAt": 1796696397,
+ "pulled": 1796710772,
+ "advancedAt": 1796707312,
  "id": "2-1-11",
  "season": 2,
  "year": 2028,
@@ -223,15 +223,15 @@
    "awayHuman": true,
    "homeHuman": true,
    "kind": "uvu",
-   "played": false,
-   "awayScore": null,
-   "homeScore": null,
-   "how": null,
+   "played": true,
+   "awayScore": 22,
+   "homeScore": 37,
+   "how": "played",
    "forceWin": 2,
    "timesPlayed": 1,
    "gameTime": "Sun 4:15 PM",
    "gotw": false,
-   "ready": false
+   "ready": true
   },
   {
    "id": 545784044,
@@ -384,7 +384,7 @@
    "team": "Browns",
    "user": "In Da 347",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "vs Bengals"
   },
@@ -488,9 +488,9 @@
    "team": "Jets",
    "user": "kamranH5216",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
-   "game": "@ Seahawks"
+   "game": "Jets 22, Seahawks 37, (1 Start)"
   },
   {
    "team": "Lions",
@@ -546,7 +546,7 @@
    "readyToAdvance": false,
    "online": true,
    "autoPilot": false,
-   "game": "vs Jets"
+   "game": "Jets 22, Seahawks 37, (1 Start)"
   },
   {
    "team": "Steelers",
@@ -583,7 +583,7 @@
  ],
  "ready": {
   "games": 15,
-  "ready": 11
+  "ready": 12
  },
  "next": {
   "id": "2-1-12",
