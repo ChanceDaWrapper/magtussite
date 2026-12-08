@@ -21,6 +21,7 @@ const Schedule = lazy(() => import('./pages/Schedule'))
 const TeamPage = lazy(() => import('./pages/TeamPage'))
 const PlayerPage = lazy(() => import('./pages/PlayerPage'))
 const TradeValues = lazy(() => import('./pages/TradeValues'))
+const Trades = lazy(() => import('./pages/Trades'))
 const GamePage = lazy(() => import('./pages/GamePage'))
 const Records = lazy(() => import('./pages/Records'))
 const Teams = lazy(() => import('./pages/Teams'))
@@ -55,7 +56,7 @@ const Account = lazy(() => import('./pages/Account'))
 function sectionOf(path: string) {
   if (/^\/(draft-room|admin|account)/.test(path)) return 'week'
   if (/^\/(standings|power|playoffs|tank|schedule-strength|drives|trends|what-if)/.test(path)) return 'league'
-  if (/^\/(teams|team-stats|rosters|matchup|owners)/.test(path)) return 'teams'
+  if (/^\/(teams|team-stats|rosters|matchup|owners|trades)/.test(path)) return 'teams'
   if (/^\/(stats|awards|mvp|compare|players|qbs)/.test(path)) return 'players'
   if (/^\/(history|records|review|draft)/.test(path)) return 'history'
   return 'week'
@@ -231,6 +232,8 @@ function Shell({ index, checked }: { index: IndexFile; checked: string | null })
                   <Route path="/matchup" element={<Matchup />} />
                   <Route path="/compare" element={<Compare />} />
                   <Route path="/trade-values" element={<TradeValues />} />
+                  <Route path="/trades" element={<Trades />} />
+                  <Route path="/trades/:id" element={<Trades />} />
                   <Route path="/owners" element={<Owners />} />
                   <Route path="/week" element={<Navigate to="/" replace />} />
                   <Route path="/week/:n" element={<WeekRedirect />} />

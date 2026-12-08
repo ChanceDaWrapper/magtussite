@@ -10,6 +10,7 @@ change by the second or belong to one person. Those live in a small database (Su
 | The live draft: status, order, clock, picks | `drafts`, `draft_picks` tables | People who run or manage the draft |
 | A log of every change made by hand | `activity` table | Written automatically |
 | MC wallets: balances and every MC move | Not here: UnbelievaBoat and the bot's own database. The site only reads them (step 9) | Nobody, from the site. MC moves in Discord |
+| Trades made with the bot: the pieces, the vote | Not here: the bot's own database. The site only reads it (step 10) | Nobody, from the site. Trades are built and voted on in Discord |
 | The scouting data for a draft class | A static file, built by `draft_class.py` | Whoever runs the script and pushes |
 
 **Until the steps below are done, nothing breaks.** The site has no sign-in button, the Draft room shows scouting
@@ -215,6 +216,28 @@ Who sees what: anyone signed in sees their own wallet. Members with a team can o
 in Discord). Every wallet at once needs the `mc.view` permission. `node app/server/wallet.test.mjs` checks all of that
 against stand-ins.
 
+### 10. Trade cards (nothing more to set)
+Every trade built in Discord with `/trade` has a page: `/trades` lists them, `/trades/T12` is one trade drawn as a
+card (both sides, what each piece is worth, which way it leans, the committee's vote, where it stands). The bot
+posts that link with the trade. The page is read-only.
+
+It reads the bot's records through `app/functions/api/trades.js`, with the same `MONGODB_URI_READONLY` secret as the
+wallets (step 9). It needs nothing else, and works without sign-in being set up at all.
+
+Who sees what (`app/server/trades.js`): anyone with the link sees a trade once it has been sent to the committee,
+with the vote count. Signed-in team owners and staff also see who voted, each veto's reason and the trade's history.
+A trade still being built is shown only to its two owners and staff. `node app/server/trades.test.mjs` checks all of
+that against stand-ins.
+
+What the league keeps: a trade still being built is wiped 24 hours after it was started, and a called-off trade
+isn't kept at all. The bot deletes both; the site stops showing them at once either way. Vetoed, voting, approved
+and completed trades stay. An approved trade shows as **Completed in game** as soon as the site's latest pull from
+Madden has every player it moved on his new team and every pick with its new owner (the bot marks it done too).
+While the committee votes, the card says which way it's leaning.
+
+What MC counts for in a trade is the commissioner's table, copied from the bot (`MC_POINTS` in
+`app/server/trades.js`, the bot's `MC_PICKS`). If the table changes in the bot, change it there too.
+
 ### Working on it without touching the real database
 With the dev server running, in the browser console:
 
@@ -228,7 +251,7 @@ picks who you are. It follows the same rules as the database. It only exists in 
 
 To develop against the real project instead, put the two `VITE_SUPABASE_…` values in `app/.env.local` (never
 committed). With that file there, `npm --prefix app run dev -- --mode demo` still gives you the stand-in
-(`app/.env.demo` blanks the two values for that mode); it includes made-up MC wallets.
+(`app/.env.demo` blanks the two values for that mode); it includes made-up MC wallets and trades.
 
 ---
 

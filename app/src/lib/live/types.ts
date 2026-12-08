@@ -66,6 +66,48 @@ export type Circulation = {
   members: { id: string; cash: number; bank: number; total: number; rank: number }[]
 }
 
+/** A trade made with the bot in Discord (/trade), as the site shows it. The bot keeps the record; the site only reads
+ *  it, through its own server function (app/functions/api/trades.js; who sees what is in app/server/trades.js).
+ *  open: being built (wiped after 24 hours) · pending: the committee is voting · approved: MC moved, waiting to be
+ *  made in Madden · done: made in Madden · vetoed · cancelled (never shown: a called-off trade isn't kept) */
+export type TradeStatus = 'open' | 'pending' | 'approved' | 'vetoed' | 'done' | 'cancelled'
+/** What one team SENDS. Once a trade is approved its pieces are frozen: named and valued as they were that day.
+ *  Before that only the ids come back, and the page fills in today's names and values (lib/trades.ts). */
+export type TradeCardSide = {
+  /** does the team have an owner in Discord */
+  owner: boolean
+  /** while it's being built: has this owner said yes */
+  accepted: boolean | null
+  players: { id: string; name?: string; pos?: string; ovr?: number | null; value?: number | null }[]
+  /** key: "2029-1-Bears" (year, round, whose pick it was to begin with) */
+  picks: { key: string; label?: string; value?: number | null }[]
+  mc: number
+  /** what the MC counts for, on the same scale as players and picks; null on a trade approved before MC was valued */
+  mcValue: number | null
+  /** the side's total when frozen; null while it still follows today's values */
+  value: number | null
+}
+export type TradeVote = { name: string; vote: 'approve' | 'veto'; reason: string; at: number | null }
+export type TradeCard = {
+  id: string; n: number; status: TradeStatus; teams: [string, string]; sides: Record<string, TradeCardSide>; frozen: boolean
+  /** null before it's submitted. `list` (who, and each veto's reason): team owners and staff only. `needed`: how many
+   *  votes decide it, when the bot wrote that down. */
+  votes: { approve: number; veto: number; lean: 'approve' | 'veto' | 'split' | null; needed: number | null; committee: number | null; list: TradeVote[] | null } | null
+  /** unix seconds */
+  at: { created: number | null; submitted: number | null; decided: number | null; done: number | null; updated: number | null }
+  history: { at: number | null; by: string; what: string }[] | null
+  /** while it's being built: when it's wiped if nobody submits it (unix seconds) */
+  expires: number | null
+  /** why it was called off */
+  note: string | null
+  /** approved by the vote but not gone through (an owner no longer has a piece or the MC) */
+  held: string | null
+  /** MC the bot took from one owner but couldn't hand to the other */
+  stuck: { from: string; to: string; amount: number }[]
+  /** the committee's post in Discord */
+  post: string | null
+}
+
 export interface Backend {
   /** 'demo' shows a banner so nobody mistakes it for the real thing. */
   kind: 'supabase' | 'demo'
@@ -111,6 +153,11 @@ export interface Backend {
   wallet(discordId?: string): Promise<Wallet>
   /** Every wallet and the MC in circulation (needs mc.view). */
   circulation(): Promise<Circulation>
+
+  /** One trade made with the bot ("T12"). Works signed out for a trade that has been sent to the committee. */
+  trade(id: string): Promise<TradeCard>
+  /** Every trade you may see, newest first. */
+  trades(): Promise<TradeCard[]>
 }
 
 /** Admins can do everything; others only what's been ticked for them. */

@@ -6,6 +6,7 @@
 //
 // Who you are signed in as: localStorage "liveDemoAs" = "u-admin" (default), "u-owner" or "u-fan".
 import type { Activity, Backend, DraftStatus, LiveDraft, Member, MoveKind, Perm, TeamLink, Wallet, WalletMove } from './types'
+import { tradeList, tradeView, type TradeDoc } from '../../../server/trades.js'
 
 type Store = { links: TeamLink[]; members: Member[]; me: string | null; watch: Record<string, string[]>; drafts: Record<string, LiveDraft>; activity: Activity[] }
 const KEY = 'liveDemo'
@@ -165,7 +166,85 @@ export function demoBackend(): Backend {
       const members = DEMO_BOARD.map(([id, cash, bank], i) => ({ id, cash, bank, total: cash + bank, rank: i + 1 }))
       return { symbol: '', live: true, at: Math.floor(Date.now() / 1000), total: members.reduce((a, x) => a + x.total, 0), holders: members.filter(x => x.total > 0).length, unlimited: 1, members }
     },
+
+    trade: async id => {
+      await new Promise(r => setTimeout(r, 250))
+      const m = me(read())
+      const doc = demoTrades().find(t => t.id === id.toUpperCase())
+      const view = doc ? tradeView(doc, m) : null
+      if (!view) throw new Error(m ? `There is no trade ${id.toUpperCase()} that you can see.` : `There is no trade ${id.toUpperCase()} to show. If it’s still being built, sign in as one of its two owners.`)
+      return view
+    },
+    trades: async () => { await new Promise(r => setTimeout(r, 250)); return tradeList(demoTrades(), me(read())) },
   }
+}
+
+// ---------- made-up trades (the bot's own records, read through the same rules as the server: app/server/trades.js) ----------
+const HOUR = 3600
+function demoTrades(): TradeDoc[] {
+  const now = Math.floor(Date.now() / 1000), ago = (h: number) => now - Math.round(h * HOUR)
+  const votes = (rows: [string, 'approve' | 'veto', string, number][]) => Object.fromEntries(rows.map(([name, vote, reason, h], i) => [`20000000000000000${i}`, { vote, name, reason, at: ago(h) }]))
+  const post = { guild_id: '1', pending_channel_id: '2', pending_message_id: '3' }
+  return [
+    { id: 'T18', n: 18, status: 'pending', teams: ['Broncos', 'Falcons'], owners: { Broncos: DEMO_IDS['u-admin'], Falcons: DEMO_IDS['u-owner'] }, ...post,
+      sides: { Broncos: { players: ['555222442', '555223579'], picks: ['2029-2-Broncos'], mc: 0 }, Falcons: { players: ['555221285', '555222902'], picks: [], mc: 150 } },
+      accepted: { Broncos: true, Falcons: true }, votes_needed: 4, committee_size: 7,
+      votes: votes([['Kadi', 'approve', '', 5], ['Mags', 'approve', '', 4], ['Tus', 'veto', 'Judkins for a safety and change is light. Add a pick and I’m in.', 2.5]]),
+      created_by: 'Commissioner (demo)', created_at: ago(9), submitted_at: ago(6), updated_at: ago(2.5),
+      history: [{ at: ago(9), by: 'Commissioner (demo)', what: 'started the trade' }, { at: ago(7), by: 'Faz (demo)', what: 'Falcons: added 150 MC' }, { at: ago(6), by: 'Faz (demo)', what: 'submitted to the trade committee' }] },
+    { id: 'T17', n: 17, status: 'open', teams: ['Falcons', 'Jets'], owners: { Falcons: DEMO_IDS['u-owner'], Jets: '100000000000000005' },
+      sides: { Falcons: { players: ['555224246'], picks: [], mc: 0 }, Jets: { players: ['555223913'], picks: ['2030-2-Jets'], mc: 25 } },
+      accepted: { Falcons: true, Jets: false }, votes: {}, created_by: 'Faz (demo)', created_at: ago(3), updated_at: ago(1),
+      history: [{ at: ago(3), by: 'Faz (demo)', what: 'started the trade' }, { at: ago(1), by: 'Faz (demo)', what: 'Falcons accepted' }] },
+    { id: 'T16', n: 16, status: 'approved', teams: ['Bears', 'Lions'], owners: { Bears: '100000000000000004', Lions: '100000000000000006' }, ...post,
+      sides: { Bears: { players: ['555221303'], picks: ['2029-1-Bears'], mc: 0 }, Lions: { players: ['555223832', '555221792'], picks: [], mc: 350 } },
+      snapshot: {
+        Bears: { players: [{ id: '555221303', label: 'CB Leonard Moore · 84 OVR · Star · 22y', name: 'Leonard Moore', pos: 'CB', ovr: 84, value: 1446 }],
+          picks: [{ key: '2029-1-Bears', label: '2029 Round 1 · ~#7', value: 1500 }], mc: 0, mc_value: 0, value: 2946 },
+        Lions: { players: [{ id: '555223832', label: 'TE Tyler Warren · 87 OVR · Superstar · 26y', name: 'Tyler Warren', pos: 'TE', ovr: 87, value: 1106 },
+          { id: '555221792', label: 'CB Daylen Everette · 76 OVR · Star · 24y', name: 'Daylen Everette', pos: 'CB', ovr: 76, value: 418 }], picks: [], mc: 350, mc_value: 1321.2, value: 2845.2 },
+      },
+      votes: votes([['Kadi', 'approve', '', 30], ['Mags', 'approve', '', 29], ['Tus', 'approve', '', 28], ['Rell', 'approve', '', 27]]), votes_needed: 4, committee_size: 7,
+      created_by: 'Bears owner', created_at: ago(40), submitted_at: ago(32), approved_at: ago(27), decided_at: ago(27), updated_at: ago(27),
+      mc_moves: { Lions: { amount: 350, out: true, in: true } },
+      history: [{ at: ago(40), by: 'Bears owner', what: 'started the trade' }, { at: ago(32), by: 'Lions owner', what: 'submitted to the trade committee' }, { at: ago(27), by: 'Rell', what: 'approved by the trade committee' }] },
+    // approved in Discord, and the latest pull already shows both players on their new teams: the site calls it completed in game
+    { id: 'T15', n: 15, status: 'approved', teams: ['Lions', 'Chiefs'], owners: { Lions: '100000000000000006', Chiefs: '100000000000000007' }, ...post,
+      sides: { Lions: { players: ['555222124'], picks: [], mc: 0 }, Chiefs: { players: ['555222572'], picks: [], mc: 40 } },
+      snapshot: {
+        Lions: { players: [{ id: '555222124', label: 'QB Justin Herbert · 91 OVR · X-Factor · 30y', name: 'Justin Herbert', pos: 'QB', ovr: 91, value: 4109 }], picks: [], mc: 0, mc_value: 0, value: 4109 },
+        Chiefs: { players: [{ id: '555222572', label: 'QB Trevor Lawrence · 90 OVR · X-Factor · 28y', name: 'Trevor Lawrence', pos: 'QB', ovr: 90, value: 3990 }], picks: [], mc: 40, mc_value: 349.5, value: 4339.5 },
+      },
+      votes: votes([['Kadi', 'approve', '', 60], ['Mags', 'approve', '', 59], ['Jay', 'approve', '', 58], ['Rell', 'approve', '', 57]]), votes_needed: 4, committee_size: 7,
+      created_by: 'Lions owner', created_at: ago(70), submitted_at: ago(64), approved_at: ago(57), decided_at: ago(57), updated_at: ago(57),
+      history: [{ at: ago(70), by: 'Lions owner', what: 'started the trade' }, { at: ago(64), by: 'Chiefs owner', what: 'submitted to the trade committee' }, { at: ago(57), by: 'Rell', what: 'approved by the trade committee' }] },
+    // built 30 hours ago and never submitted: past the 24 hours, so nobody sees it (the bot deletes it)
+    { id: 'T13', n: 13, status: 'open', teams: ['Broncos', 'Bears'], owners: { Broncos: DEMO_IDS['u-admin'], Bears: '100000000000000004' },
+      sides: { Broncos: { players: ['555221760'], picks: [], mc: 0 }, Bears: { players: [], picks: ['2030-2-Bears'], mc: 0 } },
+      accepted: { Broncos: false, Bears: false }, votes: {}, created_by: 'Commissioner (demo)', created_at: ago(30), updated_at: ago(2), history: [] },
+    { id: 'T14', n: 14, status: 'done', teams: ['Broncos', 'Falcons'], owners: { Broncos: DEMO_IDS['u-admin'], Falcons: DEMO_IDS['u-owner'] }, ...post,
+      sides: { Broncos: { players: ['555221046'], picks: [], mc: 250 }, Falcons: { players: ['555222061'], picks: ['2029-2-Falcons'], mc: 0 } },
+      snapshot: {
+        Broncos: { players: [{ id: '555221046', label: 'LT Bo Hughley · 71 OVR · Star · 23y', name: 'Bo Hughley', pos: 'LT', ovr: 71, value: 401 }], picks: [], mc: 250, mc_value: 909.6, value: 1310.6 },
+        Falcons: { players: [{ id: '555222061', label: 'MIKE Christian Harris · 75 OVR · Star · 27y', name: 'Christian Harris', pos: 'MIKE', ovr: 75, value: 426 }],
+          picks: [{ key: '2029-2-Falcons', label: '2029 Round 2 · ~#29', value: 292 }], mc: 0, mc_value: 0, value: 718 },
+      },
+      votes: votes([['Kadi', 'approve', '', 80], ['Mags', 'approve', '', 79], ['Rell', 'approve', '', 78], ['Tus', 'veto', 'That’s a lot of MC for a backup linebacker.', 78], ['Jay', 'approve', '', 77]]), votes_needed: 4, committee_size: 7,
+      created_by: 'Commissioner (demo)', created_at: ago(90), submitted_at: ago(82), approved_at: ago(77), decided_at: ago(77), done_at: ago(75), updated_at: ago(75),
+      history: [{ at: ago(90), by: 'Commissioner (demo)', what: 'started the trade' }, { at: ago(82), by: 'Faz (demo)', what: 'submitted to the trade committee' },
+        { at: ago(77), by: 'Jay', what: 'approved by the trade committee' }, { at: ago(75), by: 'Commissioner (demo)', what: 'made in Madden' }] },
+    { id: 'T12', n: 12, status: 'vetoed', teams: ['Jets', 'Chiefs'], owners: { Jets: '100000000000000005', Chiefs: '100000000000000007' }, ...post,
+      sides: { Jets: { players: ['555223434'], picks: [], mc: 0 }, Chiefs: { players: ['555221042'], picks: ['2029-3-Chiefs'], mc: 20 } },
+      votes: votes([['Kadi', 'veto', 'A 95 OVR X-Factor for a backup and a third. No.', 200], ['Mags', 'veto', 'Way too one-sided.', 199], ['Jay', 'approve', '', 198],
+        ['Tus', 'veto', 'This guts the Jets’ defense for nothing.', 197], ['Rell', 'veto', 'Value isn’t close.', 196]]), votes_needed: 4, committee_size: 7,
+      created_by: 'Chiefs owner', created_at: ago(210), submitted_at: ago(204), decided_at: ago(196), updated_at: ago(196),
+      history: [{ at: ago(210), by: 'Chiefs owner', what: 'started the trade' }, { at: ago(204), by: 'Chiefs owner', what: 'submitted to the trade committee' }, { at: ago(196), by: 'Rell', what: 'vetoed by the trade committee' }] },
+    { id: 'T9', n: 9, status: 'cancelled', teams: ['Falcons', 'Jets'], owners: { Falcons: DEMO_IDS['u-owner'], Jets: '100000000000000005' }, ...post,
+      sides: { Falcons: { players: ['555221818'], picks: ['2030-1-Falcons'], mc: 0 }, Jets: { players: ['555221217'], picks: [], mc: 0 } },
+      votes: votes([['Mags', 'approve', '', 520]]), cancelled_reason: 'The Falcons’ 2030 first went in another trade.',
+      created_by: 'Faz (demo)', created_at: ago(540), submitted_at: ago(530), updated_at: ago(512),
+      history: [{ at: ago(540), by: 'Faz (demo)', what: 'started the trade' }, { at: ago(530), by: 'Faz (demo)', what: 'submitted to the trade committee' }, { at: ago(512), by: 'the bot', what: 'called off: a piece went in another trade' }] },
+  ]
 }
 
 // ---------- made-up MC (the same shapes app/functions/api/wallet.js answers with) ----------

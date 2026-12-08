@@ -55,6 +55,7 @@ export function menus(ph: PhaseInfo | null): Menu[] {
       { to: '/rosters/units', label: 'Roster lab', sub: 'What every roster is worth', match: '/rosters/' },
       { to: '/matchup', label: 'Matchup machine', sub: 'Any two teams head to head' },
       { to: '/owners', label: 'Owners', sub: 'Every owner’s record and rings' },
+      { to: '/trades', label: 'Trade cards', sub: 'Every trade made in Discord and the committee’s vote', tag: 'New', match: '/trades/' },
     ] },
     { label: 'Players', color: '#e87ba4', items: [
       { to: '/stats', label: 'Stats', sub: 'Leaders and the full stat explorer', match: '/players/' },

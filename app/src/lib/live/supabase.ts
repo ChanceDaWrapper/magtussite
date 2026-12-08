@@ -4,7 +4,8 @@
 // Reads go straight to the tables (row level security decides what comes back). Every change calls one of the
 // database functions in supabase/schema.sql, which check the caller's permissions themselves.
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
-import type { Activity, Backend, Circulation, ClockAction, DraftStatus, LiveDraft, Member, Slot, TeamLink, Wallet } from './types'
+import type { Activity, Backend, Circulation, ClockAction, DraftStatus, LiveDraft, Member, Slot, TeamLink, TradeCard, Wallet } from './types'
+import { askSite } from '../trades'
 
 type MemberRow = { id: string; discord_id?: string | null; username: string; avatar_url: string | null; team: string | null; role: 'member' | 'admin'; perms: string[] | null; last_seen: string | null }
 const member = (r: MemberRow): Member => ({ id: r.id, discordId: r.discord_id ?? null, username: r.username, avatar: r.avatar_url, team: r.team, role: r.role, perms: r.perms ?? [], lastSeen: r.last_seen })
@@ -43,6 +44,8 @@ export function supabaseBackend(url: string, anonKey: string): Backend {
     if (!r.ok) throw new Error(body.message ?? `The server said ${r.status}`)
     return body
   }
+  /** The same, for what also works signed out (it answers with more when you're signed in). */
+  const open = async <T,>(path: string): Promise<T> => askSite<T>(path, (await db.auth.getSession()).data.session?.access_token)
 
   return {
     kind: 'supabase',
@@ -167,6 +170,8 @@ export function supabaseBackend(url: string, anonKey: string): Backend {
     },
     wallet: discordId => api<Wallet>(`/api/wallet${discordId ? `?id=${encodeURIComponent(discordId)}` : ''}`),
     circulation: () => api<Circulation>('/api/wallet?all=1'),
+    trade: async id => (await open<{ trade: TradeCard }>(`/api/trades?id=${encodeURIComponent(id)}`)).trade,
+    trades: async () => (await open<{ trades: TradeCard[] }>('/api/trades')).trades,
   }
 
 }
