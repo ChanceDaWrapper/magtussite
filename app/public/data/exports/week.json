@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1796703575,
- "advancedAt": 1796693583,
+ "pulled": 1796706389,
+ "advancedAt": 1796696397,
  "id": "2-1-11",
  "season": 2,
  "year": 2028,
@@ -228,7 +228,7 @@
    "homeScore": null,
    "how": null,
    "forceWin": 2,
-   "timesPlayed": 0,
+   "timesPlayed": 1,
    "gameTime": "Sun 4:15 PM",
    "gotw": false,
    "ready": false
