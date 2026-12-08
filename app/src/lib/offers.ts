@@ -57,9 +57,9 @@ function once<T>(key: string, get: (fresh: boolean) => Promise<T>): Promise<T> {
   return p
 }
 
-const NONE: OfferList = { offers: [], dm: 'on', quietUntil: null }
+const NONE: OfferList = { offers: [] }
 
-/** Your offers and the DM switch. Loaded again every 30 seconds while the page is visible, and only for someone signed in
+/** Your offers. Loaded again every 30 seconds while the page is visible, and only for someone signed in
  *  with a team (anyone else has none, and nothing is asked of the server). */
 export function useOffers() {
   const { backend, me } = useAuth()

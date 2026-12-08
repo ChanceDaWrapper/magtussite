@@ -8,7 +8,8 @@
 //   sides[team] = { players: [roster id], picks: ["2029-1-Bears"], mc: n }    what that team SENDS (as in a trade)
 //   rev (+1 on every counter), author (who wrote this revision), turn (whose move it is), approved[team] (this rev only)
 //   created_at, moved_at, expires_at (unix seconds), history [{ at, by, what }], trade_id (set once it became a trade),
-//   origin "discord" | "site"; dms and guild_id are the bot's own and never leave the server.
+//   origin "discord" | "site"; channel_id (the offer's private chat in Discord, null once it's gone) and guild_id only leave
+//   the server as a link (chatUrl); the bot's other chat_* fields never do.
 //
 // Who sees what: only the offer's two owners. Staff and admins do NOT (an offer is a private negotiation; they see the
 // audit log's lines, not the pieces). Live offers show; a finished one (agreed, denied, cancelled, expired) shows for
@@ -74,7 +75,15 @@ export function offerView(doc, me, now = Date.now() / 1000) {
     history: (Array.isArray(doc.history) ? doc.history : []).filter(h => h && typeof h === 'object').map(h => ({ at: time(h.at), by: text(h.by), what: text(h.what) })),
     tradeId: doc.trade_id ? text(doc.trade_id) : null,
     origin: doc.origin === 'site' || doc.origin === 'discord' ? doc.origin : null,
+    chatUrl: chatUrl(doc),
   }
+}
+
+/** The link to the offer's private chat in Discord, or null when it has none (not made yet, or already deleted). Both ids
+ *  are strings of digits (they're longer than a JS number holds). */
+function chatUrl(doc) {
+  const guild = text(doc.guild_id).trim(), channel = text(doc.channel_id).trim()
+  return /^[0-9]+$/.test(guild) && /^[0-9]+$/.test(channel) ? `https://discord.com/channels/${guild}/${channel}` : null
 }
 
 /** Every offer this viewer may see, the most recently moved first. */
@@ -86,10 +95,10 @@ export function offerList(docs, me, now = Date.now() / 1000) {
 // ---------- what the site may ask the bot to do ----------
 
 /** What a request asks for, and what the bot's inbox row (`site_inbox`) looks like once the bot has answered. */
-export const ACTIONS = ['offer.new', 'offer.approve', 'offer.counter', 'offer.deny', 'offer.cancel', 'offer.cancel_all', 'trade.new', 'trade.vote', 'trade.force', 'trade.cancel', 'pref.dm']
+export const ACTIONS = ['offer.new', 'offer.approve', 'offer.counter', 'offer.deny', 'offer.cancel', 'offer.cancel_all', 'trade.new', 'trade.vote', 'trade.force', 'trade.cancel']
 /** The requests that need a signed-in Discord account but not a team: the committee's own (a committee member may run
- *  no team), and the DM switch. The bot checks the member's Discord roles itself. */
-export const NO_TEAM = ['trade.vote', 'trade.force', 'trade.cancel', 'pref.dm']
+ *  no team). The bot checks the member's Discord roles itself. */
+export const NO_TEAM = ['trade.vote', 'trade.force', 'trade.cancel']
 export const MAX_REASON = 400
 /** At most this many requests from one member in this many minutes. */
 export const RATE_LIMIT = 10
@@ -181,8 +190,6 @@ export function checkRequest(action, payload, me) {
     }
     case 'trade.cancel':
       return typeof payload.trade_id === 'string' && TRADE_ID.test(payload.trade_id) ? { payload: { trade_id: payload.trade_id } } : { error: 'A trade’s id looks like T12.' }
-    case 'pref.dm':
-      return payload.dm === 'on' || payload.dm === 'off' ? { payload: { dm: payload.dm } } : { error: 'Trade DMs are either on or off.' }
   }
   return { error: 'That isn’t something the site can ask for.' }
 }
@@ -198,10 +205,4 @@ export function requestView(row) {
       ...(r.offer_id ? { offer_id: text(r.offer_id) } : {}), ...(r.trade_id ? { trade_id: text(r.trade_id) } : {}),
     } : null,
   }
-}
-
-/** The member's Trade-DM preference ("trade_pref" document; no document means DMs are on). now: unix seconds. */
-export function prefView(doc, now = Date.now() / 1000) {
-  const quiet = time(doc && doc.quiet_until)
-  return { dm: doc && doc.dm === 'off' ? 'off' : 'on', quietUntil: quiet !== null && quiet > now ? quiet : null }
 }

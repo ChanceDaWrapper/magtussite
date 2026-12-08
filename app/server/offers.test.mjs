@@ -3,7 +3,7 @@
 import { BSON, Long } from 'mongodb'
 import { offers } from '../functions/api/offers.js'
 import { kept, plain } from './bot.js'
-import { ACTIONS, MAX_MC, MAX_PIECES, RATE_LIMIT, SHOW_DAYS, checkRequest, offerList, offerView, prefView, requestView } from './offers.js'
+import { ACTIONS, MAX_MC, MAX_PIECES, RATE_LIMIT, SHOW_DAYS, checkRequest, offerList, offerView, requestView } from './offers.js'
 
 let failed = 0
 const check = (name, ok, got) => { console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${ok ? '' : `   got ${JSON.stringify(got)}`}`); if (!ok) failed++ }
@@ -14,9 +14,9 @@ const FALCONS = '111111111111111111', BRONCOS = '222222222222222222'
 const base = (over = {}) => ({
   id: 'O7', n: 7, status: 'live', teams: ['Falcons', 'Broncos'], owners: { Falcons: FALCONS, Broncos: BRONCOS },
   sides: { Falcons: { players: ['501', '502'], picks: ['2029-1-Falcons'], mc: 100 }, Broncos: { players: [777], picks: [], mc: 0 } },
-  rev: 2, author: 'Falcons', turn: 'Broncos', approved: { Falcons: false, Broncos: false }, origin: 'site', guild_id: 9,
+  rev: 2, author: 'Falcons', turn: 'Broncos', approved: { Falcons: false, Broncos: false }, origin: 'site', guild_id: 9, channel_id: 31337,
   created_by: 'Faz', created_at: NOW - 5 * HOUR, moved_at: NOW - 2 * HOUR, expires_at: NOW + 46 * HOUR,
-  dms: { [BRONCOS]: { channel_id: 1, message_id: 2 } }, trade_id: null,
+  chat_card_id: 5, chat_first_id: 4, chat_owners: [111, 222], chat_close_at: null, trade_id: null,
   history: [{ at: NOW - 5 * HOUR, by: 'Faz', what: 'sent the offer' }, { at: NOW - 2 * HOUR, by: 'Faz', what: 'countered' }], ...over,
 })
 const fan = { id: 'f', discordId: '999999999999999999', team: null, role: 'member', perms: [] }
@@ -55,7 +55,11 @@ check('an admin: nothing', offerView(base(), admin) === null)
 check('staff with a permission: nothing', offerView(base(), helper) === null)
 check('an admin who owns another team: nothing', offerView(base(), adminOwner) === null)
 check('an admin who IS one of the two owners sees their own offer', offerView(base(), { ...admin, team: 'Broncos', discordId: BRONCOS })?.mine === 'Broncos')
-check('no Discord ids, DM ids or guild leave the server', !/111111111111111111|222222222222222222|dms|guild|channel_id/.test(JSON.stringify(offerView(base(), falcons))), offerView(base(), falcons))
+check('no Discord ids or chat records leave the server, only the chat link', !/111111111111111111|222222222222222222|chat_|"guild|channel_id|"dms/.test(JSON.stringify(offerView(base(), falcons))), offerView(base(), falcons))
+check('the offer carries a link to its private chat', offerView(base(), falcons).chatUrl === 'https://discord.com/channels/9/31337', offerView(base(), falcons).chatUrl)
+check('ids too big for a number stay exact in the link', offerView(base({ guild_id: '1579954816132841593', channel_id: '1604433288477261825' }), falcons).chatUrl === 'https://discord.com/channels/1579954816132841593/1604433288477261825')
+check('no chat (not made, or deleted): no link', offerView(base({ channel_id: null }), falcons).chatUrl === null && offerView(base({ channel_id: undefined }), falcons).chatUrl === null
+  && offerView(base({ guild_id: null }), falcons).chatUrl === null && offerView(base({ channel_id: 'abc/../x' }), falcons).chatUrl === null)
 check('no admin can pull them from the list either', offerList([base(), base({ id: 'O8', n: 8 })], admin).length === 0)
 
 // ---------- statuses and the 7 days ----------
@@ -80,11 +84,6 @@ const docs = [base(), base({ id: 'O9', n: 9, moved_at: NOW - HOUR }), finished('
   base({ id: 'O11', n: 11, teams: ['Jets', 'Bears'], owners: { Jets: '1', Bears: '2' } })]
 check('the list: mine only, newest move first, stale finished ones left out', offerList(docs, falcons).map(o => o.id).join() === 'O9,O7,O5', offerList(docs, falcons).map(o => o.id))
 
-// ---------- the DM switch ----------
-check('no preference record: DMs on, no quiet time', JSON.stringify(prefView(null)) === '{"dm":"on","quietUntil":null}', prefView(null))
-check('off, with a quiet period running', prefView({ dm: 'off', quiet_until: NOW + 3600 }).dm === 'off' && prefView({ dm: 'off', quiet_until: NOW + 3600 }, NOW).quietUntil === NOW + 3600)
-check('a quiet period that’s over is dropped', prefView({ dm: 'off', quiet_until: NOW - 5 }, NOW).quietUntil === null && prefView({ dm: 'on' }).dm === 'on' && prefView({ dm: 'what' }).dm === 'on')
-
 // ---------- checking a request ----------
 const me = { team: 'Falcons' }
 const side = (players = [], picks = [], mc = 0) => ({ players, picks, mc })
@@ -92,7 +91,7 @@ const deal = { Falcons: side(['501'], ['2029-1-Falcons'], 50), Broncos: side(['7
 const bad = (action, payload, m = me) => { const r = checkRequest(action, payload, m); return r.error ? r.error : null }
 const good = (action, payload, m = me) => { const r = checkRequest(action, payload, m); return r.error ? null : r.payload }
 
-check('eleven actions', ACTIONS.length === 11 && ACTIONS.join() === 'offer.new,offer.approve,offer.counter,offer.deny,offer.cancel,offer.cancel_all,trade.new,trade.vote,trade.force,trade.cancel,pref.dm', ACTIONS)
+check('ten actions, and the DM switch isn’t one', ACTIONS.length === 10 && ACTIONS.join() === 'offer.new,offer.approve,offer.counter,offer.deny,offer.cancel,offer.cancel_all,trade.new,trade.vote,trade.force,trade.cancel' && !!bad('pref.dm', { dm: 'on' }), ACTIONS)
 check('an action that isn’t one', bad('offer.delete', {}) && bad('', {}) && bad(undefined, {}) && bad('trade.submit', {}), null)
 
 let p = good('offer.new', { to_team: 'Broncos', sides: deal })
@@ -132,7 +131,6 @@ check('offer.counter: sides must be yours and one other', !!bad('offer.counter',
 check('offer.counter: the same pieces rules', !!bad('offer.counter', { offer_id: 'O7', rev: 2, sides: { Falcons: side(['x']), Broncos: side(['1']) } }))
 check('offer.cancel', good('offer.cancel', { offer_id: 'O7' })?.offer_id === 'O7' && !('rev' in good('offer.cancel', { offer_id: 'O7', rev: 3 })))
 check('offer.cancel_all: nothing needed, nothing kept', JSON.stringify(good('offer.cancel_all', undefined)) === '{}' && JSON.stringify(good('offer.cancel_all', { x: 1 })) === '{}')
-check('pref.dm: on and off only', good('pref.dm', { dm: 'on' })?.dm === 'on' && good('pref.dm', { dm: 'off' })?.dm === 'off' && [undefined, 'ON', true, 'maybe', ''].every(dm => bad('pref.dm', { dm })))
 
 check('trade.vote: the trade id and approve or veto, nothing else kept', JSON.stringify(good('trade.vote', { trade_id: 'T12', vote: 'veto', junk: 1 })) === '{"trade_id":"T12","vote":"veto"}'
   && !!good('trade.vote', { trade_id: 'T1', vote: 'approve' }) && !!good('trade.vote', { trade_id: 'T123456789', vote: 'approve' }))
@@ -154,8 +152,8 @@ check('a failed request keeps its message', requestView({ status: 'failed', resu
 const ENV = { VITE_SUPABASE_URL: 'https://db.test', VITE_SUPABASE_ANON_KEY: 'anon', MONGODB_URI_READONLY: 'mongodb://ro', MONGODB_URI_INBOX: 'mongodb://in' }
 const members = { 'tok-fan': fan, 'tok-falcons': falcons, 'tok-broncos': broncos, 'tok-stranger': stranger, 'tok-admin': admin, 'tok-nodiscord': { ...falcons, discordId: null } }
 const ROW = 'a1b2c3d4e5f60718293a4b5c'
-function world({ list = docs, prefs = {}, rows = {}, recent = 0, down = false } = {}) {
-  const seen = { who: 0, reads: 0, kept: 0, added: [], counted: null, doc: null }
+function world({ list = docs, rows = {}, recent = 0, down = false } = {}) {
+  const seen = { who: 0, reads: 0, kept: 0, added: [], counted: null }
   return {
     seen,
     fetch: async (url, init) => {
@@ -165,7 +163,6 @@ function world({ list = docs, prefs = {}, rows = {}, recent = 0, down = false } 
       return m ? Response.json({ id: m.id, discord_id: m.discordId, username: `${m.team || 'no'}-owner`, team: m.team, role: m.role, perms: m.perms }) : new Response('{}', { status: 401 })
     },
     docs: async (env, kind) => { seen.reads++; if (down) throw new Error('down'); if (kind !== 'offer') throw new Error(kind); return list },
-    doc: async (env, kind, id) => { seen.doc = [kind, id]; if (down) throw new Error('down'); return prefs[id] ?? null },
     kept: async (name, seconds, make) => { seen.kept++; seen.keptAs = [name, seconds]; return make() },
     add: async (env, row) => { if (down) throw new Error('down'); seen.added.push(row); return ROW },
     get: async (env, id) => { if (down) throw new Error('down'); return rows[id] ?? null },
@@ -180,20 +177,17 @@ const ask = async (query, token, io = world(), env = ENV, init = {}) => {
 const post = (body, token = 'tok-falcons', io = world(), env = ENV) => ask('', token, io, env, { method: 'POST', body: typeof body === 'string' ? body : JSON.stringify(body) })
 
 let r = await ask('', 'tok-falcons')
-check('your offers: only yours, with the DM switch', r.status === 200 && r.body.offers.map(o => o.id).join() === 'O9,O7,O5' && r.body.dm === 'on' && r.body.quietUntil === null, r.body)
+check('your offers: only yours, and no DM switch', r.status === 200 && r.body.offers.map(o => o.id).join() === 'O9,O7,O5' && Object.keys(r.body).join() === 'offers', r.body)
 check('never cached by a browser (it depends on who asks)', r.cache === 'no-store', r.cache)
 check('the raw records are kept a few seconds, and shared', r.io.seen.kept === 1 && r.io.seen.keptAs.join() === 'bot-offers,5', r.io.seen)
-check('the preference is read for your own Discord id', r.io.seen.doc?.join() === `trade_pref,${FALCONS}`, r.io.seen.doc)
-r = await ask('', 'tok-falcons', world({ prefs: { [FALCONS]: { dm: 'off', quiet_until: NOW + 7200 } } }))
-check('the DM switch: off, and when the bot may ask again', r.body.dm === 'off' && r.body.quietUntil === NOW + 7200, r.body)
 r = await ask('', 'tok-stranger')
 check('another owner: an empty list', r.status === 200 && r.body.offers.length === 0, r.body)
 r = await ask('', 'tok-fan')
-check('a fan: an empty list', r.status === 200 && r.body.offers.length === 0 && r.body.dm === 'on', r.body)
+check('a fan: an empty list', r.status === 200 && r.body.offers.length === 0, r.body)
 r = await ask('', 'tok-admin')
 check('an admin: sees no offers', r.status === 200 && r.body.offers.length === 0, r.body)
 r = await ask('', 'tok-nodiscord')
-check('no Discord account on the sign-in: no offers (a team alone doesn’t show them), no preference read', r.status === 200 && r.body.offers.length === 0 && r.io.seen.doc === null, r.body)
+check('no Discord account on the sign-in: no offers (a team alone doesn’t show them)', r.status === 200 && r.body.offers.length === 0, r.body)
 r = await ask('')
 check('signed out: refused', r.status === 401 && r.io.seen.reads === 0, r)
 r = await ask('', 'tok-gone')
@@ -297,7 +291,7 @@ check('offer.approve: filed with the member’s Discord id, not anything in the 
 r = await post({ action: 'offer.cancel_all' })
 check('offer.cancel_all with no payload', r.status === 200 && JSON.stringify(r.io.seen.added[0].payload) === '{}', r)
 r = await post({ action: 'pref.dm', payload: { dm: 'off' } })
-check('pref.dm', r.status === 200 && r.io.seen.added[0].payload.dm === 'off', r)
+check('pref.dm: the DM switch is gone, so it’s refused and nothing is filed', r.status === 400 && r.io.seen.added.length === 0, r)
 r = await post({ action: 'trade.new', payload: { to_team: 'Broncos', sides: deal } })
 check('trade.new', r.status === 200 && r.io.seen.added[0].action === 'trade.new', r)
 
@@ -319,18 +313,18 @@ check('the same rate limit applies to votes', r.status === 429 && r.io.seen.adde
 
 r = await post({ action: 'offer.new', payload: { to_team: 'Broncos', sides: deal } }, null)
 check('signed out: refused', r.status === 401 && r.io.seen.added.length === 0, r)
-r = await post({ action: 'pref.dm', payload: { dm: 'on' } }, 'tok-gone')
+r = await post({ action: 'offer.cancel_all', payload: {} }, 'tok-gone')
 check('an expired sign-in: refused', r.status === 401 && r.io.seen.added.length === 0, r)
 r = await post({ action: 'offer.new', payload: { to_team: 'Broncos', sides: deal } }, 'tok-fan')
-check('no team: refused for every action but pref.dm', r.status === 403 && /team owners/.test(r.body.message) && r.io.seen.added.length === 0, r)
+check('no team: refused for every action but the committee’s', r.status === 403 && /team owners/.test(r.body.message) && r.io.seen.added.length === 0, r)
 for (const [action, payload] of [['offer.approve', { offer_id: 'O7', rev: 1 }], ['offer.cancel', { offer_id: 'O7' }], ['offer.cancel_all', {}], ['trade.new', { to_team: 'Broncos', sides: deal }]]) {
   r = await post({ action, payload }, 'tok-admin')
   check(`an admin with no team: ${action} refused`, r.status === 403 && r.io.seen.added.length === 0, r)
 }
-r = await post({ action: 'pref.dm', payload: { dm: 'off' } }, 'tok-fan')
-check('no team: pref.dm is fine', r.status === 200 && r.io.seen.added[0].by_discord_id === fan.discordId, r)
-r = await post({ action: 'pref.dm', payload: { dm: 'off' } }, 'tok-nodiscord')
-check('no Discord account on the sign-in: refused, even for pref.dm', r.status === 403 && /Discord/.test(r.body.message) && r.io.seen.added.length === 0, r)
+r = await post({ action: 'trade.vote', payload: { trade_id: 'T12', vote: 'approve' } }, 'tok-fan')
+check('no team: a committee vote is fine', r.status === 200 && r.io.seen.added[0].by_discord_id === fan.discordId, r)
+r = await post({ action: 'trade.vote', payload: { trade_id: 'T12', vote: 'approve' } }, 'tok-nodiscord')
+check('no Discord account on the sign-in: refused, even for a committee vote', r.status === 403 && /Discord/.test(r.body.message) && r.io.seen.added.length === 0, r)
 r = await post({ action: 'offer.new', payload: { to_team: 'Broncos', sides: deal } }, 'tok-nodiscord')
 check('…and for the rest', r.status === 403 && r.io.seen.added.length === 0, r)
 r = await post({ action: 'offer.hack', payload: {} })
@@ -349,17 +343,17 @@ r = await post({ action: 'offer.cancel', payload: { offer_id: 'O7' } }, 'tok-fal
 check('nine so far: the tenth goes through', r.status === 200 && r.io.seen.added.length === 1, r)
 r = await post({ action: 'offer.cancel', payload: { offer_id: 'O7' } }, 'tok-falcons', world({ recent: RATE_LIMIT }))
 check('ten so far: 429, a friendly message, nothing filed', r.status === 429 && /10 requests in 10 minutes/.test(r.body.message) && r.io.seen.added.length === 0, r)
-r = await post({ action: 'pref.dm', payload: { dm: 'on' } }, 'tok-falcons', world({ recent: 50 }))
-check('the limit covers pref.dm too', r.status === 429, r)
+r = await post({ action: 'trade.vote', payload: { trade_id: 'T12', vote: 'approve' } }, 'tok-falcons', world({ recent: 50 }))
+check('the limit covers votes too', r.status === 429, r)
 
 // not set up
-r = await post({ action: 'pref.dm', payload: { dm: 'on' } }, 'tok-falcons', world(), { ...ENV, MONGODB_URI_INBOX: '' })
+r = await post({ action: 'offer.cancel_all', payload: {} }, 'tok-falcons', world(), { ...ENV, MONGODB_URI_INBOX: '' })
 check('no MONGODB_URI_INBOX: 503 and setup', r.status === 503 && r.body.setup === true && r.io.seen.added.length === 0, r)
-r = await post({ action: 'pref.dm', payload: { dm: 'on' } }, 'tok-falcons', world(), { ...ENV, MONGODB_URI_READONLY: '' })
+r = await post({ action: 'offer.cancel_all', payload: {} }, 'tok-falcons', world(), { ...ENV, MONGODB_URI_READONLY: '' })
 check('no MONGODB_URI_READONLY: 503 and setup', r.status === 503 && r.body.setup === true && r.io.seen.added.length === 0, r)
-r = await post({ action: 'pref.dm', payload: { dm: 'on' } }, 'tok-falcons', world({ down: true }))
+r = await post({ action: 'offer.cancel_all', payload: {} }, 'tok-falcons', world({ down: true }))
 check('the database is down: a plain message', r.status === 502 && !/down/.test(r.body.message), r)
-r = await post({ action: 'pref.dm', payload: { dm: 'on' } }, 'tok-falcons', world(), { MONGODB_URI_READONLY: 'x', MONGODB_URI_INBOX: 'y' })
+r = await post({ action: 'offer.cancel_all', payload: {} }, 'tok-falcons', world(), { MONGODB_URI_READONLY: 'x', MONGODB_URI_INBOX: 'y' })
 check('sign-in not set up on the server: 500, nothing filed', r.status === 500, r)
 
 console.log(failed ? `\n${failed} FAILED` : '\nAll passed')

@@ -91,7 +91,7 @@ async function withDb(env, uri, use) {
   }
 }
 
-/** One document of the bot's by kind and id (a member's "trade_pref", say): its `data` (see plain), or null. Read-only. */
+/** One document of the bot's by kind and id (the committee's roles, say): its `data` (see plain), or null. Read-only. */
 export const botDoc = (env, kind, id) => withDb(env, env.MONGODB_URI_READONLY, async db => {
   const row = await db.collection('betting_docs').findOne({ kind, doc_id: String(id) }, { projection: { _id: 0, data: 1 } })
   return row && row.data ? plain(row.data) : null

@@ -5,7 +5,7 @@ import type { OfferCard } from '../lib/live/types'
 import { fillTrade, type Filled, type FilledSide } from '../lib/trades'
 import { offerAsTrade, until, useOffer, useOffers, useSend } from '../lib/offers'
 import { day, num, pieceText, useTradeFiles } from '../lib/tradeview'
-import { Card, Loading, Logo, PageHead, Tabs } from '../components/ui'
+import { Card, Loading, Logo, PageHead } from '../components/ui'
 import { HeroTeam, Scale, SideCard } from '../components/TradeParts'
 import { OfferPill, OwnerGate, SendNote } from '../components/OfferBits'
 
@@ -50,7 +50,7 @@ function All() {
           {live.length > 0 && !sure && <button type="button" className="btn ghost" onClick={() => setSure(true)} disabled={said.busy}>Cancel all</button>}
           <button type="button" className="btn ghost" onClick={reload} disabled={loading}>{loading ? 'Loading…' : 'Refresh'}</button>
         </>}>
-        Private trade offers between you and another owner. Each deal needs both owners to approve it; then it goes to the trade committee.
+        Private trade offers between you and another owner. Each offer has its own private chat in Discord, and each deal needs both owners to approve it; then it goes to the trade committee.
       </PageHead>
 
       <SendNote said={said} />
@@ -68,14 +68,6 @@ function All() {
       {!error && !rows && <Loading what="Loading your offers" />}
 
       {data && rows && <>
-        <Card className="toff-dm" title="Trade offers from the bot by DM" sub={data.dm === 'on' ? 'On' : 'Off'}
-          right={<Tabs value={data.dm} onChange={dm => { if (dm !== data.dm) void send('pref.dm', { dm }) }} options={[{ v: 'on', label: 'On' }, { v: 'off', label: 'Off' }]} />}>
-          <p className="toff-dm-line muted">
-            When it’s off, the bot asks in a channel whether it may DM you, at most once every 48 hours. Your offers are listed here either way.
-            {data.dm === 'off' && data.quietUntil ? ` It won’t ask again before ${day(data.quietUntil)}.` : ''}
-          </p>
-        </Card>
-
         <Section title="Waiting on you" empty="Nothing is waiting on you." rows={onMe} />
         <Section title="Waiting on them" empty="You aren’t waiting on anyone." rows={onThem} />
         <Section title="Finished (last 7 days)" empty="Nothing finished this week." rows={done} />
@@ -189,6 +181,7 @@ function One({ id }: { id: string }) {
           <button type="button" className="btn ghost" disabled={said.busy} onClick={ask('offer.deny')}>Deny</button>
         </>}
         {live && <button type="button" className="btn ghost" disabled={said.busy} onClick={() => { void send('offer.cancel', { offer_id: o.id }) }}>Cancel offer</button>}
+        {o.chatUrl && <a className="btn ghost" href={o.chatUrl} target="_blank" rel="noreferrer">Open the trade chat in Discord</a>}
         {o.status === 'agreed' && o.tradeId && <Link className="btn" to={`/trades/${o.tradeId}`}>See trade {o.tradeId}</Link>}
       </div>
       <SendNote said={said} />

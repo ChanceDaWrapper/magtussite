@@ -305,8 +305,10 @@ Turn it on, in this order:
 5. **Cloudflare → the Pages project → Settings → Variables and Secrets → Production → Add**: `MONGODB_URI_INBOX` =
    that connection string, type **Secret**.
 6. **GitHub → Actions → Publish site → Run workflow**, so the setting takes effect.
-7. In Discord, `/settings set` the **Trade offer channel**: where the bot asks an owner who has trade DMs off whether it may DM
-   them (at most once every 48 hours per owner). Without it the bot just doesn't ask.
+7. In Discord, give the bot **Manage Channels** and **Manage Permissions** on the **Trade Chats** category (id
+   `1579954816132841593`, the *Trade chats category* in `/settings`). Every offer gets its own private text channel there
+   (only its two owners, the bot and the trade override role can see it), and the offer isn't made if the bot can't open
+   one. There are no trade DMs any more, so there's nothing else to set up for them.
 
 **Committee voting on the site.** On `/trades/T12` a member of the trade committee sees **Approve** / **Veto** for a pending
 trade (and can change their vote) unless their own team is in it. A member holding the **trade override role**

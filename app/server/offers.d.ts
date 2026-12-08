@@ -19,5 +19,4 @@ export function offerList(docs: OfferDoc[], me: Viewer, now?: number): OfferCard
 export function checkRequest(action: string, payload: unknown, me: { team: string | null }):
   { payload: Record<string, unknown>; error?: undefined } | { error: string; payload?: undefined }
 export function requestView(row: Record<string, unknown> | null): OfferRequest | null
-export function prefView(doc: Record<string, unknown> | null, now?: number): { dm: 'on' | 'off'; quietUntil: number | null }
 export type { OfferSide }

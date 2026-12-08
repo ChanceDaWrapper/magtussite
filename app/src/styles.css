@@ -2806,8 +2806,6 @@ a.tcard-row:hover { transform: translateY(-1px); border-color: color-mix(in srgb
 .toff-section { margin-top: 26px; }
 .toff-section .card-head h2 { font-size: 24px; }
 .toff-section .card-head small { font: 600 14px Barlow, sans-serif; }
-.toff-dm .tabs button { min-width: 54px; }
-.toff-dm-line { margin: 0; font-size: 14px; }
 .toff-row.mine { border-color: color-mix(in srgb, var(--accent) 65%, var(--border)); }
 .toff-note { margin: 0 0 12px; padding: 10px 14px; border-radius: 12px; font-size: 14.5px; background: var(--surface-2); border: 1px solid var(--border); overflow-wrap: anywhere; }
 .toff-note.ok { background: color-mix(in srgb, var(--good) 12%, var(--surface)); border-color: color-mix(in srgb, var(--good) 40%, transparent); }

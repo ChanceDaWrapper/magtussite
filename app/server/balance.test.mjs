@@ -18,7 +18,9 @@ const { cases } = JSON.parse(fs.readFileSync(ownFile, 'utf8'))
 const pristine = JSON.parse(fs.readFileSync(ownFile, 'utf8')).cases
 
 // ---------- the copy is the bot's file ----------
-if (fs.existsSync(botFile)) check('balance.cases.json is byte-identical to the bot’s balance_cases.json', fs.readFileSync(ownFile).equals(fs.readFileSync(botFile)))
+// line endings ignored: Windows checkouts of this repo turn LF into CRLF, the bot's repo pins LF
+const lf = (f) => fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n')
+if (fs.existsSync(botFile)) check('balance.cases.json is identical to the bot’s balance_cases.json (line endings aside)', lf(ownFile) === lf(botFile))
 else console.log(`SKIP  byte-identical check: the bot's file isn't at ${botFile} (set MAGTUS_BOT_CASES to its path)`)
 
 // ---------- the shared cases: the whole output, numbers exact, key order irrelevant ----------

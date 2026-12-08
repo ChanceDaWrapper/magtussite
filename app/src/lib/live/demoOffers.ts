@@ -9,10 +9,11 @@ export type DemoOffer = {
   rev: number; author: string; turn: string; approved: Record<string, boolean>; origin: 'discord' | 'site'
   created_at: number; moved_at: number; expires_at: number; trade_id: string | null
   history: { at: number; by: string; what: string }[]
+  /** the offer's private chat in Discord (made-up ids), while it exists */
+  guild_id?: string; channel_id?: string | null
 }
-export type DemoPref = { dm: 'on' | 'off'; quiet_until: number }
 /** What the stand-in bot keeps (the demo's Store has these fields). */
-export type DemoWorld = { offers: DemoOffer[]; made: TradeDoc[]; prefs: Record<string, DemoPref>; removed: string[] }
+export type DemoWorld = { offers: DemoOffer[]; made: TradeDoc[]; removed: string[] }
 
 /** Who sits on the committee and who holds the trade override role in the demo (the bot's "trade_roles" document): the
  *  commissioner holds both, the Falcons' owner votes, the fan neither. */
@@ -42,7 +43,7 @@ export function demoOffers(): DemoOffer[] {
   })
   return [
     // the Broncos' counter to the Falcons: it's the Falcons' move (what u-owner sees as "waiting on you")
-    offer({ id: 'O9', n: 9, status: 'live', teams: ['Broncos', 'Falcons'], rev: 2, author: 'Broncos', turn: 'Falcons', approved: { Broncos: false, Falcons: false }, origin: 'site',
+    offer({ id: 'O9', n: 9, status: 'live', teams: ['Broncos', 'Falcons'], rev: 2, author: 'Broncos', turn: 'Falcons', approved: { Broncos: false, Falcons: false }, origin: 'site', guild_id: '100000000000000000', channel_id: '100000000000000900',
       sides: { Broncos: { players: ['555222438'], picks: [], mc: 0 }, Falcons: { players: ['555223106'], picks: ['2029-2-Falcons', '2029-3-Falcons', '2029-4-Falcons', '2030-2-Falcons'], mc: 0 } },
       created: ago(20), moved_at: ago(3),
       history: [{ at: ago(20), by: 'Falcons (demo)', what: 'sent the offer' }, { at: ago(3), by: 'Commissioner (demo)', what: 'countered (revision 2)' }] }),
@@ -74,18 +75,12 @@ export function demoOffers(): DemoOffer[] {
   ]
 }
 
-/** The bot's side of a request from `m` (a member with a team, unless it's pref.dm): change the demo's records the way
+/** The bot's side of a request from `m` (a member with a team): change the demo's records the way
  *  the real one would and say what happened. Never throws: the bot answers "no" in words. */
 export function demoBot(w: DemoWorld, m: Member, action: OfferAction, payload: OfferPayload): OfferResult {
   const now = Math.floor(Date.now() / 1000)
   const yes = (message: string, extra: Partial<OfferResult> = {}): OfferResult => ({ ok: true, message, ...extra })
   const no = (message: string): OfferResult => ({ ok: false, message })
-  const id = m.discordId ?? ''
-  if (action === 'pref.dm') {
-    const dm = payload.dm === 'off' ? 'off' : 'on'
-    w.prefs[id] = { dm, quiet_until: dm === 'off' ? (w.prefs[id]?.quiet_until ?? 0) : 0 }
-    return yes(dm === 'on' ? 'Trade offers will come to you by DM.' : 'Trade DMs are off. The bot will ask in a channel before it DMs you again, at most once every 48 hours.')
-  }
   const team = m.team
   if (!team) return no('You don’t own a team.')
   const who = m.username
@@ -124,10 +119,10 @@ export function demoBot(w: DemoWorld, m: Member, action: OfferAction, payload: O
     const n = Math.max(0, ...w.offers.map(o => o.n)) + 1
     w.offers.unshift({
       id: `O${n}`, n, status: 'live', teams: [team, to], owners: { [team]: demoOwnerOf(team), [to]: demoOwnerOf(to) }, sides, rev: 1, author: team, turn: to,
-      approved: { [team]: false, [to]: false }, origin: 'site', created_at: now, moved_at: now, expires_at: now + 48 * HOUR, trade_id: null,
+      approved: { [team]: false, [to]: false }, origin: 'site', guild_id: '100000000000000000', channel_id: `1000000000000009${String(n).padStart(2, '0')}`, created_at: now, moved_at: now, expires_at: now + 48 * HOUR, trade_id: null,
       history: [{ at: now, by: who, what: 'sent the offer' }],
     })
-    return yes(`Offer O${n} sent to ${the(to)}. They’ll see it in their DMs and on the site.`, { offer_id: `O${n}` })
+    return yes(`Offer O${n} sent to ${the(to)}. A private chat for the two of you is open in Discord, and it’s here on the site.`, { offer_id: `O${n}` })
   }
 
   if (action === 'offer.cancel_all') {

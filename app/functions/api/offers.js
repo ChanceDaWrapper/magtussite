@@ -1,9 +1,8 @@
-// GET  /api/offers                 your trade offers (live ones, and the last 7 days of finished ones), and whether the
-//                                  bot may DM you: { offers, dm: "on" | "off", quietUntil }
+// GET  /api/offers                 your trade offers (live ones, and the last 7 days of finished ones): { offers }
 // GET  /api/offers?id=O7           one offer
 // GET  /api/offers?request=<id>    how a request of yours is going: { status, result } (only your own)
 // POST /api/offers  { action, payload }   ask the bot to do something: make, answer or cancel an offer, submit a trade
-//                                  straight to the committee, turn trade DMs on or off, or (committee members) vote on a
+//                                  straight to the committee, or (committee members) vote on a
 //                                  trade: trade.vote, trade.force and trade.cancel need a Discord account but no team,
 //                                  and the bot checks the member's Discord roles itself. Answers { request: <id> }.
 //
@@ -14,10 +13,10 @@
 //
 // Signing in is required for everything. An offer is private to its two owners: not even an admin sees one here.
 // The rules are in app/server/offers.js; the settings this needs are listed in app/server/bot.js.
-import { botDoc, botDocs, hasBot, hasInbox, inboxAdd, inboxCount, inboxGet, kept, reply, say, whoIs } from '../../server/bot.js'
-import { NO_TEAM, RATE_LIMIT, RATE_MINUTES, checkRequest, offerList, offerView, prefView, requestView } from '../../server/offers.js'
+import { botDocs, hasBot, hasInbox, inboxAdd, inboxCount, inboxGet, kept, reply, say, whoIs } from '../../server/bot.js'
+import { NO_TEAM, RATE_LIMIT, RATE_MINUTES, checkRequest, offerList, offerView, requestView } from '../../server/offers.js'
 
-const real = { fetch: (...a) => fetch(...a), docs: botDocs, doc: botDoc, kept, add: inboxAdd, get: inboxGet, count: inboxCount }
+const real = { fetch: (...a) => fetch(...a), docs: botDocs, kept, add: inboxAdd, get: inboxGet, count: inboxCount }
 const SETUP = 'Trade offers aren’t connected on this site yet (the server is missing MONGODB_URI_READONLY or MONGODB_URI_INBOX). See docs/LIVE-SETUP.md.'
 
 async function read(request, env, io, me) {
@@ -47,8 +46,7 @@ async function read(request, env, io, me) {
       return reply(200, { offer: view })
     }
 
-    const [all, pref] = await Promise.all([docs(), me.discordId ? io.doc(env, 'trade_pref', me.discordId) : null])
-    return reply(200, { offers: offerList(all, me), ...prefView(pref) })
+    return reply(200, { offers: offerList(await docs(), me) })
   } catch {
     return say(502, 'Couldn’t reach the bot’s records just now. Try again in a minute.')
   }

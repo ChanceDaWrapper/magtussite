@@ -7,15 +7,15 @@
 // Who you are signed in as: localStorage "liveDemoAs" = "u-admin" (default), "u-owner" or "u-fan".
 import type { Activity, Backend, DraftStatus, LiveDraft, Member, MoveKind, OfferRequest, Perm, TeamLink, Wallet, WalletMove } from './types'
 import { tradeList, tradeView, type TradeDoc } from '../../../server/trades.js'
-import { NO_TEAM, checkRequest, offerList, offerView, prefView, type OfferDoc } from '../../../server/offers.js'
-import { demoBot, demoCommittee, demoOffers, demoRoles, type DemoOffer, type DemoPref } from './demoOffers'
+import { NO_TEAM, checkRequest, offerList, offerView, type OfferDoc } from '../../../server/offers.js'
+import { demoBot, demoCommittee, demoOffers, demoRoles, type DemoOffer } from './demoOffers'
 
-/** `offers`, `made` (trades the stand-in bot made from offers or direct submits) and `prefs` (the DM switch, by Discord id) are the stand-in bot's records. */
+/** `offers`, `made` (trades the stand-in bot made from offers or direct submits) are the stand-in bot's records. */
 type Store = { links: TeamLink[]; members: Member[]; me: string | null; watch: Record<string, string[]>; drafts: Record<string, LiveDraft>; activity: Activity[]
-  offers: DemoOffer[]; made: TradeDoc[]; prefs: Record<string, DemoPref>; removed: string[] }
+  offers: DemoOffer[]; made: TradeDoc[]; removed: string[] }
 const KEY = 'liveDemo'
 const seed = (): Store => ({
-  me: null, watch: {}, drafts: {}, activity: [], offers: demoOffers(), made: [], prefs: {}, removed: [],
+  me: null, watch: {}, drafts: {}, activity: [], offers: demoOffers(), made: [], removed: [],
   links: [{ discordId: '370370401722826752', team: '49ers', ownerName: 'Playboi_Kadi', source: 'league file', member: null }],
   members: [
     { id: 'u-admin', discordId: '100000000000000001', username: 'Commissioner (demo)', avatar: null, team: 'Broncos', role: 'admin', perms: [], lastSeen: null },
@@ -190,7 +190,7 @@ export function demoBackend(): Backend {
     offers: async () => {
       await new Promise(r => setTimeout(r, 200))
       const s = read(), m = signedIn(s)
-      return { offers: offerList(s.offers as unknown as OfferDoc[], viewer(m)), ...prefView(m.discordId ? s.prefs[m.discordId] ?? null : null) }
+      return { offers: offerList(s.offers as unknown as OfferDoc[], viewer(m)) }
     },
     offer: async id => {
       await new Promise(r => setTimeout(r, 200))

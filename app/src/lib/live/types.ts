@@ -121,7 +121,7 @@ export type TradeCard = {
 /** One trade, and what the signed-in member may do with it (`me`: both false when signed out). */
 export type TradeDetail = TradeCard & { me: TradeRoles }
 
-/** A trade offer: one owner's private proposal to another, made with the bot (by DM) or on the site. The bot keeps the
+/** A trade offer: one owner's private proposal to another, made with the bot (in its own private Discord chat) or on the site. The bot keeps the
  *  record and is the only writer; the site reads it (app/functions/api/offers.js; who sees what is in
  *  app/server/offers.js: only its two owners) and files requests for the bot to act on.
  *  live: waiting on someone · agreed: both approved, it became a trade (`tradeId`) · denied · cancelled · expired */
@@ -144,12 +144,13 @@ export type OfferCard = {
   /** the trade it became, once both owners approved */
   tradeId: string | null
   origin: 'discord' | 'site' | null
+  /** the offer's private chat in Discord, while it exists (null before it's made and after it's deleted) */
+  chatUrl: string | null
 }
-/** Your offers, and whether the bot may DM you about them. `quietUntil`: while the DM switch is off, the bot won't ask
- *  in a channel again before this time (unix seconds). */
-export type OfferList = { offers: OfferCard[]; dm: 'on' | 'off'; quietUntil: number | null }
+/** Your offers. */
+export type OfferList = { offers: OfferCard[] }
 /** What the site can ask the bot to do. The payloads are checked by app/server/offers.js (checkRequest). */
-export type OfferAction = 'offer.new' | 'offer.approve' | 'offer.counter' | 'offer.deny' | 'offer.cancel' | 'offer.cancel_all' | 'trade.new' | 'trade.vote' | 'trade.force' | 'trade.cancel' | 'pref.dm'
+export type OfferAction = 'offer.new' | 'offer.approve' | 'offer.counter' | 'offer.deny' | 'offer.cancel' | 'offer.cancel_all' | 'trade.new' | 'trade.vote' | 'trade.force' | 'trade.cancel'
 export type OfferPayload = Record<string, unknown>
 /** The bot's answer to a request. `pending`: the bot hasn't answered yet (this site-side note is not from the bot). */
 export type OfferResult = { ok: boolean; message: string; offer_id?: string; trade_id?: string; pending?: boolean }
@@ -207,7 +208,7 @@ export interface Backend {
   /** Every trade you may see, newest first. */
   trades(): Promise<TradeCard[]>
 
-  /** Your trade offers and the DM switch (sign-in required). `fresh`: skip the server's few seconds of cache (after you changed something). */
+  /** Your trade offers (sign-in required). `fresh`: skip the server's few seconds of cache (after you changed something). */
   offers(fresh?: boolean): Promise<OfferList>
   /** One of your offers ("O7"). */
   offer(id: string, fresh?: boolean): Promise<OfferCard>
