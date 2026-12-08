@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1796756426,
- "advancedAt": 1796750396,
+ "pulled": 1796761164,
+ "advancedAt": 1796755134,
  "id": "2-1-12",
  "season": 2,
  "year": 2028,
@@ -339,7 +339,7 @@
    "team": "Bengals",
    "user": "Cool Roccet 856",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "vs Jets"
   },
@@ -355,7 +355,7 @@
    "team": "Broncos",
    "user": "chancedawrapper",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "@ Chargers"
   },
@@ -363,7 +363,7 @@
    "team": "Browns",
    "user": "In Da 347",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "@ Giants"
   },
