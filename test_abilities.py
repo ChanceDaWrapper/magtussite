@@ -203,6 +203,34 @@ def test_calibration_run():
     assert cal["all"]["within1"] > 95, cal["all"]
 
 
+def test_cb_overall_rows_reach_a_superstar_dev_cornerback():
+    """Will James (Chiefs CB, OVR 76, Superstar): the CB 'Any (Overall)' Bronze-75 rows must show up as eligible."""
+    cols = list(ab.ATTRIBUTES.values())
+    vals = [60] * len(cols)
+    players = [{"id": 555221529, "pos": "CB", "name": "Will James", "ovr": 76, "dev": "Superstar"}]
+    cards = {"cols": cols, "rows": {"555221529": vals}, "info": {}}
+    entry = ab.build_payload(players, cards)["players"]["555221529"]
+    got = {e["ability"]: e["tier"] for e in entry["eligible"]}
+    for name in ("Recuperation", "Return Man", "Ironman", "Menace"):
+        assert got.get(name) == "Bronze", (name, got)
+    players[0]["dev"] = "Normal"                                            # no dev trait: nothing, as before
+    assert ab.build_payload(players, cards)["players"]["555221529"]["eligible"] == []
+
+
+def test_every_csv_position_has_a_site_position():
+    csv_positions = {r["pos"] for r in ab.load_rows()}
+    assert csv_positions <= set(ab.CSV_POSITIONS.values()), csv_positions - set(ab.CSV_POSITIONS.values())
+    idx = ab.SITE_DATA / "index.json"
+    if not idx.exists():
+        return
+    j = json.loads(idx.read_text(encoding="utf-8"))
+    folder = next(s for s in j["seasons"] if s["season"] == j["current"])["dir"]
+    players, _, _ = ab.season_files(folder)
+    present = {ab.CSV_POSITIONS.get(p["pos"]) for p in players}
+    missing = csv_positions - present
+    assert not missing, f"CSV positions with no player in {folder}: {missing}"
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

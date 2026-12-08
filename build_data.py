@@ -1178,7 +1178,9 @@ def build_season(season, current, ordinal):
             import abilities
             write(base + "abilities.json", abilities.build_payload(players, json.loads(json.dumps(cards))))
         except Exception as e:                                  # noqa: BLE001
-            print(f"    abilities skipped: {e}")
+            print(f"\n    !!! WARNING: abilities.json NOT rebuilt, the site shows LAST build's abilities: {e!r}\n", flush=True)
+            if os.environ.get("GITHUB_ACTIONS"):                # also flag it on the Actions run page
+                print(f"::warning title=abilities.json not rebuilt::{e!r}")
     except Exception as e:                                      # noqa: BLE001
         print(f"    player cards skipped: {e}")
     write(base + "stats.json", totals)
