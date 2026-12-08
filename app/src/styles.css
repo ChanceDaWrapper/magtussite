@@ -2901,6 +2901,7 @@ a.tcard-row:hover { transform: translateY(-1px); border-color: color-mix(in srgb
 .ab-badge.has { background: var(--accent); color: #fff; }
 .ab-badge.can { color: var(--muted); border: 1px solid var(--border); font-weight: 600; }
 .ab-sec { border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; margin-top: 14px; }
+.ab-sec.has { background: color-mix(in srgb, var(--accent) 14%, transparent); }
 .ab-sec.now { background: color-mix(in srgb, var(--good) 7%, transparent); }
 .ab-sec.close { background: color-mix(in srgb, var(--accent) 8%, transparent); }
 .ab-sec.rest { background: var(--surface-2); }

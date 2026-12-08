@@ -7,6 +7,34 @@ import { Card, Loading, PageHead, Tabs } from '../components/ui'
 type Show = 'can_get' | 'has' | 'both'
 const SHOWS: { v: Show; label: string }[] = [{ v: 'can_get', label: 'Can get it' }, { v: 'has', label: 'Has it' }, { v: 'both', label: 'Both' }]
 
+type Who = AbilitiesFile['index'][string][number]
+
+/** One block of players for an ability: best tier and rating first, as the data lists them. */
+function WhoTable({ title, sub, rows, byId }: { title: string; sub: string; rows: Who[]; byId: Map<number, Player> }) {
+  return (
+    <Card title={title} sub={sub} flush>
+      {rows.length === 0 ? <p className="muted" style={{ padding: '0 16px' }}>None.</p> : (
+        <table className="table">
+          <thead><tr><th>Player</th><th>Pos</th><th>Team</th><th>Tier</th><th>Rating</th></tr></thead>
+          <tbody>
+            {rows.slice(0, 300).map(w => {
+              const p = byId.get(w.id)
+              return (
+                <tr key={w.id}>
+                  <td>{p ? <Link to={playerHref(p)}>{p.name}</Link> : w.id}</td>
+                  <td>{w.pos}</td><td>{p?.team ?? 'FA'}</td>
+                  <td style={{ color: ABILITY_COLOR[w.tier] }}>{w.tier}{w.estimated ? ' (est.)' : ''}</td>
+                  <td className="num">{w.rating ?? '—'}</td>
+                </tr>
+              )
+            })}
+          </tbody>
+        </table>
+      )}
+    </Card>
+  )
+}
+
 /** Pick an ability, see who qualifies for it (abilities.json), best tier and rating first. */
 export default function Abilities() {
   const { season } = useSeason()
@@ -37,27 +65,14 @@ export default function Abilities() {
           <button key={n} className="btn" style={{ marginRight: 6 }} onClick={() => setParams(show === 'can_get' ? { q: n } : { q: n, show }, { replace: true })}>{n}</button>))}</p>
           : <p className="muted">No ability matches “{q}”.</p>)}
       </Card>
-      {pick && (
-        <Card title={pick} sub={`${who.length} ${show === 'has' ? 'have it' : show === 'both' ? 'have it or can get it' : 'qualify'}`} flush>
-          <table className="table">
-            <thead><tr><th>Player</th><th>Pos</th><th>Team</th><th>Tier</th><th>Rating</th>{show === 'both' && <th>Status</th>}</tr></thead>
-            <tbody>
-              {who.slice(0, 300).map(w => {
-                const p = byId.get(w.id)
-                return (
-                  <tr key={w.id}>
-                    <td>{p ? <Link to={playerHref(p)}>{p.name}</Link> : w.id}</td>
-                    <td>{w.pos}</td><td>{p?.team ?? 'FA'}</td>
-                    <td style={{ color: ABILITY_COLOR[w.tier] }}>{w.tier}{w.estimated ? ' (est.)' : ''}</td>
-                    <td className="num">{w.rating ?? '—'}</td>
-                    {show === 'both' && <td>{w.has ? <span className="ab-badge has">✓ Has it</span> : <span className="ab-badge can">Can get</span>}</td>}
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
-        </Card>
-      )}
+      {pick && (show === 'both' ? (
+        <>
+          <WhoTable title="Has it" sub={`${who.filter(w => w.has).length} have it`} rows={who.filter(w => w.has)} byId={byId} />
+          <WhoTable title="Can get it" sub={`${who.filter(w => !w.has).length} qualify`} rows={who.filter(w => !w.has)} byId={byId} />
+        </>
+      ) : (
+        <WhoTable title={pick} sub={`${who.length} ${show === 'has' ? 'have it' : 'qualify'}`} rows={who} byId={byId} />
+      ))}
     </div>
   )
 }
