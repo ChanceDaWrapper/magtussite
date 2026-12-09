@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1796797107,
- "advancedAt": 1796791077,
+ "pulled": 1796804369,
+ "advancedAt": 1796793304,
  "id": "2-1-12",
  "season": 2,
  "year": 2028,
@@ -323,7 +323,7 @@
    "team": "49ers",
    "user": "Playboi_Kadi",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "49ers 19, Commanders 35, (1 Start)"
   },
