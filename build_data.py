@@ -232,7 +232,7 @@ def game_rows(season):
         if p is not None:
             row["line"] = {"spread": round(float(p["spread"]), 1), "hp": round(float(p["home_pts"]), 1),
                            "ap": round(float(p["away_pts"]), 1), "hwp": round(float(p["home_win_prob"]), 3)}
-            if p.get("cpu"):
+            if p.get("fixed_prob"):
                 row["line"]["cpu"] = True
         rows.append(row)
     return games, rows

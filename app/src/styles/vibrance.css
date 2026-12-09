@@ -1,0 +1,53 @@
+/* ---------- VIBRANCE (v2) ----------
+   Each section pairs its hue with a second color for gradients; team and player pages swap both for the team's. */
+:root { --hue2: #ff7a3d; }
+:root[data-section="league"] { --hue2: #22c7e0; }
+:root[data-section="teams"] { --hue2: #b6d936; }
+:root[data-section="players"] { --hue2: #a26bff; }
+:root[data-section="history"] { --hue2: #4c9bff; }
+
+.shell::before { height: 860px;
+  background:
+    radial-gradient(1100px 520px at 10% -80px, color-mix(in srgb, var(--hue) 34%, transparent), transparent 70%),
+    radial-gradient(820px 420px at 94% -20px, color-mix(in srgb, var(--hue2) 22%, transparent), transparent 70%),
+    radial-gradient(900px 500px at 50% 520px, color-mix(in srgb, var(--hue) 7%, transparent), transparent 75%); }
+.topbar::after { height: 2px; opacity: .9; background: linear-gradient(90deg, transparent, var(--hue) 25%, var(--hue2) 75%, transparent); }
+
+.page-head h1 { background: linear-gradient(180deg, var(--ink) 45%, color-mix(in srgb, var(--hue) 60%, var(--ink))); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.page-head h1::after { width: 84px; height: 5px; background: linear-gradient(90deg, var(--hue), var(--hue2)); }
+
+.card { background: linear-gradient(180deg, color-mix(in srgb, var(--hue) 9%, var(--surface)), var(--surface) 170px);
+  border-color: color-mix(in srgb, var(--hue) 16%, var(--border));
+  box-shadow: var(--shadow), inset 0 2px 0 color-mix(in srgb, var(--hue) 55%, transparent); }
+.card-head h2::before, .section > h2::before { background: linear-gradient(180deg, var(--hue), var(--hue2)); }
+.card-head .label, .card-head a.label { color: var(--hue); }
+
+.tabs { border-color: color-mix(in srgb, var(--hue) 28%, var(--border)); }
+.tabs button.on { background: linear-gradient(135deg, color-mix(in srgb, var(--hue) 30%, var(--surface)), color-mix(in srgb, var(--hue2) 22%, var(--surface))); box-shadow: inset 0 -2px 0 var(--hue); }
+.select { border-color: color-mix(in srgb, var(--hue) 28%, var(--border)); }
+.select:hover, .select:focus { border-color: var(--hue); }
+.pill { background: color-mix(in srgb, var(--hue) 16%, var(--surface-3)); color: color-mix(in srgb, var(--hue) 55%, var(--ink)); }
+.chip { border-color: color-mix(in srgb, var(--hue) 22%, var(--border)); }
+.chip.on { background: color-mix(in srgb, var(--hue) 20%, var(--surface-3)); border-color: var(--hue); }
+
+.summary .tile, .stat-tiles .tile:not(.team-hero .tile) {
+  background: linear-gradient(140deg, color-mix(in srgb, var(--hue) 20%, var(--surface)), color-mix(in srgb, var(--hue2) 7%, var(--surface)) 80%);
+  border-color: color-mix(in srgb, var(--hue) 34%, var(--border)); }
+.summary .tile .v, .stat-tiles .tile:not(.team-hero .tile) .v { color: color-mix(in srgb, var(--hue) 28%, var(--ink)); }
+.feature { background: linear-gradient(140deg, color-mix(in srgb, var(--hue) 16%, var(--surface)), color-mix(in srgb, var(--hue2) 8%, var(--surface)) 85%) !important;
+  border-color: color-mix(in srgb, var(--hue) 28%, var(--border)) !important; }
+.feature:hover { border-color: var(--hue) !important; }
+.leader-row .v { color: color-mix(in srgb, var(--hue) 40%, var(--ink)); }
+.t td.rank, .t th.rank { color: color-mix(in srgb, var(--hue) 55%, var(--muted)); font-weight: 700; }
+.t th { color: color-mix(in srgb, var(--hue) 60%, var(--muted)); border-bottom-color: color-mix(in srgb, var(--hue) 30%, var(--border)); }
+.t tbody tr:hover td { background: color-mix(in srgb, var(--hue) 11%, var(--surface-2)); }
+.callout { border-left-color: var(--hue); background: color-mix(in srgb, var(--hue) 7%, transparent); padding: 8px 12px; border-radius: 0 8px 8px 0; }
+.empty { border-color: color-mix(in srgb, var(--hue) 22%, var(--border)); }
+::selection { background: color-mix(in srgb, var(--hue) 45%, transparent); }
+.sb .card-head h2::before { background: linear-gradient(180deg, var(--hue), var(--hue2)); }
+.sb-game.gotw { background: linear-gradient(90deg, color-mix(in srgb, var(--hue) 20%, transparent), transparent); box-shadow: inset 3px 0 0 var(--hue); }
+.potw { border-top: 3px solid var(--pc, var(--hue)); background: linear-gradient(160deg, color-mix(in srgb, var(--pc, var(--hue)) 14%, var(--surface)), var(--surface) 70%) !important; }
+.potw-big { color: var(--pc, var(--hue)); }
+.news-row:hover b { color: var(--hue); }
+.award-row .display { color: var(--hue); }
+

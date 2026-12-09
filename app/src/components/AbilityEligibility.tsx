@@ -1,6 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import type { AbilitiesFile } from '../lib/data'
+import { fetchJson, sf, type AbilitiesFile } from '../lib/data'
 import { ABILITY_COLOR } from '../lib/card'
 import { Card } from './ui'
 
@@ -12,7 +12,7 @@ const HasIt = () => <span className="ab-badge has">✓ Has it</span>
 
 /** What a player has, qualifies for and is close to (abilities.json, worked out by abilities.py), then the rest folded away.
  *  An ability he has is only under Has, never repeated under Eligible, Close or Not eligible. */
-export function AbilityEligibility({ ab, id, pos, dev }: { ab: AbilitiesFile | null; id: number; pos: string; dev: string }) {
+function AbilityEligibilityCard({ ab, id, pos, dev }: { ab: AbilitiesFile | null; id: number; pos: string; dev: string }) {
   const [showRest, setShowRest] = useState(false)
   const row = ab?.players[String(id)]
   if (!ab || !row) return null
@@ -105,4 +105,27 @@ export function AbilityEligibility({ ab, id, pos, dev }: { ab: AbilitiesFile | n
       )}
     </Card>
   )
+}
+
+/** The card on a player page. abilities.json is big, so it's fetched only once this spot scrolls near view (never on page load). */
+export function AbilityEligibility({ season, id, pos, dev }: { season: number; id: number; pos: string; dev: string }) {
+  const path = sf(season, 'abilities')
+  const spot = useRef<HTMLDivElement>(null)
+  const [state, setState] = useState<{ path: string; ab: AbilitiesFile | null } | null>(null)
+  const [near, setNear] = useState(false)
+  useEffect(() => {
+    const el = spot.current
+    if (near || !el) return
+    if (typeof IntersectionObserver === 'undefined') { setNear(true); return }
+    const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) setNear(true) }, { rootMargin: '600px 0px' })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [near])
+  useEffect(() => {
+    if (!near) return
+    let alive = true
+    fetchJson<AbilitiesFile>(path).catch(() => null).then(ab => { if (alive) setState({ path, ab }) })
+    return () => { alive = false }
+  }, [near, path])
+  return <div ref={spot}>{state?.path === path && <AbilityEligibilityCard ab={state.ab} id={id} pos={pos} dev={dev} />}</div>
 }

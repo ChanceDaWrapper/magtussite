@@ -1,0 +1,57 @@
+/* ---------- SECTION COLOR ----------
+   Every page belongs to a section (App.tsx sectionOf → html[data-section]); the section's hue tints the page
+   glow, headings, active tabs, tiles and card edges. Low opacities: color for identity, never for noise. */
+:root { --hue: #c98500; }
+:root[data-section="league"] { --hue: #2a6fd0; }
+:root[data-section="teams"] { --hue: #138a62; }
+:root[data-section="players"] { --hue: #c4457e; }
+:root[data-section="history"] { --hue: #6a55d6; }
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) { --hue: #ffc93c; }
+  :root:where(:not([data-theme="light"]))[data-section="league"] { --hue: #4c9bff; }
+  :root:where(:not([data-theme="light"]))[data-section="teams"] { --hue: #2fd39a; }
+  :root:where(:not([data-theme="light"]))[data-section="players"] { --hue: #f27bb0; }
+  :root:where(:not([data-theme="light"]))[data-section="history"] { --hue: #a797ff; }
+}
+:root[data-theme="dark"] { --hue: #ffc93c; }
+:root[data-theme="dark"][data-section="league"] { --hue: #4c9bff; }
+:root[data-theme="dark"][data-section="teams"] { --hue: #2fd39a; }
+:root[data-theme="dark"][data-section="players"] { --hue: #f27bb0; }
+:root[data-theme="dark"][data-section="history"] { --hue: #a797ff; }
+
+/* the page glow: a wash of the section color behind the top of every page, plus a cooler counter-glow */
+.shell { position: relative; isolation: isolate; }
+.shell::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 720px; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(1000px 460px at 12% -60px, color-mix(in srgb, var(--hue) 24%, transparent), transparent 70%),
+    radial-gradient(760px 380px at 92% 0px, color-mix(in srgb, var(--s7) 13%, transparent), transparent 70%); }
+.topbar::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--hue) 70%, transparent) 20%, color-mix(in srgb, var(--hue) 70%, transparent) 80%, transparent); opacity: .55; }
+
+/* page headers */
+.eyebrow { color: var(--hue); }
+.page-head h1 { position: relative; padding-bottom: 10px; }
+.page-head h1::after { content: ''; position: absolute; left: 0; bottom: 0; width: 64px; height: 4px; border-radius: 4px;
+  background: linear-gradient(90deg, var(--hue), color-mix(in srgb, var(--hue) 0%, transparent)); }
+
+/* cards: a hairline of color along the top edge, and an accent tick before every card title */
+.card { box-shadow: var(--shadow), inset 0 1px 0 color-mix(in srgb, var(--hue) 30%, transparent); }
+.card-head h2 { display: inline-flex; align-items: center; gap: 9px; }
+.card-head h2::before { content: ''; width: 4px; height: .85em; border-radius: 2px; background: var(--hue); flex: none; }
+
+/* tabs and tiles */
+.tabs button.on { background: color-mix(in srgb, var(--hue) 18%, var(--surface)); color: var(--ink); box-shadow: inset 0 -2px 0 var(--hue); }
+.summary .tile, .stat-tiles .tile:not(.team-hero .tile) {
+  background: linear-gradient(140deg, color-mix(in srgb, var(--hue) 11%, var(--surface)), var(--surface) 70%); border-color: color-mix(in srgb, var(--hue) 22%, var(--border)); }
+.tile .label { color: color-mix(in srgb, var(--hue) 70%, var(--muted)); }
+
+/* tables: a tinted header and a section-colored row hover */
+.t th { color: color-mix(in srgb, var(--hue) 45%, var(--muted)); }
+.t tbody tr:hover td { background: color-mix(in srgb, var(--hue) 7%, var(--surface-2)); }
+
+/* links and focus */
+a:hover { color: var(--hue); }
+:focus-visible { outline: 2px solid var(--hue); outline-offset: 2px; }
+.section > h2 { position: relative; padding-left: 14px; }
+.section > h2::before { content: ''; position: absolute; left: 0; top: .12em; bottom: .12em; width: 5px; border-radius: 3px; background: var(--hue); }
+

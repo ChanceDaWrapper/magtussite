@@ -25,7 +25,8 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import scout_words as W  # noqa: E402
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..")))
+from scouting import words as W  # noqa: E402
 
 COMBINE = {"forty": True, "split": True, "vert": False, "broad": False, "bench": False, "cone": True, "shuttle": True}
 PROJ = {"Top 10": (1, 10), "Round 1": (8, 32), "Round 2": (33, 64), "Round 3": (65, 96), "Rounds 4–5": (97, 160), "Rounds 6–7": (161, 224)}

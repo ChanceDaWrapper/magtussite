@@ -62,18 +62,72 @@ def test_outs_file():
         os.unlink(f.name)
 
 
-def test_simulate_patch_mismatch_warns_without_raising():
-    class Pm:
-        def simulate(self):
-            return 1
-    pm = Pm()
+def _fake_models(with_hook):
+    """Stand-ins for Side Scripts' predictmadden and vegas (the pm/vegas hook is the only thing install touches)."""
+    import types
+    mods = {}
+    for name in ("predictmadden", "vegas"):
+        m = types.ModuleType(name)
+        if with_hook:
+            m.GAME_PROB_OVERRIDE = None
+        mods[name] = m
+    return mods
+
+
+def _install_with(mods):
+    saved = {k: sys.modules.get(k) for k in mods}
+    sys.modules.update(mods)
+    c._installed = False
     err, sys.stderr = sys.stderr, io.StringIO()
     try:
-        ok = c.patch_simulate(pm, source="def simulate(league):\n    return 1\n")
-        out = sys.stderr.getvalue()
+        c.install()
+        c.install()                                             # idempotent
+        return sys.stderr.getvalue()
     finally:
         sys.stderr = err
-    assert ok is False and out.count("simulate patch skipped") == 1, out
+        c._installed = False
+        for k, v in saved.items():
+            if v is None:
+                sys.modules.pop(k, None)
+            else:
+                sys.modules[k] = v
+
+
+def test_install_sets_the_hook():
+    mods = _fake_models(True)
+    c.set_outs([{"team": "A", "since_week": 3, "return_week": 6}])
+    c._ctx["owners"] = OWNERS
+    try:
+        assert _install_with(mods) == ""
+        for m in mods.values():
+            hook = m.GAME_PROB_OVERRIDE
+            assert hook("B", "D", 5) == 0.9 and hook("D", "B", 5) == 0.1 and hook("D", "D", 5) == 0.5
+            assert hook("A", "B", 5) == 0.1                     # A is out until week 6
+            assert hook("A", "B", 6) is None                    # back: two humans, the model's number stands
+    finally:
+        c.set_outs(None)
+        c._ctx["owners"] = None
+
+
+def test_old_side_scripts_without_the_hook_warns_once_and_runs_unpatched():
+    mods = _fake_models(False)
+    out = _install_with(mods)
+    assert out.count("patch skipped") == 1 and "GAME_PROB_OVERRIDE" in out, out
+    assert not any(hasattr(m, "GAME_PROB_OVERRIDE") for m in mods.values())
+
+
+def test_super_bowl_chance():
+    class Lg:
+        teams = ["A", "B", "D"]
+    c.set_outs([])
+    c._ctx["owners"] = OWNERS
+    try:
+        assert c.sb_chance(Lg, 0, 2, 0.4) == 0.9                # human vs CPU
+        assert c.sb_chance(Lg, 0, 1, 0.4) == 0.4                # two humans: the model's number
+        assert c.sb_chance(object(), 0, 1, 0.4) == 0.4          # not a league: the model's number
+    finally:
+        c.set_outs(None)
+        c._ctx["owners"] = None
 
 
 if __name__ == "__main__":

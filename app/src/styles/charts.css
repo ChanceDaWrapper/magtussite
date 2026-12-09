@@ -1,0 +1,84 @@
+/* ---------- CHARTS ---------- */
+.chart { position: relative; width: 100%; user-select: none; }
+.chart svg { display: block; overflow: visible; }
+.chart text { fill: var(--muted); font: 500 11.5px "Barlow Condensed", Barlow, sans-serif; letter-spacing: 0.02em; }
+.chart .gridline { stroke: var(--grid); stroke-width: 1; }
+.chart .baseline { stroke: var(--axis); stroke-width: 1; }
+.chart .ink-text { fill: var(--ink); }
+.chart .ink2-text { fill: var(--ink-2); }
+.tip {
+  position: absolute; pointer-events: none; z-index: 30; min-width: 140px; max-width: 280px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 8px 30px rgba(0,0,0,.25);
+  padding: 9px 11px; font-size: 13px; transition: opacity .1s;
+}
+.tip .tip-title { font-family: "Barlow Condensed", sans-serif; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-size: 12px; margin-bottom: 4px; }
+.tip-row { display: flex; align-items: center; gap: 7px; padding: 1px 0; }
+.tip-row .k { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+.tip-row .v { margin-left: auto; font-weight: 700; font-variant-numeric: tabular-nums; padding-left: 12px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 10px; font-size: 13px; color: var(--ink-2); }
+.legend .item { display: inline-flex; align-items: center; gap: 6px; }
+.legend .sw { width: 12px; height: 3px; border-radius: 2px; }
+.legend .sw.dashed { width: 16px; height: 0; border-top: 2px dashed var(--ink-2); border-radius: 0; }
+
+/* ---------- TEAM ADVANCED ---------- */
+.adv-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+.adv-tile { padding: 14px 16px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow); }
+.adv-tile .v { font-family: Anton, sans-serif; font-size: 28px; line-height: 1.1; margin-top: 2px; }
+.adv-tile .d { font-size: 12.5px; color: var(--ink-2); margin-top: 2px; }
+.luck-meter, .vh-track { position: relative; height: 8px; border-radius: 999px; background: var(--surface-3); margin-top: 10px; }
+.luck-meter > i, .vh-track > i { position: absolute; top: 0; bottom: 0; border-radius: 999px; }
+.luck-meter .mid, .vh-track .mid, .db-track .mid { position: absolute; left: 50%; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--axis); }
+
+.pbar { position: relative; height: 10px; border-radius: 999px; background: var(--surface-3); }
+.pbar > i { position: absolute; inset: 0 auto 0 0; border-radius: 999px; }
+.pbar > b { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--ink); opacity: .35; }
+.dumbbell { padding: 6px 0 10px; }
+.db-labels { display: flex; justify-content: space-between; font-size: 13px; color: var(--ink-2); margin-bottom: 6px; }
+.db-labels > span { display: inline-flex; align-items: center; gap: 6px; }
+.db-labels b { color: var(--ink); }
+.db-track { position: relative; height: 12px; margin: 0 7px; border-radius: 999px; background: var(--surface-3); }
+.db-track .db-bar { position: absolute; top: 4px; height: 4px; background: var(--axis); border-radius: 2px; }
+.dumbbell .dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; box-shadow: 0 0 0 2px var(--surface); }
+.db-track .dot { position: absolute; top: 0; margin-left: -6px; }
+.dumbbell .dot.ring { background: var(--surface); border: 3px solid; box-sizing: border-box; }
+.sit-big { font-family: Anton, sans-serif; font-size: 26px; line-height: 1.1; margin: 2px 0 6px; }
+.pips { display: flex; flex-wrap: wrap; gap: 3px; }
+.pips i { width: 12px; height: 12px; border-radius: 3px; }
+.pips i.w { background: var(--win); }
+.pips i.l { background: var(--loss); }
+.vh-track { margin-top: 0; }
+.vh-text { font-size: 13px; margin-top: 6px; }
+
+/* bar meter */
+.meter { position: relative; height: 8px; border-radius: 999px; background: var(--surface-3); overflow: hidden; }
+.meter > i { position: absolute; inset: 0 auto 0 0; border-radius: 999px; }
+
+/* ---------- HERO ---------- */
+.hero {
+  position: relative; overflow: hidden; border-radius: 18px; padding: 28px; margin-bottom: 20px;
+  background: radial-gradient(1200px 400px at 0% 0%, var(--hero-glow), transparent 60%), var(--surface);
+  border: 1px solid var(--border); box-shadow: var(--shadow);
+}
+.team-hero { color: #fff; border: 0; }
+.team-hero .label, .team-hero .muted { color: rgba(255,255,255,.72); }
+.team-hero .big-logo { position: absolute; right: -40px; top: -50px; width: 340px; height: 340px; opacity: .16; }
+@media (max-width: 640px) { .hero { padding: 20px; } .team-hero .big-logo { width: 220px; height: 220px; right: -30px; top: -30px; } }
+.stat-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px; margin-top: 20px; }
+.tile { padding: 12px 14px; border-radius: 12px; background: rgba(127,127,127,.09); border: 1px solid var(--border); }
+.team-hero .tile { background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.14); }
+.tile .v { font-family: Anton, sans-serif; font-size: clamp(21px, 5.4vw, 28px); overflow-wrap: anywhere; line-height: 1.1; margin-top: 2px; }
+.tile .d { font-size: 12.5px; color: var(--ink-2); margin-top: 2px; }
+.team-hero .tile .d { color: rgba(255,255,255,.75); }
+
+/* ---------- SCORE STRIP / GAME CARDS ---------- */
+.scores { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+.game-card {
+  display: block; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px;
+  transition: transform .12s, border-color .12s;
+}
+.game-card:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--accent) 50%, transparent); color: inherit; }
+.game-card .row { display: flex; align-items: center; gap: 8px; padding: 3px 0; }
+.game-card .row .score { margin-left: auto; font-family: Anton, sans-serif; font-size: 20px; }
+.game-card .row.lost { opacity: .55; }
+.game-card .meta { display: flex; justify-content: space-between; margin-top: 4px; font-size: 12px; color: var(--muted); }
+

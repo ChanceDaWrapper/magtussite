@@ -35,16 +35,15 @@ export const STATUSES = ['open', 'pending', 'approved', 'vetoed', 'done', 'cance
 /** How long a trade can sit being built before it's wiped, from when it was started. */
 export const BUILD_HOURS = 24
 
-// What MC counts for in a trade: the commissioner's MC trade value table, the same points as the bot's
-// trades.mc_anchors() (each amount of MC stands for a pick; the value is that pick's on the league's chart).
-// 400 MC = a top 10 pick ... 2 MC = a mid 7th. If the bot's MC_PICKS changes, change these to match.
-export const MC_POINTS = [[0, 0], [2, 95.7], [20, 222], [25, 252.4], [30, 287.4], [35, 330.8], [50, 386.9], [100, 446.9],
-  [125, 513.8], [150, 615.4], [200, 724.9], [250, 909.6], [325, 1228.9], [400, 1505.7]]
+// What MC counts for in a trade: the commissioner's MC trade value table, in mc_table.json. That file is a byte-for-byte
+// copy of the bot's (Magtus Bot, bot/data/mc_table.json), the one place the table is changed; trades.test.mjs checks
+// the copy. "picks" are [MC, round, slot]: what each amount of MC "is about" as a draft pick (400 MC = a top 10 pick
+// ... 2 MC = a mid 7th). "anchors" are [MC, value] points, the same rows as the bot's trades.mc_anchors(): each amount
+// of MC stands for a pick, and its value is that pick's on the league's chart.
+import mcTable from './mc_table.json' with { type: 'json' }
 
-// The same table as the bot's trades.MC_PICKS, as [MC, round, slot]: what each amount of MC "is about" as a draft
-// pick. Keep both in step: if the commissioner's table changes, change the bot's rows and these together.
-export const MC_PICKS = [[400, 1, 10], [325, 1, 16], [250, 1, 28], [200, 2, 5], [150, 2, 16], [125, 2, 27], [100, 3, 5],
-  [50, 3, 16], [35, 3, 27], [30, 4, 5], [25, 4, 16], [20, 4, 27], [2, 7, 16]]
+export const MC_POINTS = mcTable.anchors
+export const MC_PICKS = mcTable.picks
 
 const ORD = ['th', 'st', 'nd', 'rd', 'th', 'th', 'th', 'th']
 

@@ -1,0 +1,84 @@
+/* ---------- TOKENS ---------- */
+:root {
+  color-scheme: light;
+  --page: #f4f3ef;
+  --surface: #ffffff;
+  --surface-2: #f7f6f2;
+  --surface-3: #eeede7;
+  --ink: #0b0b0b;
+  --ink-2: #52514e;
+  --muted: #898781;
+  --grid: #e7e6df;
+  --axis: #c3c2b7;
+  --border: rgba(11, 11, 11, 0.09);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 24px rgba(0, 0, 0, 0.05);
+  --accent: #c98500;
+  --accent-ink: #8a5a00;
+  --good: #006300;
+  --bad: #c42b2b;
+  --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --s4: #eda100;
+  --s5: #e87ba4; --s6: #008300; --s7: #6250d6; --s8: #e34948;
+  --win: #2a78d6;
+  --loss: #e34948;
+  --mid: #f0efec;
+  --seq-1: #cde2fb; --seq-2: #9ec5f4; --seq-3: #6da7ec; --seq-4: #3987e5; --seq-5: #256abf; --seq-6: #184f95; --seq-7: #0d366b;
+  --hero-glow: rgba(201, 133, 0, 0.10);
+  --seq-hi-ink: #ffffff;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) {
+    color-scheme: dark;
+    --page: #0b0e16;
+    --surface: #151a27;
+    --surface-2: #1b2131;
+    --surface-3: #232a3d;
+    --ink: #f0efec;
+    --ink-2: #c3c2b7;
+    --muted: #8d8b85;
+    --grid: #252c3e;
+    --axis: #39415a;
+    --border: rgba(255, 255, 255, 0.08);
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 10px 30px rgba(0, 0, 0, 0.25);
+    --accent: #ffc93c;
+    --accent-ink: #ffc93c;
+    --good: #3ccf6a;
+    --bad: #ff6b6b;
+    --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500;
+    --s5: #d55181; --s6: #008300; --s7: #9085e9; --s8: #e66767;
+    --win: #3987e5;
+    --loss: #e66767;
+    --mid: #383835;
+    --seq-1: #1a2740; --seq-2: #104281; --seq-3: #184f95; --seq-4: #256abf; --seq-5: #3987e5; --seq-6: #6da7ec; --seq-7: #b7d3f6;
+    --hero-glow: rgba(255, 201, 60, 0.08);
+    --seq-hi-ink: #0b0e16;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0b0e16;
+  --surface: #151a27;
+  --surface-2: #1b2131;
+  --surface-3: #232a3d;
+  --ink: #f0efec;
+  --ink-2: #c3c2b7;
+  --muted: #8d8b85;
+  --grid: #252c3e;
+  --axis: #39415a;
+  --border: rgba(255, 255, 255, 0.08);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 10px 30px rgba(0, 0, 0, 0.25);
+  --accent: #ffc93c;
+  --accent-ink: #ffc93c;
+  --good: #3ccf6a;
+  --bad: #ff6b6b;
+  --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500;
+  --s5: #d55181; --s6: #008300; --s7: #9085e9; --s8: #e66767;
+  --win: #3987e5;
+  --loss: #e66767;
+  --mid: #383835;
+  --seq-1: #1a2740; --seq-2: #104281; --seq-3: #184f95; --seq-4: #256abf; --seq-5: #3987e5; --seq-6: #6da7ec; --seq-7: #b7d3f6;
+  --hero-glow: rgba(255, 201, 60, 0.08);
+  --seq-hi-ink: #0b0e16;
+}
+
+/* Layout breakpoints are written for the content column: with the side menu showing (901px and up) the column is
+   248px narrower than the window, so each one also applies up to 248px wider there. */

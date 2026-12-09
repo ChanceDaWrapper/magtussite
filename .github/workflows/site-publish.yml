@@ -29,6 +29,39 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: app/package-lock.json
+      # A push that only changed data (app/public/data) doesn't need the frontend built again. The built site (app/dist)
+      # is cached under a key made of everything the build reads: the code, its config, the lockfile and the public
+      # sign-in settings Vite bakes in. Same key = same code, so the script copies the fresh app/public into the cached
+      # dist instead of running npm ci + tsc + vite. Any miss, missing dist or copy failure = the normal full build.
+      - name: Fingerprint the settings the build bakes in
+        id: sig
+        # Every VITE_* value Vite can see (src reads VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY today). Add a line here
+        # when the code reads a new import.meta.env.VITE_*, or its value changing would reuse a stale build.
+        env:
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL || secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY || secrets.VITE_SUPABASE_ANON_KEY }}
+        run: |
+          # hashes whatever VITE_* exists in the environment, so a name added to the env block above is covered too
+          echo "env=$(env | grep '^VITE_' | LC_ALL=C sort | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
+          # tripwire: a VITE_* name the code reads that this workflow doesn't pass would never change the key
+          for n in $(grep -rhoE 'import\.meta\.env\.VITE_[A-Z0-9_]+' app/src | sed 's/.*\.//' | sort -u); do
+            env | grep -q "^$n=" || echo "::warning::$n is read by app/src but not set in this workflow: a change to it won't refresh the cached build."
+          done
+      - name: Restore the built site (hit = only data changed)
+        id: dist
+        uses: actions/cache@v4
+        with:
+          path: app/dist
+          key: site-dist-v1-${{ runner.os }}-node22-${{ steps.sig.outputs.env }}-${{ hashFiles('app/src/**', 'app/index.html', 'app/package.json', 'app/package-lock.json', 'app/vite.config.*', 'app/tsconfig*.json', 'app/scripts/**', 'app/.env*') }}
+      - name: Reuse the cached build when it is complete
+        if: steps.dist.outputs.cache-hit == 'true'
+        run: |
+          if [ -f app/dist/index.html ] && [ -d app/dist/assets ]; then
+            echo "MAGTUS_REUSE_DIST=1" >> "$GITHUB_ENV"
+            echo "Cache hit: only data changed, the build will be skipped."
+          else
+            echo "::warning::The cached build looks incomplete; doing a full build."
+          fi
       - name: Publish the site to Cloudflare
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

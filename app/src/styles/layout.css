@@ -1,0 +1,146 @@
+/* ---------- LAYOUT ---------- */
+.shell { min-height: 100vh; display: flex; flex-direction: column; }
+.wrap { width: 100%; max-width: 1240px; margin: 0 auto; padding: 0 16px; }
+main.wrap { flex: 1; padding-top: 24px; padding-bottom: 64px; }
+
+.topbar {
+  position: sticky; top: 0; z-index: 40;
+  background: color-mix(in srgb, var(--page) 82%, transparent);
+  backdrop-filter: saturate(1.4) blur(14px);
+  border-bottom: 1px solid var(--border);
+}
+.topbar .wrap { display: flex; align-items: center; gap: 18px; height: 58px; }
+.topbar .wrap + .wrap { height: auto; padding-bottom: 6px; }
+.brand { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+
+.brand-name { font-family: Anton, sans-serif; font-size: 22px; letter-spacing: 0.04em; }
+
+/* hover tips */
+.term { border-bottom: 1px dotted color-mix(in srgb, currentColor 55%, transparent); cursor: help; outline: none; }
+.term:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
+.term-pop {
+  position: fixed; z-index: 100; width: 280px; pointer-events: none; padding: 10px 12px; border-radius: 10px;
+  background: var(--surface); color: var(--ink-2); border: 1px solid var(--border); box-shadow: 0 10px 30px rgba(0,0,0,.25);
+  font: 500 13px/1.45 Barlow, sans-serif; text-transform: none; letter-spacing: 0; text-align: left; white-space: normal;
+}
+.term-pop b { display: block; color: var(--ink); font: 700 12.5px "Barlow Condensed", sans-serif; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 3px; }
+
+.top-tools { display: flex; align-items: center; gap: 8px; flex-shrink: 1; margin-left: auto; min-width: 0; }
+.select, .input {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+  padding: 6px 10px; color: var(--ink); font: 500 14px Barlow, sans-serif;
+}
+.input:focus, .select:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.icon-btn {
+  width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--surface); display: grid; place-items: center; cursor: pointer;
+}
+.icon-btn:hover { background: var(--surface-2); }
+
+@media (max-width: 640px) {
+  .brand-name { display: none; }
+  .search-slot > div { width: 150px !important; }
+}
+/* Phones: everything in the bar keeps its size except the search box, which takes whatever room is left (so the
+   Sign in button never gets pushed off the right edge). Its results open full-width under the bar instead of
+   squeezed under the box. The bar's blur makes it the frame for position: fixed, so 12px is from the bar's edges. */
+@media (max-width: 560px) {
+  .topbar .wrap { gap: 8px; padding: 0 12px; }
+  .top-tools { gap: 6px; flex: 1 1 auto; }
+  .search-slot { flex: 1 1 0; min-width: 0; }
+  .search-slot > div { width: 100% !important; }
+  .search-slot .tip { position: fixed !important; top: 62px !important; left: 12px !important; right: 12px !important; }
+  .top-tools .select { padding: 6px 4px 6px 8px; font-size: 13px; flex: none; }
+  .top-tools .icon-btn, .top-tools .top-signin, .top-tools .top-avatar { flex: none; }
+  .top-signin { padding: 6px 10px; }
+}
+@media (max-width: 420px) { .topbar .wrap .sn-brand { display: none !important; } }
+
+.footer { border-top: 1px solid var(--border); padding: 22px 0 40px; color: var(--muted); font-size: 13px; }
+.sync-late { color: var(--bad); font-weight: 600; }
+
+/* ---------- PAGE HEAD ---------- */
+.page-head { margin-bottom: 22px; }
+.page-head h1 { font-size: clamp(34px, 6vw, 56px); }
+.page-head p { margin: 8px 0 0; color: var(--ink-2); max-width: 760px; }
+.eyebrow { color: var(--accent-ink); }
+
+/* ---------- CARDS / GRID ---------- */
+.grid { display: grid; gap: 16px; }
+.g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.g4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.g-main { grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); }
+@media (max-width: 1000px), (min-width: 901px) and (max-width: 1248px) { .g3, .g4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .g-main { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 640px) { .g2, .g3, .g4 { grid-template-columns: minmax(0, 1fr); } }
+
+.card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+  box-shadow: var(--shadow); padding: 18px; min-width: 0;
+}
+.card.flush { padding: 0; overflow: hidden; }
+.card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+.card-head h2 { font-family: Anton, sans-serif; text-transform: uppercase; font-size: 21px; letter-spacing: 0.02em; }
+.card-head .sub { color: var(--muted); font-size: 13px; }
+.card.flush .card-head { padding: 18px 18px 0; }
+.section { margin-top: 30px; }
+.section > h2 { font-family: Anton, sans-serif; text-transform: uppercase; font-size: 26px; margin-bottom: 14px; }
+
+/* ---------- PILLS / TABS / CHIPS ---------- */
+.tabs { display: inline-flex; gap: 2px; padding: 3px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--border); flex-wrap: wrap; }
+.tabs button {
+  border: 0; background: transparent; padding: 6px 12px; border-radius: 7px; cursor: pointer;
+  font-family: "Barlow Condensed", sans-serif; font-weight: 600; font-size: 14px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-2);
+}
+.tabs button:hover { color: var(--ink); }
+.tabs button.on { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+.controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 16px; }
+.chip {
+  display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px 3px 4px; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--surface-2); cursor: pointer; font-size: 13px; font-weight: 600;
+}
+.chip.on { background: var(--surface-3); border-color: color-mix(in srgb, var(--ink) 30%, transparent); }
+.chip .key { width: 10px; height: 3px; border-radius: 2px; }
+.pill {
+  display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 700;
+  font-family: "Barlow Condensed", sans-serif; letter-spacing: 0.05em; text-transform: uppercase;
+  background: var(--surface-3); color: var(--ink-2);
+}
+.pill.in { background: color-mix(in srgb, var(--good) 18%, transparent); color: var(--good); }
+.pill.out { background: color-mix(in srgb, var(--bad) 16%, transparent); color: var(--bad); }
+.pill.gold { background: color-mix(in srgb, var(--accent) 22%, transparent); color: var(--accent-ink); }
+.dev { font-size: 11px; padding: 0 6px; }
+.dev.xf { background: linear-gradient(90deg, #ff4d6d, #ffb347); color: #1a0710; }
+.dev.ss { background: #7c5cff; color: #fff; }
+.dev.st { background: #2a78d6; color: #fff; }
+
+/* ---------- TEAM / PLAYER BITS ---------- */
+.team-tag { display: inline-flex; align-items: center; gap: 8px; min-width: 0; font-weight: 600; }
+.team-tag span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.logo { object-fit: contain; flex-shrink: 0; }
+.avatar {
+  border-radius: 50%; object-fit: cover; object-position: top; background: var(--surface-3); flex-shrink: 0;
+  border: 1px solid var(--border);
+}
+.avatar-fallback { display: grid; place-items: center; font-family: Anton, sans-serif; color: var(--muted); }
+
+/* ---------- TABLES ---------- */
+.table-wrap { overflow-x: auto; }
+table.t { width: 100%; border-collapse: collapse; font-size: 14px; }
+.t th {
+  text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); white-space: nowrap;
+  font-family: "Barlow Condensed", sans-serif; text-transform: uppercase; letter-spacing: 0.06em; font-size: 12.5px; font-weight: 600; color: var(--muted);
+  position: sticky; top: 0; background: var(--surface);
+}
+.t th.sortable { cursor: pointer; user-select: none; }
+.t th.sortable:hover { color: var(--ink); }
+.t th.sorted { color: var(--ink); }
+.t td { padding: 8px 10px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+.t tr:last-child td { border-bottom: 0; }
+.t tbody tr:hover td { background: var(--surface-2); }
+.t .r { text-align: right; font-variant-numeric: tabular-nums; }
+.t .c { text-align: center; }
+.t td.strong { font-weight: 700; }
+.t .rank { color: var(--muted); font-family: "Barlow Condensed", sans-serif; font-weight: 700; width: 28px; }
+.t tr.cut td { border-bottom: 2px dashed var(--axis); }
+

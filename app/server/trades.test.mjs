@@ -1,12 +1,25 @@
 // node app/server/trades.test.mjs      Checks the trade rules and the /api/trades function with stand-ins for the
 // database and the bot's records. Nothing here touches a real service.
+import fs from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import { BSON, Long } from 'mongodb'
 import { trades } from '../functions/api/trades.js'
 import { kept, plain } from './bot.js'
-import { BUILD_HOURS, gone, inTrade, isDraft, lean, madeInGame, mcPick, mcValue, rolesOf, sight, tradeList, tradeView } from './trades.js'
+import { BUILD_HOURS, MC_PICKS, MC_POINTS, gone, inTrade, isDraft, lean, madeInGame, mcPick, mcValue, rolesOf, sight, tradeList, tradeView } from './trades.js'
 
 let failed = 0
 const check = (name, ok, got) => { console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${ok ? '' : `   got ${JSON.stringify(got)}`}`); if (!ok) failed++ }
+
+// ---------- the table is the bot's file ----------
+// mc_table.json is a byte-identical copy of the bot's bot/data/mc_table.json (the one place the table is changed).
+// Line endings ignored: Windows checkouts of this repo turn LF into CRLF, the bot's repo pins LF.
+const ownTable = fileURLToPath(new URL('./mc_table.json', import.meta.url))
+const botTable = process.env.MAGTUS_BOT_MC_TABLE || fileURLToPath(new URL('../../../../Misc/Magtus Bot/bot/data/mc_table.json', import.meta.url))
+const lf = (f) => fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n')
+if (fs.existsSync(botTable)) check('mc_table.json is identical to the bot’s mc_table.json (line endings aside)', lf(ownTable) === lf(botTable))
+else console.log(`SKIP  byte-identical check: the bot's file isn't at ${botTable} (set MAGTUS_BOT_MC_TABLE to its path)`)
+check('MC: the table has the commissioner’s 13 picks and 14 anchors, both read from the JSON', MC_PICKS.length === 13 && MC_POINTS.length === 14 && MC_POINTS[0].join() === '0,0' && MC_POINTS.at(-1).join() === '400,1505.7', [MC_PICKS.length, MC_POINTS.length])
+check('MC: every anchor’s MC is a pick row’s MC, in order', MC_POINTS.slice(1).map(p => p[0]).join() === MC_PICKS.map(r => r[0]).sort((a, b) => a - b).join())
 
 // ---------- what MC is worth (the same answers as the bot's trades.mc_value) ----------
 check('MC: the table’s own rows', [2, 20, 100, 250, 400].map(mcValue).join() === '95.7,222,446.9,909.6,1505.7', [2, 20, 100, 250, 400].map(mcValue))

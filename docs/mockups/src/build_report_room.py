@@ -16,9 +16,10 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(ROOT))
 import build_scouting as B  # noqa: E402
-import scout_report as SR  # noqa: E402
-import scout_words as W  # noqa: E402
+from scouting import words as W  # noqa: E402
+from scouting import writer as SR  # noqa: E402
 
 d = B.load(str(ROOT))
 P = d["prospects"]

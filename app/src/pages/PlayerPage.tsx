@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { careerRowsOf, sf, useFiles, useSeason, type AbilitiesFile, type CardsFile, type CareersFile, type Kind, type Player, type Stats, type Table, type ValueRow } from '../lib/data'
+import { careerRowsOf, sf, useFiles, useSeason, type CardsFile, type CareersFile, type Kind, type Player, type Stats, type Table, type ValueRow } from '../lib/data'
 import { playerMap } from '../lib/derive'
 import { AbilityEligibility } from '../components/AbilityEligibility'
 import { useLeague } from '../lib/league'
@@ -78,9 +78,9 @@ export default function PlayerPage() {
   const nav = useNavigate()
   const { season, setSeason, index } = useSeason()
   const { teams, league } = useLeague()
-  const f = useFiles<{ players: Player[]; stats: Stats; logs: Logs; careers: CareersFile | null; value: ValueRow[] | null; cards: CardsFile | null; abilities: AbilitiesFile | null }>({
+  const f = useFiles<{ players: Player[]; stats: Stats; logs: Logs; careers: CareersFile | null; value: ValueRow[] | null; cards: CardsFile | null }>({
     players: sf(season, 'players'), stats: sf(season, 'stats'), logs: sf(season, 'gamelogs'), careers: 'careers.json', value: sf(season, 'value'),
-    cards: sf(season, 'cards'), abilities: sf(season, 'abilities'),
+    cards: sf(season, 'cards'),
   })
   const players = useMemo(() => playerMap(f?.players ?? []), [f])
   const pid = urlUid ? (f?.players.find(q => q.uid === urlUid)?.id ?? NaN) : Number(id)
@@ -452,7 +452,7 @@ export default function PlayerPage() {
         )
       })()}
 
-      <div className="section"><AbilityEligibility ab={f.abilities} id={p.id} pos={p.pos} dev={p.dev} /></div>
+      <div className="section"><AbilityEligibility season={season} id={p.id} pos={p.pos} dev={p.dev} /></div>
     </div>
   )
 }

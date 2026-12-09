@@ -1,0 +1,32 @@
+/* ---------- ROSTER LAB ---------- */
+.heat-cell { width: 100%; min-width: 38px; padding: 7px 0; border: 0; border-radius: 6px; font: 700 13.5px/1 inherit; font-variant-numeric: tabular-nums; cursor: pointer; transition: transform .12s, box-shadow .12s; }
+.heat-cell:disabled { cursor: default; }
+.heat-cell:not(:disabled):hover { transform: scale(1.08); box-shadow: 0 0 0 2px var(--ink); }
+.heat-cell.on { box-shadow: 0 0 0 2px var(--accent); }
+table.heat td { border-bottom-color: transparent; }
+.sticky-side { position: sticky; top: 12px; }
+@media (max-width: 900px), (min-width: 901px) and (max-width: 1148px) { .sticky-side { position: static; } }
+
+/* ---------- player card ---------- */
+
+.player-facts { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 12px; color: rgba(255,255,255,.78); font-size: 13.5px; }
+.player-facts b { color: #fff; font-weight: 800; margin-right: 4px; }
+
+.card-sections { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px 28px; }
+.card-section-head { display: flex; justify-content: space-between; border-bottom: 1px solid var(--border); padding-bottom: 4px; margin-bottom: 4px; }
+.card-all { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); column-gap: 28px; }
+.card-rating { display: grid; grid-template-columns: 128px 1fr 28px 40px; align-items: center; gap: 10px; font-size: 13px; padding: 4px 0; }
+.card-rating .bar { position: relative; height: 8px; border-radius: 999px; background: var(--grid, color-mix(in srgb, var(--ink) 10%, transparent)); }
+.card-rating .bar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; }
+.card-rating .bar b { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--ink); opacity: .55; border-radius: 1px; }
+.card-rating .v { text-align: right; font-weight: 800; font-variant-numeric: tabular-nums; }
+.card-rating .q { text-align: right; font-size: 11.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.ability-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.ability { border: 1px solid var(--border); border-top: 4px solid; border-radius: 12px; padding: 12px 14px; display: grid; gap: 6px; align-content: start; }
+.ability p { margin: 2px 0 0; font-size: 13px; line-height: 1.45; color: var(--ink2, var(--ink)); }
+.ability .ab-line { font-size: 12.5px; color: var(--muted); }
+@media (max-width: 640px) {
+
+  .card-rating { grid-template-columns: 104px 1fr 26px 36px; gap: 8px; }
+}
+

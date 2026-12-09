@@ -74,10 +74,24 @@ if [ -n "$patch" ]; then
 fi
 
 # 2. Build. A sync check stamps the time now; anything else keeps the live site's time.
+#    site-publish.yml sets MAGTUS_REUSE_DIST=1 when it restored a dist/ built from this same code (cache hit): then only
+#    the data changed, so the fresh public/ (data, images) is copied into that dist instead of building again. If any part
+#    of that fails, or dist/ isn't there, it falls through to the full build below.
 cd app
-npm ci --no-audit --no-fund || fail "npm ci failed" "See the run's log on GitHub (Actions)."
 if [ "${MAGTUS_SYNC_CHECK:-}" != "1" ]; then export MAGTUS_LIVE_URL="https://$host"; fi
-npm run build || fail "the site's build failed" "See the run's log on GitHub (Actions)."
+reused=0
+if [ "${MAGTUS_REUSE_DIST:-}" = "1" ] && [ "${MAGTUS_SYNC_CHECK:-}" != "1" ] && [ -f dist/index.html ] && [ -d public/data ]; then
+  if node scripts/stamp-checked.mjs && rm -rf dist/data && cp -a public/. dist/ && [ -f dist/index.html ] && [ -d dist/data ]; then
+    reused=1
+    logline "Reused the built site (only data changed): no rebuild" "" info
+  else
+    echo "::warning::Couldn't reuse the cached build; doing a full build."
+  fi
+fi
+if [ "$reused" != "1" ]; then
+  npm ci --no-audit --no-fund || fail "npm ci failed" "See the run's log on GitHub (Actions)."
+  npm run build || fail "the site's build failed" "See the run's log on GitHub (Actions)."
+fi
 
 # 3. Upload. Run from app/ so Cloudflare also picks up app/functions (the Import button's /api/ea-sync).
 start=$(date +%s)

@@ -1,0 +1,106 @@
+/* ---------- SIDE NAVIGATION ---------- */
+/* --side-space: what the menu takes from the page (its width, or nothing when it's a phone drawer); full-width bands use it */
+.shell { --side-w: 248px; --side-space: var(--side-w); padding-left: var(--side-space); transition: padding-left .18s ease; }
+.sn { position: fixed; top: 0; bottom: 0; left: 0; z-index: 50; width: var(--side-w); display: flex; flex-direction: column;
+  background: color-mix(in srgb, var(--surface) 70%, var(--page)); border-right: 1px solid var(--border); transition: width .18s ease, transform .22s ease; }
+.sn-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; height: 58px; padding: 0 10px 0 14px; flex: none; border-bottom: 1px solid var(--border); }
+.sn-head .brand-logo { width: 38px; height: 38px; }
+.sn-head .brand:hover { text-decoration: none; color: var(--ink); }
+.sn .brand-name { display: inline; }
+.sn-toggle { width: 28px; height: 28px; flex: none; display: grid; place-items: center; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--ink-2); cursor: pointer; }
+.sn-toggle:hover { background: var(--surface-2); color: var(--ink); }
+.sn-toggle.sn-phone { display: none; }
+.sn-full { flex: 1; min-height: 0; overflow-y: auto; padding: 12px 10px 28px; scrollbar-width: thin; scrollbar-color: var(--surface-3) transparent; }
+.sn-find { width: 100%; padding: 8px 10px; margin-bottom: 6px; border-radius: 9px; border: 1px solid var(--border); background: var(--surface);
+  color: var(--ink); font: inherit; font-size: 13.5px; }
+.sn-find:focus { outline: 2px solid var(--hue, #f2a516); outline-offset: 0; }
+.sn-group { margin-top: 10px; scroll-margin-top: 8px; }
+.sn-h { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 6px 8px 5px; border: 0; background: none; cursor: pointer;
+  font: 700 11.5px "Barlow Condensed", sans-serif; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.sn-h span { display: inline-flex; align-items: center; gap: 7px; }
+.sn-h span::before { content: ''; width: 8px; height: 8px; border-radius: 2px; background: var(--mc); }
+.sn-h:hover { color: var(--ink); }
+.sn-item { position: relative; display: flex; align-items: center; gap: 6px; padding: 6px 10px 6px 23px; border-radius: 8px;
+  font-size: 14px; font-weight: 500; color: var(--ink-2); }
+.sn-item:hover { text-decoration: none; color: var(--ink); background: var(--surface-2); }
+.sn-item.active { color: var(--ink); font-weight: 700; background: color-mix(in srgb, var(--mc, var(--hue)) 15%, transparent); }
+.sn-item.active::before { content: ''; position: absolute; left: 9px; top: 8px; bottom: 8px; width: 3px; border-radius: 3px; background: var(--mc, var(--hue)); }
+.sn-tag { margin-left: auto; padding: 1px 6px; border-radius: 999px; font-size: 10px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase;
+  background: color-mix(in srgb, #f2a516 22%, transparent); color: var(--accent-ink); }
+.sn-div { display: flex; align-items: center; gap: 4px; padding: 2px 0 2px 8px; }
+.sn-dh { width: 66px; flex: none; font-size: 11.5px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+.sn-tl { display: flex; gap: 2px; }
+.sn-team { padding: 4px; border-radius: 7px; }
+.sn-team:hover { background: var(--surface-2); }
+.sn-team.active { background: var(--surface-3); box-shadow: inset 0 0 0 1px var(--border); }
+.sn-none { padding: 10px 8px; font-size: 13px; color: var(--muted); }
+
+/* the slim rail (menu shrunk) */
+.sn-rail { display: none; flex: 1; min-height: 0; flex-direction: column; align-items: center; gap: 6px; padding: 12px 0; overflow-y: auto; scrollbar-width: none; }
+.sn-rail-btn { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border-radius: 10px; border: 1px solid transparent; cursor: pointer;
+  background: color-mix(in srgb, var(--mc, var(--hue)) 12%, transparent); color: var(--ink-2);
+  font: 800 12.5px "Barlow Condensed", sans-serif; letter-spacing: .06em; text-transform: uppercase; }
+.sn-rail-btn:hover { text-decoration: none; color: var(--ink); background: color-mix(in srgb, var(--mc, var(--hue)) 24%, transparent); }
+.sn-rail-btn.on, .sn-rail-btn.active { color: var(--ink); border-color: var(--mc, var(--hue)); background: color-mix(in srgb, var(--mc, var(--hue)) 26%, transparent); }
+
+/* the top bar: phones get the menu button and the logo; wide screens keep them in the side menu */
+.sn-menu, .sn-brand { display: none !important; }
+.sn-scrim { display: none; }
+
+@media (min-width: 901px) {
+  .shell.nav-min { --side-w: 64px; }
+  .nav-min .sn-full, .nav-min .sn-head .brand { display: none; }
+  .nav-min .sn-head { justify-content: center; padding: 0; }
+  .nav-min .sn-rail { display: flex; }
+}
+@media (max-width: 900px) {
+  .shell { --side-space: 0px; }
+  .sn { width: min(290px, 86vw); transform: translateX(-102%); }
+  .nav-open .sn { transform: none; box-shadow: 0 0 48px rgba(0, 0, 0, .35); }
+  .sn-toggle.sn-desk { display: none; }
+  .sn-toggle.sn-phone { display: grid; }
+  .sn-scrim { display: block; position: fixed; inset: 0; z-index: 49; background: rgba(0, 0, 0, .45); opacity: 0; pointer-events: none; transition: opacity .2s; }
+  .nav-open .sn-scrim { opacity: 1; pointer-events: auto; }
+  .sn-menu { display: grid !important; flex: none; }
+  .sn-brand { display: flex !important; }
+  .topbar .wrap { gap: 10px; }
+}
+@media (prefers-reduced-motion: reduce) { .shell, .sn, .sn-scrim { transition: none; } }
+
+/* ---------- ROWS THAT REFLOW ON PHONES ---------- */
+/* team · drive-outcome bar · stat (Drives page, game page); --ob-stat sets the stat column */
+.ob-row { display: grid; grid-template-columns: 130px minmax(0, 1fr) var(--ob-stat, 92px); gap: 12px; align-items: center; padding: 4px 0; }
+/* award race: rank · face · name · odds bar · price */
+.race-row { display: grid; grid-template-columns: 22px 52px minmax(0, 1fr) 120px 56px; gap: 12px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--border); }
+@media (max-width: 560px) {
+  .ob-row { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; padding: 7px 0; }
+  .ob-row > :nth-child(2) { grid-column: 1 / -1; grid-row: 2; }
+  .race-row { grid-template-columns: 22px auto minmax(0, 1fr) auto; gap: 10px; }
+  .race-row > :nth-child(4) { display: none; }
+}
+
+/* ---------- WHEN SOMETHING GOES WRONG ---------- */
+/* a page crashed, a season didn't load, or the whole site couldn't start: a card with what happened and what to do */
+.crash { max-width: 620px; margin: 40px auto; padding: 26px 28px; border-radius: 16px; background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--bad) 35%, var(--border)); box-shadow: var(--shadow); }
+.crash h2 { font-size: clamp(24px, 4vw, 34px); margin: 4px 0 8px; }
+.crash p { margin: 0 0 16px; font-size: 15px; }
+.crash-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.crash details { margin-top: 16px; font-size: 13px; color: var(--muted); }
+.crash summary { cursor: pointer; }
+.crash pre { margin: 8px 0 0; padding: 10px 12px; border-radius: 8px; background: var(--surface-2); color: var(--ink-2);
+  white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12.5px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; padding: 8px 16px; border-radius: 9px; cursor: pointer;
+  border: 1px solid transparent; background: var(--accent); color: #0b0e16; font: 700 14px Barlow, sans-serif; }
+.btn:hover { filter: brightness(1.08); text-decoration: none; color: #0b0e16; }
+.btn.ghost { background: var(--surface-2); color: var(--ink); border-color: var(--border); }
+.btn.ghost:hover { background: var(--surface-3); color: var(--ink); filter: none; }
+.btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* "new league data is in": offered at the bottom of the screen while someone is reading */
+.fresh-bar { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 90; display: flex; align-items: center; gap: 10px;
+  max-width: calc(100vw - 24px); padding: 10px 12px 10px 16px; border-radius: 12px; background: var(--surface); border: 1px solid var(--border);
+  box-shadow: 0 10px 34px rgba(0, 0, 0, .32); font-size: 14px; font-weight: 600; }
+.fresh-bar .btn { padding: 6px 12px; font-size: 13px; }
+

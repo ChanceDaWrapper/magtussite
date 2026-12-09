@@ -54,7 +54,7 @@ const DraftRoom = lazy(() => import('./pages/DraftRoom'))
 const Admin = lazy(() => import('./pages/Admin'))
 const Account = lazy(() => import('./pages/Account'))
 
-/** Which part of the site a page belongs to: each section has its own accent color (styles.css, [data-section]),
+/** Which part of the site a page belongs to: each section has its own accent color (styles/section-color.css, [data-section]),
  *  matching its column in the All pages menu. */
 function sectionOf(path: string) {
   if (/^\/(draft-room|admin|account)/.test(path)) return 'week'
