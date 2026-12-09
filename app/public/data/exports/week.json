@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1796775571,
- "advancedAt": 1796769541,
+ "pulled": 1796782768,
+ "advancedAt": 1796776738,
  "id": "2-1-12",
  "season": 2,
  "year": 2028,
@@ -34,15 +34,15 @@
    "awayHuman": true,
    "homeHuman": true,
    "kind": "uvu",
-   "played": false,
-   "awayScore": null,
-   "homeScore": null,
-   "how": null,
+   "played": true,
+   "awayScore": 10,
+   "homeScore": 34,
+   "how": "played",
    "forceWin": 2,
    "timesPlayed": 1,
    "gameTime": "Sun 1:00 PM",
    "gotw": false,
-   "ready": false
+   "ready": true
   },
   {
    "id": 545784033,
@@ -186,7 +186,7 @@
    "homeScore": null,
    "how": null,
    "forceWin": 2,
-   "timesPlayed": 0,
+   "timesPlayed": 1,
    "gameTime": "Sun 4:05 PM",
    "gotw": false,
    "ready": false
@@ -265,15 +265,15 @@
    "awayHuman": true,
    "homeHuman": true,
    "kind": "uvu",
-   "played": false,
-   "awayScore": null,
-   "homeScore": null,
-   "how": null,
+   "played": true,
+   "awayScore": 19,
+   "homeScore": 35,
+   "how": "played",
    "forceWin": 2,
-   "timesPlayed": 0,
+   "timesPlayed": 1,
    "gameTime": "Sun 8:20 PM",
    "gotw": false,
-   "ready": false
+   "ready": true
   },
   {
    "id": 545784041,
@@ -323,9 +323,9 @@
    "team": "49ers",
    "user": "Playboi_Kadi",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
-   "game": "@ Commanders"
+   "game": "49ers 19, Commanders 35, (1 Start)"
   },
   {
    "team": "Bears",
@@ -347,7 +347,7 @@
    "team": "Bills",
    "user": "xTOPESx",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "vs Seahawks"
   },
@@ -355,7 +355,7 @@
    "team": "Broncos",
    "user": "chancedawrapper",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "@ Chargers"
   },
@@ -387,7 +387,7 @@
    "team": "Chargers",
    "user": "Primeape_13",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "vs Broncos"
   },
@@ -403,9 +403,9 @@
    "team": "Colts",
    "user": "RedStokers",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
-   "game": "@ Texans"
+   "game": "Colts 10, Texans 34, (1 Start)"
   },
   {
    "team": "Commanders",
@@ -413,7 +413,7 @@
    "readyToAdvance": false,
    "online": false,
    "autoPilot": false,
-   "game": "vs 49ers"
+   "game": "49ers 19, Commanders 35, (1 Start)"
   },
   {
    "team": "Cowboys",
@@ -539,9 +539,9 @@
    "team": "Texans",
    "user": "BeefSwangin",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
-   "game": "vs Colts"
+   "game": "Colts 10, Texans 34, (1 Start)"
   },
   {
    "team": "Titans",
@@ -562,7 +562,7 @@
  ],
  "ready": {
   "games": 14,
-  "ready": 2
+  "ready": 4
  },
  "next": {
   "id": "2-1-13",
