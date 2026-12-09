@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1796833161,
- "advancedAt": 1796828886,
+ "pulled": 1796840390,
+ "advancedAt": 1796835914,
  "id": "2-1-12",
  "season": 2,
  "year": 2028,
@@ -244,10 +244,10 @@
    "awayHuman": true,
    "homeHuman": false,
    "kind": "uvc",
-   "played": false,
-   "awayScore": null,
-   "homeScore": null,
-   "how": null,
+   "played": true,
+   "awayScore": 44,
+   "homeScore": 27,
+   "how": "played",
    "forceWin": 2,
    "timesPlayed": 1,
    "gameTime": "Sun 4:15 PM",
@@ -507,9 +507,9 @@
    "team": "Rams",
    "user": "Chi_Dinero",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
-   "game": "@ Raiders"
+   "game": "Rams 44, Raiders 27, (1 Start)"
   },
   {
    "team": "Ravens",
