@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1796789952,
- "advancedAt": 1796783922,
+ "pulled": 1796791947,
+ "advancedAt": 1796785917,
  "id": "2-1-12",
  "season": 2,
  "year": 2028,
@@ -427,7 +427,7 @@
    "team": "Dolphins",
    "user": "RiverMonster23",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "@ Patriots"
   },
@@ -451,7 +451,7 @@
    "team": "Giants",
    "user": "lil querque",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "vs Browns"
   },
