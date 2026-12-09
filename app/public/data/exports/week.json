@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1796782768,
- "advancedAt": 1796776738,
+ "pulled": 1796789952,
+ "advancedAt": 1796783922,
  "id": "2-1-12",
  "season": 2,
  "year": 2028,
@@ -76,15 +76,15 @@
    "awayHuman": true,
    "homeHuman": true,
    "kind": "uvu",
-   "played": false,
-   "awayScore": null,
-   "homeScore": null,
-   "how": null,
+   "played": true,
+   "awayScore": 21,
+   "homeScore": 31,
+   "how": "played",
    "forceWin": 2,
-   "timesPlayed": 0,
+   "timesPlayed": 1,
    "gameTime": "Sun 1:00 PM",
    "gotw": false,
-   "ready": false
+   "ready": true
   },
   {
    "id": 545784038,
@@ -181,15 +181,15 @@
    "awayHuman": true,
    "homeHuman": true,
    "kind": "uvu",
-   "played": false,
-   "awayScore": null,
-   "homeScore": null,
-   "how": null,
+   "played": true,
+   "awayScore": 39,
+   "homeScore": 35,
+   "how": "played",
    "forceWin": 2,
    "timesPlayed": 1,
    "gameTime": "Sun 4:05 PM",
    "gotw": false,
-   "ready": false
+   "ready": true
   },
   {
    "id": 545784056,
@@ -341,13 +341,13 @@
    "readyToAdvance": false,
    "online": false,
    "autoPilot": false,
-   "game": "vs Jets"
+   "game": "Jets 21, Bengals 31, (1 Start)"
   },
   {
    "team": "Bills",
    "user": "xTOPESx",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "vs Seahawks"
   },
@@ -355,9 +355,9 @@
    "team": "Broncos",
    "user": "chancedawrapper",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
-   "game": "@ Chargers"
+   "game": "Broncos 39, Chargers 35, (1 Start)"
   },
   {
    "team": "Browns",
@@ -387,9 +387,9 @@
    "team": "Chargers",
    "user": "Primeape_13",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
-   "game": "vs Broncos"
+   "game": "Broncos 39, Chargers 35, (1 Start)"
   },
   {
    "team": "Chiefs",
@@ -427,7 +427,7 @@
    "team": "Dolphins",
    "user": "RiverMonster23",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "@ Patriots"
   },
@@ -451,7 +451,7 @@
    "team": "Giants",
    "user": "lil querque",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "vs Browns"
   },
@@ -469,7 +469,7 @@
    "readyToAdvance": false,
    "online": false,
    "autoPilot": false,
-   "game": "@ Bengals"
+   "game": "Jets 21, Bengals 31, (1 Start)"
   },
   {
    "team": "Lions",
@@ -562,7 +562,7 @@
  ],
  "ready": {
   "games": 14,
-  "ready": 4
+  "ready": 6
  },
  "next": {
   "id": "2-1-13",
