@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1796768307,
- "advancedAt": 1796762277,
+ "pulled": 1796775571,
+ "advancedAt": 1796769541,
  "id": "2-1-12",
  "season": 2,
  "year": 2028,
@@ -39,7 +39,7 @@
    "homeScore": null,
    "how": null,
    "forceWin": 2,
-   "timesPlayed": 0,
+   "timesPlayed": 1,
    "gameTime": "Sun 1:00 PM",
    "gotw": false,
    "ready": false
@@ -323,7 +323,7 @@
    "team": "49ers",
    "user": "Playboi_Kadi",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "@ Commanders"
   },
@@ -339,7 +339,7 @@
    "team": "Bengals",
    "user": "Cool Roccet 856",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "vs Jets"
   },
@@ -403,7 +403,7 @@
    "team": "Colts",
    "user": "RedStokers",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "@ Texans"
   },
@@ -539,7 +539,7 @@
    "team": "Texans",
    "user": "BeefSwangin",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "vs Colts"
   },
