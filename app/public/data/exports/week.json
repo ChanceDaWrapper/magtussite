@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1796933959,
- "advancedAt": 1796928421,
+ "pulled": 1796941181,
+ "advancedAt": 1796935643,
  "id": "2-1-13",
  "season": 2,
  "year": 2028,
@@ -419,7 +419,7 @@
    "team": "Cowboys",
    "user": "madmike08",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "Lions 73, Cowboys 54, (1 Start)"
   },
