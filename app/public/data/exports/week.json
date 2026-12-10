@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1796877531,
- "advancedAt": 1796874318,
+ "pulled": 1796883570,
+ "advancedAt": 1796878186,
  "id": "2-1-13",
  "season": 2,
  "year": 2028,
@@ -339,7 +339,7 @@
    "team": "Bengals",
    "user": "Cool Roccet 856",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "Bye Week"
   },
