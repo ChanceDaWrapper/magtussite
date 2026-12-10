@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1796912372,
- "advancedAt": 1796906834,
+ "pulled": 1796919563,
+ "advancedAt": 1796914025,
  "id": "2-1-13",
  "season": 2,
  "year": 2028,
@@ -395,7 +395,7 @@
    "team": "Chiefs",
    "user": "WildHawk307",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "@ Raiders"
   },
@@ -419,7 +419,7 @@
    "team": "Cowboys",
    "user": "madmike08",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "vs Lions"
   },
@@ -427,7 +427,7 @@
    "team": "Dolphins",
    "user": "RiverMonster23",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "vs Rams"
   },
@@ -459,7 +459,7 @@
    "team": "Jaguars",
    "user": "darb2626",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "vs Texans"
   },
