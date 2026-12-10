@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1796854752,
- "advancedAt": 1796847565,
+ "pulled": 1796861949,
+ "advancedAt": 1796854762,
  "id": "2-1-12",
  "season": 2,
  "year": 2028,
@@ -307,15 +307,15 @@
    "awayHuman": true,
    "homeHuman": true,
    "kind": "uvu",
-   "played": false,
-   "awayScore": null,
-   "homeScore": null,
-   "how": null,
+   "played": true,
+   "awayScore": 35,
+   "homeScore": 7,
+   "how": "played",
    "forceWin": 2,
-   "timesPlayed": 0,
+   "timesPlayed": 1,
    "gameTime": "Thu 8:20 PM",
    "gotw": false,
-   "ready": false
+   "ready": true
   }
  ],
  "users": [
@@ -363,9 +363,9 @@
    "team": "Browns",
    "user": "In Da 347",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
-   "game": "@ Giants"
+   "game": "Browns 35, Giants 7, (1 Start)"
   },
   {
    "team": "Buccaneers",
@@ -387,7 +387,7 @@
    "team": "Chargers",
    "user": "Primeape_13",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "Broncos 39, Chargers 35, (1 Start)"
   },
@@ -451,9 +451,9 @@
    "team": "Giants",
    "user": "lil querque",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
-   "game": "vs Browns"
+   "game": "Browns 35, Giants 7, (1 Start)"
   },
   {
    "team": "Jaguars",
@@ -562,7 +562,7 @@
  ],
  "ready": {
   "games": 14,
-  "ready": 6
+  "ready": 7
  },
  "next": {
   "id": "2-1-13",
