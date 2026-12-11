@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1796998767,
- "advancedAt": 1796991572,
+ "pulled": 1797005976,
+ "advancedAt": 1796999092,
  "id": "2-1-13",
  "season": 2,
  "year": 2028,
@@ -363,7 +363,7 @@
    "team": "Browns",
    "user": "In Da 347",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "Titans 0, Browns 17, (1 Start)"
   },
@@ -499,7 +499,7 @@
    "team": "Patriots",
    "user": "FRIG0FF69",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "vs Jets"
   },
