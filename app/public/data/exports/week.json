@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1796955544,
- "advancedAt": 1796944201,
+ "pulled": 1796962711,
+ "advancedAt": 1796951368,
  "id": "2-1-13",
  "season": 2,
  "year": 2028,
@@ -286,15 +286,15 @@
    "awayHuman": true,
    "homeHuman": true,
    "kind": "uvu",
-   "played": false,
-   "awayScore": null,
-   "homeScore": null,
-   "how": null,
+   "played": true,
+   "awayScore": 0,
+   "homeScore": 17,
+   "how": "played",
    "forceWin": 2,
    "timesPlayed": 1,
    "gameTime": "Mon 8:30 PM",
    "gotw": false,
-   "ready": false
+   "ready": true
   },
   {
    "id": 545784057,
@@ -323,7 +323,7 @@
    "team": "49ers",
    "user": "Playboi_Kadi",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "Bye Week"
   },
@@ -363,9 +363,9 @@
    "team": "Browns",
    "user": "In Da 347",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
-   "game": "vs Titans"
+   "game": "Titans 0, Browns 17, (1 Start)"
   },
   {
    "team": "Buccaneers",
@@ -387,7 +387,7 @@
    "team": "Chargers",
    "user": "Primeape_13",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "vs Buccaneers"
   },
@@ -483,7 +483,7 @@
    "team": "Packers",
    "user": "SCADE0",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "@ Commanders"
   },
@@ -547,22 +547,22 @@
    "team": "Titans",
    "user": "Hadcore Sloth",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
-   "game": "@ Browns"
+   "game": "Titans 0, Browns 17, (1 Start)"
   },
   {
    "team": "Vikings",
    "user": "SIEGE A 13",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "vs Bears"
   }
  ],
  "ready": {
   "games": 14,
-  "ready": 5
+  "ready": 6
  },
  "next": {
   "id": "2-1-14",
