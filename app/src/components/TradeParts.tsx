@@ -7,7 +7,7 @@ import { playerHref } from '../lib/data'
 import { ordinal } from '../lib/format'
 import { num } from '../lib/tradeview'
 import type { Filled, FilledSide, Piece } from '../lib/trades'
-import { Avatar, DevPill, Logo, slug } from './ui'
+import { Avatar, DevPill, Logo, OwnerLink, slug } from './ui'
 
 export function HeroTeam({ side, city, owner, won, b }: { side: FilledSide; city?: string; owner?: string; won: boolean; b?: boolean }) {
   return (
@@ -16,7 +16,7 @@ export function HeroTeam({ side, city, owner, won, b }: { side: FilledSide; city
       <div className="tcard-team-id">
         <div className="label">{city ?? ' '}</div>
         <h1 className="display"><Link to={`/teams/${slug(side.team)}`}>{side.team}</Link></h1>
-        <div className="tcard-owner">{owner || (side.owner ? '' : 'No owner')}{side.accepted !== null && <span className={`pill ${side.accepted ? 'in' : ''}`}>{side.accepted ? 'Accepted' : 'Not accepted yet'}</span>}</div>
+        <div className="tcard-owner">{owner ? <OwnerLink name={owner} /> : (side.owner ? '' : 'No owner')}{side.accepted !== null && <span className={`pill ${side.accepted ? 'in' : ''}`}>{side.accepted ? 'Accepted' : 'Not accepted yet'}</span>}</div>
         {won && <span className="pill gold">Ahead on value</span>}
       </div>
     </div>

@@ -18,7 +18,7 @@ import { outLabel } from '../../server/outs.js'
 import { CAT, fmtCat, leaders, seasonLines, statLine } from '../lib/stats'
 import { DEFENSE, GROUP_NAME, OFFENSE, SPECIAL, groupAverages, lineup, rostersByTeam, type Slot } from '../lib/lineup'
 import { money, ordinal, pct, signed } from '../lib/format'
-import { Card, DevPill, Loading, Logo, NotFound, Odds, PlayerTag, SortTable, Tabs, TeamTag, slug } from '../components/ui'
+import { Card, DevPill, Loading, Logo, NotFound, Odds, PlayerTag, OwnerLink, SortTable, Tabs, TeamTag, slug } from '../components/ui'
 import { Columns, LineChart, Meter, TipRow } from '../components/charts'
 
 type Logs = Record<string, Table>
@@ -157,7 +157,7 @@ export default function TeamPage() {
         <div className="th-id">
           <Logo team={team.name} size={78} />
           <div style={{ minWidth: 0 }}>
-            <div className="label">{team.div} · {outLabel(team.name, outs) ?? (team.owner ? `Owner ${team.owner}` : 'CPU team')}</div>
+            <div className="label">{team.div} · {outLabel(team.name, outs) ?? (team.owner ? <>Owner <OwnerLink name={team.owner} /></> : 'CPU team')}</div>
             <h1 className="display">{team.city} {team.name}</h1>
             <div className="th-line">
               <b>{recStr(rec)}</b><span>{ordinal(divPlace)} in the {team.div}</span>

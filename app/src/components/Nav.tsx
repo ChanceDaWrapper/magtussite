@@ -6,6 +6,7 @@ import { divisions } from '../lib/derive'
 import { logoOf, slug } from './ui'
 import { useAuth } from '../lib/live/auth'
 import { useOffers } from '../lib/offers'
+import { useHoncho } from '../lib/block'
 
 /** `match`: a path prefix that also lights the item up (its other tabs, or its detail pages); `not`: paths under it that
  *  belong to another item. `badge`: a count shown on the item (offers waiting on you). */
@@ -57,7 +58,8 @@ export function menus(ph: PhaseInfo | null, offers?: { waiting: number } | null)
       { to: '/rosters/units', label: 'Roster lab', sub: 'What every roster is worth', match: '/rosters/' },
       { to: '/matchup', label: 'Matchup machine', sub: 'Any two teams head to head' },
       { to: '/owners', label: 'Owners', sub: 'Every owner’s record and rings' },
-      { to: '/trades', label: 'Trade cards', sub: 'Every trade made in Discord and the committee’s vote', tag: 'New', match: '/trades/', not: ['/trades/new', '/trades/offers'] },
+      { to: '/trades', label: 'Trade cards', sub: 'Every trade made in Discord and the committee’s vote', tag: 'New', match: '/trades/', not: ['/trades/new', '/trades/offers', '/trades/block'] },
+      { to: '/trades/block', label: 'Trade block', sub: 'Players owners are shopping', tag: 'New' },
       // for owners (a member with a team): build a trade, and the offers you're in
       ...(offers ? [
         { to: '/trades/new', label: 'Make a trade', sub: 'Build an offer for another owner' },
@@ -89,6 +91,7 @@ export function menus(ph: PhaseInfo | null, offers?: { waiting: number } | null)
  *  Shows nothing at all when the site has no sign-in set up (lib/live/backend.ts). */
 function Account() {
   const { configured, loading, me, admin, signIn, signOut } = useAuth()
+  const honcho = useHoncho()
   if (!configured || loading) return null
   if (!me) return (
     <div className="sn-acct">
@@ -103,7 +106,7 @@ function Account() {
         {me.avatar ? <img className="sn-avatar" src={me.avatar} alt="" width={32} height={32} /> : <span className="sn-avatar">{me.username[0]?.toUpperCase()}</span>}
         <div className="sn-who"><b title={me.username}>{me.username}</b><small>{me.team ?? (me.role === 'admin' ? 'Admin' : 'Member')}</small></div>
       </Link>
-      <div className="sn-acct-links">{admin && <Link to="/admin">Admin</Link>}<button onClick={signOut}>Sign out</button></div>
+      <div className="sn-acct-links">{(admin || honcho) && <Link to="/admin">Admin</Link>}<button onClick={signOut}>Sign out</button></div>
     </div>
   )
 }

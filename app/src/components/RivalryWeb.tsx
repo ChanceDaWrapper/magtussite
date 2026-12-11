@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import type { Team } from '../lib/data'
+import { OwnerLink } from './ui'
 
 // Every owner-vs-owner series as a web: owners around a circle, a curve for each pair that has played,
 // thicker the more they've met. Pick an owner and their curves turn green (they lead), red (they trail)
@@ -66,7 +67,7 @@ export default function RivalryWeb({ owners, current, teams, selected, onPick }:
       <div className="web-side">
         {me ? <>
           <div className="label">{hover && hover !== selected ? 'Hovering' : 'Selected'}</div>
-          <div className="web-name display">{me.owner}</div>
+          <div className="web-name display"><OwnerLink name={me.owner} /></div>
           <div className="muted num">{tot[0]}-{tot[1]} against other owners · {series.length} different opponents</div>
           <div className="web-facts">
             {most && <div><span className="label">Most played</span><b>{most[0]}</b><span className="num">{most[1][0]}-{most[1][1]}</span></div>}

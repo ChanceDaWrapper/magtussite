@@ -35,6 +35,8 @@ const Matchup = lazy(() => import('./pages/Matchup'))
 const Compare = lazy(() => import('./pages/Compare'))
 const Abilities = lazy(() => import('./pages/Abilities'))
 const Owners = lazy(() => import('./pages/Owners'))
+const OwnerPage = lazy(() => import('./pages/OwnerPage'))
+const TradeBlock = lazy(() => import('./pages/TradeBlock'))
 const News = lazy(() => import('./pages/News'))
 const Props = lazy(() => import('./pages/Props'))
 const Gotw = lazy(() => import('./pages/Gotw'))
@@ -239,10 +241,12 @@ function Shell({ index, checked }: { index: IndexFile; checked: string | null })
                   <Route path="/trades" element={<Trades />} />
                   {/* these three before /trades/:id: "new" and "offers" are pages, not trade ids (the router prefers them anyway) */}
                   <Route path="/trades/new" element={<TradeBuilder />} />
+                  <Route path="/trades/block" element={<TradeBlock />} />
                   <Route path="/trades/offers" element={<Offers />} />
                   <Route path="/trades/offers/:id" element={<Offers />} />
                   <Route path="/trades/:id" element={<Trades />} />
                   <Route path="/owners" element={<Owners />} />
+                  <Route path="/owners/:slug" element={<OwnerPage />} />
                   <Route path="/week" element={<Navigate to="/" replace />} />
                   <Route path="/week/:n" element={<WeekRedirect />} />
                   <Route path="/news" element={<News />} />

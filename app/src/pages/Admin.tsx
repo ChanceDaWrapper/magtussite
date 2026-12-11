@@ -7,14 +7,17 @@ import { clockLeft, onTheClock, PERMS, type Activity, type Backend, type LiveDra
 import { ago } from '../lib/format'
 import { Card, Loading, Logo, PageHead, Tabs } from '../components/ui'
 import Economy from './AdminEconomy'
+import Dashboard from './AdminDashboard'
+import { useHoncho } from '../lib/block'
 
 // The Admin page (/admin): everything that changes the site by hand, in one place. Each tab is its own component
 // and is listed in TABS below with the permission it needs, so adding an admin tool is: write the component, add
 // one line to TABS. What a member may do here is decided by the database (supabase/schema.sql), not by this page:
 // hiding a tab is only tidiness.
-type TabKey = 'draft' | 'members' | 'mc' | 'data' | 'activity'
+type TabKey = 'dashboard' | 'draft' | 'members' | 'mc' | 'data' | 'activity'
 type Ctx = { backend: Backend; me: Member; say: (msg: string, bad?: boolean) => void }
-const TABS: { key: TabKey; label: string; show: (can: ReturnType<typeof useAuth>['can']) => boolean; render: (c: Ctx) => ReactNode }[] = [
+const TABS: { key: TabKey; label: string; show: (can: ReturnType<typeof useAuth>['can'], honcho: boolean) => boolean; render: (c: Ctx) => ReactNode }[] = [
+  { key: 'dashboard', label: 'Dashboard', show: (_, honcho) => honcho, render: c => <Dashboard backend={c.backend} /> },
   { key: 'draft', label: 'Draft', show: can => can('draft.run') || can('draft.manage'), render: c => <DraftDesk {...c} /> },
   { key: 'members', label: 'Members', show: can => can('members.manage'), render: c => <Members {...c} /> },
   { key: 'mc', label: 'MC', show: can => can('mc.view'), render: c => <Economy backend={c.backend} /> },
@@ -26,16 +29,19 @@ export default function Admin() {
   const { tab } = useParams()
   const go = useNavigate()
   const auth = useAuth()
+  const honcho = useHoncho()
   const [note, setNote] = useState<{ msg: string; bad: boolean } | null>(null)
   const say = useCallback((msg: string, bad = false) => { setNote({ msg, bad }); window.setTimeout(() => setNote(n => (n?.msg === msg ? null : n)), bad ? 9000 : 4000) }, [])
 
-  const head = <PageHead eyebrow="Commissioner tools" title="Admin">Run the draft, manage who can do what, see the MC in circulation, and pull fresh data from EA.</PageHead>
-  if (!auth.configured) return <div>{head}<div className="empty">Sign-in isn’t set up on this site yet. The steps are in <code>docs/LIVE-SETUP.md</code>.</div></div>
+  const head = <PageHead eyebrow="Head honchos only" title="Admin">Run the draft, manage who can do what, see the MC in circulation, and pull fresh data from EA.</PageHead>
+  if (!auth.configured) return <div>{head}<div className="empty">Head honchos only. Sign-in isn’t set up on this site yet. The steps are in <code>docs/LIVE-SETUP.md</code>.</div></div>
   if (auth.loading) return <Loading />
-  if (!auth.me || !auth.backend) return <div>{head}<div className="crash"><h2 className="display">Sign in to continue</h2><p className="muted">The Admin page is for commissioners and the people they’ve given a job to.</p><div className="crash-actions"><button className="btn" onClick={auth.signIn}>Sign in with Discord</button></div></div></div>
-  if (!auth.admin) return <div>{head}<div className="empty">You’re signed in as {auth.me.username}, but nothing here has been opened to you. Ask a commissioner if you should have access.</div></div>
+  if (!auth.me || !auth.backend) return <div>{head}<div className="crash"><h2 className="display">Head honchos only</h2><p className="muted">The Admin page is for the head honchos (and the people they’ve given a job to). Sign in with Discord if you are one.</p><div className="crash-actions"><button className="btn" onClick={auth.signIn}>Sign in with Discord</button></div></div></div>
+  if (!auth.admin && honcho === null) return <Loading />
+  if (!auth.admin && !honcho) return <div>{head}<div className="empty">Head honchos only. You’re signed in as {auth.me.username}, but nothing here has been opened to you. Ask a head honcho if you should have access.</div></div>
 
-  const tabs = TABS.filter(t => t.show(auth.can))
+  const tabs = TABS.filter(t => t.show(auth.can, !!honcho))
+  if (tabs.length === 0) return <div>{head}<div className="empty">Head honchos only. Nothing here has been opened to you.</div></div>
   const current = tabs.find(t => t.key === tab) ?? tabs[0]
   return (
     <div>

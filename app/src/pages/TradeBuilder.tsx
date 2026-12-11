@@ -73,6 +73,17 @@ function Builder({ team }: { team: string }) {
     setTo(other); setMine(offer.sides[offer.mine] ?? NOTHING); setTheirs(offer.sides[other] ?? NOTHING)
   }, [offer, canCounter])
 
+  // Make offer on the trade block (/trades/new?add=<player id>): the player goes on the other side, once.
+  const addId = (params.get('add') ?? '').trim()
+  const prefilled = useRef(false)
+  useEffect(() => {
+    if (!addId || counterMode || prefilled.current || !files) return
+    prefilled.current = true
+    const p = files.players.find(x => String(x.id) === addId)
+    if (!p || !p.team || p.team === team) return
+    setTo(p.team); setTheirs({ ...NOTHING, players: [String(p.id)] })
+  }, [addId, counterMode, files, team])
+
   // Pieces in a trade the committee has approved but that hasn't been made in Madden yet can't be put in another deal.
   // Their picks already belong to the team receiving them.
   const locks = useMemo(() => {

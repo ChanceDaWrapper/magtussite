@@ -1,17 +1,13 @@
 import { useMemo, useState } from 'react'
 import { useFiles, type RecordsFile } from '../lib/data'
 import { useLeague } from '../lib/league'
-import { Card, Loading, Logo, PageHead, SortTable, TeamTag } from '../components/ui'
+import { Card, Loading, Logo, OwnerLink, PageHead, SortTable, TeamTag } from '../components/ui'
+import { listedOwners, ownerBook } from '../../server/owners.js'
 import { Columns, TipRow } from '../components/charts'
 import { roman } from './History'
 import RivalryWeb from '../components/RivalryWeb'
 
 const num = (m: string) => Number(m.match(/\d+/)?.[0] ?? 0)
-
-type O = {
-  owner: string; w: number; l: number; t: number; pf: number; pa: number; pw: number; pl: number; titles: number
-  teams: Map<string, number>; tags: Set<string>; seasons: Set<string>; vs: Map<string, [number, number]>; byYear: Map<string, [number, number]>
-}
 
 export default function Owners() {
   const { league, teams } = useLeague()
@@ -21,43 +17,7 @@ export default function Owners() {
   const who = (tag: string) => names[tag] ?? tag                   // one person, one row: old gamertags fold in
   const games = f?.records?.games ?? []
   const madden = league.madden ?? [...new Set(games.map(g => g.madden))].sort((a, b) => num(b) - num(a))[0] ?? ''
-  const owners = useMemo(() => {
-    const m = new Map<string, O>()
-    const get = (o: string) => {
-      if (!m.has(o)) m.set(o, { owner: o, w: 0, l: 0, t: 0, pf: 0, pa: 0, pw: 0, pl: 0, titles: 0, teams: new Map(), tags: new Set(), seasons: new Set(), vs: new Map(), byYear: new Map() })
-      return m.get(o)!
-    }
-    for (const g of games) {
-      if (g.madden !== madden) continue                           // this Madden only: older ones weren't tracked game by game
-      if (g.how && g.how !== 'played') continue                   // owners' own games only
-      for (const [meTag, themTag, team, pf, pa] of [[g.ho, g.ao, g.home, g.hs, g.as], [g.ao, g.ho, g.away, g.as, g.hs]] as [string | null, string | null, string, number, number][]) {
-        if (!meTag) continue
-        const me = who(meTag), them = themTag ? who(themTag) : null
-        const o = get(me)
-        o.tags.add(meTag)
-        const res = pf > pa ? 0 : pf < pa ? 1 : 2
-        const yr = String(g.year)
-        o.seasons.add(yr)
-        o.teams.set(team, (o.teams.get(team) ?? 0) + 1)
-        if (g.week > 18) {
-          if (res === 0) o.pw++; else if (res === 1) o.pl++
-          if (g.week === 23 && res === 0) o.titles++
-        } else {
-          if (res === 0) o.w++; else if (res === 1) o.l++; else o.t++
-          o.pf += pf; o.pa += pa
-          const y = o.byYear.get(yr) ?? [0, 0]
-          y[res === 0 ? 0 : 1] += res === 2 ? 0 : 1
-          o.byYear.set(yr, y)
-        }
-        if (them) {
-          const v = o.vs.get(them) ?? [0, 0]
-          if (res === 0) v[0]++; else if (res === 1) v[1]++
-          o.vs.set(them, v)
-        }
-      }
-    }
-    return [...m.values()].filter(o => o.w + o.l + o.t >= 5)
-  }, [f, madden])
+  const owners = useMemo(() => listedOwners(ownerBook(games, who, madden)), [f, madden])
   const rings = useMemo(() => {
     const m = new Map<string, { n: number; bowls: number[]; team: string | null; cur: number }>()
     for (const c of f?.records?.champions ?? []) {
@@ -88,9 +48,11 @@ export default function Owners() {
       <Card className="section" title="Owner standings" sub={<><span className="pill era-now">{madden}</span> Click a column to sort · click an owner for their history</>} flush>
         <SortTable rows={owners} rowKey={o => o.owner} initial="w" rank cols={[
           { key: 'owner', label: 'Owner', value: o => o.owner.toLowerCase(), desc: false,
-            render: o => <button onClick={() => setPick(o.owner)} style={{ border: 0, background: 'none', cursor: 'pointer', padding: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
-              {current.get(o.owner) ? <Logo team={current.get(o.owner)!} size={22} /> : <span style={{ width: 22 }} />}<b>{o.owner}</b>
-              {[...o.tags].filter(t => t !== o.owner).length > 0 && <small className="muted">{[...o.tags].filter(t => t !== o.owner).join(' · ')}</small>}</button> },
+            render: o => <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <button onClick={() => setPick(o.owner)} title="Show their history below" aria-label={`Show ${o.owner}'s history below`} style={{ border: 0, background: 'none', cursor: 'pointer', padding: 0, display: 'flex' }}>
+                {current.get(o.owner) ? <Logo team={current.get(o.owner)!} size={22} /> : <span style={{ width: 22 }} />}</button>
+              <b><OwnerLink name={o.owner} /></b>
+              {[...o.tags].filter(t => t !== o.owner).length > 0 && <small className="muted">{[...o.tags].filter(t => t !== o.owner).join(' · ')}</small>}</span> },
           { key: 'w', label: 'W', align: 'r', strong: true, value: o => o.w },
           { key: 'l', label: 'L', align: 'r', value: o => o.l },
           { key: 'pct', label: 'Pct', align: 'r', value: o => (o.w + o.t / 2) / Math.max(1, o.w + o.l + o.t), render: o => ((o.w + o.t / 2) / Math.max(1, o.w + o.l + o.t)).toFixed(3).replace(/^0/, '') },
@@ -107,7 +69,7 @@ export default function Owners() {
           {rings.map(([o, r]) => (
             <div key={o} className="ring-row">
               {r.team ? <Logo team={r.team} size={22} /> : <span style={{ width: 22 }} />}
-              <b>{o}</b>
+              <b><OwnerLink name={o} /></b>
               <span className="muted">{r.bowls.map(roman).join(' · ')}</span>
               <span className="v">{'🏆'.repeat(Math.min(r.n, 6))}{r.n > 6 ? `+${r.n - 6}` : ''}</span>
             </div>
@@ -117,7 +79,7 @@ export default function Owners() {
 
       {focus && (
         <div className="grid g-main section" id="owner-focus" style={{ scrollMarginTop: 80 }}>
-          <Card title={focus.owner} sub={`${focus.w}-${focus.l}${focus.t ? `-${focus.t}` : ''} in the regular season · ${focus.pw}-${focus.pl} in the playoffs`}
+          <Card title={<OwnerLink name={focus.owner} />} sub={`${focus.w}-${focus.l}${focus.t ? `-${focus.t}` : ''} in the regular season · ${focus.pw}-${focus.pl} in the playoffs`}
             right={<select className="select" value={focus.owner} onChange={e => setPick(e.target.value)}>{[...owners].sort((a, b) => a.owner.localeCompare(b.owner)).map(o => <option key={o.owner}>{o.owner}</option>)}</select>}>
             <Columns height={220} cols={years.map(([y, r]) => ({ key: y, label: y.split(' ')[0].slice(2), value: r[0] - r[1], color: r[0] >= r[1] ? 'var(--win)' : 'var(--loss)' }))}
               yFmt={v => (v > 0 ? `+${v}` : String(v))}
@@ -130,7 +92,7 @@ export default function Owners() {
           <Card title="Head to head" sub="Against other owners" flush>
             <table className="t"><tbody>
               {[...focus.vs.entries()].sort((a, b) => (b[1][0] + b[1][1]) - (a[1][0] + a[1][1])).slice(0, 15).map(([o, r]) => (
-                <tr key={o}><td>{current.get(o) ? <TeamTag team={current.get(o)!} size={18} link={false} sub={o} /> : o}</td>
+                <tr key={o}><td>{current.get(o) ? <TeamTag team={current.get(o)!} size={18} owner={o} /> : <OwnerLink name={o} />}</td>
                   <td className={`r strong ${r[0] > r[1] ? 'good' : r[0] < r[1] ? 'bad' : ''}`}>{r[0]}-{r[1]}</td></tr>
               ))}
             </tbody></table>

@@ -5,9 +5,11 @@
 // works here works the same against the real thing. Other tabs of the same browser see changes live.
 //
 // Who you are signed in as: localStorage "liveDemoAs" = "u-admin" (default), "u-owner" or "u-fan".
-import type { Activity, Backend, DraftStatus, LiveDraft, Member, MoveKind, OfferRequest, Perm, TeamLink, Wallet, WalletMove } from './types'
+import type { Activity, AdminView, Backend, DraftStatus, Listing, LiveDraft, Member, MoveKind, OfferRequest, OfferResult, Perm, TeamLink, Wallet, WalletMove } from './types'
 import { tradeList, tradeView, type TradeDoc } from '../../../server/trades.js'
 import { NO_TEAM, checkRequest, offerList, offerView, type OfferDoc } from '../../../server/offers.js'
+import { blockMe, blockView, MAX_PER_TEAM } from '../../../server/block.js'
+import { adminView } from '../../../server/admin.js'
 import { demoBot, demoCommittee, demoOffers, demoRoles, type DemoOffer } from './demoOffers'
 
 /** `offers`, `made` (trades the stand-in bot made from offers or direct submits) are the stand-in bot's records. */
@@ -200,6 +202,22 @@ export function demoBackend(): Backend {
       if (!view) throw new Error(`There is no offer ${id.toUpperCase()} that you can see.`)
       return view
     },
+    block: async () => {
+      await new Promise(r => setTimeout(r, 150))
+      const m = me(read())
+      return { listings: blockView(demoListings), connected: true, ...(m ? { me: blockMe(m, demoRoles(m.discordId)) } : {}) }
+    },
+    admin: async () => {
+      await new Promise(r => setTimeout(r, 200))
+      const s = read(), m = signedIn(s)
+      if (!demoRoles(m.discordId).override) throw new Error('Head honchos only. This page is for the people with the trade override role.')
+      const now = Math.floor(Date.now() / 1000)
+      return adminView({
+        trades: allTrades(s), offers: s.offers, outs: { outs: [{ team: 'Lions', since_week: 8, return_week: 14 }] },
+        status: { at: now - 120, quiet: [{ team: 'Jets', weeks: 3, since_week: 9 }], inbox: { queue: 0, oldest_new_at: null, last_done_at: now - 600, failed_24h: 1 },
+          bot: { started_at: now - 86400 * 2, week: { season: 2, stage: 'regular', week: 12 }, site_fetch_at: now - 900 }, data: { built: new Date().toISOString(), abilities: true } },
+      }) as AdminView
+    },
     askOffers: async (action, payload) => {
       await new Promise(r => setTimeout(r, 300))
       const s = read(), m = signedIn(s)
@@ -207,7 +225,8 @@ export function demoBackend(): Backend {
       if (!NO_TEAM.includes(action) && !m.team) throw new Error('Only team owners can make trades. A commissioner links your Discord account to your team on the Admin page.')
       const checked = checkRequest(action, payload, m)
       if (!checked.payload) throw new Error(checked.error)
-      const result = action === 'trade.vote' || action === 'trade.force' || action === 'trade.cancel'
+      const result = action === 'block.add' || action === 'block.remove' ? demoBlockMove(action, m, checked.payload)
+        : action === 'trade.vote' || action === 'trade.force' || action === 'trade.cancel'
         ? demoCommittee(s, m, action, checked.payload, id => {
           const doc = allTrades(s).find(t => t.id === id)
           if (doc && !s.made.includes(doc)) s.made.unshift(doc)             // a made-up trade comes into the stand-in bot's records once it's touched
@@ -226,6 +245,28 @@ export function demoBackend(): Backend {
       return a
     },
   }
+}
+
+/** The stand-in trade block (lost on reload). The real rules are the bot's (bot/trade_block.py); this keeps the same limits. */
+const demoListings: Listing[] = [
+  { player_id: '555222442', team: 'Broncos', note: 'Open to offers, mostly for picks', asking: 'A 2nd-round pick', added_at: Math.floor(Date.now() / 1000) - 7200 },
+  { player_id: '555221285', team: 'Falcons', note: '', asking: 'A starting CB', added_at: Math.floor(Date.now() / 1000) - 86400 },
+]
+function demoBlockMove(action: 'block.add' | 'block.remove', m: Member, payload: Record<string, unknown>): OfferResult {
+  const id = String(payload.player_id)
+  const at = demoListings.findIndex(l => l.player_id === id)
+  if (action === 'block.remove') {
+    if (at < 0) return { ok: false, message: 'That player isn’t on the trade block.' }
+    if (!demoRoles(m.discordId).override && demoListings[at].team !== m.team) return { ok: false, message: `Only the ${demoListings[at].team} owner (or a head honcho) can take him off the block.` }
+    demoListings.splice(at, 1)
+    return { ok: true, message: 'He’s off the trade block.' }
+  }
+  if (!m.team) return { ok: false, message: 'You don’t run a team here yet.' }
+  const mine = demoListings.filter(l => l.team === m.team)
+  if (at < 0 && mine.length >= MAX_PER_TEAM) return { ok: false, message: `The ${m.team} already have ${MAX_PER_TEAM} players on the block. Take one off first.` }
+  const row = { player_id: id, team: m.team, note: String(payload.note ?? ''), asking: String(payload.asking ?? ''), added_at: Math.floor(Date.now() / 1000) }
+  if (at < 0) demoListings.push(row); else demoListings[at] = row
+  return { ok: true, message: 'He’s on the trade block.' }
 }
 
 /** Every trade the stand-in bot has: the ones it made (or changed), then the made-up ones it hasn't touched or removed. */

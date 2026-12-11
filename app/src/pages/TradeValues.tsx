@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { sf, useFiles, useSeason, type Player } from '../lib/data'
 import { POS_GROUPS } from '../lib/derive'
 import { useLeague } from '../lib/league'
+import { pickEquiv } from '../lib/pickequiv'
 import { Card, Loading, PageHead, PlayerTag, SortTable, TeamTag, type ColDef } from '../components/ui'
 
 const DEV_RANK: Record<string, number> = { Normal: 0, Star: 1, Superstar: 2, 'X-Factor': 3 }
@@ -35,7 +36,7 @@ export default function TradeValues() {
     ...(showThp ? [{ key: 'thp', label: 'THP', title: 'Throw power (QBs)', align: 'r' as const,
       value: (p: Player) => p.pos === 'QB' ? (p.ratings?.throwPower ?? 0) : -1, render: (p: Player) => p.pos === 'QB' ? (p.ratings?.throwPower ?? '—') : '' }] : []),
     { key: 'tv', label: 'Value', value: p => p.tv!, align: 'r', strong: true,
-      render: p => <>{Math.round(p.tv!).toLocaleString()} <small className="muted">#{rank.get(p.id)}</small></> },
+      render: p => <>{Math.round(p.tv!).toLocaleString()} <small className="muted">#{rank.get(p.id)} · {pickEquiv(p.tv)}</small></> },
   ]
 
   return (

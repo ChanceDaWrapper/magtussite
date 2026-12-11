@@ -91,7 +91,7 @@ const deal = { Falcons: side(['501'], ['2029-1-Falcons'], 50), Broncos: side(['7
 const bad = (action, payload, m = me) => { const r = checkRequest(action, payload, m); return r.error ? r.error : null }
 const good = (action, payload, m = me) => { const r = checkRequest(action, payload, m); return r.error ? null : r.payload }
 
-check('ten actions, and the DM switch isn’t one', ACTIONS.length === 10 && ACTIONS.join() === 'offer.new,offer.approve,offer.counter,offer.deny,offer.cancel,offer.cancel_all,trade.new,trade.vote,trade.force,trade.cancel' && !!bad('pref.dm', { dm: 'on' }), ACTIONS)
+check('twelve actions (ten for offers and trades, two for the trade block), and the DM switch isn’t one', ACTIONS.length === 12 && ACTIONS.join() === 'offer.new,offer.approve,offer.counter,offer.deny,offer.cancel,offer.cancel_all,trade.new,trade.vote,trade.force,trade.cancel,block.add,block.remove' && !!bad('pref.dm', { dm: 'on' }), ACTIONS)
 check('an action that isn’t one', bad('offer.delete', {}) && bad('', {}) && bad(undefined, {}) && bad('trade.submit', {}), null)
 
 let p = good('offer.new', { to_team: 'Broncos', sides: deal })

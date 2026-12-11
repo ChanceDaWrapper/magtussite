@@ -15,6 +15,8 @@
 // audit log's lines, not the pieces). Live offers show; a finished one (agreed, denied, cancelled, expired) shows for
 // SHOW_DAYS after its last move.
 
+import { MAX_ASKING, MAX_NOTE } from './block.js'
+
 export const STATUSES = ['live', 'agreed', 'denied', 'cancelled', 'expired']
 /** How long a finished offer stays in a member's list, counted from its last move. */
 export const SHOW_DAYS = 7
@@ -95,10 +97,10 @@ export function offerList(docs, me, now = Date.now() / 1000) {
 // ---------- what the site may ask the bot to do ----------
 
 /** What a request asks for, and what the bot's inbox row (`site_inbox`) looks like once the bot has answered. */
-export const ACTIONS = ['offer.new', 'offer.approve', 'offer.counter', 'offer.deny', 'offer.cancel', 'offer.cancel_all', 'trade.new', 'trade.vote', 'trade.force', 'trade.cancel']
+export const ACTIONS = ['offer.new', 'offer.approve', 'offer.counter', 'offer.deny', 'offer.cancel', 'offer.cancel_all', 'trade.new', 'trade.vote', 'trade.force', 'trade.cancel', 'block.add', 'block.remove']
 /** The requests that need a signed-in Discord account but not a team: the committee's own (a committee member may run
  *  no team). The bot checks the member's Discord roles itself. */
-export const NO_TEAM = ['trade.vote', 'trade.force', 'trade.cancel']
+export const NO_TEAM = ['trade.vote', 'trade.force', 'trade.cancel', 'block.remove']
 export const MAX_REASON = 400
 /** At most this many requests from one member in this many minutes. */
 export const RATE_LIMIT = 10
@@ -174,6 +176,17 @@ export function checkRequest(action, payload, me) {
       return id() ? { payload: { offer_id: id() } } : { error: 'An offer’s id looks like O7.' }
     case 'offer.cancel_all':
       return { payload: {} }
+    case 'block.add':
+    case 'block.remove': {
+      const pid = typeof payload.player_id === 'string' ? payload.player_id : Number.isSafeInteger(payload.player_id) ? String(payload.player_id) : ''
+      if (!PLAYER_ID.test(pid)) return { error: 'Pick a player.' }
+      if (action === 'block.remove') return { payload: { player_id: pid } }
+      const note = payload.note === undefined || payload.note === null ? '' : payload.note
+      const asking = payload.asking === undefined || payload.asking === null ? '' : payload.asking
+      if (typeof note !== 'string' || note.trim().length > MAX_NOTE) return { error: `The note can be at most ${MAX_NOTE} characters.` }
+      if (typeof asking !== 'string' || asking.trim().length > MAX_ASKING) return { error: `What you’re asking for can be at most ${MAX_ASKING} characters.` }
+      return { payload: { player_id: pid, note: note.trim(), asking: asking.trim() } }
+    }
     case 'trade.vote': {
       const tid = typeof payload.trade_id === 'string' && TRADE_ID.test(payload.trade_id) ? payload.trade_id : null
       if (!tid) return { error: 'A trade’s id looks like T12.' }

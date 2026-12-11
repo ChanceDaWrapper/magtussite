@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { playerHref, seasonLabel, useSeason, type Game, type Player, type Team } from '../lib/data'
 import { pct } from '../lib/format'
 import { useLeague } from '../lib/league'
+import { ownerSlug } from '../../server/owners.js'
 
 export function slug(team: string) {
   return team.toLowerCase().replace(/ /g, '-')
@@ -15,9 +16,23 @@ export function Logo({ team, size = 24 }: { team: string; size?: number }) {
   return <img className="logo" src={logoOf(team)} width={size} height={size} alt="" loading="lazy" />
 }
 
-export function TeamTag({ team, size = 22, abbr, link = true, sub }: { team: Team | string; size?: number; abbr?: boolean; link?: boolean; sub?: ReactNode }) {
+/** An owner's name, linked to their profile (/owners/:slug). Nothing when there is no owner. */
+export function OwnerLink({ name }: { name?: string | null }) {
+  return name ? <Link to={`/owners/${ownerSlug(name)}`}>{name}</Link> : null
+}
+
+/** A team's logo and name, linked to the team. `owner` adds the owner's name after it, linked to their profile. */
+export function TeamTag({ team, size = 22, abbr, link = true, sub, owner }: { team: Team | string; size?: number; abbr?: boolean; link?: boolean; sub?: ReactNode; owner?: string | null }) {
   const name = typeof team === 'string' ? team : team.name
   const text = abbr && typeof team !== 'string' ? team.abbr : name
+  if (owner && link) {
+    return (
+      <span className="team-tag">
+        <Link to={`/teams/${slug(name)}`} style={{ display: 'inline-flex', alignItems: 'center', gap: 8, minWidth: 0 }}><Logo team={name} size={size} /><span>{text}</span></Link>
+        <small className="muted" style={{ fontWeight: 500 }}><OwnerLink name={owner} /></small>
+      </span>
+    )
+  }
   const body = (
     <span className="team-tag">
       <Logo team={name} size={size} />

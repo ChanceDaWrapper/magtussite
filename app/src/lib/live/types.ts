@@ -152,8 +152,12 @@ export type OfferCard = {
 /** Your offers. */
 export type OfferList = { offers: OfferCard[] }
 /** What the site can ask the bot to do. The payloads are checked by app/server/offers.js (checkRequest). */
-export type OfferAction = 'offer.new' | 'offer.approve' | 'offer.counter' | 'offer.deny' | 'offer.cancel' | 'offer.cancel_all' | 'trade.new' | 'trade.vote' | 'trade.force' | 'trade.cancel'
+export type OfferAction = 'offer.new' | 'offer.approve' | 'offer.counter' | 'offer.deny' | 'offer.cancel' | 'offer.cancel_all' | 'trade.new' | 'trade.vote' | 'trade.force' | 'trade.cancel' | 'block.add' | 'block.remove'
 export type OfferPayload = Record<string, unknown>
+/** The trade block (app/server/block.js): `me` is there when signed in (their team may list its players; a head honcho may remove any). */
+export type { Listing, BlockMe } from '../../../server/block.js'
+export type BlockList = { listings: import('../../../server/block.js').Listing[]; connected: boolean; me?: import('../../../server/block.js').BlockMe }
+export type { AdminView } from '../../../server/admin.js'
 /** The bot's answer to a request. `pending`: the bot hasn't answered yet (this site-side note is not from the bot). */
 export type OfferResult = { ok: boolean; message: string; offer_id?: string; trade_id?: string; pending?: boolean }
 /** A request on its way: new (filed) · working (the bot has it) · done · failed. */
@@ -216,6 +220,10 @@ export interface Backend {
   offer(id: string, fresh?: boolean): Promise<OfferCard>
   /** Ask the bot to do something (offers.ts sendRequest waits for its answer). Resolves with the request's id. */
   askOffers(action: OfferAction, payload: OfferPayload): Promise<{ request: string }>
+  /** The trade block, with who you are on it once signed in. */
+  block(fresh?: boolean): Promise<BlockList>
+  /** The head honchos' dashboard. Refused (403) for anyone else: the server decides, not this page. */
+  admin(): Promise<import('../../../server/admin.js').AdminView>
   /** How a request is going, and the bot's answer once it has one. */
   request(id: string): Promise<OfferRequest>
 }

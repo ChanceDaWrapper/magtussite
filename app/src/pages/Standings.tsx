@@ -39,7 +39,7 @@ function StandingsTable({ teams, recs, odds, seeds, cutAfter }: {
             return (
               <tr key={t.name} className={cutAfter !== undefined && i === cutAfter - 1 ? 'cut' : ''}>
                 {seeds && <td className="rank">{i < 7 ? i + 1 : ''}</td>}
-                <td><TeamTag team={t} sub={t.owner || 'CPU'} /></td>
+                <td><TeamTag team={t} owner={t.owner} sub={t.owner ? undefined : 'CPU'} /></td>
                 <td className="r strong">{recStr(r)}</td>
                 <td className="r">{r.pct.toFixed(3).replace(/^0/, '')}</td>
                 <td className="r">{r.pf}</td><td className="r">{r.pa}</td>

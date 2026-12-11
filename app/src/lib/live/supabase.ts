@@ -4,7 +4,7 @@
 // Reads go straight to the tables (row level security decides what comes back). Every change calls one of the
 // database functions in supabase/schema.sql, which check the caller's permissions themselves.
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
-import type { Activity, Backend, Circulation, ClockAction, DraftStatus, LiveDraft, Member, OfferCard, OfferList, OfferRequest, Slot, TeamLink, TradeCard, TradeRoles, Wallet } from './types'
+import type { Activity, Backend, BlockList, Circulation, ClockAction, DraftStatus, LiveDraft, Member, OfferCard, OfferList, OfferRequest, Slot, TeamLink, TradeCard, TradeRoles, Wallet } from './types'
 import { askSite } from '../trades'
 
 type MemberRow = { id: string; discord_id?: string | null; username: string; avatar_url: string | null; team: string | null; role: 'member' | 'admin'; perms: string[] | null; last_seen: string | null }
@@ -177,6 +177,8 @@ export function supabaseBackend(url: string, anonKey: string): Backend {
 
     offers: fresh => api<OfferList>(`/api/offers${fresh ? '?fresh=1' : ''}`),
     offer: async (id, fresh) => (await api<{ offer: OfferCard }>(`/api/offers?id=${encodeURIComponent(id)}${fresh ? '&fresh=1' : ''}`)).offer,
+    block: fresh => open<BlockList>(`/api/block${fresh ? '?fresh=1' : ''}`),
+    admin: () => api('/api/admin'),
     askOffers: (action, payload) => api<{ request: string }>('/api/offers', { action, payload }),
     request: id => api<OfferRequest>(`/api/offers?request=${encodeURIComponent(id)}`),
   }
