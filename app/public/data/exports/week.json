@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1797013172,
- "advancedAt": 1797006288,
+ "pulled": 1797020309,
+ "advancedAt": 1797010045,
  "id": "2-1-13",
  "season": 2,
  "year": 2028,
@@ -144,7 +144,7 @@
    "homeScore": null,
    "how": null,
    "forceWin": 2,
-   "timesPlayed": 0,
+   "timesPlayed": 1,
    "gameTime": "Sun 1:00 PM",
    "gotw": false,
    "ready": false
@@ -467,7 +467,7 @@
    "team": "Jets",
    "user": "kamranH5216",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "@ Patriots"
   },
@@ -499,7 +499,7 @@
    "team": "Patriots",
    "user": "FRIG0FF69",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "vs Jets"
   },
