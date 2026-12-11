@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1796962711,
- "advancedAt": 1796951368,
+ "pulled": 1796965517,
+ "advancedAt": 1796959407,
  "id": "2-1-13",
  "season": 2,
  "year": 2028,
@@ -387,7 +387,7 @@
    "team": "Chargers",
    "user": "Primeape_13",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "vs Buccaneers"
   },
