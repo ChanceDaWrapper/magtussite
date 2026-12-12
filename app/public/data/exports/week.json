@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1797032346,
- "advancedAt": 1797026059,
+ "pulled": 1797034708,
+ "advancedAt": 1797028421,
  "id": "2-1-13",
  "season": 2,
  "year": 2028,
@@ -165,7 +165,7 @@
    "homeScore": null,
    "how": null,
    "forceWin": 2,
-   "timesPlayed": 0,
+   "timesPlayed": 1,
    "gameTime": "Sun 1:00 PM",
    "gotw": false,
    "ready": false
@@ -435,7 +435,7 @@
    "team": "Eagles",
    "user": "zocs325",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "@ Steelers"
   },
@@ -531,7 +531,7 @@
    "team": "Steelers",
    "user": "WildCylinder422",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "vs Eagles"
   },
