@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1797034708,
- "advancedAt": 1797028421,
+ "pulled": 1797041978,
+ "advancedAt": 1797035691,
  "id": "2-1-13",
  "season": 2,
  "year": 2028,
@@ -160,15 +160,15 @@
    "awayHuman": true,
    "homeHuman": true,
    "kind": "uvu",
-   "played": false,
-   "awayScore": null,
-   "homeScore": null,
-   "how": null,
+   "played": true,
+   "awayScore": 23,
+   "homeScore": 6,
+   "how": "played",
    "forceWin": 2,
    "timesPlayed": 1,
    "gameTime": "Sun 1:00 PM",
    "gotw": false,
-   "ready": false
+   "ready": true
   },
   {
    "id": 545784072,
@@ -312,7 +312,7 @@
    "homeScore": null,
    "how": null,
    "forceWin": 2,
-   "timesPlayed": 0,
+   "timesPlayed": 1,
    "gameTime": "Thu 8:20 PM",
    "gotw": false,
    "ready": false
@@ -355,7 +355,7 @@
    "team": "Broncos",
    "user": "chancedawrapper",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "Bye Week"
   },
@@ -363,7 +363,7 @@
    "team": "Browns",
    "user": "In Da 347",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "Titans 0, Browns 17, (1 Start)"
   },
@@ -403,7 +403,7 @@
    "team": "Colts",
    "user": "RedStokers",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "@ Ravens"
   },
@@ -435,9 +435,9 @@
    "team": "Eagles",
    "user": "zocs325",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
-   "game": "@ Steelers"
+   "game": "Eagles 23, Steelers 6, (1 Start)"
   },
   {
    "team": "Falcons",
@@ -515,7 +515,7 @@
    "team": "Ravens",
    "user": "SmoothButter16",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "vs Colts"
   },
@@ -531,9 +531,9 @@
    "team": "Steelers",
    "user": "WildCylinder422",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
-   "game": "vs Eagles"
+   "game": "Eagles 23, Steelers 6, (1 Start)"
   },
   {
    "team": "Texans",
@@ -562,7 +562,7 @@
  ],
  "ready": {
   "games": 14,
-  "ready": 8
+  "ready": 9
  },
  "next": {
   "id": "2-1-14",
