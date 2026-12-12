@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1797087185,
- "advancedAt": 1797079994,
+ "pulled": 1797092375,
+ "advancedAt": 1797085184,
  "id": "2-1-14",
  "season": 2,
  "year": 2028,
@@ -501,7 +501,7 @@
    "team": "Jaguars",
    "user": "darb2626",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "vs Titans"
   },
