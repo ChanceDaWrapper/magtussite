@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1797056350,
- "advancedAt": 1797052431,
+ "pulled": 1797063552,
+ "advancedAt": 1797056473,
  "id": "2-1-14",
  "season": 2,
  "year": 2028,
@@ -477,7 +477,7 @@
    "team": "Eagles",
    "user": "zocs325",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "vs Giants"
   },
