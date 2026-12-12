@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1797099557,
- "advancedAt": 1797092366,
+ "pulled": 1797106753,
+ "advancedAt": 1797096243,
  "id": "2-1-14",
  "season": 2,
  "year": 2028,
@@ -81,7 +81,7 @@
    "homeScore": null,
    "how": null,
    "forceWin": 2,
-   "timesPlayed": 0,
+   "timesPlayed": 1,
    "gameTime": "Sun 1:00 PM",
    "gotw": false,
    "ready": false
@@ -445,7 +445,7 @@
    "team": "Colts",
    "user": "RedStokers",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "vs Cowboys"
   },
@@ -461,7 +461,7 @@
    "team": "Cowboys",
    "user": "madmike08",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "@ Colts"
   },
