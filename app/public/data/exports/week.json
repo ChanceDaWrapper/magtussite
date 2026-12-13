@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1797113914,
- "advancedAt": 1797103404,
+ "pulled": 1797121113,
+ "advancedAt": 1797110603,
  "id": "2-1-14",
  "season": 2,
  "year": 2028,
@@ -160,15 +160,15 @@
    "awayHuman": true,
    "homeHuman": true,
    "kind": "uvu",
-   "played": false,
-   "awayScore": null,
-   "homeScore": null,
-   "how": null,
+   "played": true,
+   "awayScore": 28,
+   "homeScore": 18,
+   "how": "played",
    "forceWin": 2,
-   "timesPlayed": 0,
+   "timesPlayed": 1,
    "gameTime": "Sun 1:00 PM",
    "gotw": false,
-   "ready": false
+   "ready": true
   },
   {
    "id": 545784076,
@@ -365,7 +365,7 @@
    "team": "49ers",
    "user": "Playboi_Kadi",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "vs Vikings"
   },
@@ -437,7 +437,7 @@
    "team": "Chiefs",
    "user": "WildHawk307",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "@ Saints"
   },
@@ -469,7 +469,7 @@
    "team": "Dolphins",
    "user": "RiverMonster23",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "@ Seahawks"
   },
@@ -479,7 +479,7 @@
    "readyToAdvance": false,
    "online": false,
    "autoPilot": false,
-   "game": "vs Giants"
+   "game": "Giants 28, Eagles 18, (1 Start)"
   },
   {
    "team": "Falcons",
@@ -495,7 +495,7 @@
    "readyToAdvance": false,
    "online": false,
    "autoPilot": false,
-   "game": "@ Eagles"
+   "game": "Giants 28, Eagles 18, (1 Start)"
   },
   {
    "team": "Jaguars",
@@ -573,7 +573,7 @@
    "team": "Steelers",
    "user": "WildCylinder422",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "Steelers 7, Commanders 38, (1 Start)"
   },
@@ -604,7 +604,7 @@
  ],
  "ready": {
   "games": 16,
-  "ready": 6
+  "ready": 7
  },
  "next": {
   "id": "2-1-15",
