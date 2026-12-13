@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1797142744,
- "advancedAt": 1797135213,
+ "pulled": 1797149951,
+ "advancedAt": 1797143345,
  "id": "2-1-14",
  "season": 2,
  "year": 2028,
@@ -93,10 +93,10 @@
    "awayTeamId": 776470539,
    "homeTeamId": 776470557,
    "awayUser": "WildHawk307",
-   "homeUser": "",
+   "homeUser": "ALiLLucky21",
    "awayHuman": true,
-   "homeHuman": false,
-   "kind": "uvc",
+   "homeHuman": true,
+   "kind": "uvu",
    "played": false,
    "awayScore": null,
    "homeScore": null,
@@ -105,7 +105,7 @@
    "timesPlayed": 0,
    "gameTime": "Sun 1:00 PM",
    "gotw": false,
-   "ready": true
+   "ready": false
   },
   {
    "id": 545784071,
@@ -405,7 +405,7 @@
    "team": "Browns",
    "user": "In Da 347",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "Browns 13, Broncos 51, (1 Start)"
   },
@@ -562,6 +562,14 @@
    "game": "Bengals 20, Ravens 21, (1 Start)"
   },
   {
+   "team": "Saints",
+   "user": "ALiLLucky21",
+   "readyToAdvance": false,
+   "online": false,
+   "autoPilot": false,
+   "game": "vs Chiefs"
+  },
+  {
    "team": "Seahawks",
    "user": "BAG OF PHISH",
    "readyToAdvance": false,
@@ -604,7 +612,7 @@
  ],
  "ready": {
   "games": 16,
-  "ready": 10
+  "ready": 9
  },
  "next": {
   "id": "2-1-15",
@@ -728,9 +736,9 @@
     "homeTeamId": 776470551,
     "awayUser": "",
     "homeUser": "",
-    "awayHuman": false,
+    "awayHuman": true,
     "homeHuman": true,
-    "kind": "uvc",
+    "kind": "uvu",
     "played": false,
     "awayScore": null,
     "homeScore": null,
@@ -739,7 +747,7 @@
     "timesPlayed": 0,
     "gameTime": "",
     "gotw": false,
-    "ready": true
+    "ready": false
    },
    {
     "id": 545784092,
