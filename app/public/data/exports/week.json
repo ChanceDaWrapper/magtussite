@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1797135580,
- "advancedAt": 1797129982,
+ "pulled": 1797142744,
+ "advancedAt": 1797135213,
  "id": "2-1-14",
  "season": 2,
  "year": 2028,
@@ -365,7 +365,7 @@
    "team": "49ers",
    "user": "Playboi_Kadi",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "Vikings 24, 49ers 27, (1 Start)"
   },
@@ -405,7 +405,7 @@
    "team": "Browns",
    "user": "In Da 347",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "Browns 13, Broncos 51, (1 Start)"
   },
@@ -469,7 +469,7 @@
    "team": "Dolphins",
    "user": "RiverMonster23",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "Dolphins 14, Seahawks 30, (1 Start)"
   },
@@ -565,7 +565,7 @@
    "team": "Seahawks",
    "user": "BAG OF PHISH",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "Dolphins 14, Seahawks 30, (1 Start)"
   },
