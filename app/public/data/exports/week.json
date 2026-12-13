@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1797131083,
- "advancedAt": 1797125485,
+ "pulled": 1797135580,
+ "advancedAt": 1797129982,
  "id": "2-1-14",
  "season": 2,
  "year": 2028,
@@ -223,15 +223,15 @@
    "awayHuman": true,
    "homeHuman": true,
    "kind": "uvu",
-   "played": false,
-   "awayScore": null,
-   "homeScore": null,
-   "how": null,
+   "played": true,
+   "awayScore": 14,
+   "homeScore": 30,
+   "how": "played",
    "forceWin": 2,
-   "timesPlayed": 0,
+   "timesPlayed": 1,
    "gameTime": "Sun 4:05 PM",
    "gotw": false,
-   "ready": false
+   "ready": true
   },
   {
    "id": 545784093,
@@ -381,7 +381,7 @@
    "team": "Bengals",
    "user": "Cool Roccet 856",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "Bengals 20, Ravens 21, (1 Start)"
   },
@@ -469,9 +469,9 @@
    "team": "Dolphins",
    "user": "RiverMonster23",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
-   "game": "@ Seahawks"
+   "game": "Dolphins 14, Seahawks 30, (1 Start)"
   },
   {
    "team": "Eagles",
@@ -565,9 +565,9 @@
    "team": "Seahawks",
    "user": "BAG OF PHISH",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
-   "game": "vs Dolphins"
+   "game": "Dolphins 14, Seahawks 30, (1 Start)"
   },
   {
    "team": "Steelers",
@@ -604,7 +604,7 @@
  ],
  "ready": {
   "games": 16,
-  "ready": 9
+  "ready": 10
  },
  "next": {
   "id": "2-1-15",
