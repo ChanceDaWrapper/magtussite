@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { sf, useFiles, useSeason, type Player } from '../lib/data'
 import { POS_GROUPS } from '../lib/derive'
 import { useLeague } from '../lib/league'
+import { fmtValue } from '../lib/format'
 import { pickEquiv } from '../lib/pickequiv'
 import { Card, Loading, PageHead, PlayerTag, SortTable, TeamTag, type ColDef } from '../components/ui'
 
@@ -36,16 +37,18 @@ export default function TradeValues() {
     ...(showThp ? [{ key: 'thp', label: 'THP', title: 'Throw power (QBs)', align: 'r' as const,
       value: (p: Player) => p.pos === 'QB' ? (p.ratings?.throwPower ?? 0) : -1, render: (p: Player) => p.pos === 'QB' ? (p.ratings?.throwPower ?? '—') : '' }] : []),
     { key: 'tv', label: 'Value', value: p => p.tv!, align: 'r', strong: true,
-      render: p => <>{Math.round(p.tv!).toLocaleString()} <small className="muted">#{rank.get(p.id)} · {pickEquiv(p.tv)}</small></> },
+      render: p => <>{fmtValue(p.tv)} <small className="muted">#{rank.get(p.id)} · {pickEquiv(p.tv)}</small></> },
   ]
 
   return (
     <div>
       <PageHead eyebrow={`${league.year} season`} title="Trade values" seasons>
-        What every rostered player is worth in a trade, on the same scale as the picks (the No. 1 pick is 3,000), so a side’s
+        What every rostered player is worth in a trade, on the trade builder’s pick chart (the No. 1 pick is 3,000), so a side’s
         players and picks add up. A player’s value starts from his OVR on the league’s calculator chart and moves with position,
         age, years left, cap hit, rank at his position, dev trait and speed. QBs get a bigger position boost, extra for X-Factor and
-        Superstar, and throw power counts; QBs under 67 OVR are valued on throw power and speed alone.
+        Superstar, and throw power counts; QBs under 67 OVR are valued on throw power and speed alone. Under 80 OVR, standout
+        physicals and youth count as extra OVR, a young age adds less, and the lowest values are cut. The result is placed on the
+        pick chart at the pick it matches on the calculator’s own chart.
       </PageHead>
       <div className="controls">
         <select className="select" value={team} onChange={e => setTeam(e.target.value)} aria-label="Team">

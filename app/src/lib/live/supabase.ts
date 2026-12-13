@@ -173,7 +173,7 @@ export function supabaseBackend(url: string, anonKey: string): Backend {
     wallet: discordId => api<Wallet>(`/api/wallet${discordId ? `?id=${encodeURIComponent(discordId)}` : ''}`),
     circulation: () => api<Circulation>('/api/wallet?all=1'),
     trade: async (id, fresh) => { const r = await open<{ trade: TradeCard; me?: TradeRoles }>(`/api/trades?id=${encodeURIComponent(id)}${fresh ? '&fresh=1' : ''}`); return { ...r.trade, me: r.me ?? { committee: false, override: false } } },
-    trades: async () => (await open<{ trades: TradeCard[] }>('/api/trades')).trades,
+    trades: async fresh => { const r = await open<{ trades: TradeCard[]; me?: TradeRoles }>(`/api/trades${fresh ? '?fresh=1' : ''}`); return { trades: r.trades, me: r.me ?? { committee: false, override: false } } },
 
     offers: fresh => api<OfferList>(`/api/offers${fresh ? '?fresh=1' : ''}`),
     offer: async (id, fresh) => (await api<{ offer: OfferCard }>(`/api/offers?id=${encodeURIComponent(id)}${fresh ? '&fresh=1' : ''}`)).offer,

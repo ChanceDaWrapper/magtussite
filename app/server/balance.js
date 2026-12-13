@@ -33,7 +33,7 @@ export const MAX_PICKS = 5
 // Python's None is both null and a missing key here.
 const nil = v => (v === undefined ? null : v)
 // Plain order of the text's UTF-16 code units, which is Python's str order for everything but astral characters.
-const cmp = (x, y) => (x < y ? -1 : x > y ? 1 : 0)
+export const cmp = (x, y) => (x < y ? -1 : x > y ? 1 : 0)
 
 /** value * 10 rounded half up (Python's own `tenths` does floor + a >= .5 test, so this does the same: it is exact
  *  where Math.floor(x + 0.5) is not). Unknown (null) is 0. A value that isn't a number throws, as Python does. */
@@ -46,14 +46,19 @@ export function tenths(value) {
 }
 
 /** Whether a piece has a value above 0 (only those are ever offered). */
-const priced = value => value !== null && value !== undefined && value > 0
+export const priced = value => value !== null && value !== undefined && value > 0
 
 /** Whether two totals (tenths) are within the band of the bigger one. */
 export const even = (x, y) => Math.abs(x - y) * 100 <= BAND_PERCENT * Math.max(x, y)
 
-/** A gap in tenths as whole units, rounded half up, with thousands commas (Python's f"{n:,}"). */
-function units(gap) {
-  return String(Math.floor((gap + 5) / 10)).replace(/\B(?=(\d{3})+(?!\d))/g, ',')
+/** A gap in tenths written the way trade values are shown (src/lib/format.ts fmtValue, the bot's trades.fmt_value): under
+ *  10 with its one decimal (59 -> "5.9", 50 -> "5.0", 0 -> "0"), from 10 up as whole units, rounded half up, with thousands
+ *  commas (1105 -> "111"). Whole-number arithmetic on the tenths, exactly as the bot's trade_balance._units does it. */
+export function units(gap) {
+  const sign = gap < 0 ? '-' : '', n = Math.abs(Math.trunc(gap))
+  if (n === 0) return '0'
+  if (n < 100) return `${sign}${Math.floor(n / 10)}.${n % 10}`
+  return sign + String(Math.floor((n + 5) / 10)).replace(/\B(?=(\d{3})+(?!\d))/g, ',')
 }
 
 /** The indexes into `values` of the picks to add. `heavy` is the total to reach and `base` what the fill side sends

@@ -6,7 +6,7 @@ import { AbilityEligibility } from '../components/AbilityEligibility'
 import { useLeague } from '../lib/league'
 import { useHue } from '../lib/hue'
 import { CAT, COL_LABEL, KIND_LABEL, leaders, passerRating, seasonLines, v, type Cat } from '../lib/stats'
-import { height, money, ordinal } from '../lib/format'
+import { fmtValue, height, money, ordinal } from '../lib/format'
 import { pickEquiv } from '../lib/pickequiv'
 import { Avatar, Card, DevPill, Loading, Logo, PlayerTag, SeasonSwitch, Tabs, TeamTag, slug } from '../components/ui'
 import { Columns, LineChart, Meter, Radar, TipRow } from '../components/charts'
@@ -204,7 +204,7 @@ export default function PlayerPage() {
             <div className="l">Overall</div>
             {ovrRank > 0 && <div className="s">{ordinal(ovrRank)} of {peers.length} {ROLE_NAME[role] ?? role}</div>}
             {info?.scheme && info.scheme !== p.ovr && <div className="s">{info.scheme} in scheme</div>}
-            {p.tv != null && <Link to="/trade-values" className="s pp-tv" title="The league's trade value (No. 1 pick = 3,000)"><b>{Math.round(p.tv).toLocaleString()}</b> trade value{tvRank ? ` · ${ordinal(tvRank)}` : ''}{` · ${pickEquiv(p.tv)}`}</Link>}
+            {p.tv != null && <Link to="/trade-values" className="s pp-tv" title="The league's trade value (No. 1 pick = 3,000)"><b>{fmtValue(p.tv)}</b> trade value{tvRank ? ` · ${ordinal(tvRank)}` : ''}{` · ${pickEquiv(p.tv)}`}</Link>}
           </div>
         </div>
         {sig.length > 0 && (
@@ -315,7 +315,7 @@ export default function PlayerPage() {
             <dt>Cap hit</dt><dd>{money(p.capHit)}</dd>
             <dt>Years left</dt><dd>{p.left ?? '—'}{p.left === 0 || p.left === 1 ? <small className="muted"> · contract year</small> : null}</dd>
             <dt>If cut</dt><dd>{info?.cutSave || info?.cutPen ? <>saves {money(info?.cutSave)} <small className="muted">· {money(info?.cutPen)} dead</small></> : '—'}</dd>
-            <dt>Trade value</dt><dd>{p.tv != null ? <>{Math.round(p.tv).toLocaleString()} {tvRank && <small className="muted">· {ordinal(tvRank)} in the league</small>} <small className="muted">· {pickEquiv(p.tv)}</small></> : '—'}</dd>
+            <dt>Trade value</dt><dd>{p.tv != null ? <>{fmtValue(p.tv)} {tvRank && <small className="muted">· {ordinal(tvRank)} in the league</small>} <small className="muted">· {pickEquiv(p.tv)}</small></> : '—'}</dd>
             <dt>Madden trade value</dt><dd>{info?.trade ? <>{info.trade.toLocaleString()} {tradeRank && <small className="muted">· {ordinal(tradeRank)} in the league</small>}</> : '—'}</dd>
           </dl>
         </Card>

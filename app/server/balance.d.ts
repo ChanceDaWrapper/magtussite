@@ -45,4 +45,6 @@ export const BAND_PERCENT: number
 export const MAX_PICKS: number
 export function tenths(value: unknown): number
 export function even(x: number, y: number): boolean
+/** A gap in tenths as the note writes it: one decimal under 10 ("5.9"), then whole units, half up, with commas. */
+export function units(gap: number): string
 export function suggest(inp: BalanceInput): BalanceResult

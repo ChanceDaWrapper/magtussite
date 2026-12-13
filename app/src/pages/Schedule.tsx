@@ -44,7 +44,7 @@ function ScheduleYear() {
   const f = useFiles<{ records: RecordsFile }>({ records: 'records.json' })
   const verdicts = useMemo(() => (f?.records ? scorigamiWeek(f.records.games, league.year, week) : []), [f, week, league.year])
   const games = league.games.filter(g => g.week === week)
-  const label = games[0]?.label ?? `Week ${week}`
+  const label = games[0]?.label ?? (week === undefined ? 'No games yet' : `Week ${week}`)   // a new season with only its preseason: no weeks
   const played = league.games.filter(g => isPlayed(g) && g.status === 'final')
 
   const upsets = played.map(g => ({ g, p: winnerProb(g) })).filter((x): x is { g: Game; p: number } => x.p !== null).sort((a, b) => a.p - b.p).slice(0, 8)

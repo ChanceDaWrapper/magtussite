@@ -6,7 +6,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useAuth } from './live/auth'
 import { getBackend } from './live/backend'
 import type { OfferAction, OfferCard, OfferList, OfferPayload, OfferResult, OfferSide, OfferStatus, TradeCard } from './live/types'
-import { useLoad } from './trades'
+import { tradeChanged, useLoad } from './trades'
 import { mcValue } from '../../server/trades.js'
 
 export const OFFER_STATUS: Record<OfferStatus, { label: string; tone: 'build' | 'vote' | 'good' | 'done' | 'bad' | 'off' }> = {
@@ -18,7 +18,7 @@ export const OFFER_STATUS: Record<OfferStatus, { label: string; tone: 'build' | 
 }
 
 /** What a request asks for, for the message while it's being sent. */
-export const BOT_SLOW = 'The bot hasn’t answered yet. Your request is saved and will go through when it’s back.'
+export const BOT_SLOW = 'The bot didn’t answer in 30 seconds. It may be offline, or the site isn’t connected to it yet. Check again in a minute.'
 const POLL_EVERY = 2000, GIVE_UP_AFTER = 30000
 
 /** "5 hours", "40 minutes": how long until a time (unix seconds). */
@@ -114,9 +114,22 @@ export function useSend(after?: (r: OfferResult) => void) {
   const send = useCallback(async (action: OfferAction, payload: OfferPayload) => {
     setSaid({ busy: true, message: 'Sending…', ok: true })
     const r = await sendRequest(action, payload)
-    setSaid({ busy: false, message: r.message, ok: r.ok })
+    setSaid({ busy: false, message: r.message, ok: r.ok && !r.pending })      // no answer in time shows as a warning, not a success
     last.current?.(r)
     return r
   }, [])
   return { said, send }
+}
+
+/** The requests a committee member can file about a trade (the bar on its page, the buttons on the trades list), with the
+ *  sending state (`said`) for the buttons that file them. `after` runs when the bot has answered, or the wait ran out
+ *  (r.pending). A trade changed: the next read of the trades skips the server's few seconds of cache. */
+export function useTradeAsk(after: (r: OfferResult) => void) {
+  const { said, send } = useSend(r => { if (!r.pending) tradeChanged(); after(r) })
+  return {
+    said,
+    vote: (id: string, vote: 'approve' | 'veto') => send('trade.vote', { trade_id: id, vote }),
+    force: (id: string, choice: 'approve' | 'veto', reason: string) => send('trade.force', { trade_id: id, choice, ...(reason.trim() ? { reason: reason.trim() } : {}) }),
+    cancel: (id: string) => send('trade.cancel', { trade_id: id }),
+  }
 }

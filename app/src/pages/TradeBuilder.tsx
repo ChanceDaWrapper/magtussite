@@ -1,14 +1,15 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useSeason, type Player } from '../lib/data'
-import { ordinal } from '../lib/format'
+import { fmtValue, ordinal } from '../lib/format'
 import { useLeague } from '../lib/league'
 import type { OfferAction, OfferResult, OfferSide } from '../lib/live/types'
 import { dealAsTrade, useOffer, useSend } from '../lib/offers'
-import { num, useTradeFiles } from '../lib/tradeview'
+import { useTradeFiles } from '../lib/tradeview'
 import { fillTrade, useTrades, type TradeFile } from '../lib/trades'
 import { Avatar, Card, DevPill, Loading, Logo, PageHead } from '../components/ui'
 import { AutoBalance } from '../components/AutoBalance'
+import { BuildTrade } from '../components/BuildTrade'
 import { Scale } from '../components/TradeParts'
 import { OwnerGate, SendNote } from '../components/OfferBits'
 import { MAX_MC, MAX_PIECES } from '../../server/offers.js'
@@ -41,7 +42,7 @@ function Builder({ team }: { team: string }) {
   const offer = counter.data ?? null
   const { league, teams } = useLeague()
   const { current, index } = useSeason()
-  const year = index?.seasons.find(s => s.season === current)?.year ?? null          // this season's rookies were drafted in it
+  const year = index?.seasons.find(s => s.season === current)?.year ?? null          // this season's rookies were drafted in it (or, after the Madden draft, the year after)
   const files = useTradeFiles()
   const trades = useTrades()
 
@@ -49,6 +50,7 @@ function Builder({ team }: { team: string }) {
   const [mine, setMine] = useState<OfferSide>(NOTHING)
   const [theirs, setTheirs] = useState<OfferSide>(NOTHING)
   const [confirming, setConfirming] = useState(false)
+  const [panel, setPanel] = useState<'balance' | 'build' | null>(null)      // which of Auto-balance and Build trade has its preview open
   const [result, setResult] = useState<OfferResult | null>(null)
   const sent = useRef<OfferAction | null>(null)
   const { said, send } = useSend(r => {
@@ -183,7 +185,11 @@ function Builder({ team }: { team: string }) {
             <button type="button" className="btn" disabled={!ready || said.busy} onClick={() => go(counterMode ? 'offer.counter' : 'offer.new')}>{counterMode ? 'Send counter' : 'Send offer'}</button>
             {!counterMode && <button type="button" className="btn ghost" disabled={!ready || said.busy} onClick={() => setConfirming(true)}>Submit trade</button>}
             <AutoBalance mine={mine} theirs={theirs} setMine={setMine} setTheirs={setTheirs} mineName={mineName} to={to} rosterOf={rosterOf} picksOf={picksOf}
-              lockedPlayers={locks.players} lockedPicks={lockedPicks} year={year} ready={!!files && year !== null && !trades.loading} />
+              lockedPlayers={locks.players} lockedPicks={lockedPicks} year={year} ready={!!files && year !== null && !trades.loading}
+              open={panel === 'balance'} onOpen={() => setPanel('balance')} />
+            <BuildTrade mine={mine} theirs={theirs} setMine={setMine} setTheirs={setTheirs} mineName={mineName} to={to} rosterOf={rosterOf} picksOf={picksOf}
+              lockedPlayers={locks.players} lockedPicks={lockedPicks} year={year} ready={!!files && year !== null && !trades.loading}
+              open={panel === 'build'} onOpen={() => setPanel('build')} />
           </div>
           <SendNote said={said} />
           {result?.ok && result.trade_id && <div className="tcard-actions"><Link className="btn ghost" to={`/trades/${result.trade_id}`}>See trade {result.trade_id}</Link><Link className="btn ghost" to="/trades/offers">My offers</Link></div>}
@@ -223,7 +229,7 @@ function Column({ team, you, owner, roster, picks, side, set, all, pickIndex, lo
       <div className="tcard-side-h">
         <Logo team={team} size={34} />
         <div><h2 className="display">{you ? `You send` : `${team} send`}</h2><div className="label">{you ? team : owner || 'No owner'} · {pieces(side)} of {MAX_PIECES} pieces</div></div>
-        <b className="display tcard-total" title="What this side sends is worth">{num(value)}</b>
+        <b className="display tcard-total" title="What this side sends is worth">{fmtValue(value)}</b>
       </div>
 
       <div className="tbuild-sel" aria-label={`${team} send`}>
@@ -245,7 +251,7 @@ function Column({ team, you, owner, roster, picks, side, set, all, pickIndex, lo
       <label className="tbuild-mc">
         <span className="label">MC</span>
         <input className="input" inputMode="numeric" autoComplete="off" placeholder="0" aria-label={`MC the ${team} send`} value={side.mc ? String(side.mc) : ''} onChange={e => setMc(e.target.value)} />
-        <small className="muted" aria-live="polite">{side.mc ? `${mcPick(side.mc) ? `≈ ${mcPick(side.mc)} · ` : ''}counts as ${num(mcValue(side.mc))}` : 'Counted at the league’s MC trade values'}</small>
+        <small className="muted" aria-live="polite">{side.mc ? `${mcPick(side.mc) ? `≈ ${mcPick(side.mc)} · ` : ''}counts as ${fmtValue(mcValue(side.mc))}` : 'Counted at the league’s MC trade values'}</small>
       </label>
 
       <div className="tbuild-tools">
@@ -271,10 +277,10 @@ function Column({ team, you, owner, roster, picks, side, set, all, pickIndex, lo
                 <button key={id} type="button" className={`tbuild-row ${picked ? 'on' : ''} ${lock ? 'locked' : ''}`} aria-pressed={picked} disabled={!!lock || (!picked && full)} onClick={() => togglePlayer(id)}>
                   <Avatar player={p} size={34} />
                   <span className="tbuild-id">
-                    <b>{p.name}{year !== null && p.rookieYear === year && <span className="pill gold">Rookie</span>}<DevPill dev={p.dev} /></b>
+                    <b>{p.name}{year !== null && p.rookieYear != null && p.rookieYear >= year &&<span className="pill gold">Rookie</span>}<DevPill dev={p.dev} /></b>
                     <small>{p.pos} · {p.ovr} OVR · {p.age} yrs old{lock ? ` · locked: in trade ${lock}` : ''}</small>
                   </span>
-                  <span className="tcard-val num">{num(p.tv ?? null)}</span>
+                  <span className="tcard-val num">{fmtValue(p.tv ?? null)}</span>
                 </button>
               )
             })}
@@ -300,7 +306,7 @@ function Column({ team, you, owner, roster, picks, side, set, all, pickIndex, lo
                 <button key={k} type="button" className={`tbuild-row ${picked ? 'on' : ''} ${lock ? 'locked' : ''}`} aria-pressed={picked} disabled={!!lock || (!picked && full)} onClick={() => togglePick(k)}>
                   <span className="tcard-badge pick">R{p.rnd}</span>
                   <span className="tbuild-id"><b>{p.year} {ordinal(p.rnd)}-round pick</b><small>{sub}</small></span>
-                  <span className="tcard-val num">{num(p.value)}</span>
+                  <span className="tcard-val num">{fmtValue(p.value)}</span>
                 </button>
               )
             })}

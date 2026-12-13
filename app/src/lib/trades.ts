@@ -1,10 +1,11 @@
 // Trades made with the bot in Discord, as the site draws them (pages/Trades.tsx). The server answers with the bot's
 // record (app/functions/api/trades.js); this file fills in the names, faces and today's values from the site's own
 // files, and adds each side up the same way the bot does (bot/trades.py: side_value, verdict).
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useAuth } from './live/auth'
-import type { TradeCard, TradeDetail, TradeRoles, TradeStatus } from './live/types'
+import type { TradeCard, TradeDetail, TradeListing, TradeRoles, TradeStatus } from './live/types'
 import type { Player } from './data'
+import { fmtValue } from './format'
 import { madeInGame } from '../../server/trades.js'
 
 /** trade.json (site_extras.trade_payload): who holds every pick and what it's worth, and every player's value. */
@@ -91,14 +92,13 @@ export function fillTrade(given: TradeCard, players: Player[] | null | undefined
   const t: TradeCard = inGame ? { ...given, status: 'done' } : given
   const a = fillSide(t, t.teams[0], byId, picks), b = fillSide(t, t.teams[1], byId, picks)
   const top = Math.max(a.value, b.value), gap = Math.abs(a.value - b.value)
-  const fmt = (x: number) => Math.round(x).toLocaleString('en-US')
   const note = a.unvalued || b.unvalued ? ' (some pieces have no value yet)' : ''
   let winner: string | null = null, verdict: string
   if (top === 0) verdict = `Nothing valued on the table yet${note}`
-  else if (gap <= 0.05 * top) verdict = `Even: about ${fmt((a.value + b.value) / 2)} each way${note}`
+  else if (gap <= 0.05 * top) verdict = `Even: about ${fmtValue((a.value + b.value) / 2)} each way${note}`
   else {
     winner = a.value > b.value ? b.team : a.team          // whoever SENDS less gets more than they give
-    verdict = `Leans ${winner} by ${fmt(gap)}${note}`
+    verdict = `Leans ${winner} by ${fmtValue(gap)}${note}`
   }
   return { trade: t, a, b, inGame, winner, gap, verdict }
 }
@@ -164,8 +164,16 @@ export function useTrade(id: string) {
   return r
 }
 
-/** Every trade you may see, newest first. */
+/** Every trade you may see, newest first, and what the signed-in member may do on them (`me`, from the same answer: the
+ *  list is read per member, only the bot's records behind it are cached). After a vote or force (tradeChanged) the next
+ *  read skips the server's few seconds of cache. */
 export function useTrades() {
   const { backend } = useAuth()
-  return useLoad<TradeCard[]>('trades', () => (backend ? backend.trades() : askSite<{ trades: TradeCard[] }>('/api/trades').then(x => x.trades)), 60)
+  const r = useLoad<TradeListing>('trades', () => {
+    const fresh = Date.now() - changedAt < 10000
+    return backend ? backend.trades(fresh)
+      : askSite<{ trades: TradeCard[]; me?: TradeRoles }>(`/api/trades${fresh ? '?fresh=1' : ''}`).then(x => ({ trades: x.trades, me: x.me ?? NO_ROLES }))
+  }, 60)
+  const { data: listing } = r
+  return useMemo(() => ({ ...r, data: listing ? listing.trades : null, me: listing ? listing.me : NO_ROLES }), [r.error, r.loading, r.reload, listing])  // eslint-disable-line react-hooks/exhaustive-deps
 }

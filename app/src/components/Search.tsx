@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { fetchJson, sf, useSeason, type Player } from '../lib/data'
 import { useLeague } from '../lib/league'
+import { fmtValue } from '../lib/format'
 import { pickEquiv } from '../lib/pickequiv'
 import { Avatar, Logo, slug } from './ui'
 
@@ -71,7 +72,7 @@ export function PlayerSearch({ placeholder = 'Search players & teams', onPick, p
               {h.kind === 'team' ? <Logo team={h.name} size={26} /> : <Avatar player={h.p} size={26} />}
               <span style={{ minWidth: 0 }}>
                 <b style={{ display: 'block' }}>{h.kind === 'team' ? h.name : h.p.name}</b>
-                <small className="muted">{h.kind === 'team' ? h.sub : `${h.p.pos} · ${h.p.team ?? 'Free agent'} · ${h.p.ovr} OVR${h.p.tv != null ? ` · ${Math.round(h.p.tv).toLocaleString()} value ${pickEquiv(h.p.tv)}` : ''}`}</small>
+                <small className="muted">{h.kind === 'team' ? h.sub : `${h.p.pos} · ${h.p.team ?? 'Free agent'} · ${h.p.ovr} OVR${h.p.tv != null ? ` · ${fmtValue(h.p.tv)} value ${pickEquiv(h.p.tv)}` : ''}`}</small>
               </span>
             </button>
           ))}

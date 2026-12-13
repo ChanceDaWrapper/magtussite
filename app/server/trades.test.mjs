@@ -18,19 +18,23 @@ const botTable = process.env.MAGTUS_BOT_MC_TABLE || fileURLToPath(new URL('../..
 const lf = (f) => fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n')
 if (fs.existsSync(botTable)) check('mc_table.json is identical to the bot’s mc_table.json (line endings aside)', lf(ownTable) === lf(botTable))
 else console.log(`SKIP  byte-identical check: the bot's file isn't at ${botTable} (set MAGTUS_BOT_MC_TABLE to its path)`)
-check('MC: the table has the commissioner’s 13 picks and 14 anchors, both read from the JSON', MC_PICKS.length === 13 && MC_POINTS.length === 14 && MC_POINTS[0].join() === '0,0' && MC_POINTS.at(-1).join() === '400,1505.7', [MC_PICKS.length, MC_POINTS.length])
+check('MC: the table has the commissioner’s 13 picks and 14 anchors, both read from the JSON', MC_PICKS.length === 13 && MC_POINTS.length === 14 && MC_POINTS[0].join() === '0,0' && MC_POINTS.at(-1).join() === '400,1300', [MC_PICKS.length, MC_POINTS.length])
 check('MC: every anchor’s MC is a pick row’s MC, in order', MC_POINTS.slice(1).map(p => p[0]).join() === MC_PICKS.map(r => r[0]).sort((a, b) => a - b).join())
+const pickChart = JSON.parse(fs.readFileSync(fileURLToPath(new URL('../src/lib/pick_chart.json', import.meta.url)), 'utf8'))
+check('MC: each anchor is its pick row on the Jimmy Johnson chart (src/lib/pick_chart.json), the next draft at full value', MC_PICKS.every(([m, r, sl]) => MC_POINTS.find(p => p[0] === m)?.[1] === pickChart[(r - 1) * 32 + sl - 1]), MC_PICKS.map(([m, r, sl]) => [m, pickChart[(r - 1) * 32 + sl - 1]]))
 
 // ---------- what MC is worth (the same answers as the bot's trades.mc_value) ----------
-check('MC: the table’s own rows', [2, 20, 100, 250, 400].map(mcValue).join() === '95.7,222,446.9,909.6,1505.7', [2, 20, 100, 250, 400].map(mcValue))
-check('MC: between two rows', mcValue(75) === 416.9 && mcValue(1) === 47.9 && mcValue(362.5) === 1367.3, [mcValue(75), mcValue(1), mcValue(362.5)])
-check('MC: past the top row, the last slope', mcValue(500) === 1874.8, mcValue(500))
+check('MC: the table’s own rows', [2, 20, 100, 250, 400].map(mcValue).join() === '8.2,49,245,660,1300', [2, 20, 100, 250, 400].map(mcValue))
+check('MC: between two rows', mcValue(75) === 217.5 && mcValue(1) === 4.1 && mcValue(362.5) === 1150, [mcValue(75), mcValue(1), mcValue(362.5)])
+check('MC: past the top row, the last slope', mcValue(500) === 1700, mcValue(500))
 check('MC: nothing, junk', mcValue(0) === 0 && mcValue(-5) === 0 && mcValue('x') === 0 && mcValue(null) === 0)
 // Python's round(x, 1) where Math.round(x * 10) / 10 is a tenth off. The numbers are the bot's own mc_value (trades.py).
-const BOT_MC = [[0.5, 23.9], [1, 47.9], [3, 102.7], [10, 151.8], [17, 200.9], [60, 398.9], [75, 416.9], [165, 648.2], [175, 670.1], [185, 692], [225, 817.2],
-  [362.5, 1367.3], [500, 1874.8], [999, 3716.4]]
-check('MC: the bot’s own numbers, where the old rounding was 0.1 off (17, 165, 175, 185, 225)', BOT_MC.every(([m, v]) => mcValue(m) === v), BOT_MC.filter(([m, v]) => mcValue(m) !== v).map(([m]) => [m, mcValue(m)]))
-check('MC: 17 is 200.9', mcValue(17) === 200.9, mcValue(17))
+// On the Jimmy Johnson chart no whole amount of MC is one of those; these halves and quarters are (0.5, 20.25, 54.5,
+// 59.5, 99.5: Math.round would give 2.1, 50.1, 195, 200.5, 244.5).
+const BOT_MC = [[0.5, 2], [1, 4.1], [3, 10.5], [10, 26.3], [17, 42.2], [20.25, 50], [54.5, 194.9], [59.5, 200.4], [60, 201], [75, 217.5], [99.5, 244.4],
+  [165, 453], [175, 475], [185, 497], [225, 595], [362.5, 1150], [500, 1700], [999, 3696]]
+check('MC: the bot’s own numbers, where Math.round would be 0.1 off (0.5, 20.25, 54.5, 59.5, 99.5)', BOT_MC.every(([m, v]) => mcValue(m) === v), BOT_MC.filter(([m, v]) => mcValue(m) !== v).map(([m]) => [m, mcValue(m)]))
+check('MC: 17 is 42.2', mcValue(17) === 42.2, mcValue(17))
 // What MC is about worth as a draft pick: the expected strings are the bot's own trades.mc_pick (run in Python), so both agree.
 // (A sweep of 0 to 2000 MC was compared against the bot by hand when this was written.)
 const BOT_PICKS = [[0, ''],[1, 'not worth a pick'],[2, 'about a mid 7th'],[3, 'about a mid 7th'],[10, 'about an early 6th'],[17, 'about an early 5th'],[19, 'about a late 4th'],[20, 'about a late 4th'],[24, 'about a mid 4th'],[25, 'about a mid 4th'],[29, 'about an early 4th'],[30, 'about an early 4th'],[34, 'about a late 3rd'],[35, 'about a late 3rd'],[49, 'about a mid 3rd'],[50, 'about a mid 3rd'],[75, 'about a mid 3rd'],[99, 'about an early 3rd'],[100, 'about an early 3rd'],[124, 'about a late 2nd'],[125, 'about a late 2nd'],[149, 'about a mid 2nd'],[150, 'about a mid 2nd'],[199, 'about an early 2nd'],[200, 'about an early 2nd'],[249, 'about a late 1st'],[250, 'about a late 1st'],[324, 'about a mid 1st'],[325, 'about a mid 1st'],[399, 'about an early 1st'],[400, 'about an early 1st'],[401, 'about an early 1st'],[450, 'about an early 1st'],[600, 'about the No. 1 pick'],[1000, 'about the No. 1 pick']]
@@ -61,7 +65,7 @@ let v = tradeView(base(), null)
 check('pending, signed out: shown', !!v && v.status === 'pending' && v.teams.join() === 'Bears,Jets', v)
 check('pending, signed out: the count AND who voted which way, no history', v.votes.approve === 1 && v.votes.veto === 1 && v.votes.list.map(x => x.name + ':' + x.vote).join() === 'Bo:veto,Ann:approve' && v.votes.list[0].reason === 'Too lopsided' && v.history === null, v.votes)
 check('pending: pieces by id, MC valued, no total yet', v.sides.Bears.players.map(p => p.id).join() === '501,502' && v.sides.Bears.picks[0].key === '2029-1-Bears'
-  && v.sides.Bears.mc === 100 && v.sides.Bears.mcValue === 446.9 && v.sides.Bears.value === null && v.sides.Jets.mcValue === 0 && !v.frozen, v.sides)
+  && v.sides.Bears.mc === 100 && v.sides.Bears.mcValue === 245 && v.sides.Bears.value === null && v.sides.Jets.mcValue === 0 && !v.frozen, v.sides)
 check('no Discord ids leave the server', !JSON.stringify(v).includes(BEARS) && !JSON.stringify(tradeView(base(), admin)).includes(VOTER))
 check('the committee’s post', v.post === 'https://discord.com/channels/9/8/7', v.post)
 check('a decided trade links its result post: the committee’s is deleted', tradeView(base({ status: 'approved', result_channel_id: 6, result_message_id: 5 }), null).post === 'https://discord.com/channels/9/6/5'

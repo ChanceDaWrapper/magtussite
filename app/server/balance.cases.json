@@ -932,10 +932,37 @@
         "fill": "Lions",
         "players": [],
         "picks": ["2029-2-Lions", "2029-3-Lions"],
-        "before": {"Bears": 1000, "Lions": 95.7},
-        "after": {"Bears": 1000, "Lions": 996.2},
-        "even": true,
-        "note": "Even"
+        "before": {"Bears": 798.1, "Lions": 8.2},
+        "after": {"Bears": 798.1, "Lions": 908.7},
+        "even": false,
+        "note": "Still leans Bears by 111"
+      }
+    },
+    {
+      "name": "note_gap_under_10_keeps_one_decimal",
+      "input": {
+        "teams": ["Bears", "Lions"],
+        "sides": {
+          "Bears": {"players": ["101"], "picks": [], "mc": 0},
+          "Lions": {"players": ["201"], "picks": [], "mc": 0}
+        },
+        "fill": null,
+        "replace": false,
+        "players": [
+          {"id": "101", "name": "Ty Brooks", "team": "Bears", "pos": "WR", "group": "WR", "ovr": 79, "value": 100, "rookie": false},
+          {"id": "201", "name": "Ken Ames", "team": "Lions", "pos": "OL", "group": "OL", "ovr": 55, "value": 94.1, "rookie": false}
+        ],
+        "picks": [],
+        "locked": []
+      },
+      "expect": {
+        "fill": "Lions",
+        "players": [],
+        "picks": [],
+        "before": {"Bears": 100, "Lions": 94.1},
+        "after": {"Bears": 100, "Lions": 94.1},
+        "even": false,
+        "note": "Still leans Lions by 5.9"
       }
     }
   ]

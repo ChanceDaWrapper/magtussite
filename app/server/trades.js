@@ -39,7 +39,8 @@ export const BUILD_HOURS = 24
 // copy of the bot's (Magtus Bot, bot/data/mc_table.json), the one place the table is changed; trades.test.mjs checks
 // the copy. "picks" are [MC, round, slot]: what each amount of MC "is about" as a draft pick (400 MC = a top 10 pick
 // ... 2 MC = a mid 7th). "anchors" are [MC, value] points, the same rows as the bot's trades.mc_anchors(): each amount
-// of MC stands for a pick, and its value is that pick's on the league's chart.
+// of MC stands for a pick, and its value is that pick's on the league's chart (the Jimmy Johnson chart,
+// src/lib/pick_chart.json: the next draft at full value).
 import mcTable from './mc_table.json' with { type: 'json' }
 
 export const MC_POINTS = mcTable.anchors

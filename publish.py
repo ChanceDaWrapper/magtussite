@@ -38,6 +38,7 @@ sys.path.insert(0, str(SIDE))
 import project  # noqa: E402,F401
 import pandas as pd  # noqa: E402
 
+import bot_exports  # noqa: E402  (the bot's export list, index.json)
 import datafiles  # noqa: E402
 import live_log  # noqa: E402  (the Admin page's Activity log; does nothing without its settings)
 import statsdata  # noqa: E402
@@ -206,7 +207,9 @@ def import_ea():
 
 def write_bot_exports(season):
     """Neon-style zips the Discord bot can read for /gotw settle: app/public/data/exports/s<season>_week<WW>.zip
-    (this season's MC_games.csv + MC_teams.csv + that week's stat files) and index.json listing them."""
+    (this season's MC_games.csv + MC_teams.csv + that week's stat files) and index.json listing them. The list
+    keeps every earlier season's zips too (bot_exports.build_index), so a new season with no weeks yet doesn't
+    hide last season's from the bot."""
     out = HERE / "app" / "public" / "data" / "exports"
     out.mkdir(parents=True, exist_ok=True)
     games = pd.read_csv(SIDE / "Data" / "MC_games.csv", dtype=str)
@@ -229,7 +232,8 @@ def write_bot_exports(season):
         if not path.exists() or path.read_bytes() != data:
             path.write_bytes(data)
         weeks.append({"week": w, "file": name})
-    (out / "index.json").write_text(json.dumps({"season": int(season), "weeks": weeks, "updated": time.strftime("%Y-%m-%d %H:%M")}, indent=1), encoding="utf-8")
+    index = bot_exports.build_index(out, season, weeks, time.strftime("%Y-%m-%d %H:%M"))
+    (out / "index.json").write_text(json.dumps(index, indent=1), encoding="utf-8")
 
 
 def write_week_status(status):

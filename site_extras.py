@@ -588,34 +588,68 @@ def offseason_payload():
 
 # ---------- TRADE VALUES (for the Discord bot's /trade) ----------
 TRADE_YEAR_SHARE = (1.0, 0.6, 0.4)        # the next draft, the one after, the one after that
+FUTURE_SLOT = 16                          # where a pick lands when its draft's order isn't known (the bot's too)
+DRAFT_HELD_MIN = 100                      # this many league draftees of one class on the rosters: that draft was held
 
 
-def trade_payload(season, odds, players=None):
+def newest_class_held(players):
+    """The newest draft year whose class is on the rosters: players.json rows drafted in rounds 1-7 ("draft":
+    [round, pick]; the league's starting rosters carry other numbers, undrafted rookies 63) counted by rookieYear
+    (a draftee's rookieYear is his draft's year). A class counts once DRAFT_HELD_MIN of them are there (a full one
+    is 224), so a few odd records can't move the draft year. None if no class has that many."""
+    count = {}
+    for p in players or []:
+        d, year = p.get("draft"), num(p.get("rookieYear"))
+        rnd = num(d[0]) if isinstance(d, (list, tuple)) and len(d) == 2 else None
+        if isinstance(year, int) and isinstance(rnd, int) and 1 <= rnd <= 7:
+            count[year] = count.get(year, 0) + 1
+    held = [y for y, n in count.items() if n >= DRAFT_HELD_MIN]
+    return max(held) if held else None
+
+
+def next_draft(ledger_year, players):
+    """The next draft year trade.json starts at: pick_ledger's next draft (the year after the newest in MC_draft.csv,
+    which only grows with a Neon basic import) unless that draft's class is already on the rosters (the EA pull brings
+    it right after the Madden draft): then the year after the newest class there. Never earlier than the ledger's."""
+    held = newest_class_held(players)
+    return max(int(ledger_year), held + 1) if held is not None else int(ledger_year)
+
+
+def trade_payload(season, odds, players=None, year=None, scheduled=True):
     """trade.json: every pick of the next three drafts with its owner after the approved trades
     (pick_ledger), where it should land and its chart value. odds: odds_now's result for this season.
-    Slots: the next draft's real order once the season is over, else the teams ranked by their
-    projected slot from the simulations (draft.avg); later drafts 16. players: players.json's rows with their
-    trade value ("tv", from trade_values.py), published as {player id: value}."""
+    year: the season's calendar year (default vegas.season_year(season)). scheduled: False while the season has
+    no regular-season games yet (nothing to set or project the order from: FUTURE_SLOT).
+    The next draft: pick_ledger's, or the one after it once its class is on the rosters (next_draft); the
+    picks of a draft that's been held drop out. Slots: when the next draft is the one this season decides
+    (year + 1), its real order once the season is over, else the teams ranked by their projected slot from
+    the simulations (draft.avg); every other draft FUTURE_SLOT (after this season's draft, until the next
+    season starts, no draft's order is known). players: players.json's rows with their trade value ("tv",
+    from trade_values.py), published as {player id: value}."""
     from datetime import datetime, timezone
     import pick_ledger as pl
-    first = pl.next_draft_year()
+    if year is None:
+        import vegas
+        year = vegas.season_year(season)
+    first = next_draft(pl.next_draft_year(), players)
     years = [first + i for i in range(len(TRADE_YEAR_SHARE))]
-    order = None
-    try:
-        order = quiet(pl.final_order, season)
-    except Exception as e:                                      # noqa: BLE001
-        print(f"    draft order: {e}")
-    if not order:
-        proj = {t: v["draft"]["avg"] for t, v in (odds or {}).get("teams", {}).items()
-                if (v.get("draft") or {}).get("avg") is not None}
-        order = {t: i + 1 for i, t in enumerate(sorted(proj, key=lambda t: (proj[t], t)))} if proj else {}
+    order = {}
+    if scheduled and year is not None and first == int(year) + 1:   # the draft this season's standings decide
+        try:
+            order = quiet(pl.final_order, season) or {}
+        except Exception as e:                                  # noqa: BLE001
+            print(f"    draft order: {e}")
+        if not order:
+            proj = {t: v["draft"]["avg"] for t, v in (odds or {}).get("teams", {}).items()
+                    if (v.get("draft") or {}).get("avg") is not None}
+            order = {t: i + 1 for i, t in enumerate(sorted(proj, key=lambda t: (proj[t], t)))} if proj else {}
     led = pl.Ledger(years, {first: order} if order else None)
     picks = []
     for i, year in enumerate(years):
         for rnd in range(1, pl.ROUNDS + 1):
             for team in led.teams:
                 p = led.picks[(year, rnd, team)]
-                slot = int(order.get(team, 16)) if i == 0 else 16
+                slot = int(order.get(team, FUTURE_SLOT)) if i == 0 else FUTURE_SLOT
                 picks.append({"year": year, "rnd": rnd, "orig": team, "owner": p.owner, "slot": slot,
                               "value": num(pl.chart_value(rnd, slot) * TRADE_YEAR_SHARE[i], 1)})
     picks.sort(key=lambda p: (p["year"], p["rnd"], p["slot"], p["orig"]))

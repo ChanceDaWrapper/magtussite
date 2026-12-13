@@ -2,16 +2,19 @@ import { useMemo, useState, type CSSProperties } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useLeague } from '../lib/league'
 import { useAuth } from '../lib/live/auth'
-import type { TradeCard, TradeStatus } from '../lib/live/types'
+import type { TradeCard, TradeRoles, TradeStatus } from '../lib/live/types'
+import { fmtValue } from '../lib/format'
 import { day, date, left, num, pieceText, useTradeFiles } from '../lib/tradeview'
 import { fillTrade, leanOf, STATUS, useTrade, useTrades, type Filled, type FilledSide } from '../lib/trades'
 import { Card, Loading, Logo, PageHead, Tabs } from '../components/ui'
 import { HeroTeam, Scale, SideCard } from '../components/TradeParts'
 import { CommitteeBar } from '../components/CommitteeBar'
+import { TradeRowActions } from '../components/TradeRowActions'
 
 // Trades made with the bot in Discord (/trade), drawn as cards. /trades is every one you may see; /trades/T12 is one
 // trade, the page behind the link the bot posts with it. Voting, forcing and cancelling are asked of the bot from the
-// committee's bar (components/CommitteeBar.tsx), moving the MC stays with the bot, and an owner makes a trade on
+// committee's bar (components/CommitteeBar.tsx; the list has the same Approve / Veto / Force buttons on each pending
+// row, components/TradeRowActions.tsx), moving the MC stays with the bot, and an owner makes a trade on
 // /trades/new (pages/TradeBuilder.tsx, which asks the bot to do it). Where it comes from:
 // app/functions/api/trades.js; how a side is added up: lib/trades.ts.
 
@@ -174,7 +177,7 @@ const IN: Record<Filter, TradeStatus[]> = { all: [], pending: ['pending'], appro
 const FILTERS: { v: Filter; label: string }[] = [{ v: 'all', label: 'All' }, { v: 'pending', label: 'Voting' }, { v: 'approved', label: 'Approved' }, { v: 'done', label: 'Completed in game' }, { v: 'vetoed', label: 'Vetoed' }, { v: 'open', label: 'Being built' }]
 
 function All() {
-  const { data, error, loading, reload } = useTrades()
+  const { data, error, loading, reload, me: roles } = useTrades()
   const files = useTradeFiles()
   const { configured, me, signIn } = useAuth()
   const [filter, setFilter] = useState<Filter>('all')
@@ -210,7 +213,7 @@ function All() {
         </div>
         {rows.length === 0 && <div className="empty">{data!.length === 0 ? 'No trades yet. Owners start one in Discord with /trade new.' : 'No trades match that.'}</div>}
         <div className="grid" style={{ gap: 12 }}>
-          {rows.map(f => <Row key={f.trade.id} f={f} />)}
+          {rows.map(f => <Row key={f.trade.id} f={f} roles={roles} reload={reload} />)}
         </div>
         <p className="tcard-foot muted">
           A trade shows here once it’s been sent to the trade committee. One still being built is only shown to its two owners, and is wiped
@@ -222,19 +225,22 @@ function All() {
   )
 }
 
-function Row({ f }: { f: Filled }) {
+function Row({ f, roles, reload }: { f: Filled; roles: TradeRoles; reload: () => void }) {
   const t = f.trade
+  // Anyone on the committee or with the override role gets the strip (it decides what it has to show, and keeps the bot's answer).
+  const acts = roles.committee || roles.override
   const side = (s: FilledSide, b?: boolean) => (
     <div className={`side ${b ? 'b' : ''}`}>
       <span className="team-tag"><Logo team={s.team} size={30} /><span>{s.team}</span></span>
-      <div className="label" style={{ margin: '6px 0 4px', color: f.winner === s.team ? 'var(--good)' : undefined }}>Send · {num(s.value)}</div>
-      {s.pieces.slice(0, 4).map((p, i) => <div key={i} className="it">{pieceText(p)}{p.value !== null && <small className="muted"> · {num(p.value)}</small>}</div>)}
+      <div className="label" style={{ margin: '6px 0 4px', color: f.winner === s.team ? 'var(--good)' : undefined }}>Send · {fmtValue(s.value)}</div>
+      {s.pieces.slice(0, 4).map((p, i) => <div key={i} className="it">{pieceText(p)}{p.value !== null && <small className="muted"> · {fmtValue(p.value)}</small>}</div>)}
       {s.pieces.length > 4 && <div className="it muted">and {s.pieces.length - 4} more</div>}
       {s.pieces.length === 0 && <div className="it muted">Nothing yet</div>}
     </div>
   )
   return (
-    <Link to={`/trades/${t.id}`} className={`trade tcard-row fade-in ${STATUS[t.status].tone}`}>
+    <div className="tcard-rowbox fade-in">
+    <Link to={`/trades/${t.id}`} className={`trade tcard-row ${STATUS[t.status].tone}`}>
       {side(f.a)}
       <div className="mid">
         <span className="label">Trade {t.id}</span>
@@ -246,5 +252,7 @@ function Row({ f }: { f: Filled }) {
       </div>
       {side(f.b, true)}
     </Link>
+    {acts && <TradeRowActions trade={t} roles={roles} reload={reload} />}
+    </div>
   )
 }

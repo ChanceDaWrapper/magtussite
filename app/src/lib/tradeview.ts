@@ -4,6 +4,7 @@ import { sf, useFiles, useSeason, type Player } from './data'
 import { ordinal } from './format'
 import type { Piece, TradeFile } from './trades'
 
+/** A whole number (MC amounts). Trade values go through fmtValue (lib/format.ts) instead: it keeps one decimal under 10. */
 export const num = (x: number | null | undefined) => (x === null || x === undefined ? '—' : Math.round(x).toLocaleString('en-US'))
 export const day = (at: number | null) => (at ? new Date(at * 1000).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '')
 /** "5 hours", "40 minutes" until a time (unix seconds). */

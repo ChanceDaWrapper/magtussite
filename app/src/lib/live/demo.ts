@@ -184,7 +184,8 @@ export function demoBackend(): Backend {
     trades: async () => {
       await new Promise(r => setTimeout(r, 250))
       const s = read(), m = me(s)
-      return tradeList(allTrades(s), m, undefined, demoRoles(m?.discordId))
+      const roles = demoRoles(m?.discordId)
+      return { trades: tradeList(allTrades(s), m, undefined, roles), me: roles }
     },
 
     // Offers: read through the same rules as the server (app/server/offers.js). A request is answered at once by a

@@ -3,8 +3,9 @@ import { Link, useLocation, useParams } from 'react-router-dom'
 import { useLeague } from '../lib/league'
 import type { OfferCard } from '../lib/live/types'
 import { fillTrade, type Filled, type FilledSide } from '../lib/trades'
+import { fmtValue } from '../lib/format'
 import { offerAsTrade, until, useOffer, useOffers, useSend } from '../lib/offers'
-import { day, num, pieceText, useTradeFiles } from '../lib/tradeview'
+import { day, pieceText, useTradeFiles } from '../lib/tradeview'
 import { Card, Loading, Logo, PageHead } from '../components/ui'
 import { HeroTeam, Scale, SideCard } from '../components/TradeParts'
 import { OfferPill, OwnerGate, SendNote } from '../components/OfferBits'
@@ -92,8 +93,8 @@ function OfferRow({ o, f }: Row) {
   const side = (s: FilledSide, b?: boolean) => (
     <div className={`side ${b ? 'b' : ''}`}>
       <span className="team-tag"><Logo team={s.team} size={30} /><span>{s.team}</span></span>
-      <div className="label" style={{ margin: '6px 0 4px', color: f.winner === s.team ? 'var(--good)' : undefined }}>{s.team === o.mine ? 'You send' : 'They send'} · {num(s.value)}</div>
-      {s.pieces.slice(0, 4).map((p, i) => <div key={i} className="it">{pieceText(p)}{p.value !== null && <small className="muted"> · {num(p.value)}</small>}</div>)}
+      <div className="label" style={{ margin: '6px 0 4px', color: f.winner === s.team ? 'var(--good)' : undefined }}>{s.team === o.mine ? 'You send' : 'They send'} · {fmtValue(s.value)}</div>
+      {s.pieces.slice(0, 4).map((p, i) => <div key={i} className="it">{pieceText(p)}{p.value !== null && <small className="muted"> · {fmtValue(p.value)}</small>}</div>)}
       {s.pieces.length > 4 && <div className="it muted">and {s.pieces.length - 4} more</div>}
       {s.pieces.length === 0 && <div className="it muted">Nothing</div>}
     </div>

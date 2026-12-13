@@ -5,9 +5,8 @@
 // builder's own sides.
 import { useId, useState } from 'react'
 import type { Player } from '../lib/data'
-import { ordinal } from '../lib/format'
+import { fmtValue, ordinal } from '../lib/format'
 import type { OfferSide } from '../lib/live/types'
-import { num } from '../lib/tradeview'
 import type { TradeFile } from '../lib/trades'
 import { MAX_PICKS, suggest, type BalanceInput, type BalancePick, type BalancePlayer, type BalanceResult } from '../../server/balance.js'
 import { MAX_PIECES } from '../../server/offers.js'
@@ -21,6 +20,12 @@ type Preview = { result: BalanceResult; rows: Row[]; mine: OfferSide; theirs: Of
 const keyOf = (p: PickRow) => `${p.year}-${p.rnd}-${p.orig}`
 const pieces = (s: OfferSide) => s.players.length + s.picks.length
 
+/** How a pick is worded in a preview: "2027 1st-round pick", with "The X’ pick to begin with" when it isn't the holder's own (Build trade uses it too). */
+export const pickLabel = (k: BalancePick | undefined, key: string, holder: string) => ({
+  title: k ? `${k.year} ${ordinal(k.rnd)}-round pick` : `Pick ${key}`,
+  sub: k && k.orig !== holder ? `The ${k.orig}’ pick to begin with` : '',
+})
+
 type Props = {
   mine: OfferSide; theirs: OfferSide; setMine: (s: OfferSide) => void; setTheirs: (s: OfferSide) => void
   /** The two teams: the signed-in owner's, and the one they are trading with. */
@@ -33,9 +38,11 @@ type Props = {
   year: number | null
   /** The files and the locks have loaded. */
   ready: boolean
+  /** Whether this is the panel the builder lets show a preview (only one of Auto-balance and Build trade at a time), and the way to claim it. */
+  open: boolean; onOpen: () => void
 }
 
-export function AutoBalance({ mine, theirs, setMine, setTheirs, mineName, to, rosterOf, picksOf, lockedPlayers, lockedPicks, year, ready }: Props) {
+export function AutoBalance({ mine, theirs, setMine, setTheirs, mineName, to, rosterOf, picksOf, lockedPlayers, lockedPicks, year, ready, open, onOpen }: Props) {
   const [fill, setFill] = useState<Fill>('light')
   const [replace, setReplace] = useState(true)
   const [shown, setShown] = useState<Preview | null>(null)
@@ -43,14 +50,14 @@ export function AutoBalance({ mine, theirs, setMine, setTheirs, mineName, to, ro
   const hint = useId()
 
   // The preview is of the deal as it was when the button was pressed: change the deal or a setting and it closes.
-  const preview = shown && shown.mine === mine && shown.theirs === theirs && shown.mineName === mineName && shown.to === to
+  const preview = open && shown && shown.mine === mine && shown.theirs === theirs && shown.mineName === mineName && shown.to === to
     && shown.fill === fill && shown.replace === replace ? shown : null
 
   function run() {
     if (year === null) return
     const teams: [string, string] = [mineName, to]
     const players: BalancePlayer[] = teams.flatMap(t => rosterOf(t).map(p => ({
-      id: String(p.id), name: p.name, team: t, pos: p.pos, group: p.group, ovr: p.ovr, value: p.tv ?? null, rookie: p.rookieYear === year,
+      id: String(p.id), name: p.name, team: t, pos: p.pos, group: p.group, ovr: p.ovr, value: p.tv ?? null, rookie: p.rookieYear != null && p.rookieYear >= year,
     })))
     const picks: BalancePick[] = teams.flatMap(t => picksOf(t).map(p => ({
       key: keyOf(p), year: p.year, rnd: p.rnd, orig: p.orig, owner: t, slot: p.slot, value: p.value,
@@ -69,11 +76,12 @@ export function AutoBalance({ mine, theirs, setMine, setTheirs, mineName, to, ro
       }),
       ...result.picks.map(key => {
         const k = byKey.get(key)
-        return { key: `k${key}`, title: k ? `${k.year} ${ordinal(k.rnd)}-round pick` : `Pick ${key}`, sub: k && k.orig !== result.fill ? `The ${k.orig}’ pick to begin with` : '', value: k?.value ?? null }
+        return { key: `k${key}`, ...pickLabel(k, key, result.fill), value: k?.value ?? null }
       }),
     ]
     setProblem(null)
     setShown({ result, rows, mine, theirs, mineName, to, fill, replace })
+    onOpen()
   }
 
   const closeIt = () => setShown(null)
@@ -113,12 +121,12 @@ export function AutoBalance({ mine, theirs, setMine, setTheirs, mineName, to, ro
           <h3 className="tbuild-ab-head">{have ? `Adds to what ${whose(preview.result.fill)} send` : 'Nothing to add'}</h3>
           {have > 0 && <>
             <ul className="tbuild-ab-list">
-              {preview.rows.map(r => <li key={r.key}><span><b>{r.title}</b>{r.sub && <small>{r.sub}</small>}</span><span className="tcard-val num">{num(r.value)}</span></li>)}
+              {preview.rows.map(r => <li key={r.key}><span><b>{r.title}</b>{r.sub && <small>{r.sub}</small>}</span><span className="tcard-val num">{fmtValue(r.value)}</span></li>)}
             </ul>
             <div className="tbuild-ab-totals">
               {[mineName, to].map(t => {
                 const before = preview.result.before[t], after = preview.result.after[t]
-                return <div key={t}><span className="label">{t === mineName ? 'You send' : `${t} send`}</span><b className="num">{before === after ? num(after) : `${num(before)} → ${num(after)}`}</b></div>
+                return <div key={t}><span className="label">{t === mineName ? 'You send' : `${t} send`}</span><b className="num">{before === after ? fmtValue(after) : `${fmtValue(before)} → ${fmtValue(after)}`}</b></div>
               })}
             </div>
           </>}

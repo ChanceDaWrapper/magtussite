@@ -36,7 +36,7 @@ export default function Playoffs() {
 
   return (
     <div>
-      <PageHead eyebrow={live ? `${(f.odds?.sims ?? 0).toLocaleString()} simulated seasons` : 'Final'} title="Playoff odds"
+      <PageHead eyebrow={live ? `${(f.odds?.sims ?? 0).toLocaleString()} simulated seasons` : league.games.length ? 'Final' : 'No schedule yet'} title="Playoff odds"
         right={<Tabs value={conf} onChange={v => { setConf(v); setTeam(null) }} options={[{ v: 'AFC', label: 'AFC' }, { v: 'NFC', label: 'NFC' }]} />}>
         The rest of the season and the playoffs, played out thousands of times with the same game model as the weekly lines.
         IN and OUT mean it’s mathematically decided.

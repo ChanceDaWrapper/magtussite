@@ -8,6 +8,9 @@ Usage (from this folder):
     python build_data.py --quick    # skip the slow parts (playoff odds history, award odds: the
                                     # files from the last full build stay)
 
+Set MAGTUS_SITE_PUBLIC to write somewhere other than app/public (its data/, logos/, portraits/), and
+MAGTUS_BUILD_CACHE for another .cache/ (scripts/dry_run_new_season.py does both).
+
 Past weeks' playoff odds are simulated once and kept in .cache/ (they only change if an export
 rewrites an old result), so a weekly rebuild takes about 20 seconds.
 """
@@ -49,10 +52,11 @@ import cpu_odds  # noqa: E402  (League Website/cpu_odds.py: the fixed odds for g
 
 cpu_odds.install()
 
-APP = HERE / "app" / "public"
+# MAGTUS_SITE_PUBLIC / MAGTUS_BUILD_CACHE: build somewhere else (scripts/dry_run_new_season.py builds into a scratch folder)
+APP = Path(os.environ.get("MAGTUS_SITE_PUBLIC") or HERE / "app" / "public").resolve()
 OUT = APP / "data"
 LOGOS = APP / "logos"
-CACHE = HERE / ".cache"
+CACHE = Path(os.environ.get("MAGTUS_BUILD_CACHE") or HERE / ".cache").resolve()
 VERSION = 1                     # bump to throw away the cached odds history
 HISTORY_SIMS = 2000             # playoff odds after each past week
 NOW_SIMS = 10000                # this week's playoff odds (seeds, Super Bowl, win totals)
@@ -118,6 +122,14 @@ def num(x, digits=1):
     if math.isnan(f) or math.isinf(f):
         return None
     return int(round(f)) if abs(f - round(f)) < 1e-9 else round(f, digits)
+
+
+def unlink(name):
+    """Remove an out-of-date file of the site's data, if it's there."""
+    path = OUT / name
+    if path.exists():
+        path.unlink()
+        print(f"  {name:32}  removed")
 
 
 def write(name, data):
@@ -568,14 +580,15 @@ def stats_payload(season, game_rows_):
 
 
 # ---------- AWARDS ----------
-def award_payload(season, is_current):
+def award_payload(season, is_current, scheduled=True):
+    """Award odds: the saved weekly history, and (current season, full build, a regular-season schedule in) now."""
     hist_path = Path("Data/history") / f"season_{season}" / "award_races.json"
     history = json.loads(hist_path.read_text()) if hist_path.exists() else {}
     hist = [{"week": int(w), "races": {k: {str(r): round(p, 4) for r, p in v.items() if p >= 0.002}
                                        for k, v in races.items()}}
             for w, races in sorted(history.items(), key=lambda kv: int(kv[0]))]
     now = None
-    if is_current and not QUICK:
+    if is_current and not QUICK and scheduled:
         try:
             import award_odds
             res = quiet(award_odds.compute)
@@ -599,7 +612,7 @@ def award_payload(season, is_current):
                 print(f"    award history not saved: {e}")
             case = {str(k): {f: round(v, 3) for f, v in c.items()} for k, c in (res.get("mvp_case") or {}).items()}
             now = {"note": res.get("note"), "races": races, "mvpCase": case}
-        except Exception as e:                                  # noqa: BLE001
+        except (Exception, SystemExit) as e:                    # noqa: BLE001  (Side Scripts can sys.exit)
             print(f"    award odds skipped: {e}")
     return {"history": hist, "now": now}
 
@@ -1152,6 +1165,10 @@ def build_season(season, current, ordinal):
     teams = team_rows(season)
     games, games_out = game_rows(season)
     reg = games[(games["stageIndex"] == 1) & (games["weekIndex"] < REG_WEEKS)]
+    # A new season can show up with only its preseason games (stageIndex 0, which the game model leaves out): it's
+    # built with no games, and what needs a schedule (odds, schedule strength, the GOTW slate, props) waits for one.
+    scheduled = not reg.empty
+    played = bool((reg["status"] >= vegas.PLAYED).any())
     week = rankings.latest_week(reg)
     weeks, totals, logs, ids = stats_payload(season, games_out)
     players = player_rows(season, ids)
@@ -1165,6 +1182,8 @@ def build_season(season, current, ordinal):
         print(f"    trade values skipped: {e}")
     base = edition.season_dir(season) + "/"
     phase = site_extras.phase_of(games_out)
+    if not scheduled:
+        print("    no regular-season schedule yet: odds, schedule strength, GOTW and props wait for it")
     write(base + "league.json", {"season": ordinal, "idx": season, "key": edition.season_key(season),
                                  "year": year, "madden": league_records.MADDEN, "week": week,
                                  "statWeeks": weeks, "phase": phase,
@@ -1189,7 +1208,7 @@ def build_season(season, current, ordinal):
     played_wks = sorted({r[1] for t in logs.values() for r in t["rows"]})
     last_wk = max([w for w in played_wks if w <= REG_WEEKS] or played_wks or [0])
     write(base + "lastweek.json", {"week": last_wk, **{k: {"cols": t["cols"], "rows": [r for r in t["rows"] if r[1] == last_wk]} for k, t in logs.items()}})
-    write(base + "value.json", value_payload(season))
+    write(base + "value.json", value_payload(season) if played else [])       # nothing played: nobody has a value yet
     dr = drive_payload(season)
     if dr is not None:
         write(base + "drives.json", dr)
@@ -1198,24 +1217,30 @@ def build_season(season, current, ordinal):
     except Exception as e:                                      # noqa: BLE001
         print(f"    team style skipped: {e}")
     if not QUICK:
-        write(base + "odds_history.json", odds_history(season, games))
+        write(base + "odds_history.json", odds_history(season, games) if scheduled else [])
     if weeks:
         write(base + "weeks.json", site_extras.weeks_payload(season, weeks))
-    try:
-        write(base + "schedule.json", site_extras.schedule_payload(season))
-    except Exception as e:                                      # noqa: BLE001
-        print(f"    schedule strength skipped: {e}")
-    if season == current:
-        odds = odds_now(season)
-        write(base + "odds.json", odds)
+    if scheduled:
         try:
-            write(base + "trade.json", site_extras.trade_payload(season, odds, players))
+            write(base + "schedule.json", site_extras.schedule_payload(season))
+        except Exception as e:                                  # noqa: BLE001
+            print(f"    schedule strength skipped: {e}")
+    else:
+        unlink(base + "schedule.json")
+    if season == current:
+        odds = odds_now(season) if scheduled else None
+        if odds is not None:
+            write(base + "odds.json", odds)
+        else:
+            unlink(base + "odds.json")                          # the pages show no odds until there's a schedule
+        try:
+            write(base + "trade.json", site_extras.trade_payload(season, odds, players, year, scheduled=scheduled))
         except Exception as e:                                  # noqa: BLE001
             print(f"    trade values skipped: {e}")
         write(base + "matchups.json", matchups(season, games))
-        extras(season, year, weeks, phase)
+        extras(season, year, weeks, phase, scheduled)
     if not QUICK:                                   # --quick keeps the saved award odds
-        write(base + "awards.json", award_payload(season, season == current))
+        write(base + "awards.json", award_payload(season, season == current, scheduled))
     print(f"  ({time.time() - t0:.0f}s)")
     # prev: the season before it in the same Madden (None for an edition's first: a new Madden is a new franchise,
     # so there's no "last season" to compare with)
@@ -1224,13 +1249,14 @@ def build_season(season, current, ordinal):
             "prev": ordinal - 1 if season > 0 else None}
 
 
-def extras(season, year, weeks, phase):
-    """The current season's news, props, GOTW slate, clinch scenarios and offseason pages."""
+def extras(season, year, weeks, phase, scheduled=True):
+    """The current season's news, props, GOTW slate, clinch scenarios and offseason pages. scheduled: False while
+    the season has no regular-season games yet (no GOTW slate or props)."""
     base = edition.season_dir(season) + "/"
     hist = OUT / (base + "odds_history.json")
     odds = {h["week"]: h["teams"] for h in json.loads(hist.read_text(encoding="utf-8"))} if hist.exists() else {}
     write(base + "news.json", site_extras.news_payload(season, year, weeks, APP, CACHE, VERSION, odds))
-    upcoming = phase["name"] in ("preseason", "regular")
+    upcoming = phase["name"] in ("preseason", "regular") and scheduled
     built = {}
     # the GOTW slate first: props mark each week's Game of the Week with its pick
     for name, fn, when in (("gotw", site_extras.gotw_payload, upcoming),

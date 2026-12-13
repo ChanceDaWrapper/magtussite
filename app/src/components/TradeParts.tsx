@@ -4,7 +4,7 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { mcPick } from '../../server/trades.js'
 import { playerHref } from '../lib/data'
-import { ordinal } from '../lib/format'
+import { fmtValue, ordinal } from '../lib/format'
 import { num } from '../lib/tradeview'
 import type { Filled, FilledSide, Piece } from '../lib/trades'
 import { Avatar, DevPill, Logo, OwnerLink, slug } from './ui'
@@ -29,11 +29,11 @@ export function Scale({ f, colors }: { f: Filled; colors: [string, string] }) {
   return (
     <section className="card tcard-scale fade-in">
       <div className="tcard-scale-top">
-        <div><span className="label">{f.a.team} send</span><b className="display">{num(f.a.value)}</b></div>
+        <div><span className="label">{f.a.team} send</span><b className="display">{fmtValue(f.a.value)}</b></div>
         <div className="tcard-verdict"><span className="label">Value</span><b>{f.verdict}</b></div>
-        <div className="r"><span className="label">{f.b.team} send</span><b className="display">{num(f.b.value)}</b></div>
+        <div className="r"><span className="label">{f.b.team} send</span><b className="display">{fmtValue(f.b.value)}</b></div>
       </div>
-      <div className="tcard-bar" role="img" aria-label={`${f.a.team} send ${num(f.a.value)}, ${f.b.team} send ${num(f.b.value)}`}>
+      <div className="tcard-bar" role="img" aria-label={`${f.a.team} send ${fmtValue(f.a.value)}, ${f.b.team} send ${fmtValue(f.b.value)}`}>
         <i style={{ width: `${share}%`, background: colors[0] }} /><i style={{ width: `${100 - share}%`, background: colors[1] }} />
         <span className="tcard-half" />
       </div>
@@ -50,7 +50,7 @@ export function SideCard({ side, to, draftYear, frozen }: { side: FilledSide; to
       <div className="tcard-side-h">
         <Logo team={side.team} size={34} />
         <div><h2 className="display">{side.team} send</h2><div className="label">to the {to}</div></div>
-        <b className="display tcard-total">{num(side.value)}</b>
+        <b className="display tcard-total">{fmtValue(side.value)}</b>
       </div>
       {side.pieces.length === 0 && <div className="empty">Nothing yet.</div>}
       {side.pieces.map(p => <PieceRow key={p.kind === 'player' ? `p${p.id}` : p.kind === 'pick' ? `k${p.key}` : 'mc'} p={p} team={side.team} draftYear={draftYear} frozen={frozen} />)}
@@ -83,7 +83,7 @@ function PieceRow({ p, team, draftYear, frozen }: { p: Piece; team: string; draf
     <div className={`tcard-piece ${warn ? 'warn' : ''}`}>
       {badge}
       <div className="tcard-piece-id"><b>{title}</b><small>{warn ? <span className="tcard-bad">{warn}</span> : sub}</small></div>
-      <span className="tcard-val num">{num(p.value)}</span>
+      <span className="tcard-val num">{fmtValue(p.value)}</span>
     </div>
   )
 }

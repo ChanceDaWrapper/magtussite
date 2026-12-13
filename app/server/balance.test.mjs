@@ -5,7 +5,7 @@
 import fs from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { isDeepStrictEqual } from 'node:util'
-import { BAND_PERCENT, MAX_PICKS, even, suggest, tenths } from './balance.js'
+import { BAND_PERCENT, MAX_PICKS, even, suggest, tenths, units } from './balance.js'
 import { mcValue } from './trades.js'
 
 let failed = 0
@@ -52,16 +52,19 @@ check('tenths: half up, negatives, unknown is 0', TENTHS.every(([v, t]) => Objec
 check('tenths: missing is 0, a non-number throws', tenths(undefined) === 0 && (() => { try { tenths(NaN); return false } catch { return true } })())
 
 // ---------- what MC is worth: the bot's numbers exactly ----------
-// balance.js counts MC with trades.js's mcValue, which rounds like the bot's mc_value (Python's round(x, 1)); a
-// Math.round(x * 10) / 10 would be a tenth off at 17, 165, 175, 185 and 225. [MC, tenths(mc_value(MC))]:
-const MC = [[1, 479], [2, 957], [17, 2009], [20, 2220], [25, 2524], [30, 2874], [35, 3308], [50, 3869], [75, 4169], [100, 4469], [125, 5138],
-  [150, 6154], [165, 6482], [175, 6701], [185, 6920], [200, 7249], [225, 8172], [250, 9096], [325, 12289], [362, 13655], [400, 15057],
-  [401, 15094], [500, 18748], [1000, 37201]]
+// balance.js counts MC with trades.js's mcValue, which rounds like the bot's mc_value (Python's round(x, 1)); see
+// trades.test.mjs for the amounts where Math.round(x * 10) / 10 would be a tenth off. [MC, tenths(mc_value(MC))]:
+const MC = [[1, 41], [2, 82], [17, 422], [20, 490], [25, 700], [30, 960], [35, 1360], [50, 1900], [75, 2175], [100, 2450], [125, 3100],
+  [150, 4200], [165, 4530], [175, 4750], [185, 4970], [200, 5300], [225, 5950], [250, 6600], [325, 10000], [362, 11480], [400, 13000],
+  [401, 13040], [500, 17000], [1000, 37000]]
 check('MC: tenths of the bot’s mc_value, at the table’s rows, between them and past the top', MC.every(([m, t]) => tenths(mcValue(m)) === t),
   MC.filter(([m, t]) => tenths(mcValue(m)) !== t).map(([m]) => [m, tenths(mcValue(m))]))
 check('MC: nothing, junk', [0, -5, 'x', null, undefined, NaN].every(m => mcValue(m) === 0))
 
-// ---------- the note's gap: whole units, half up, thousands commas ----------
+// ---------- the note's gap: one decimal under 10, then whole units, half up, thousands commas ----------
+// units() writes a gap in tenths as fmtValue (src/lib/format.ts) writes a value; the strings are the bot's _units.
+check('units: under 10 keeps one decimal, none is 0', [4, 59, 50, 99, 0, -59].map(units).join('|') === '0.4|5.9|5.0|9.9|0|-5.9', [4, 59, 50, 99, 0, -59].map(units))
+check('units: from 10 up, whole units half up with commas', [1200, 1105, 1104, 25000, 12345, 100, 105].map(units).join('|') === '120|111|110|2,500|1,235|10|11', [1200, 1105, 1104, 25000, 12345, 100, 105].map(units))
 const lone = value => ({
   teams: ['Bears', 'Lions'], sides: { Bears: { players: ['1'], picks: [], mc: 0 }, Lions: { players: [], picks: [], mc: 0 } },
   fill: null, replace: true, players: [{ id: '1', name: 'x', team: 'Bears', pos: 'QB', group: 'QB', ovr: 99, value, rookie: false }], picks: [], locked: [],
@@ -70,6 +73,7 @@ let r = suggest(lone(1234567.85))
 check('the note: thousands commas, half up', r.note === 'Still leans Lions by 1,234,568' && r.before.Bears === 1234567.9 && r.before.Lions === 0, r)
 check('the note: 999.95 and 999.94 both say 1,000 (whole units, rounded from tenths)', suggest(lone(999.95)).note === 'Still leans Lions by 1,000' && suggest(lone(999.94)).note === 'Still leans Lions by 1,000')
 check('the note: a million', suggest(lone(1000000)).note === 'Still leans Lions by 1,000,000')
+check('the note: a gap under 10 keeps its decimal', suggest(lone(5.9)).note === 'Still leans Lions by 5.9' && suggest(lone(0.4)).note === 'Still leans Lions by 0.4', suggest(lone(5.9)).note)
 
 // ---------- picks tried in plain text order ----------
 const texty = lone(1000)

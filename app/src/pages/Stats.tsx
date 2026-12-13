@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { sf, useFiles, useSeason, type Kind, type Player, type Stats as StatsFile } from '../lib/data'
 import { playerMap, POS_GROUPS } from '../lib/derive'
 import { useLeague } from '../lib/league'
+import { fmtValue } from '../lib/format'
 import { pickEquiv } from '../lib/pickequiv'
 import { CATS, COL_LABEL, KIND_LABEL, byPlayer, fmtCat, leaders, seasonLines, v, type Row } from '../lib/stats'
 import { DERIVED, advCtx, qualifier, MIN_SHARE } from '../lib/advanced'
@@ -57,7 +58,7 @@ export default function Stats() {
     ...cols.map(c => ({ key: c, label: COL_LABEL[c] ?? c, align: 'r' as const, value: (r: Row) => per(r, c),
       render: (r: Row) => { const x = per(r, c); return perGame && c !== 'lng' ? x.toFixed(1) : Number.isInteger(x) ? x.toLocaleString() : x.toFixed(1) } })),
     { key: 'tv', label: 'Value', title: 'Trade value (No. 1 pick = 3,000)', align: 'r', value: r => players.get(Number(r.id))?.tv ?? -1,
-      render: r => { const t = players.get(Number(r.id))?.tv; return t != null ? <>{Math.round(t).toLocaleString()} <small className="muted">{pickEquiv(t)}</small></> : '—' } },
+      render: r => { const t = players.get(Number(r.id))?.tv; return t != null ? <>{fmtValue(t)} <small className="muted">{pickEquiv(t)}</small></> : '—' } },
     ...(DERIVED[kind] ?? []).map(d => {
       const get = (r: Row) => d.get(r, lines.get(Number(r.id)) ?? {}, ctx)
       return { key: d.key, label: d.term ? <Term k={d.term}>{d.label}</Term> : d.label, title: d.title, align: 'r' as const, value: get,

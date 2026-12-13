@@ -1,0 +1,785 @@
+{
+  "cases": [
+    {
+      "name": "no_player_in_deal",
+      "input": {
+        "teams": ["Bears", "Lions"],
+        "sides": {
+          "Bears": {"players": [], "picks": ["2029-1-Bears"], "mc": 0},
+          "Lions": {"players": [], "picks": [], "mc": 0}
+        },
+        "shape": "auto",
+        "skip": 0,
+        "players": [
+          {"id": "101", "name": "Player 101", "team": "Bears", "pos": "WR", "group": "WR", "ovr": 75, "value": 500, "rookie": false},
+          {"id": "201", "name": "Player 201", "team": "Lions", "pos": "WR", "group": "WR", "ovr": 75, "value": 500, "rookie": false}
+        ],
+        "picks": [
+          {"key": "2029-1-Bears", "year": 2029, "rnd": 1, "orig": "Bears", "owner": "Bears", "slot": null, "value": 300}
+        ],
+        "locked": []
+      },
+      "expect": {
+        "shape": null,
+        "index": 0,
+        "count": 0,
+        "add": {
+          "Bears": {"players": [], "picks": []},
+          "Lions": {"players": [], "picks": []}
+        },
+        "before": {"Bears": 300, "Lions": 0},
+        "after": {"Bears": 300, "Lions": 0},
+        "even": false,
+        "note": "Put at least one player in the trade first"
+      }
+    },
+    {
+      "name": "two_for_one_from_one_wanted_player",
+      "input": {
+        "teams": ["Bears", "Lions"],
+        "sides": {
+          "Bears": {"players": [], "picks": [], "mc": 0},
+          "Lions": {"players": ["201"], "picks": [], "mc": 0}
+        },
+        "shape": "2for1",
+        "skip": 0,
+        "players": [
+          {"id": "101", "name": "Player 101", "team": "Bears", "pos": "WR", "group": "WR", "ovr": 75, "value": 400, "rookie": false},
+          {"id": "102", "name": "Player 102", "team": "Bears", "pos": "WR", "group": "WR", "ovr": 75, "value": 600, "rookie": false},
+          {"id": "103", "name": "Player 103", "team": "Bears", "pos": "WR", "group": "WR", "ovr": 75, "value": 500, "rookie": false},
+          {"id": "104", "name": "Player 104", "team": "Bears", "pos": "WR", "group": "WR", "ovr": 75, "value": 250, "rookie": false},
+          {"id": "105", "name": "Player 105", "team": "Bears", "pos": "WR", "group": "WR", "ovr": 75, "value": 900, "rookie": false},
+          {"id": "201", "name": "Player 201", "team": "Lions", "pos": "WR", "group": "WR", "ovr": 75, "value": 1000, "rookie": false}
+        ],
+        "picks": [
+          {"key": "2029-1-Bears", "year": 2029, "rnd": 1, "orig": "Bears", "owner": "Bears", "slot": null, "value": 300},
+          {"key": "2029-1-Lions", "year": 2029, "rnd": 1, "orig": "Lions", "owner": "Lions", "slot": null, "value": 300}
+        ],
+        "locked": []
+      },
+      "expect": {
+        "shape": "2for1",
+        "index": 0,
+        "count": 10,
+        "add": {
+          "Bears": {"players": ["101", "102"], "picks": []},
+          "Lions": {"players": [], "picks": []}
+        },
+        "before": {"Bears": 0, "Lions": 1000},
+        "after": {"Bears": 1000, "Lions": 1000},
+        "even": true,
+        "note": "Already even"
+      }
+    },
+    {
+      "name": "one_for_two_exact_pair",
+      "input": {
+        "teams": ["Bears", "Lions"],
+        "sides": {
+          "Bears": {"players": ["101"], "picks": [], "mc": 0},
+          "Lions": {"players": [], "picks": [], "mc": 0}
+        },
+        "shape": "1for2",
+        "skip": 0,
+        "players": [
+          {"id": "101", "name": "Player 101", "team": "Bears", "pos": "WR", "group": "WR", "ovr": 75, "value": 1000, "rookie": false},
+          {"id": "102", "name": "Player 102", "team": "Bears", "pos": "WR", "group": "WR", "ovr": 75, "value": 200, "rookie": false},
+          {"id": "201", "name": "Player 201", "team": "Lions", "pos": "WR", "group": "WR", "ovr": 75, "value": 300, "rookie": false},
+          {"id": "202", "name": "Player 202", "team": "Lions", "pos": "WR", "group": "WR", "ovr": 75, "value": 700, "rookie": false},
+          {"id": "203", "name": "Player 203", "team": "Lions", "pos": "WR", "group": "WR", "ovr": 75, "value": 460, "rookie": false},
+          {"id": "204", "name": "Player 204", "team": "Lions", "pos": "WR", "group": "WR", "ovr": 75, "value": 560, "rookie": false},
+          {"id": "205", "name": "Player 205", "team": "Lions", "pos": "WR", "group": "WR", "ovr": 75, "value": 150, "rookie": false}
+        ],
+        "picks": [
+          {"key": "2029-2-Lions", "year": 2029, "rnd": 2, "orig": "Lions", "owner": "Lions", "slot": null, "value": 100}
+        ],
+        "locked": []
+      },
+      "expect": {
+        "shape": "1for2",
+        "index": 0,
+        "count": 10,
+        "add": {
+          "Bears": {"players": [], "picks": []},
+          "Lions": {"players": ["201", "202"], "picks": []}
+        },
+        "before": {"Bears": 1000, "Lions": 0},
+        "after": {"Bears": 1000, "Lions": 1000},
+        "even": true,
+        "note": "Already even"
+      }
+    },
+    {
+      "name": "auto_picks_closest_shape",
+      "input": {
+        "teams": ["Bears", "Lions"],
+        "sides": {
+          "Bears": {"players": ["101"], "picks": [], "mc": 0},
+          "Lions": {"players": [], "picks": [], "mc": 0}
+        },
+        "players": [
+          {"id": "101", "name": "Player 101", "team": "Bears", "pos": "WR", "group": "WR", "ovr": 75, "value": 1000, "rookie": false},
+          {"id": "102", "name": "Player 102", "team": "Bears", "pos": "WR", "group": "WR", "ovr": 75, "value": 300, "rookie": false},
+          {"id": "201", "name": "Player 201", "team": "Lions", "pos": "WR", "group": "WR", "ovr": 75, "value": 650, "rookie": false},
+          {"id": "202", "name": "Player 202", "team": "Lions", "pos": "WR", "group": "WR", "ovr": 75, "value": 350, "rookie": false},
+          {"id": "203", "name": "Player 203", "team": "Lions", "pos": "WR", "group": "WR", "ovr": 75, "value": 600, "rookie": false}
+        ],
+        "picks": [],
+        "locked": []
+      },
+      "expect": {
+        "shape": "1for2",
+        "index": 0,
+        "count": 9,
+        "add": {
+          "Bears": {"players": [], "picks": []},
+          "Lions": {"players": ["201", "202"], "picks": []}
+        },
+        "before": {"Bears": 1000, "Lions": 0},
+        "after": {"Bears": 1000, "Lions": 1000},
+        "even": true,
+        "note": "Already even"
+      }
+    },
+    {
+      "name": "auto_skip_crosses_shapes",
+      "input": {
+        "teams": ["Bears", "Lions"],
+        "sides": {
+          "Bears": {"players": ["101"], "picks": [], "mc": 0},
+          "Lions": {"players": [], "picks": [], "mc": 0}
+        },
+        "shape": "auto",
+        "skip": 3,
+        "players": [
+          {"id": "101", "name": "Player 101", "team": "Bears", "pos": "WR", "group": "WR", "ovr": 75, "value": 1000, "rookie": false},
+          {"id": "102", "name": "Player 102", "team": "Bears", "pos": "WR", "group": "WR", "ovr": 75, "value": 300, "rookie": false},
+          {"id": "201", "name": "Player 201", "team": "Lions", "pos": "WR", "group": "WR", "ovr": 75, "value": 650, "rookie": false},
+          {"id": "202", "name": "Player 202", "team": "Lions", "pos": "WR", "group": "WR", "ovr": 75, "value": 350, "rookie": false},
+          {"id": "203", "name": "Player 203", "team": "Lions", "pos": "WR", "group": "WR", "ovr": 75, "value": 600, "rookie": false}
+        ],
+        "picks": [],
+        "locked": []
+      },
+      "expect": {
+        "shape": "1for1",
+        "index": 3,
+        "count": 9,
+        "add": {
+          "Bears": {"players": [], "picks": []},
+          "Lions": {"players": ["201"], "picks": []}
+        },
+        "before": {"Bears": 1000, "Lions": 0},
+        "after": {"Bears": 1000, "Lions": 650},
+        "even": false,
+        "note": "Still leans Lions by 350"
+      }
+    },
+    {
+      "name": "auto_tie_fewer_players_added",
+      "input": {
+        "teams": ["Bears", "Lions"],
+        "sides": {
+          "Bears": {"players": ["101"], "picks": [], "mc": 0},
+          "Lions": {"players": [], "picks": [], "mc": 0}
+        },
+        "shape": "auto",
+        "skip": 0,
+        "players": [
+          {"id": "101", "name": "Player 101", "team": "Bears", "pos": "WR", "group": "WR", "ovr": 75, "value": 1000, "rookie": false},
+          {"id": "201", "name": "Player 201", "team": "Lions", "pos": "WR", "group": "WR", "ovr": 75, "value": 900, "rookie": false},
+          {"id": "202", "name": "Player 202", "team": "Lions", "pos": "WR", "group": "WR", "ovr": 75, "value": 600, "rookie": false},
+          {"id": "203", "name": "Player 203", "team": "Lions", "pos": "WR", "group": "WR", "ovr": 75, "value": 300, "rookie": false}
+        ],
+        "picks": [],
+        "locked": []
+      },
+      "expect": {
+        "shape": "1for1",
+        "index": 0,
+        "count": 6,
+        "add": {
+          "Bears": {"players": [], "picks": []},
+          "Lions": {"players": ["201"], "picks": []}
+        },
+        "before": {"Bears": 1000, "Lions": 0},
+        "after": {"Bears": 1000, "Lions": 900},
+        "even": false,
+        "note": "Still leans Lions by 100"
+      }
+    },
+    {
+      "name": "auto_tie_shape_order",
+      "input": {
+        "teams": ["Bears", "Lions"],
+        "sides": {
+          "Bears": {"players": ["101"], "picks": [], "mc": 0},
+          "Lions": {"players": [], "picks": [], "mc": 0}
+        },
+        "shape": "auto",
+        "skip": 0,
+        "players": [
+          {"id": "101", "name": "Player 101", "team": "Bears", "pos": "WR", "group": "WR", "ovr": 75, "value": 1000, "rookie": false},
+          {"id": "102", "name": "Player 102", "team": "Bears", "pos": "WR", "group": "WR", "ovr": 75, "value": 500, "rookie": false},
+          {"id": "201", "name": "Player 201", "team": "Lions", "pos": "WR", "group": "WR", "ovr": 75, "value": 1450, "rookie": false},
+          {"id": "202", "name": "Player 202", "team": "Lions", "pos": "WR", "group": "WR", "ovr": 75, "value": 450, "rookie": false},
+          {"id": "203", "name": "Player 203", "team": "Lions", "pos": "WR", "group": "WR", "ovr": 75, "value": 500, "rookie": false}
+        ],
+        "picks": [],
+        "locked": []
+      },
+      "expect": {
+        "shape": "2for1",
+        "index": 0,
+        "count": 9,
+        "add": {
+          "Bears": {"players": ["102"], "picks": []},
+          "Lions": {"players": ["201"], "picks": []}
+        },
+        "before": {"Bears": 1000, "Lions": 0},
+        "after": {"Bears": 1500, "Lions": 1450},
+        "even": true,
+        "note": "Already even"
+      }
+    },
+    {
+      "name": "id_tiebreak_as_text",
+      "input": {
+        "teams": ["Bears", "Lions"],
+        "sides": {
+          "Bears": {"players": ["101"], "picks": [], "mc": 0},
+          "Lions": {"players": ["201"], "picks": [], "mc": 0}
+        },
+        "shape": "1for2",
+        "skip": 0,
+        "players": [
+          {"id": "101", "name": "Player 101", "team": "Bears", "pos": "WR", "group": "WR", "ovr": 75, "value": 1000, "rookie": false},
+          {"id": "201", "name": "Player 201", "team": "Lions", "pos": "WR", "group": "WR", "ovr": 75, "value": 500, "rookie": false},
+          {"id": "9", "name": "Player 9", "team": "Lions", "pos": "WR", "group": "WR", "ovr": 75, "value": 500, "rookie": false},
+          {"id": "10", "name": "Player 10", "team": "Lions", "pos": "WR", "group": "WR", "ovr": 75, "value": 500, "rookie": false},
+          {"id": "2", "name": "Player 2", "team": "Lions", "pos": "WR", "group": "WR", "ovr": 75, "value": 500, "rookie": false}
+        ],
+        "picks": [],
+        "locked": []
+      },
+      "expect": {
+        "shape": "1for2",
+        "index": 0,
+        "count": 3,
+        "add": {
+          "Bears": {"players": [], "picks": []},
+          "Lions": {"players": ["10"], "picks": []}
+        },
+        "before": {"Bears": 1000, "Lions": 500},
+        "after": {"Bears": 1000, "Lions": 1000},
+        "even": true,
+        "note": "Already even"
+      }
+    },
+    {
+      "name": "id_tiebreak_as_text_next",
+      "input": {
+        "teams": ["Bears", "Lions"],
+        "sides": {
+          "Bears": {"players": ["101"], "picks": [], "mc": 0},
+          "Lions": {"players": ["201"], "picks": [], "mc": 0}
+        },
+        "shape": "1for2",
+        "skip": 1,
+        "players": [
+          {"id": "101", "name": "Player 101", "team": "Bears", "pos": "WR", "group": "WR", "ovr": 75, "value": 1000, "rookie": false},
+          {"id": "201", "name": "Player 201", "team": "Lions", "pos": "WR", "group": "WR", "ovr": 75, "value": 500, "rookie": false},
+          {"id": "9", "name": "Player 9", "team": "Lions", "pos": "WR", "group": "WR", "ovr": 75, "value": 500, "rookie": false},
+          {"id": "10", "name": "Player 10", "team": "Lions", "pos": "WR", "group": "WR", "ovr": 75, "value": 500, "rookie": false},
+          {"id": "2", "name": "Player 2", "team": "Lions", "pos": "WR", "group": "WR", "ovr": 75, "value": 500, "rookie": false}
+        ],
+        "picks": [],
+        "locked": []
+      },
+      "expect": {
+        "shape": "1for2",
+        "index": 1,
+        "count": 3,
+        "add": {
+          "Bears": {"players": [], "picks": []},
+          "Lions": {"players": ["2"], "picks": []}
+        },
+        "before": {"Bears": 1000, "Lions": 500},
+        "after": {"Bears": 1000, "Lions": 1000},
+        "even": true,
+        "note": "Already even"
+      }
+    },
+    {
+      "name": "auto_skips_shape_already_over",
+      "input": {
+        "teams": ["Bears", "Lions"],
+        "sides": {
+          "Bears": {"players": ["101", "102"], "picks": [], "mc": 0},
+          "Lions": {"players": [], "picks": [], "mc": 0}
+        },
+        "shape": "auto",
+        "skip": 0,
+        "players": [
+          {"id": "101", "name": "Player 101", "team": "Bears", "pos": "WR", "group": "WR", "ovr": 75, "value": 600, "rookie": false},
+          {"id": "102", "name": "Player 102", "team": "Bears", "pos": "WR", "group": "WR", "ovr": 75, "value": 400, "rookie": false},
+          {"id": "201", "name": "Player 201", "team": "Lions", "pos": "WR", "group": "WR", "ovr": 75, "value": 950, "rookie": false},
+          {"id": "202", "name": "Player 202", "team": "Lions", "pos": "WR", "group": "WR", "ovr": 75, "value": 1000, "rookie": false},
+          {"id": "203", "name": "Player 203", "team": "Lions", "pos": "WR", "group": "WR", "ovr": 75, "value": 300, "rookie": false}
+        ],
+        "picks": [],
+        "locked": []
+      },
+      "expect": {
+        "shape": "2for1",
+        "index": 0,
+        "count": 3,
+        "add": {
+          "Bears": {"players": [], "picks": []},
+          "Lions": {"players": ["202"], "picks": []}
+        },
+        "before": {"Bears": 1000, "Lions": 0},
+        "after": {"Bears": 1000, "Lions": 1000},
+        "even": true,
+        "note": "Already even"
+      }
+    },
+    {
+      "name": "explicit_shape_over_count_no_fit",
+      "input": {
+        "teams": ["Bears", "Lions"],
+        "sides": {
+          "Bears": {"players": ["101", "102"], "picks": [], "mc": 0},
+          "Lions": {"players": ["201"], "picks": [], "mc": 0}
+        },
+        "shape": "1for2",
+        "skip": 0,
+        "players": [
+          {"id": "101", "name": "Player 101", "team": "Bears", "pos": "WR", "group": "WR", "ovr": 75, "value": 600, "rookie": false},
+          {"id": "102", "name": "Player 102", "team": "Bears", "pos": "WR", "group": "WR", "ovr": 75, "value": 400, "rookie": false},
+          {"id": "201", "name": "Player 201", "team": "Lions", "pos": "WR", "group": "WR", "ovr": 75, "value": 300, "rookie": false},
+          {"id": "202", "name": "Player 202", "team": "Lions", "pos": "WR", "group": "WR", "ovr": 75, "value": 500, "rookie": false}
+        ],
+        "picks": [],
+        "locked": []
+      },
+      "expect": {
+        "shape": null,
+        "index": 0,
+        "count": 0,
+        "add": {
+          "Bears": {"players": [], "picks": []},
+          "Lions": {"players": [], "picks": []}
+        },
+        "before": {"Bears": 1000, "Lions": 300},
+        "after": {"Bears": 1000, "Lions": 300},
+        "even": false,
+        "note": "No trade fits that shape"
+      }
+    },
+    {
+      "name": "anchor_matches_shape_picks_only",
+      "input": {
+        "teams": ["Bears", "Lions"],
+        "sides": {
+          "Bears": {"players": ["101", "102"], "picks": [], "mc": 0},
+          "Lions": {"players": ["201"], "picks": [], "mc": 0}
+        },
+        "shape": "2for1",
+        "skip": 0,
+        "players": [
+          {"id": "101", "name": "Player 101", "team": "Bears", "pos": "WR", "group": "WR", "ovr": 75, "value": 700, "rookie": false},
+          {"id": "102", "name": "Player 102", "team": "Bears", "pos": "WR", "group": "WR", "ovr": 75, "value": 300, "rookie": false},
+          {"id": "201", "name": "Player 201", "team": "Lions", "pos": "WR", "group": "WR", "ovr": 75, "value": 600, "rookie": false},
+          {"id": "202", "name": "Player 202", "team": "Lions", "pos": "WR", "group": "WR", "ovr": 75, "value": 800, "rookie": false}
+        ],
+        "picks": [
+          {"key": "2029-3-Lions", "year": 2029, "rnd": 3, "orig": "Lions", "owner": "Lions", "slot": null, "value": 100},
+          {"key": "2029-1-Lions", "year": 2029, "rnd": 1, "orig": "Lions", "owner": "Lions", "slot": null, "value": 400},
+          {"key": "2029-2-Lions", "year": 2029, "rnd": 2, "orig": "Lions", "owner": "Lions", "slot": null, "value": 150},
+          {"key": "2029-1-Bears", "year": 2029, "rnd": 1, "orig": "Bears", "owner": "Bears", "slot": null, "value": 400}
+        ],
+        "locked": []
+      },
+      "expect": {
+        "shape": "2for1",
+        "index": 0,
+        "count": 1,
+        "add": {
+          "Bears": {"players": [], "picks": []},
+          "Lions": {"players": [], "picks": ["2029-1-Lions"]}
+        },
+        "before": {"Bears": 1000, "Lions": 600},
+        "after": {"Bears": 1000, "Lions": 1000},
+        "even": true,
+        "note": "Even"
+      }
+    },
+    {
+      "name": "pool_skips_rookie_locked_unvalued_dealt_for_builder",
+      "input": {
+        "teams": ["Bears", "Lions"],
+        "sides": {
+          "Bears": {"players": ["107"], "picks": [], "mc": 0},
+          "Lions": {"players": ["201"], "picks": [], "mc": 0}
+        },
+        "shape": "2for1",
+        "skip": 0,
+        "players": [
+          {"id": "107", "name": "Player 107", "team": "Bears", "pos": "WR", "group": "WR", "ovr": 75, "value": 250, "rookie": false},
+          {"id": "201", "name": "Player 201", "team": "Lions", "pos": "WR", "group": "WR", "ovr": 75, "value": 1000, "rookie": false},
+          {"id": "101", "name": "Player 101", "team": "Bears", "pos": "WR", "group": "WR", "ovr": 75, "value": 600, "rookie": false},
+          {"id": "102", "name": "Player 102", "team": "Bears", "pos": "WR", "group": "WR", "ovr": 75, "value": 750, "rookie": true},
+          {"id": "103", "name": "Player 103", "team": "Bears", "pos": "WR", "group": "WR", "ovr": 75, "value": 750, "rookie": false},
+          {"id": "104", "name": "Player 104", "team": "Bears", "pos": "WR", "group": "WR", "ovr": 75, "value": null, "rookie": false},
+          {"id": "105", "name": "Player 105", "team": "Bears", "pos": "WR", "group": "WR", "ovr": 75, "value": 0, "rookie": false},
+          {"id": "106", "name": "Player 106", "team": "Bears", "pos": "WR", "group": "WR", "ovr": 75, "value": 350, "rookie": false}
+        ],
+        "picks": [],
+        "locked": ["103"]
+      },
+      "expect": {
+        "shape": "2for1",
+        "index": 0,
+        "count": 2,
+        "add": {
+          "Bears": {"players": ["101"], "picks": []},
+          "Lions": {"players": [], "picks": []}
+        },
+        "before": {"Bears": 250, "Lions": 1000},
+        "after": {"Bears": 850, "Lions": 1000},
+        "even": false,
+        "note": "Still leans Bears by 150"
+      }
+    },
+    {
+      "name": "pool_skips_rookie_locked_unvalued_for_partner",
+      "input": {
+        "teams": ["Bears", "Lions"],
+        "sides": {
+          "Bears": {"players": ["101"], "picks": [], "mc": 0},
+          "Lions": {"players": [], "picks": [], "mc": 0}
+        },
+        "shape": "1for2",
+        "skip": 0,
+        "players": [
+          {"id": "101", "name": "Player 101", "team": "Bears", "pos": "WR", "group": "WR", "ovr": 75, "value": 1000, "rookie": false},
+          {"id": "201", "name": "Player 201", "team": "Lions", "pos": "WR", "group": "WR", "ovr": 75, "value": 600, "rookie": true},
+          {"id": "202", "name": "Player 202", "team": "Lions", "pos": "WR", "group": "WR", "ovr": 75, "value": 600, "rookie": false},
+          {"id": "203", "name": "Player 203", "team": "Lions", "pos": "WR", "group": "WR", "ovr": 75, "value": null, "rookie": false},
+          {"id": "204", "name": "Player 204", "team": "Lions", "pos": "WR", "group": "WR", "ovr": 75, "value": 500, "rookie": false},
+          {"id": "205", "name": "Player 205", "team": "Lions", "pos": "WR", "group": "WR", "ovr": 75, "value": 400, "rookie": false},
+          {"id": "207", "name": "Player 207", "team": "Lions", "pos": "WR", "group": "WR", "ovr": 75, "value": 500, "rookie": false}
+        ],
+        "picks": [],
+        "locked": ["202"]
+      },
+      "expect": {
+        "shape": "1for2",
+        "index": 0,
+        "count": 3,
+        "add": {
+          "Bears": {"players": [], "picks": []},
+          "Lions": {"players": ["204", "207"], "picks": []}
+        },
+        "before": {"Bears": 1000, "Lions": 0},
+        "after": {"Bears": 1000, "Lions": 1000},
+        "even": true,
+        "note": "Already even"
+      }
+    },
+    {
+      "name": "skip_one_second_best",
+      "input": {
+        "teams": ["Bears", "Lions"],
+        "sides": {
+          "Bears": {"players": [], "picks": [], "mc": 0},
+          "Lions": {"players": ["201"], "picks": [], "mc": 0}
+        },
+        "shape": "2for1",
+        "skip": 1,
+        "players": [
+          {"id": "101", "name": "Player 101", "team": "Bears", "pos": "WR", "group": "WR", "ovr": 75, "value": 400, "rookie": false},
+          {"id": "102", "name": "Player 102", "team": "Bears", "pos": "WR", "group": "WR", "ovr": 75, "value": 600, "rookie": false},
+          {"id": "103", "name": "Player 103", "team": "Bears", "pos": "WR", "group": "WR", "ovr": 75, "value": 500, "rookie": false},
+          {"id": "104", "name": "Player 104", "team": "Bears", "pos": "WR", "group": "WR", "ovr": 75, "value": 250, "rookie": false},
+          {"id": "105", "name": "Player 105", "team": "Bears", "pos": "WR", "group": "WR", "ovr": 75, "value": 900, "rookie": false},
+          {"id": "201", "name": "Player 201", "team": "Lions", "pos": "WR", "group": "WR", "ovr": 75, "value": 1000, "rookie": false}
+        ],
+        "picks": [],
+        "locked": []
+      },
+      "expect": {
+        "shape": "2for1",
+        "index": 1,
+        "count": 10,
+        "add": {
+          "Bears": {"players": ["101", "103"], "picks": []},
+          "Lions": {"players": [], "picks": []}
+        },
+        "before": {"Bears": 0, "Lions": 1000},
+        "after": {"Bears": 900, "Lions": 1000},
+        "even": false,
+        "note": "Still leans Bears by 100"
+      }
+    },
+    {
+      "name": "skip_wraps_past_count",
+      "input": {
+        "teams": ["Bears", "Lions"],
+        "sides": {
+          "Bears": {"players": [], "picks": [], "mc": 0},
+          "Lions": {"players": ["201"], "picks": [], "mc": 0}
+        },
+        "shape": "2for1",
+        "skip": 12,
+        "players": [
+          {"id": "101", "name": "Player 101", "team": "Bears", "pos": "WR", "group": "WR", "ovr": 75, "value": 400, "rookie": false},
+          {"id": "102", "name": "Player 102", "team": "Bears", "pos": "WR", "group": "WR", "ovr": 75, "value": 600, "rookie": false},
+          {"id": "103", "name": "Player 103", "team": "Bears", "pos": "WR", "group": "WR", "ovr": 75, "value": 500, "rookie": false},
+          {"id": "104", "name": "Player 104", "team": "Bears", "pos": "WR", "group": "WR", "ovr": 75, "value": 250, "rookie": false},
+          {"id": "105", "name": "Player 105", "team": "Bears", "pos": "WR", "group": "WR", "ovr": 75, "value": 900, "rookie": false},
+          {"id": "201", "name": "Player 201", "team": "Lions", "pos": "WR", "group": "WR", "ovr": 75, "value": 1000, "rookie": false}
+        ],
+        "picks": [],
+        "locked": []
+      },
+      "expect": {
+        "shape": "2for1",
+        "index": 2,
+        "count": 10,
+        "add": {
+          "Bears": {"players": ["102", "103"], "picks": []},
+          "Lions": {"players": [], "picks": []}
+        },
+        "before": {"Bears": 0, "Lions": 1000},
+        "after": {"Bears": 1100, "Lions": 1000},
+        "even": false,
+        "note": "Still leans Lions by 100"
+      }
+    },
+    {
+      "name": "skip_equal_to_count_is_first",
+      "input": {
+        "teams": ["Bears", "Lions"],
+        "sides": {
+          "Bears": {"players": [], "picks": [], "mc": 0},
+          "Lions": {"players": ["201"], "picks": [], "mc": 0}
+        },
+        "shape": "2for1",
+        "skip": 10,
+        "players": [
+          {"id": "101", "name": "Player 101", "team": "Bears", "pos": "WR", "group": "WR", "ovr": 75, "value": 400, "rookie": false},
+          {"id": "102", "name": "Player 102", "team": "Bears", "pos": "WR", "group": "WR", "ovr": 75, "value": 600, "rookie": false},
+          {"id": "103", "name": "Player 103", "team": "Bears", "pos": "WR", "group": "WR", "ovr": 75, "value": 500, "rookie": false},
+          {"id": "104", "name": "Player 104", "team": "Bears", "pos": "WR", "group": "WR", "ovr": 75, "value": 250, "rookie": false},
+          {"id": "105", "name": "Player 105", "team": "Bears", "pos": "WR", "group": "WR", "ovr": 75, "value": 900, "rookie": false},
+          {"id": "201", "name": "Player 201", "team": "Lions", "pos": "WR", "group": "WR", "ovr": 75, "value": 1000, "rookie": false}
+        ],
+        "picks": [],
+        "locked": []
+      },
+      "expect": {
+        "shape": "2for1",
+        "index": 0,
+        "count": 10,
+        "add": {
+          "Bears": {"players": ["101", "102"], "picks": []},
+          "Lions": {"players": [], "picks": []}
+        },
+        "before": {"Bears": 0, "Lions": 1000},
+        "after": {"Bears": 1000, "Lions": 1000},
+        "even": true,
+        "note": "Already even"
+      }
+    },
+    {
+      "name": "picks_after_players_at_most_five",
+      "input": {
+        "teams": ["Bears", "Lions"],
+        "sides": {
+          "Bears": {"players": ["101"], "picks": [], "mc": 0},
+          "Lions": {"players": [], "picks": [], "mc": 0}
+        },
+        "shape": "1for2",
+        "skip": 0,
+        "players": [
+          {"id": "101", "name": "Player 101", "team": "Bears", "pos": "WR", "group": "WR", "ovr": 75, "value": 3000, "rookie": false},
+          {"id": "201", "name": "Player 201", "team": "Lions", "pos": "WR", "group": "WR", "ovr": 75, "value": 500, "rookie": false},
+          {"id": "202", "name": "Player 202", "team": "Lions", "pos": "WR", "group": "WR", "ovr": 75, "value": 400, "rookie": false},
+          {"id": "203", "name": "Player 203", "team": "Lions", "pos": "WR", "group": "WR", "ovr": 75, "value": 100, "rookie": false}
+        ],
+        "picks": [
+          {"key": "2029-1-Lions", "year": 2029, "rnd": 1, "orig": "Lions", "owner": "Lions", "slot": null, "value": 300},
+          {"key": "2029-2-Lions", "year": 2029, "rnd": 2, "orig": "Lions", "owner": "Lions", "slot": null, "value": 300},
+          {"key": "2029-3-Lions", "year": 2029, "rnd": 3, "orig": "Lions", "owner": "Lions", "slot": null, "value": 300},
+          {"key": "2029-4-Lions", "year": 2029, "rnd": 4, "orig": "Lions", "owner": "Lions", "slot": null, "value": 300},
+          {"key": "2029-5-Lions", "year": 2029, "rnd": 5, "orig": "Lions", "owner": "Lions", "slot": null, "value": 300},
+          {"key": "2029-6-Lions", "year": 2029, "rnd": 6, "orig": "Lions", "owner": "Lions", "slot": null, "value": 300}
+        ],
+        "locked": []
+      },
+      "expect": {
+        "shape": "1for2",
+        "index": 0,
+        "count": 3,
+        "add": {
+          "Bears": {"players": [], "picks": []},
+          "Lions": {"players": ["201", "202"], "picks": ["2029-1-Lions", "2029-2-Lions", "2029-3-Lions", "2029-4-Lions", "2029-5-Lions"]}
+        },
+        "before": {"Bears": 3000, "Lions": 0},
+        "after": {"Bears": 3000, "Lions": 2400},
+        "even": false,
+        "note": "Still leans Lions by 600"
+      }
+    },
+    {
+      "name": "picks_already_on_side_use_up_room",
+      "input": {
+        "teams": ["Bears", "Lions"],
+        "sides": {
+          "Bears": {"players": ["101"], "picks": [], "mc": 0},
+          "Lions": {"players": [], "picks": ["2029-7-Lions", "2029-8-Lions"], "mc": 0}
+        },
+        "shape": "1for2",
+        "skip": 0,
+        "players": [
+          {"id": "101", "name": "Player 101", "team": "Bears", "pos": "WR", "group": "WR", "ovr": 75, "value": 3000, "rookie": false},
+          {"id": "201", "name": "Player 201", "team": "Lions", "pos": "WR", "group": "WR", "ovr": 75, "value": 500, "rookie": false},
+          {"id": "202", "name": "Player 202", "team": "Lions", "pos": "WR", "group": "WR", "ovr": 75, "value": 400, "rookie": false},
+          {"id": "203", "name": "Player 203", "team": "Lions", "pos": "WR", "group": "WR", "ovr": 75, "value": 100, "rookie": false}
+        ],
+        "picks": [
+          {"key": "2029-1-Lions", "year": 2029, "rnd": 1, "orig": "Lions", "owner": "Lions", "slot": null, "value": 300},
+          {"key": "2029-2-Lions", "year": 2029, "rnd": 2, "orig": "Lions", "owner": "Lions", "slot": null, "value": 300},
+          {"key": "2029-3-Lions", "year": 2029, "rnd": 3, "orig": "Lions", "owner": "Lions", "slot": null, "value": 300},
+          {"key": "2029-4-Lions", "year": 2029, "rnd": 4, "orig": "Lions", "owner": "Lions", "slot": null, "value": 300},
+          {"key": "2029-5-Lions", "year": 2029, "rnd": 5, "orig": "Lions", "owner": "Lions", "slot": null, "value": 300},
+          {"key": "2029-6-Lions", "year": 2029, "rnd": 6, "orig": "Lions", "owner": "Lions", "slot": null, "value": 300},
+          {"key": "2029-7-Lions", "year": 2029, "rnd": 7, "orig": "Lions", "owner": "Lions", "slot": null, "value": 100},
+          {"key": "2029-8-Lions", "year": 2029, "rnd": 8, "orig": "Lions", "owner": "Lions", "slot": null, "value": 100},
+          {"key": "2029-1-Bears", "year": 2029, "rnd": 1, "orig": "Bears", "owner": "Bears", "slot": null, "value": 300}
+        ],
+        "locked": []
+      },
+      "expect": {
+        "shape": "1for2",
+        "index": 0,
+        "count": 3,
+        "add": {
+          "Bears": {"players": [], "picks": []},
+          "Lions": {"players": ["201", "202"], "picks": ["2029-1-Lions", "2029-2-Lions", "2029-3-Lions"]}
+        },
+        "before": {"Bears": 3000, "Lions": 200},
+        "after": {"Bears": 3000, "Lions": 2000},
+        "even": false,
+        "note": "Still leans Lions by 1,000"
+      }
+    },
+    {
+      "name": "mc_counted_via_mc_value",
+      "input": {
+        "teams": ["Bears", "Lions"],
+        "sides": {
+          "Bears": {"players": ["101"], "picks": [], "mc": 20},
+          "Lions": {"players": [], "picks": [], "mc": 100}
+        },
+        "shape": "1for2",
+        "skip": 0,
+        "players": [
+          {"id": "101", "name": "Player 101", "team": "Bears", "pos": "WR", "group": "WR", "ovr": 75, "value": 1000, "rookie": false},
+          {"id": "201", "name": "Player 201", "team": "Lions", "pos": "WR", "group": "WR", "ovr": 75, "value": 300, "rookie": false},
+          {"id": "202", "name": "Player 202", "team": "Lions", "pos": "WR", "group": "WR", "ovr": 75, "value": 250, "rookie": false},
+          {"id": "203", "name": "Player 203", "team": "Lions", "pos": "WR", "group": "WR", "ovr": 75, "value": 500, "rookie": false},
+          {"id": "204", "name": "Player 204", "team": "Lions", "pos": "WR", "group": "WR", "ovr": 75, "value": 600, "rookie": false}
+        ],
+        "picks": [],
+        "locked": []
+      },
+      "expect": {
+        "shape": "1for2",
+        "index": 0,
+        "count": 6,
+        "add": {
+          "Bears": {"players": [], "picks": []},
+          "Lions": {"players": ["201", "203"], "picks": []}
+        },
+        "before": {"Bears": 1049, "Lions": 245},
+        "after": {"Bears": 1049, "Lions": 1045},
+        "even": true,
+        "note": "Already even"
+      }
+    },
+    {
+      "name": "empty_pool_no_trade_fits",
+      "input": {
+        "teams": ["Bears", "Lions"],
+        "sides": {
+          "Bears": {"players": ["101"], "picks": [], "mc": 0},
+          "Lions": {"players": [], "picks": [], "mc": 0}
+        },
+        "shape": "auto",
+        "skip": 0,
+        "players": [
+          {"id": "101", "name": "Player 101", "team": "Bears", "pos": "WR", "group": "WR", "ovr": 75, "value": 1000, "rookie": false},
+          {"id": "201", "name": "Player 201", "team": "Lions", "pos": "WR", "group": "WR", "ovr": 75, "value": 500, "rookie": true},
+          {"id": "202", "name": "Player 202", "team": "Lions", "pos": "WR", "group": "WR", "ovr": 75, "value": null, "rookie": false},
+          {"id": "203", "name": "Player 203", "team": "Lions", "pos": "WR", "group": "WR", "ovr": 75, "value": 0, "rookie": false}
+        ],
+        "picks": [],
+        "locked": []
+      },
+      "expect": {
+        "shape": null,
+        "index": 0,
+        "count": 0,
+        "add": {
+          "Bears": {"players": [], "picks": []},
+          "Lions": {"players": [], "picks": []}
+        },
+        "before": {"Bears": 1000, "Lions": 0},
+        "after": {"Bears": 1000, "Lions": 0},
+        "even": false,
+        "note": "No trade fits that shape"
+      }
+    },
+    {
+      "name": "picks_go_to_builder_side_edge_of_band",
+      "input": {
+        "teams": ["Bears", "Lions"],
+        "sides": {
+          "Bears": {"players": [], "picks": [], "mc": 0},
+          "Lions": {"players": ["201"], "picks": [], "mc": 0}
+        },
+        "shape": "2for1",
+        "skip": 0,
+        "players": [
+          {"id": "101", "name": "Player 101", "team": "Bears", "pos": "WR", "group": "WR", "ovr": 75, "value": 300, "rookie": false},
+          {"id": "102", "name": "Player 102", "team": "Bears", "pos": "WR", "group": "WR", "ovr": 75, "value": 400, "rookie": false},
+          {"id": "103", "name": "Player 103", "team": "Bears", "pos": "WR", "group": "WR", "ovr": 75, "value": 500, "rookie": false},
+          {"id": "201", "name": "Player 201", "team": "Lions", "pos": "WR", "group": "WR", "ovr": 75, "value": 2000, "rookie": false}
+        ],
+        "picks": [
+          {"key": "2029-3-Bears", "year": 2029, "rnd": 3, "orig": "Bears", "owner": "Bears", "slot": null, "value": 200},
+          {"key": "2029-2-Bears", "year": 2029, "rnd": 2, "orig": "Bears", "owner": "Bears", "slot": null, "value": 1200},
+          {"key": "2029-1-Bears", "year": 2029, "rnd": 1, "orig": "Bears", "owner": "Bears", "slot": null, "value": 1000},
+          {"key": "2029-1-Lions", "year": 2029, "rnd": 1, "orig": "Lions", "owner": "Lions", "slot": null, "value": 500}
+        ],
+        "locked": []
+      },
+      "expect": {
+        "shape": "2for1",
+        "index": 0,
+        "count": 3,
+        "add": {
+          "Bears": {"players": ["102", "103"], "picks": ["2029-1-Bears"]},
+          "Lions": {"players": [], "picks": []}
+        },
+        "before": {"Bears": 0, "Lions": 2000},
+        "after": {"Bears": 1900, "Lions": 2000},
+        "even": true,
+        "note": "Even"
+      }
+    }
+  ]
+}

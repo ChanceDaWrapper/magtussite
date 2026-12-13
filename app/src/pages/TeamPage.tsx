@@ -170,7 +170,7 @@ export default function TeamPage() {
       </div>
       <div className="th-kpis">
         <Kpi label="Power rank" value={`#${nowPower?.rank ?? '—'}`} sub={nowPower ? `${signed(nowPower.power)} pts vs avg` : ''} />
-        <Kpi label="Playoff odds" value={live ? pct(live.po, live.lock.playoffs) : f.odds?.done ? (team.seed && team.seed <= 7 ? `#${team.seed} seed` : 'Missed') : '—'} sub={live ? `${pct(live.sb)} to win it all` : 'Season over'} />
+        <Kpi label="Playoff odds" value={live ? pct(live.po, live.lock.playoffs) : f.odds?.done ? (team.seed && team.seed <= 7 ? `#${team.seed} seed` : 'Missed') : '—'} sub={live ? `${pct(live.sb)} to win it all` : league.games.length ? 'Season over' : 'No schedule yet'} />
         {played
           ? <Kpi label="Points / game" value={(rec.pf / gp).toFixed(1)} sub={`${(rec.pa / gp).toFixed(1)} allowed · ${signed((rec.pf - rec.pa) / gp)}`} />
           : <Kpi label="Projected wins" value={live ? live.wins.toFixed(1) : '—'} sub={live ? `${pct(live.div, live.lock.division)} to win the division` : ''} />}

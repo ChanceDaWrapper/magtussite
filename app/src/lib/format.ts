@@ -30,6 +30,18 @@ export function n(x: number | null | undefined, digits = 0) {
   return x.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits })
 }
 
+/** A trade value (a player's or pick's value, a side's total, a gap): one decimal under 10 (5.9, 0.4), the whole number with
+ *  thousands commas from 10 up (1,234), and 0 as "0". Display only: sorting and maths use the stored number. */
+export function fmtValue(x: number | null | undefined) {
+  if (x === null || x === undefined || !Number.isFinite(x)) return '—'
+  if (Math.abs(x) < 10) {
+    const s = x.toFixed(1)
+    if (/^-?0\.0$/.test(s)) return '0'
+    if (!/^-?10\.0$/.test(s)) return s            // 9.96 rounds to 10.0: that one falls through to the whole number
+  }
+  return Math.round(x).toLocaleString('en-US')
+}
+
 export function signed(x: number, digits = 1) {
   const s = Math.abs(x).toFixed(digits)
   return x > 0 ? `+${s}` : x < 0 ? `−${s}` : s

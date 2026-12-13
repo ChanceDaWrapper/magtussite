@@ -105,6 +105,17 @@ a.tcard-row:hover { transform: translateY(-1px); border-color: color-mix(in srgb
 .tcard-row .mid { gap: 5px; }
 .tcard-row-verdict { font-size: 13.5px; }
 .tcard-row.off { opacity: .72; }
+/* the committee's buttons under a row of the list (components/TradeRowActions.tsx): outside the link, as one card with it */
+.tcard-rowbox { display: grid; min-width: 0; }
+a.tcard-row:has(+ .tcard-acts) { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+a.tcard-row:has(+ .tcard-acts):hover { transform: none; }
+.tcard-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 10px 14px; background: var(--surface); border: 1px solid var(--border); border-top: 0; border-radius: 0 0 14px 14px; box-shadow: var(--shadow); }
+.tcard-acts-group { display: flex; flex-wrap: wrap; gap: 8px; }
+.tcard-acts-force { margin-left: auto; }
+.tcard-acts .btn { padding: 5px 12px; font-size: 13px; }
+.tcard-acts-note { font-size: 13px; }
+.tcard-acts .toff-note, .tcard-acts .toff-confirm { flex: 1 1 100%; margin: 0; }
+.tcard-acts .toff-note { padding: 8px 12px; font-size: 13.5px; }
 .trade.tcard-row { grid-template-columns: minmax(0, 1fr) 170px minmax(0, 1fr); }
 
 @container tcard (max-width: 620px) {
@@ -118,6 +129,10 @@ a.tcard-row:hover { transform: translateY(-1px); border-color: color-mix(in srgb
 }
 @media (max-width: 640px) {
   .trade.tcard-row { grid-template-columns: 1fr; }
+  .tcard-acts { padding: 10px 12px; }
+  .tcard-acts-group { flex: 1 1 100%; }
+  .tcard-acts-group .btn { flex: 1 1 0; }
+  .tcard-acts-force { margin-left: 0; }
   .tcard-history > div { grid-template-columns: 1fr; gap: 0; }
 }
 

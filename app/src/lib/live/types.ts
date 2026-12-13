@@ -122,6 +122,8 @@ export type TradeCard = {
 
 /** One trade, and what the signed-in member may do with it (`me`: both false when signed out). */
 export type TradeDetail = TradeCard & { me: TradeRoles }
+/** Every trade you may see, and what the signed-in member may do on them (`me`: both false when signed out). */
+export type TradeListing = { trades: TradeCard[]; me: TradeRoles }
 
 /** A trade offer: one owner's private proposal to another, made with the bot (in its own private Discord chat) or on the site. The bot keeps the
  *  record and is the only writer; the site reads it (app/functions/api/offers.js; who sees what is in
@@ -211,8 +213,8 @@ export interface Backend {
 
   /** One trade made with the bot ("T12"). Works signed out for a trade that has been sent to the committee. */
   trade(id: string, fresh?: boolean): Promise<TradeDetail>
-  /** Every trade you may see, newest first. */
-  trades(): Promise<TradeCard[]>
+  /** Every trade you may see, newest first. `fresh`: skip the server's few seconds of cache (after a vote). */
+  trades(fresh?: boolean): Promise<TradeListing>
 
   /** Your trade offers (sign-in required). `fresh`: skip the server's few seconds of cache (after you changed something). */
   offers(fresh?: boolean): Promise<OfferList>
