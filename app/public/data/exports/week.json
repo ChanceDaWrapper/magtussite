@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1797178755,
- "advancedAt": 1797171551,
+ "pulled": 1797185911,
+ "advancedAt": 1797182007,
  "id": "2-1-14",
  "season": 2,
  "year": 2028,
@@ -429,7 +429,7 @@
    "team": "Chargers",
    "user": "Primeape_13",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "@ Raiders"
   },
