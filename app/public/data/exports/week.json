@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1797221945,
- "advancedAt": 1797213185,
+ "pulled": 1797229111,
+ "advancedAt": 1797222051,
  "id": "2-1-15",
  "season": 2,
  "year": 2028,
@@ -517,7 +517,7 @@
    "team": "Lions",
    "user": "VotiveWord57113",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "Lions 34, Vikings 35, (1 Start)"
   },
@@ -597,7 +597,7 @@
    "team": "Vikings",
    "user": "SIEGE A 13",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "Lions 34, Vikings 35, (1 Start)"
   }
