@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1797216577,
- "advancedAt": 1797207817,
+ "pulled": 1797221945,
+ "advancedAt": 1797213185,
  "id": "2-1-15",
  "season": 2,
  "year": 2028,
@@ -134,11 +134,11 @@
    "home": "Packers",
    "awayTeamId": 776470557,
    "homeTeamId": 776470551,
-   "awayUser": "ALiLLucky21",
+   "awayUser": "",
    "homeUser": "SCADE0",
-   "awayHuman": true,
+   "awayHuman": false,
    "homeHuman": true,
-   "kind": "uvu",
+   "kind": "uvc",
    "played": false,
    "awayScore": null,
    "homeScore": null,
@@ -147,7 +147,7 @@
    "timesPlayed": 0,
    "gameTime": "Sun 1:00 PM",
    "gotw": false,
-   "ready": false
+   "ready": true
   },
   {
    "id": 545784092,
@@ -181,15 +181,15 @@
    "awayHuman": true,
    "homeHuman": true,
    "kind": "uvu",
-   "played": false,
-   "awayScore": null,
-   "homeScore": null,
-   "how": null,
+   "played": true,
+   "awayScore": 19,
+   "homeScore": 27,
+   "how": "played",
    "forceWin": 2,
-   "timesPlayed": 0,
+   "timesPlayed": 1,
    "gameTime": "Sun 1:00 PM",
    "gotw": false,
-   "ready": false
+   "ready": true
   },
   {
    "id": 545784083,
@@ -265,15 +265,15 @@
    "awayHuman": true,
    "homeHuman": true,
    "kind": "uvu",
-   "played": false,
-   "awayScore": null,
-   "homeScore": null,
-   "how": null,
+   "played": true,
+   "awayScore": 34,
+   "homeScore": 35,
+   "how": "played",
    "forceWin": 2,
-   "timesPlayed": 0,
+   "timesPlayed": 1,
    "gameTime": "Sun 4:15 PM",
    "gotw": false,
-   "ready": false
+   "ready": true
   },
   {
    "id": 545784108,
@@ -437,7 +437,7 @@
    "team": "Chiefs",
    "user": "WildHawk307",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "vs Panthers"
   },
@@ -463,7 +463,7 @@
    "readyToAdvance": false,
    "online": false,
    "autoPilot": false,
-   "game": "@ Eagles"
+   "game": "Cowboys 19, Eagles 27, (1 Start)"
   },
   {
    "team": "Dolphins",
@@ -479,7 +479,7 @@
    "readyToAdvance": false,
    "online": false,
    "autoPilot": false,
-   "game": "vs Cowboys"
+   "game": "Cowboys 19, Eagles 27, (1 Start)"
   },
   {
    "team": "Falcons",
@@ -519,7 +519,7 @@
    "readyToAdvance": false,
    "online": true,
    "autoPilot": false,
-   "game": "@ Vikings"
+   "game": "Lions 34, Vikings 35, (1 Start)"
   },
   {
    "team": "Packers",
@@ -562,14 +562,6 @@
    "game": "vs Commanders"
   },
   {
-   "team": "Saints",
-   "user": "ALiLLucky21",
-   "readyToAdvance": false,
-   "online": false,
-   "autoPilot": false,
-   "game": "@ Packers"
-  },
-  {
    "team": "Seahawks",
    "user": "BAG OF PHISH",
    "readyToAdvance": false,
@@ -605,14 +597,14 @@
    "team": "Vikings",
    "user": "SIEGE A 13",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
-   "game": "vs Lions"
+   "game": "Lions 34, Vikings 35, (1 Start)"
   }
  ],
  "ready": {
   "games": 16,
-  "ready": 1
+  "ready": 4
  },
  "next": {
   "id": "2-1-16",
@@ -820,9 +812,9 @@
     "homeTeamId": 776470554,
     "awayUser": "",
     "homeUser": "",
-    "awayHuman": true,
+    "awayHuman": false,
     "homeHuman": false,
-    "kind": "uvc",
+    "kind": "cvc",
     "played": false,
     "awayScore": null,
     "homeScore": null,
