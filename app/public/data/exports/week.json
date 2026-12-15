@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1797286751,
- "advancedAt": 1797281711,
+ "pulled": 1797293952,
+ "advancedAt": 1797288912,
  "id": "2-1-15",
  "season": 2,
  "year": 2028,
@@ -207,7 +207,7 @@
    "homeScore": null,
    "how": null,
    "forceWin": 2,
-   "timesPlayed": 0,
+   "timesPlayed": 1,
    "gameTime": "Sun 4:05 PM",
    "gotw": false,
    "ready": false
@@ -291,7 +291,7 @@
    "homeScore": null,
    "how": null,
    "forceWin": 2,
-   "timesPlayed": 0,
+   "timesPlayed": 1,
    "gameTime": "Sun 4:15 PM",
    "gotw": false,
    "ready": false
@@ -328,15 +328,15 @@
    "awayHuman": true,
    "homeHuman": true,
    "kind": "uvu",
-   "played": false,
-   "awayScore": null,
-   "homeScore": null,
-   "how": null,
+   "played": true,
+   "awayScore": 40,
+   "homeScore": 21,
+   "how": "played",
    "forceWin": 2,
    "timesPlayed": 1,
    "gameTime": "Mon 8:30 PM",
    "gotw": false,
-   "ready": false
+   "ready": true
   },
   {
    "id": 545784081,
@@ -405,7 +405,7 @@
    "team": "Browns",
    "user": "In Da 347",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "@ Bengals"
   },
@@ -420,9 +420,9 @@
   {
    "team": "Cardinals",
    "user": "Z00ropa",
-   "readyToAdvance": false,
+   "readyToAdvance": true,
    "online": false,
-   "autoPilot": false,
+   "autoPilot": true,
    "game": "vs Falcons"
   },
   {
@@ -485,7 +485,7 @@
    "team": "Falcons",
    "user": "n8faz",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "@ Cardinals"
   },
@@ -509,9 +509,9 @@
    "team": "Jets",
    "user": "kamranH5216",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
-   "game": "@ Texans"
+   "game": "Jets 40, Texans 21, (1 Start)"
   },
   {
    "team": "Lions",
@@ -541,7 +541,7 @@
    "team": "Patriots",
    "user": "FRIG0FF69",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "vs Seahawks"
   },
@@ -557,7 +557,7 @@
    "team": "Ravens",
    "user": "SmoothButter16",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "vs Commanders"
   },
@@ -565,7 +565,7 @@
    "team": "Seahawks",
    "user": "BAG OF PHISH",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "@ Patriots"
   },
@@ -581,9 +581,9 @@
    "team": "Texans",
    "user": "BeefSwangin",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
-   "game": "vs Jets"
+   "game": "Jets 40, Texans 21, (1 Start)"
   },
   {
    "team": "Titans",
@@ -604,7 +604,7 @@
  ],
  "ready": {
   "games": 16,
-  "ready": 6
+  "ready": 7
  },
  "next": {
   "id": "2-1-16",
