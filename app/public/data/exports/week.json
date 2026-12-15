@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1797293952,
- "advancedAt": 1797288912,
+ "pulled": 1797301112,
+ "advancedAt": 1797296072,
  "id": "2-1-15",
  "season": 2,
  "year": 2028,
@@ -123,7 +123,7 @@
    "homeScore": null,
    "how": null,
    "forceWin": 2,
-   "timesPlayed": 0,
+   "timesPlayed": 1,
    "gameTime": "Sun 1:00 PM",
    "gotw": false,
    "ready": false
@@ -134,11 +134,11 @@
    "home": "Packers",
    "awayTeamId": 776470557,
    "homeTeamId": 776470551,
-   "awayUser": "",
+   "awayUser": "Lilgoose3848",
    "homeUser": "SCADE0",
-   "awayHuman": false,
+   "awayHuman": true,
    "homeHuman": true,
-   "kind": "uvc",
+   "kind": "uvu",
    "played": false,
    "awayScore": null,
    "homeScore": null,
@@ -147,7 +147,7 @@
    "timesPlayed": 0,
    "gameTime": "Sun 1:00 PM",
    "gotw": false,
-   "ready": true
+   "ready": false
   },
   {
    "id": 545784092,
@@ -202,15 +202,15 @@
    "awayHuman": true,
    "homeHuman": true,
    "kind": "uvu",
-   "played": false,
-   "awayScore": null,
-   "homeScore": null,
-   "how": null,
+   "played": true,
+   "awayScore": 34,
+   "homeScore": 13,
+   "how": "played",
    "forceWin": 2,
    "timesPlayed": 1,
    "gameTime": "Sun 4:05 PM",
    "gotw": false,
-   "ready": false
+   "ready": true
   },
   {
    "id": 545784079,
@@ -286,15 +286,15 @@
    "awayHuman": true,
    "homeHuman": true,
    "kind": "uvu",
-   "played": false,
-   "awayScore": null,
-   "homeScore": null,
-   "how": null,
+   "played": true,
+   "awayScore": 10,
+   "homeScore": 27,
+   "how": "played",
    "forceWin": 2,
    "timesPlayed": 1,
    "gameTime": "Sun 4:15 PM",
    "gotw": false,
-   "ready": false
+   "ready": true
   },
   {
    "id": 545784084,
@@ -381,7 +381,7 @@
    "team": "Bengals",
    "user": "Cool Roccet 856",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "vs Browns"
   },
@@ -423,7 +423,7 @@
    "readyToAdvance": true,
    "online": false,
    "autoPilot": true,
-   "game": "vs Falcons"
+   "game": "Falcons 34, Cardinals 13, (1 Start)"
   },
   {
    "team": "Chargers",
@@ -485,9 +485,9 @@
    "team": "Falcons",
    "user": "n8faz",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
-   "game": "@ Cardinals"
+   "game": "Falcons 34, Cardinals 13, (1 Start)"
   },
   {
    "team": "Giants",
@@ -501,7 +501,7 @@
    "team": "Jaguars",
    "user": "darb2626",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "vs Colts"
   },
@@ -541,9 +541,9 @@
    "team": "Patriots",
    "user": "FRIG0FF69",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
-   "game": "vs Seahawks"
+   "game": "Seahawks 10, Patriots 27, (1 Start)"
   },
   {
    "team": "Rams",
@@ -557,17 +557,25 @@
    "team": "Ravens",
    "user": "SmoothButter16",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "vs Commanders"
+  },
+  {
+   "team": "Saints",
+   "user": "Lilgoose3848",
+   "readyToAdvance": false,
+   "online": true,
+   "autoPilot": false,
+   "game": "@ Packers"
   },
   {
    "team": "Seahawks",
    "user": "BAG OF PHISH",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
-   "game": "@ Patriots"
+   "game": "Seahawks 10, Patriots 27, (1 Start)"
   },
   {
    "team": "Steelers",
@@ -604,7 +612,7 @@
  ],
  "ready": {
   "games": 16,
-  "ready": 7
+  "ready": 8
  },
  "next": {
   "id": "2-1-16",
@@ -812,9 +820,9 @@
     "homeTeamId": 776470554,
     "awayUser": "",
     "homeUser": "",
-    "awayHuman": false,
+    "awayHuman": true,
     "homeHuman": false,
-    "kind": "cvc",
+    "kind": "uvc",
     "played": false,
     "awayScore": null,
     "homeScore": null,
