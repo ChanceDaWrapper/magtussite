@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1797308347,
- "advancedAt": 1797303307,
+ "pulled": 1797315581,
+ "advancedAt": 1797308900,
  "id": "2-1-15",
  "season": 2,
  "year": 2028,
@@ -389,7 +389,7 @@
    "team": "Bills",
    "user": "xTOPESx",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "Bills 20, Dolphins 26, (1 Start)"
   },
@@ -469,7 +469,7 @@
    "team": "Dolphins",
    "user": "RiverMonster23",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "Bills 20, Dolphins 26, (1 Start)"
   },
