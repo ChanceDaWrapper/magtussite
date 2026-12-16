@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1797452386,
- "advancedAt": 1797445186,
+ "pulled": 1797459579,
+ "advancedAt": 1797452379,
  "id": "2-1-16",
  "season": 2,
  "year": 2028,
@@ -429,7 +429,7 @@
    "team": "Chargers",
    "user": "Primeape_13",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "@ Panthers"
   },
@@ -509,7 +509,7 @@
    "team": "Jets",
    "user": "kamranH5216",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "Dolphins 20, Jets 31, (1 Start)"
   },
@@ -533,7 +533,7 @@
    "team": "Panthers",
    "user": "biggoose8351",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "vs Chargers"
   },
@@ -605,7 +605,7 @@
    "team": "Vikings",
    "user": "SIEGE A 13",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "vs Texans"
   }
