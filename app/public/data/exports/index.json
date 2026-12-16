@@ -70,5 +70,82 @@
    "file": "s2_week17.zip"
   }
  ],
- "updated": "2026-12-16 06:02"
+ "seasons": {
+  "2": [
+   {
+    "week": 1,
+    "file": "s2_week01.zip"
+   },
+   {
+    "week": 2,
+    "file": "s2_week02.zip"
+   },
+   {
+    "week": 3,
+    "file": "s2_week03.zip"
+   },
+   {
+    "week": 4,
+    "file": "s2_week04.zip"
+   },
+   {
+    "week": 5,
+    "file": "s2_week05.zip"
+   },
+   {
+    "week": 6,
+    "file": "s2_week06.zip"
+   },
+   {
+    "week": 7,
+    "file": "s2_week07.zip"
+   },
+   {
+    "week": 8,
+    "file": "s2_week08.zip"
+   },
+   {
+    "week": 9,
+    "file": "s2_week09.zip"
+   },
+   {
+    "week": 10,
+    "file": "s2_week10.zip"
+   },
+   {
+    "week": 11,
+    "file": "s2_week11.zip"
+   },
+   {
+    "week": 12,
+    "file": "s2_week12.zip"
+   },
+   {
+    "week": 13,
+    "file": "s2_week13.zip"
+   },
+   {
+    "week": 14,
+    "file": "s2_week14.zip"
+   },
+   {
+    "week": 15,
+    "file": "s2_week15.zip"
+   },
+   {
+    "week": 16,
+    "file": "s2_week16.zip"
+   },
+   {
+    "week": 17,
+    "file": "s2_week17.zip"
+   }
+  ]
+ },
+ "latest": {
+  "season": 2,
+  "week": 17,
+  "file": "s2_week17.zip"
+ },
+ "updated": "2026-12-16 06:22"
 }
