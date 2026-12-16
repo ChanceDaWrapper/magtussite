@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1797394716,
- "advancedAt": 1797391133,
+ "pulled": 1797400825,
+ "advancedAt": 1797397242,
  "id": "2-1-16",
  "season": 2,
  "year": 2028,
@@ -328,15 +328,15 @@
    "awayHuman": true,
    "homeHuman": true,
    "kind": "uvu",
-   "played": false,
-   "awayScore": null,
-   "homeScore": null,
-   "how": null,
+   "played": true,
+   "awayScore": 34,
+   "homeScore": 21,
+   "how": "played",
    "forceWin": 2,
-   "timesPlayed": 0,
+   "timesPlayed": 1,
    "gameTime": "Mon 8:30 PM",
    "gotw": false,
-   "ready": false
+   "ready": true
   },
   {
    "id": 545784102,
@@ -365,7 +365,7 @@
    "team": "49ers",
    "user": "Playboi_Kadi",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "49ers 33, Bills 12, (1 Start)"
   },
@@ -397,9 +397,9 @@
    "team": "Broncos",
    "user": "chancedawrapper",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
-   "game": "@ Chiefs"
+   "game": "Broncos 34, Chiefs 21, (1 Start)"
   },
   {
    "team": "Browns",
@@ -439,7 +439,7 @@
    "readyToAdvance": false,
    "online": false,
    "autoPilot": false,
-   "game": "vs Broncos"
+   "game": "Broncos 34, Chiefs 21, (1 Start)"
   },
   {
    "team": "Colts",
@@ -469,7 +469,7 @@
    "team": "Dolphins",
    "user": "RiverMonster23",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "Dolphins 20, Jets 31, (1 Start)"
   },
@@ -509,7 +509,7 @@
    "team": "Jets",
    "user": "kamranH5216",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "Dolphins 20, Jets 31, (1 Start)"
   },
@@ -612,7 +612,7 @@
  ],
  "ready": {
   "games": 16,
-  "ready": 4
+  "ready": 5
  },
  "next": {
   "id": "2-1-17",
