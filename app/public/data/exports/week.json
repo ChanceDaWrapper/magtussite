@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1797387544,
- "advancedAt": 1797383961,
+ "pulled": 1797394716,
+ "advancedAt": 1797391133,
  "id": "2-1-16",
  "season": 2,
  "year": 2028,
@@ -34,15 +34,15 @@
    "awayHuman": true,
    "homeHuman": true,
    "kind": "uvu",
-   "played": false,
-   "awayScore": null,
-   "homeScore": null,
-   "how": null,
+   "played": true,
+   "awayScore": 20,
+   "homeScore": 31,
+   "how": "played",
    "forceWin": 2,
-   "timesPlayed": 0,
+   "timesPlayed": 1,
    "gameTime": "Sun 1:00 PM",
    "gotw": false,
-   "ready": false
+   "ready": true
   },
   {
    "id": 545784099,
@@ -160,15 +160,15 @@
    "awayHuman": true,
    "homeHuman": true,
    "kind": "uvu",
-   "played": false,
-   "awayScore": null,
-   "homeScore": null,
-   "how": null,
+   "played": true,
+   "awayScore": 52,
+   "homeScore": 10,
+   "how": "played",
    "forceWin": 2,
-   "timesPlayed": 0,
+   "timesPlayed": 1,
    "gameTime": "Sun 1:00 PM",
    "gotw": false,
-   "ready": false
+   "ready": true
   },
   {
    "id": 545784119,
@@ -307,15 +307,15 @@
    "awayHuman": true,
    "homeHuman": true,
    "kind": "uvu",
-   "played": false,
-   "awayScore": null,
-   "homeScore": null,
-   "how": null,
+   "played": true,
+   "awayScore": 33,
+   "homeScore": 12,
+   "how": "played",
    "forceWin": 2,
-   "timesPlayed": 0,
+   "timesPlayed": 1,
    "gameTime": "Sun 8:20 PM",
    "gotw": false,
-   "ready": false
+   "ready": true
   },
   {
    "id": 545784104,
@@ -367,7 +367,7 @@
    "readyToAdvance": false,
    "online": true,
    "autoPilot": false,
-   "game": "@ Bills"
+   "game": "49ers 33, Bills 12, (1 Start)"
   },
   {
    "team": "Bears",
@@ -391,13 +391,13 @@
    "readyToAdvance": false,
    "online": false,
    "autoPilot": false,
-   "game": "vs 49ers"
+   "game": "49ers 33, Bills 12, (1 Start)"
   },
   {
    "team": "Broncos",
    "user": "chancedawrapper",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "@ Chiefs"
   },
@@ -412,17 +412,17 @@
   {
    "team": "Buccaneers",
    "user": "AYOS0N",
-   "readyToAdvance": false,
+   "readyToAdvance": true,
    "online": false,
-   "autoPilot": false,
-   "game": "vs Falcons"
+   "autoPilot": true,
+   "game": "Falcons 52, Buccaneers 10, (1 Start)"
   },
   {
    "team": "Cardinals",
    "user": "Z00ropa",
-   "readyToAdvance": false,
+   "readyToAdvance": true,
    "online": false,
-   "autoPilot": false,
+   "autoPilot": true,
    "game": "vs Patriots"
   },
   {
@@ -453,7 +453,7 @@
    "team": "Commanders",
    "user": "IamDouG777",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "vs Lions"
   },
@@ -469,9 +469,9 @@
    "team": "Dolphins",
    "user": "RiverMonster23",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
-   "game": "@ Jets"
+   "game": "Dolphins 20, Jets 31, (1 Start)"
   },
   {
    "team": "Eagles",
@@ -487,7 +487,7 @@
    "readyToAdvance": false,
    "online": false,
    "autoPilot": false,
-   "game": "@ Buccaneers"
+   "game": "Falcons 52, Buccaneers 10, (1 Start)"
   },
   {
    "team": "Giants",
@@ -511,7 +511,7 @@
    "readyToAdvance": false,
    "online": true,
    "autoPilot": false,
-   "game": "vs Dolphins"
+   "game": "Dolphins 20, Jets 31, (1 Start)"
   },
   {
    "team": "Lions",
@@ -525,7 +525,7 @@
    "team": "Packers",
    "user": "SCADE0",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "vs Colts"
   },
@@ -605,14 +605,14 @@
    "team": "Vikings",
    "user": "SIEGE A 13",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "vs Texans"
   }
  ],
  "ready": {
   "games": 16,
-  "ready": 1
+  "ready": 4
  },
  "next": {
   "id": "2-1-17",
