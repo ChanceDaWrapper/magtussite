@@ -49,6 +49,7 @@ import statsdata
 import team_value
 import vegas
 import cpu_odds  # noqa: E402  (League Website/cpu_odds.py: the fixed odds for games with a CPU side)
+import spoilers  # noqa: E402  (League Website/spoilers.py: this week's spoiler games, for the bot)
 
 cpu_odds.install()
 
@@ -433,7 +434,12 @@ def odds_now(season):
             "wins": round(float(avg[t]), 2), "winDist": dist, "lock": locks[team],
             "draft": picks.get(team),
         }
-    return {"done": False, "sims": NOW_SIMS, "teams": teams, "n": n}
+    out = {"done": False, "sims": NOW_SIMS, "teams": teams, "n": n}
+    try:                                            # the bot's spoiler games (empty outside the last weeks)
+        out["spoilers"] = quiet(spoilers.payload, season)
+    except Exception as e:                          # noqa: BLE001
+        print(f"    spoiler games skipped: {e}")
+    return out
 
 
 def matchups(season, games):
