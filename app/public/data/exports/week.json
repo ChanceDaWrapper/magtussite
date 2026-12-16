@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1797409150,
- "advancedAt": 1797405485,
+ "pulled": 1797416391,
+ "advancedAt": 1797409186,
  "id": "2-1-16",
  "season": 2,
  "year": 2028,
@@ -381,7 +381,7 @@
    "team": "Bengals",
    "user": "Cool Roccet 856",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "vs Eagles"
   },
