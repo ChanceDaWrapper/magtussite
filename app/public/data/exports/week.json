@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1797373151,
- "advancedAt": 1797365944,
+ "pulled": 1797380386,
+ "advancedAt": 1797376803,
  "id": "2-1-15",
  "season": 2,
  "year": 2028,
@@ -249,7 +249,7 @@
    "homeScore": null,
    "how": null,
    "forceWin": 2,
-   "timesPlayed": 0,
+   "timesPlayed": 1,
    "gameTime": "Sun 4:15 PM",
    "gotw": false,
    "ready": false
@@ -365,7 +365,7 @@
    "team": "49ers",
    "user": "Playboi_Kadi",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "vs Rams"
   },
@@ -509,7 +509,7 @@
    "team": "Jets",
    "user": "kamranH5216",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "Jets 40, Texans 21, (1 Start)"
   },
@@ -549,7 +549,7 @@
    "team": "Rams",
    "user": "Chi_Dinero",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "@ 49ers"
   },
