@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1797459579,
- "advancedAt": 1797452379,
+ "pulled": 1797466292,
+ "advancedAt": 1797459092,
  "id": "2-1-16",
  "season": 2,
  "year": 2028,
@@ -76,15 +76,15 @@
    "awayHuman": true,
    "homeHuman": true,
    "kind": "uvu",
-   "played": false,
-   "awayScore": null,
-   "homeScore": null,
-   "how": null,
+   "played": true,
+   "awayScore": 44,
+   "homeScore": 23,
+   "how": "played",
    "forceWin": 2,
-   "timesPlayed": 0,
+   "timesPlayed": 3,
    "gameTime": "Sun 1:00 PM",
    "gotw": false,
-   "ready": false
+   "ready": true
   },
   {
    "id": 545784101,
@@ -97,15 +97,15 @@
    "awayHuman": true,
    "homeHuman": true,
    "kind": "uvu",
-   "played": false,
-   "awayScore": null,
-   "homeScore": null,
-   "how": null,
+   "played": true,
+   "awayScore": 3,
+   "homeScore": 41,
+   "how": "played",
    "forceWin": 2,
-   "timesPlayed": 0,
+   "timesPlayed": 1,
    "gameTime": "Sun 1:00 PM",
    "gotw": false,
-   "ready": false
+   "ready": true
   },
   {
    "id": 545784105,
@@ -270,7 +270,7 @@
    "homeScore": null,
    "how": null,
    "forceWin": 2,
-   "timesPlayed": 0,
+   "timesPlayed": 1,
    "gameTime": "Sun 4:05 PM",
    "gotw": false,
    "ready": false
@@ -381,7 +381,7 @@
    "team": "Bengals",
    "user": "Cool Roccet 856",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "vs Eagles"
   },
@@ -405,7 +405,7 @@
    "team": "Browns",
    "user": "In Da 347",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "@ Steelers"
   },
@@ -429,9 +429,9 @@
    "team": "Chargers",
    "user": "Primeape_13",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
-   "game": "@ Panthers"
+   "game": "Chargers 44, Panthers 23, (3 Starts)"
   },
   {
    "team": "Chiefs",
@@ -453,9 +453,9 @@
    "team": "Commanders",
    "user": "IamDouG777",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
-   "game": "vs Lions"
+   "game": "Lions 3, Commanders 41, (1 Start)"
   },
   {
    "team": "Cowboys",
@@ -519,7 +519,7 @@
    "readyToAdvance": false,
    "online": false,
    "autoPilot": false,
-   "game": "@ Commanders"
+   "game": "Lions 3, Commanders 41, (1 Start)"
   },
   {
    "team": "Packers",
@@ -533,9 +533,9 @@
    "team": "Panthers",
    "user": "biggoose8351",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
-   "game": "vs Chargers"
+   "game": "Chargers 44, Panthers 23, (3 Starts)"
   },
   {
    "team": "Patriots",
@@ -557,7 +557,7 @@
    "team": "Ravens",
    "user": "SmoothButter16",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "vs Cowboys"
   },
@@ -565,7 +565,7 @@
    "team": "Saints",
    "user": "Lilgoose3848",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "@ Raiders"
   },
@@ -581,7 +581,7 @@
    "team": "Steelers",
    "user": "WildCylinder422",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "vs Browns"
   },
@@ -605,14 +605,14 @@
    "team": "Vikings",
    "user": "SIEGE A 13",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "vs Texans"
   }
  ],
  "ready": {
   "games": 16,
-  "ready": 5
+  "ready": 7
  },
  "next": {
   "id": "2-1-17",
