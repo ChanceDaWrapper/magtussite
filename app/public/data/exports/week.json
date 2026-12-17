@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1797495544,
- "advancedAt": 1797487158,
+ "pulled": 1797502745,
+ "advancedAt": 1797495547,
  "id": "2-1-16",
  "season": 2,
  "year": 2028,
@@ -365,7 +365,7 @@
    "team": "49ers",
    "user": "Playboi_Kadi",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "49ers 33, Bills 12, (1 Start)"
   },
