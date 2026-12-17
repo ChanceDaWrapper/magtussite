@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1797476627,
- "advancedAt": 1797469427,
+ "pulled": 1797481159,
+ "advancedAt": 1797473959,
  "id": "2-1-16",
  "season": 2,
  "year": 2028,
@@ -509,7 +509,7 @@
    "team": "Jets",
    "user": "kamranH5216",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "Dolphins 20, Jets 31, (1 Start)"
   },
