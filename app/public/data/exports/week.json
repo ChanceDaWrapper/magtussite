@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1797538812,
- "advancedAt": 1797531624,
+ "pulled": 1797545946,
+ "advancedAt": 1797543155,
  "id": "2-1-16",
  "season": 2,
  "year": 2028,
@@ -381,7 +381,7 @@
    "team": "Bengals",
    "user": "Cool Roccet 856",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "vs Eagles"
   },
@@ -509,7 +509,7 @@
    "team": "Jets",
    "user": "kamranH5216",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "Dolphins 20, Jets 31, (1 Start)"
   },
@@ -565,7 +565,7 @@
    "team": "Saints",
    "user": "Lilgoose3848",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "@ Raiders"
   },
