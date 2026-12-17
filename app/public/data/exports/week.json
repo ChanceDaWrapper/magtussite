@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1797545946,
- "advancedAt": 1797543155,
+ "pulled": 1797550874,
+ "advancedAt": 1797548083,
  "id": "2-1-16",
  "season": 2,
  "year": 2028,
@@ -354,7 +354,7 @@
    "homeScore": null,
    "how": null,
    "forceWin": 2,
-   "timesPlayed": 0,
+   "timesPlayed": 1,
    "gameTime": "Thu 8:20 PM",
    "gotw": false,
    "ready": false
@@ -477,7 +477,7 @@
    "team": "Eagles",
    "user": "zocs325",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "@ Bengals"
   },
@@ -509,7 +509,7 @@
    "team": "Jets",
    "user": "kamranH5216",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "Dolphins 20, Jets 31, (1 Start)"
   },
@@ -565,7 +565,7 @@
    "team": "Saints",
    "user": "Lilgoose3848",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "@ Raiders"
   },
