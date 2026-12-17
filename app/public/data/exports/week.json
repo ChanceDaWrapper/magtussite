@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1797466292,
- "advancedAt": 1797459092,
+ "pulled": 1797473951,
+ "advancedAt": 1797466751,
  "id": "2-1-16",
  "season": 2,
  "year": 2028,
@@ -139,15 +139,15 @@
    "awayHuman": true,
    "homeHuman": true,
    "kind": "uvu",
-   "played": false,
-   "awayScore": null,
-   "homeScore": null,
-   "how": null,
+   "played": true,
+   "awayScore": 17,
+   "homeScore": 21,
+   "how": "played",
    "forceWin": 2,
-   "timesPlayed": 0,
+   "timesPlayed": 2,
    "gameTime": "Sun 1:00 PM",
    "gotw": false,
-   "ready": false
+   "ready": true
   },
   {
    "id": 545784109,
@@ -181,15 +181,15 @@
    "awayHuman": true,
    "homeHuman": true,
    "kind": "uvu",
-   "played": false,
-   "awayScore": null,
-   "homeScore": null,
-   "how": null,
+   "played": true,
+   "awayScore": 34,
+   "homeScore": 55,
+   "how": "played",
    "forceWin": 2,
-   "timesPlayed": 0,
+   "timesPlayed": 1,
    "gameTime": "Sun 1:00 PM",
    "gotw": false,
-   "ready": false
+   "ready": true
   },
   {
    "id": 545784098,
@@ -265,15 +265,15 @@
    "awayHuman": true,
    "homeHuman": true,
    "kind": "uvu",
-   "played": false,
-   "awayScore": null,
-   "homeScore": null,
-   "how": null,
+   "played": true,
+   "awayScore": 27,
+   "homeScore": 26,
+   "how": "played",
    "forceWin": 2,
    "timesPlayed": 1,
    "gameTime": "Sun 4:05 PM",
    "gotw": false,
-   "ready": false
+   "ready": true
   },
   {
    "id": 545784095,
@@ -286,15 +286,15 @@
    "awayHuman": true,
    "homeHuman": true,
    "kind": "uvu",
-   "played": false,
-   "awayScore": null,
-   "homeScore": null,
-   "how": null,
+   "played": true,
+   "awayScore": 43,
+   "homeScore": 40,
+   "how": "played",
    "forceWin": 2,
-   "timesPlayed": 0,
+   "timesPlayed": 1,
    "gameTime": "Sun 4:15 PM",
    "gotw": false,
-   "ready": false
+   "ready": true
   },
   {
    "id": 545784103,
@@ -405,9 +405,9 @@
    "team": "Browns",
    "user": "In Da 347",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
-   "game": "@ Steelers"
+   "game": "Browns 27, Steelers 26, (1 Start)"
   },
   {
    "team": "Buccaneers",
@@ -423,7 +423,7 @@
    "readyToAdvance": true,
    "online": false,
    "autoPilot": true,
-   "game": "vs Patriots"
+   "game": "Patriots 43, Cardinals 40, (1 Start)"
   },
   {
    "team": "Chargers",
@@ -453,7 +453,7 @@
    "team": "Commanders",
    "user": "IamDouG777",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "Lions 3, Commanders 41, (1 Start)"
   },
@@ -463,7 +463,7 @@
    "readyToAdvance": false,
    "online": false,
    "autoPilot": false,
-   "game": "@ Ravens"
+   "game": "Cowboys 34, Ravens 55, (1 Start)"
   },
   {
    "team": "Dolphins",
@@ -501,7 +501,7 @@
    "team": "Jaguars",
    "user": "darb2626",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "vs Giants"
   },
@@ -543,7 +543,7 @@
    "readyToAdvance": false,
    "online": false,
    "autoPilot": false,
-   "game": "@ Cardinals"
+   "game": "Patriots 43, Cardinals 40, (1 Start)"
   },
   {
    "team": "Rams",
@@ -557,9 +557,9 @@
    "team": "Ravens",
    "user": "SmoothButter16",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
-   "game": "vs Cowboys"
+   "game": "Cowboys 34, Ravens 55, (1 Start)"
   },
   {
    "team": "Saints",
@@ -581,9 +581,9 @@
    "team": "Steelers",
    "user": "WildCylinder422",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
-   "game": "vs Browns"
+   "game": "Browns 27, Steelers 26, (1 Start)"
   },
   {
    "team": "Texans",
@@ -591,7 +591,7 @@
    "readyToAdvance": false,
    "online": false,
    "autoPilot": false,
-   "game": "@ Vikings"
+   "game": "Texans 17, Vikings 21, (2 Starts)"
   },
   {
    "team": "Titans",
@@ -605,14 +605,14 @@
    "team": "Vikings",
    "user": "SIEGE A 13",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
-   "game": "vs Texans"
+   "game": "Texans 17, Vikings 21, (2 Starts)"
   }
  ],
  "ready": {
   "games": 16,
-  "ready": 7
+  "ready": 11
  },
  "next": {
   "id": "2-1-17",
