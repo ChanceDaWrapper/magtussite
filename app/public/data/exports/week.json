@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1797618008,
- "advancedAt": 1797608794,
+ "pulled": 1797620384,
+ "advancedAt": 1797611170,
  "id": "2-1-17",
  "season": 2,
  "year": 2028,
@@ -461,7 +461,7 @@
    "team": "Cowboys",
    "user": "madmike08",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "vs Packers"
   },
