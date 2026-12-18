@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1797564671,
- "advancedAt": 1797558688,
+ "pulled": 1797567550,
+ "advancedAt": 1797561567,
  "id": "2-1-17",
  "season": 2,
  "year": 2028,
@@ -165,7 +165,7 @@
    "homeScore": null,
    "how": null,
    "forceWin": 2,
-   "timesPlayed": 0,
+   "timesPlayed": 1,
    "gameTime": "Sun 1:00 PM",
    "gotw": false,
    "ready": false
@@ -186,7 +186,7 @@
    "homeScore": null,
    "how": null,
    "forceWin": 2,
-   "timesPlayed": 0,
+   "timesPlayed": 1,
    "gameTime": "Sun 1:00 PM",
    "gotw": false,
    "ready": false
@@ -445,7 +445,7 @@
    "team": "Colts",
    "user": "RedStokers",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "vs Vikings"
   },
@@ -493,7 +493,7 @@
    "team": "Giants",
    "user": "lil querque",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "@ Lions"
   },
