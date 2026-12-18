@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1797610807,
- "advancedAt": 1797603611,
+ "pulled": 1797618008,
+ "advancedAt": 1797608794,
  "id": "2-1-17",
  "season": 2,
  "year": 2028,
@@ -605,7 +605,7 @@
    "team": "Vikings",
    "user": "SIEGE A 13",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "Vikings 31, Colts 17, (1 Start)"
   }
