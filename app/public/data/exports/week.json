@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1797567550,
- "advancedAt": 1797561567,
+ "pulled": 1797571892,
+ "advancedAt": 1797565909,
  "id": "2-1-17",
  "season": 2,
  "year": 2028,
@@ -160,15 +160,15 @@
    "awayHuman": true,
    "homeHuman": true,
    "kind": "uvu",
-   "played": false,
-   "awayScore": null,
-   "homeScore": null,
-   "how": null,
+   "played": true,
+   "awayScore": 27,
+   "homeScore": 34,
+   "how": "played",
    "forceWin": 2,
    "timesPlayed": 1,
    "gameTime": "Sun 1:00 PM",
    "gotw": false,
-   "ready": false
+   "ready": true
   },
   {
    "id": 545784125,
@@ -181,15 +181,15 @@
    "awayHuman": true,
    "homeHuman": true,
    "kind": "uvu",
-   "played": false,
-   "awayScore": null,
-   "homeScore": null,
-   "how": null,
+   "played": true,
+   "awayScore": 31,
+   "homeScore": 17,
+   "how": "played",
    "forceWin": 2,
    "timesPlayed": 1,
    "gameTime": "Sun 1:00 PM",
    "gotw": false,
-   "ready": false
+   "ready": true
   },
   {
    "id": 545784130,
@@ -445,9 +445,9 @@
    "team": "Colts",
    "user": "RedStokers",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
-   "game": "vs Vikings"
+   "game": "Vikings 31, Colts 17, (1 Start)"
   },
   {
    "team": "Commanders",
@@ -485,7 +485,7 @@
    "team": "Falcons",
    "user": "n8faz",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "vs Commanders"
   },
@@ -493,15 +493,15 @@
    "team": "Giants",
    "user": "lil querque",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
-   "game": "@ Lions"
+   "game": "Giants 27, Lions 34, (1 Start)"
   },
   {
    "team": "Jaguars",
    "user": "darb2626",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "vs Raiders"
   },
@@ -517,9 +517,9 @@
    "team": "Lions",
    "user": "VotiveWord57113",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
-   "game": "vs Giants"
+   "game": "Giants 27, Lions 34, (1 Start)"
   },
   {
    "team": "Packers",
@@ -605,14 +605,14 @@
    "team": "Vikings",
    "user": "SIEGE A 13",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
-   "game": "@ Colts"
+   "game": "Vikings 31, Colts 17, (1 Start)"
   }
  ],
  "ready": {
   "games": 16,
-  "ready": 1
+  "ready": 3
  },
  "next": null
 }
