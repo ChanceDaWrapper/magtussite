@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1797625156,
- "advancedAt": 1797615942,
+ "pulled": 1797632409,
+ "advancedAt": 1797623195,
  "id": "2-1-17",
  "season": 2,
  "year": 2028,
@@ -249,7 +249,7 @@
    "homeScore": null,
    "how": null,
    "forceWin": 2,
-   "timesPlayed": 0,
+   "timesPlayed": 1,
    "gameTime": "Sun 4:05 PM",
    "gotw": false,
    "ready": false
@@ -328,15 +328,15 @@
    "awayHuman": true,
    "homeHuman": true,
    "kind": "uvu",
-   "played": false,
-   "awayScore": null,
-   "homeScore": null,
-   "how": null,
+   "played": true,
+   "awayScore": 29,
+   "homeScore": 38,
+   "how": "played",
    "forceWin": 2,
    "timesPlayed": 1,
    "gameTime": "Sun 4:15 PM",
    "gotw": false,
-   "ready": false
+   "ready": true
   },
   {
    "id": 545784116,
@@ -365,7 +365,7 @@
    "team": "49ers",
    "user": "Playboi_Kadi",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "vs Saints"
   },
@@ -509,9 +509,9 @@
    "team": "Jets",
    "user": "kamranH5216",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
-   "game": "vs Rams"
+   "game": "Rams 29, Jets 38, (1 Start)"
   },
   {
    "team": "Lions",
@@ -549,9 +549,9 @@
    "team": "Rams",
    "user": "Chi_Dinero",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
-   "game": "@ Jets"
+   "game": "Rams 29, Jets 38, (1 Start)"
   },
   {
    "team": "Ravens",
@@ -565,7 +565,7 @@
    "team": "Saints",
    "user": "Lilgoose3848",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "@ 49ers"
   },
@@ -605,14 +605,14 @@
    "team": "Vikings",
    "user": "SIEGE A 13",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "Vikings 31, Colts 17, (1 Start)"
   }
  ],
  "ready": {
   "games": 16,
-  "ready": 3
+  "ready": 4
  },
  "next": null
 }
