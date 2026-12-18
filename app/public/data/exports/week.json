@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1797553116,
- "advancedAt": 1797550325,
+ "pulled": 1797560372,
+ "advancedAt": 1797554389,
  "id": "2-1-16",
  "season": 2,
  "year": 2028,
@@ -123,7 +123,7 @@
    "homeScore": null,
    "how": null,
    "forceWin": 2,
-   "timesPlayed": 0,
+   "timesPlayed": 1,
    "gameTime": "Sun 1:00 PM",
    "gotw": false,
    "ready": false
@@ -381,7 +381,7 @@
    "team": "Bengals",
    "user": "Cool Roccet 856",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "Eagles 13, Bengals 23, (1 Start)"
   },
@@ -493,7 +493,7 @@
    "team": "Giants",
    "user": "lil querque",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "@ Jaguars"
   },
@@ -501,7 +501,7 @@
    "team": "Jaguars",
    "user": "darb2626",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "vs Giants"
   },
