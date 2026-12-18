@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1797632409,
- "advancedAt": 1797623195,
+ "pulled": 1797637582,
+ "advancedAt": 1797628368,
  "id": "2-1-17",
  "season": 2,
  "year": 2028,
@@ -244,15 +244,15 @@
    "awayHuman": true,
    "homeHuman": true,
    "kind": "uvu",
-   "played": false,
-   "awayScore": null,
-   "homeScore": null,
-   "how": null,
+   "played": true,
+   "awayScore": 24,
+   "homeScore": 38,
+   "how": "played",
    "forceWin": 2,
    "timesPlayed": 1,
    "gameTime": "Sun 4:05 PM",
    "gotw": false,
-   "ready": false
+   "ready": true
   },
   {
    "id": 545784113,
@@ -312,7 +312,7 @@
    "homeScore": null,
    "how": null,
    "forceWin": 2,
-   "timesPlayed": 0,
+   "timesPlayed": 1,
    "gameTime": "Sun 4:15 PM",
    "gotw": false,
    "ready": false
@@ -461,9 +461,9 @@
    "team": "Cowboys",
    "user": "madmike08",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
-   "game": "vs Packers"
+   "game": "Packers 24, Cowboys 38, (1 Start)"
   },
   {
    "team": "Dolphins",
@@ -527,7 +527,7 @@
    "readyToAdvance": true,
    "online": false,
    "autoPilot": true,
-   "game": "@ Cowboys"
+   "game": "Packers 24, Cowboys 38, (1 Start)"
   },
   {
    "team": "Panthers",
@@ -581,7 +581,7 @@
    "team": "Steelers",
    "user": "WildCylinder422",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "@ Bengals"
   },
@@ -612,7 +612,7 @@
  ],
  "ready": {
   "games": 16,
-  "ready": 4
+  "ready": 5
  },
  "next": null
 }
