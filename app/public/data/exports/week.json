@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1797639548,
- "advancedAt": 1797630334,
+ "pulled": 1797646745,
+ "advancedAt": 1797643185,
  "id": "2-1-17",
  "season": 2,
  "year": 2028,
@@ -365,7 +365,7 @@
    "team": "49ers",
    "user": "Playboi_Kadi",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "Saints 28, 49ers 49, (1 Start)"
   },
@@ -405,7 +405,7 @@
    "team": "Browns",
    "user": "In Da 347",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "vs Ravens"
   },
