@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1797646745,
- "advancedAt": 1797643185,
+ "pulled": 1797652937,
+ "advancedAt": 1797649154,
  "id": "2-1-17",
  "season": 2,
  "year": 2028,
@@ -207,7 +207,7 @@
    "homeScore": null,
    "how": null,
    "forceWin": 2,
-   "timesPlayed": 0,
+   "timesPlayed": 1,
    "gameTime": "Sun 4:05 PM",
    "gotw": false,
    "ready": false
@@ -405,7 +405,7 @@
    "team": "Browns",
    "user": "In Da 347",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "vs Ravens"
   },
@@ -453,7 +453,7 @@
    "team": "Commanders",
    "user": "IamDouG777",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "@ Falcons"
   },
@@ -485,7 +485,7 @@
    "team": "Falcons",
    "user": "n8faz",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "vs Commanders"
   },
@@ -565,7 +565,7 @@
    "team": "Saints",
    "user": "Lilgoose3848",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "Saints 28, 49ers 49, (1 Start)"
   },
