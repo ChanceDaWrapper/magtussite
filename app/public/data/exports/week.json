@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1797653955,
- "advancedAt": 1797650172,
+ "pulled": 1797657630,
+ "advancedAt": 1797653847,
  "id": "2-1-17",
  "season": 2,
  "year": 2028,
@@ -453,7 +453,7 @@
    "team": "Commanders",
    "user": "IamDouG777",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "Commanders 38, Falcons 3, (1 Start)"
   },
