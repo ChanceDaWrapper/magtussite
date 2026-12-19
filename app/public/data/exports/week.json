@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1797652937,
- "advancedAt": 1797649154,
+ "pulled": 1797653955,
+ "advancedAt": 1797650172,
  "id": "2-1-17",
  "season": 2,
  "year": 2028,
@@ -202,15 +202,15 @@
    "awayHuman": true,
    "homeHuman": true,
    "kind": "uvu",
-   "played": false,
-   "awayScore": null,
-   "homeScore": null,
-   "how": null,
+   "played": true,
+   "awayScore": 38,
+   "homeScore": 3,
+   "how": "played",
    "forceWin": 2,
    "timesPlayed": 1,
    "gameTime": "Sun 4:05 PM",
    "gotw": false,
-   "ready": false
+   "ready": true
   },
   {
    "id": 545784139,
@@ -455,7 +455,7 @@
    "readyToAdvance": false,
    "online": true,
    "autoPilot": false,
-   "game": "@ Falcons"
+   "game": "Commanders 38, Falcons 3, (1 Start)"
   },
   {
    "team": "Cowboys",
@@ -485,9 +485,9 @@
    "team": "Falcons",
    "user": "n8faz",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
-   "game": "vs Commanders"
+   "game": "Commanders 38, Falcons 3, (1 Start)"
   },
   {
    "team": "Giants",
@@ -612,7 +612,7 @@
  ],
  "ready": {
   "games": 16,
-  "ready": 6
+  "ready": 7
  },
  "next": null
 }
