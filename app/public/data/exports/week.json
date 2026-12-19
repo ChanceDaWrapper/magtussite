@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1797637582,
- "advancedAt": 1797628368,
+ "pulled": 1797639548,
+ "advancedAt": 1797630334,
  "id": "2-1-17",
  "season": 2,
  "year": 2028,
@@ -307,15 +307,15 @@
    "awayHuman": true,
    "homeHuman": true,
    "kind": "uvu",
-   "played": false,
-   "awayScore": null,
-   "homeScore": null,
-   "how": null,
+   "played": true,
+   "awayScore": 28,
+   "homeScore": 49,
+   "how": "played",
    "forceWin": 2,
    "timesPlayed": 1,
    "gameTime": "Sun 4:15 PM",
    "gotw": false,
-   "ready": false
+   "ready": true
   },
   {
    "id": 545784126,
@@ -367,7 +367,7 @@
    "readyToAdvance": false,
    "online": true,
    "autoPilot": false,
-   "game": "vs Saints"
+   "game": "Saints 28, 49ers 49, (1 Start)"
   },
   {
    "team": "Bears",
@@ -567,7 +567,7 @@
    "readyToAdvance": false,
    "online": true,
    "autoPilot": false,
-   "game": "@ 49ers"
+   "game": "Saints 28, 49ers 49, (1 Start)"
   },
   {
    "team": "Seahawks",
@@ -581,7 +581,7 @@
    "team": "Steelers",
    "user": "WildCylinder422",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "@ Bengals"
   },
@@ -612,7 +612,7 @@
  ],
  "ready": {
   "games": 16,
-  "ready": 5
+  "ready": 6
  },
  "next": null
 }
