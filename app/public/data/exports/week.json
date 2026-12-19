@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1797689983,
- "advancedAt": 1797682790,
+ "pulled": 1797697150,
+ "advancedAt": 1797689957,
  "id": "2-1-17",
  "season": 2,
  "year": 2028,
@@ -34,15 +34,15 @@
    "awayHuman": true,
    "homeHuman": true,
    "kind": "uvu",
-   "played": false,
-   "awayScore": null,
-   "homeScore": null,
-   "how": null,
+   "played": true,
+   "awayScore": 22,
+   "homeScore": 25,
+   "how": "played",
    "forceWin": 2,
-   "timesPlayed": 0,
+   "timesPlayed": 1,
    "gameTime": "Sun 1:00 PM",
    "gotw": false,
-   "ready": false
+   "ready": true
   },
   {
    "id": 545784112,
@@ -55,15 +55,15 @@
    "awayHuman": true,
    "homeHuman": true,
    "kind": "uvu",
-   "played": false,
-   "awayScore": null,
-   "homeScore": null,
-   "how": null,
+   "played": true,
+   "awayScore": 0,
+   "homeScore": 16,
+   "how": "played",
    "forceWin": 2,
-   "timesPlayed": 0,
+   "timesPlayed": 1,
    "gameTime": "Sun 1:00 PM",
    "gotw": false,
-   "ready": false
+   "ready": true
   },
   {
    "id": 545784115,
@@ -81,7 +81,7 @@
    "homeScore": null,
    "how": null,
    "forceWin": 2,
-   "timesPlayed": 0,
+   "timesPlayed": 1,
    "gameTime": "Sun 1:00 PM",
    "gotw": false,
    "ready": false
@@ -405,7 +405,7 @@
    "team": "Browns",
    "user": "In Da 347",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "vs Ravens"
   },
@@ -437,7 +437,7 @@
    "team": "Chiefs",
    "user": "WildHawk307",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "@ Chargers"
   },
@@ -469,9 +469,9 @@
    "team": "Dolphins",
    "user": "RiverMonster23",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
-   "game": "vs Patriots"
+   "game": "Patriots 22, Dolphins 25, (1 Start)"
   },
   {
    "team": "Eagles",
@@ -543,7 +543,7 @@
    "readyToAdvance": false,
    "online": false,
    "autoPilot": false,
-   "game": "@ Dolphins"
+   "game": "Patriots 22, Dolphins 25, (1 Start)"
   },
   {
    "team": "Rams",
@@ -557,7 +557,7 @@
    "team": "Ravens",
    "user": "SmoothButter16",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "@ Browns"
   },
@@ -591,15 +591,15 @@
    "readyToAdvance": false,
    "online": false,
    "autoPilot": false,
-   "game": "vs Titans"
+   "game": "Titans 0, Texans 16, (1 Start)"
   },
   {
    "team": "Titans",
    "user": "Hadcore Sloth",
-   "readyToAdvance": false,
+   "readyToAdvance": true,
    "online": false,
-   "autoPilot": false,
-   "game": "@ Texans"
+   "autoPilot": true,
+   "game": "Titans 0, Texans 16, (1 Start)"
   },
   {
    "team": "Vikings",
@@ -612,7 +612,7 @@
  ],
  "ready": {
   "games": 16,
-  "ready": 7
+  "ready": 9
  },
  "next": null
 }
