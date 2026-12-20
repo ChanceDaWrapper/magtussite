@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1797786517,
- "advancedAt": 1797778536,
+ "pulled": 1797791412,
+ "advancedAt": 1797783431,
  "id": "2-2-18",
  "season": 2,
  "year": 2028,
@@ -76,15 +76,15 @@
    "awayHuman": true,
    "homeHuman": true,
    "kind": "uvu",
-   "played": false,
-   "awayScore": null,
-   "homeScore": null,
-   "how": null,
+   "played": true,
+   "awayScore": 37,
+   "homeScore": 42,
+   "how": "played",
    "forceWin": 2,
-   "timesPlayed": 0,
+   "timesPlayed": 1,
    "gameTime": "Sun 8:15 PM",
    "gotw": false,
-   "ready": false
+   "ready": true
   },
   {
    "id": 545784134,
@@ -197,7 +197,7 @@
    "readyToAdvance": false,
    "online": true,
    "autoPilot": false,
-   "game": "vs Ravens"
+   "game": "Ravens 37, Browns 42, (1 Start)"
   },
   {
    "team": "Buccaneers",
@@ -347,9 +347,9 @@
    "team": "Ravens",
    "user": "SmoothButter16",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
-   "game": "@ Browns"
+   "game": "Ravens 37, Browns 42, (1 Start)"
   },
   {
    "team": "Saints",
@@ -402,7 +402,7 @@
  ],
  "ready": {
   "games": 6,
-  "ready": 2
+  "ready": 3
  },
  "next": null
 }
