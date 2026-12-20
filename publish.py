@@ -201,7 +201,8 @@ def import_ea():
     # The state file ("what EA showed last time") is only written once this run has been published (main()):
     # written here, a run that then failed to build or push would make every later run say "nothing new".
     res["ea_state"] = state
-    res["label"] = f"{si.get('calendarYear')} season, week {si.get('displayWeek')}"
+    wk = (res.get("week_status") or {}).get("label") or f"week {si.get('displayWeek')}"   # "Wild Card", not "week 0"
+    res["label"] = f"{si.get('calendarYear')} season, {wk}"
     return res
 
 
@@ -339,7 +340,8 @@ def wrong_edition_guard():
         return
     live = pd.read_csv(vegas.REAL_GAMES_FILE, usecols=["id", "seasonIndex", "stageIndex", "status"])
     live = live[(live["seasonIndex"] == 0) & (live["stageIndex"] == 1) & (live["status"] >= vegas.PLAYED)]
-    if not live.empty and not set(live["id"].astype(str)) & set(mine["game_id"].astype(str)):
+    ids = lambda col: {str(int(float(v))) for v in col.dropna() if str(v).strip() not in ("", "nan")}   # 27999540.0 == 27999540
+    if not live.empty and not ids(live["id"]) & ids(mine["game_id"]):
         sys.exit(f"STOPPED: these games aren't the saved {league_records.MADDEN} franchise (its first season's games don't match).\n"
                  "   That's a new Madden. Put the old export back, then start the new edition with\n"
                  '       python rollover.py "Madden NN"\n'

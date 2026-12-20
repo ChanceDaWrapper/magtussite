@@ -122,6 +122,15 @@ def truthy(v):
     return v is True or str(v).strip().lower() in ("true", "1", "1.0")
 
 
+def game_id(g):
+    """The `id` for a game that has no Neon id (one EA added after the switch from Neon exports, like the playoffs).
+    Every row needs one: a blank id turns the whole column into decimals when pandas reads it, so 27999540 reads
+    back as 27999540.0, the new-Madden guard finds none of the saved games, and the record book keys games on it.
+    EA's scheduleId repeats across seasons and stays under 10^10, so the season goes in front: unique, still a
+    whole number, and far above Neon's ids (~28 million)."""
+    return int(g["seasonIndex"]) * 10**10 + int(g["scheduleId"])
+
+
 def games_rows(raw, old_rows, flags):
     """This season's games from EA; earlier seasons' rows untouched. flags: {scheduleId: {...}} captured from
     the league hub over time (who was human, force wins, simmed)."""
@@ -147,6 +156,8 @@ def games_rows(raw, old_rows, flags):
         r.update({"gameId": g["scheduleId"], "league": r.get("league") or "Magtus", "homeTeam": names.get(g["homeTeamId"], ""),
                   "awayTeam": names.get(g["awayTeamId"], ""), "homeScore": g["homeScore"], "awayScore": g["awayScore"],
                   "seasonIndex": g["seasonIndex"], "stageIndex": g["stageIndex"], "weekIndex": g["weekIndex"], "status": g["status"]})
+        if str(r.get("id") or "").strip() in ("", "nan"):
+            r["id"] = game_id(g)                       # a game Neon never exported (the first EA playoffs): see game_id
         # once a Game of the Week, always (a saved True is kept even if EA's flag drops), and EA's flag going on
         # later is picked up (it used to be read once and never again, so a week could never become "posted")
         r["isGameOfTheWeek"] = truthy(r.get("isGameOfTheWeek")) or bool(g.get("isGameOfTheWeek"))
