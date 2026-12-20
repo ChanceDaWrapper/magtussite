@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1797809552,
- "advancedAt": 1797806154,
+ "pulled": 1797810334,
+ "advancedAt": 1797806936,
  "id": "2-3-19",
  "season": 2,
  "year": 2028,
@@ -177,7 +177,7 @@
    "team": "Chargers",
    "user": "Primeape_13",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "@ Broncos"
   },
@@ -233,7 +233,7 @@
    "team": "Falcons",
    "user": "n8faz",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "@ Commanders"
   },
@@ -297,7 +297,7 @@
    "team": "Rams",
    "user": "Chi_Dinero",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "@ Lions"
   },
@@ -305,7 +305,7 @@
    "team": "Ravens",
    "user": "SmoothButter16",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": ""
   },
