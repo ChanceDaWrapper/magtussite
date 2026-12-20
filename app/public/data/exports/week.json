@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1797798031,
- "advancedAt": 1797795406,
+ "pulled": 1797805144,
+ "advancedAt": 1797801975,
  "id": "2-2-18",
  "season": 2,
  "year": 2028,
@@ -97,15 +97,15 @@
    "awayHuman": true,
    "homeHuman": true,
    "kind": "uvu",
-   "played": false,
-   "awayScore": null,
-   "homeScore": null,
-   "how": null,
+   "played": true,
+   "awayScore": 35,
+   "homeScore": 63,
+   "how": "played",
    "forceWin": 2,
-   "timesPlayed": 0,
+   "timesPlayed": 1,
    "gameTime": "Sat 1:05 PM",
    "gotw": false,
-   "ready": false
+   "ready": true
   },
   {
    "id": 545784132,
@@ -325,7 +325,7 @@
    "readyToAdvance": false,
    "online": false,
    "autoPilot": false,
-   "game": "@ Rams"
+   "game": "Panthers 35, Rams 63, (1 Start)"
   },
   {
    "team": "Patriots",
@@ -341,7 +341,7 @@
    "readyToAdvance": false,
    "online": false,
    "autoPilot": false,
-   "game": "vs Panthers"
+   "game": "Panthers 35, Rams 63, (1 Start)"
   },
   {
    "team": "Ravens",
@@ -371,7 +371,7 @@
    "team": "Steelers",
    "user": "WildCylinder422",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": ""
   },
@@ -402,7 +402,7 @@
  ],
  "ready": {
   "games": 6,
-  "ready": 3
+  "ready": 4
  },
  "next": null
 }
