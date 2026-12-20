@@ -1,16 +1,16 @@
 {
  "version": 1,
- "pulled": 1797697150,
- "advancedAt": 1797689957,
- "id": "2-1-17",
+ "pulled": 1797786517,
+ "advancedAt": 1797778536,
+ "id": "2-2-18",
  "season": 2,
  "year": 2028,
- "weekType": 1,
- "week": 17,
- "display": 18,
- "label": "Week 18",
+ "weekType": 2,
+ "week": 18,
+ "display": 0,
+ "label": "Wild Card",
  "phase": {
-  "reSign": true,
+  "reSign": false,
   "freeAgency": false,
   "draftScouting": true,
   "draft": false,
@@ -24,49 +24,49 @@
  },
  "games": [
   {
-   "id": 545784111,
-   "away": "Patriots",
-   "home": "Dolphins",
-   "awayTeamId": 776470553,
-   "homeTeamId": 776470543,
-   "awayUser": "FRIG0FF69",
-   "homeUser": "RiverMonster23",
-   "awayHuman": true,
-   "homeHuman": true,
-   "kind": "uvu",
-   "played": true,
-   "awayScore": 22,
-   "homeScore": 25,
-   "how": "played",
-   "forceWin": 2,
-   "timesPlayed": 1,
-   "gameTime": "Sun 1:00 PM",
-   "gotw": false,
-   "ready": true
-  },
-  {
-   "id": 545784112,
-   "away": "Titans",
+   "id": 545784137,
+   "away": "Chiefs",
    "home": "Texans",
-   "awayTeamId": 776470561,
+   "awayTeamId": 776470539,
    "homeTeamId": 776470560,
-   "awayUser": "Hadcore Sloth",
+   "awayUser": "WildHawk307",
    "homeUser": "BeefSwangin",
    "awayHuman": true,
    "homeHuman": true,
    "kind": "uvu",
    "played": true,
-   "awayScore": 0,
-   "homeScore": 16,
+   "awayScore": 13,
+   "homeScore": 31,
    "how": "played",
    "forceWin": 2,
    "timesPlayed": 1,
-   "gameTime": "Sun 1:00 PM",
+   "gameTime": "Sun 1:05 PM",
    "gotw": false,
    "ready": true
   },
   {
-   "id": 545784115,
+   "id": 545784127,
+   "away": "Eagles",
+   "home": "Lions",
+   "awayTeamId": 776470544,
+   "homeTeamId": 776470550,
+   "awayUser": "zocs325",
+   "homeUser": "VotiveWord57113",
+   "awayHuman": true,
+   "homeHuman": true,
+   "kind": "uvu",
+   "played": true,
+   "awayScore": 22,
+   "homeScore": 31,
+   "how": "played",
+   "forceWin": 2,
+   "timesPlayed": 1,
+   "gameTime": "Sun 4:40 PM",
+   "gotw": false,
+   "ready": true
+  },
+  {
+   "id": 545784128,
    "away": "Ravens",
    "home": "Browns",
    "awayTeamId": 776470556,
@@ -81,40 +81,19 @@
    "homeScore": null,
    "how": null,
    "forceWin": 2,
-   "timesPlayed": 1,
-   "gameTime": "Sun 1:00 PM",
+   "timesPlayed": 0,
+   "gameTime": "Sun 8:15 PM",
    "gotw": false,
    "ready": false
   },
   {
-   "id": 545784118,
-   "away": "Raiders",
-   "home": "Jaguars",
-   "awayTeamId": 776470554,
-   "homeTeamId": 776470548,
-   "awayUser": "",
-   "homeUser": "darb2626",
-   "awayHuman": false,
-   "homeHuman": true,
-   "kind": "uvc",
-   "played": false,
-   "awayScore": null,
-   "homeScore": null,
-   "how": null,
-   "forceWin": 2,
-   "timesPlayed": 0,
-   "gameTime": "Sun 1:00 PM",
-   "gotw": false,
-   "ready": true
-  },
-  {
-   "id": 545784120,
-   "away": "Bears",
-   "home": "Bills",
-   "awayTeamId": 776470529,
-   "homeTeamId": 776470531,
-   "awayUser": "Spaz3rdBars",
-   "homeUser": "xTOPESx",
+   "id": 545784134,
+   "away": "Panthers",
+   "home": "Rams",
+   "awayTeamId": 776470552,
+   "homeTeamId": 776470555,
+   "awayUser": "biggoose8351",
+   "homeUser": "Chi_Dinero",
    "awayHuman": true,
    "homeHuman": true,
    "kind": "uvu",
@@ -124,18 +103,18 @@
    "how": null,
    "forceWin": 2,
    "timesPlayed": 0,
-   "gameTime": "Sun 1:00 PM",
+   "gameTime": "Sat 1:05 PM",
    "gotw": false,
    "ready": false
   },
   {
-   "id": 545784121,
-   "away": "Steelers",
-   "home": "Bengals",
-   "awayTeamId": 776470559,
-   "homeTeamId": 776470530,
-   "awayUser": "WildCylinder422",
-   "homeUser": "Cool Roccet 856",
+   "id": 545784132,
+   "away": "Chargers",
+   "home": "Patriots",
+   "awayTeamId": 776470538,
+   "homeTeamId": 776470553,
+   "awayUser": "Primeape_13",
+   "homeUser": "FRIG0FF69",
    "awayHuman": true,
    "homeHuman": true,
    "kind": "uvu",
@@ -145,217 +124,28 @@
    "how": null,
    "forceWin": 2,
    "timesPlayed": 0,
-   "gameTime": "Sun 1:00 PM",
+   "gameTime": "Sat 4:40 PM",
    "gotw": false,
    "ready": false
   },
   {
-   "id": 545784123,
-   "away": "Giants",
-   "home": "Lions",
-   "awayTeamId": 776470547,
-   "homeTeamId": 776470550,
-   "awayUser": "lil querque",
-   "homeUser": "VotiveWord57113",
-   "awayHuman": true,
-   "homeHuman": true,
-   "kind": "uvu",
-   "played": true,
-   "awayScore": 27,
-   "homeScore": 34,
-   "how": "played",
-   "forceWin": 2,
-   "timesPlayed": 1,
-   "gameTime": "Sun 1:00 PM",
-   "gotw": false,
-   "ready": true
-  },
-  {
-   "id": 545784125,
+   "id": 545784135,
    "away": "Vikings",
-   "home": "Colts",
-   "awayTeamId": 776470562,
-   "homeTeamId": 776470540,
-   "awayUser": "SIEGE A 13",
-   "homeUser": "RedStokers",
-   "awayHuman": true,
-   "homeHuman": true,
-   "kind": "uvu",
-   "played": true,
-   "awayScore": 31,
-   "homeScore": 17,
-   "how": "played",
-   "forceWin": 2,
-   "timesPlayed": 1,
-   "gameTime": "Sun 1:00 PM",
-   "gotw": false,
-   "ready": true
-  },
-  {
-   "id": 545784130,
-   "away": "Commanders",
    "home": "Falcons",
-   "awayTeamId": 776470541,
+   "awayTeamId": 776470562,
    "homeTeamId": 776470545,
-   "awayUser": "IamDouG777",
+   "awayUser": "SIEGE A 13",
    "homeUser": "n8faz",
    "awayHuman": true,
    "homeHuman": true,
    "kind": "uvu",
-   "played": true,
-   "awayScore": 38,
-   "homeScore": 3,
-   "how": "played",
-   "forceWin": 2,
-   "timesPlayed": 1,
-   "gameTime": "Sun 4:05 PM",
-   "gotw": false,
-   "ready": true
-  },
-  {
-   "id": 545784139,
-   "away": "Panthers",
-   "home": "Broncos",
-   "awayTeamId": 776470552,
-   "homeTeamId": 776470532,
-   "awayUser": "biggoose8351",
-   "homeUser": "chancedawrapper",
-   "awayHuman": true,
-   "homeHuman": true,
-   "kind": "uvu",
    "played": false,
    "awayScore": null,
    "homeScore": null,
    "how": null,
    "forceWin": 2,
    "timesPlayed": 0,
-   "gameTime": "Sun 4:05 PM",
-   "gotw": false,
-   "ready": false
-  },
-  {
-   "id": 545784140,
-   "away": "Packers",
-   "home": "Cowboys",
-   "awayTeamId": 776470551,
-   "homeTeamId": 776470542,
-   "awayUser": "SCADE0",
-   "homeUser": "madmike08",
-   "awayHuman": true,
-   "homeHuman": true,
-   "kind": "uvu",
-   "played": true,
-   "awayScore": 24,
-   "homeScore": 38,
-   "how": "played",
-   "forceWin": 2,
-   "timesPlayed": 1,
-   "gameTime": "Sun 4:05 PM",
-   "gotw": false,
-   "ready": true
-  },
-  {
-   "id": 545784113,
-   "away": "Chiefs",
-   "home": "Chargers",
-   "awayTeamId": 776470539,
-   "homeTeamId": 776470538,
-   "awayUser": "WildHawk307",
-   "homeUser": "Primeape_13",
-   "awayHuman": true,
-   "homeHuman": true,
-   "kind": "uvu",
-   "played": false,
-   "awayScore": null,
-   "homeScore": null,
-   "how": null,
-   "forceWin": 2,
-   "timesPlayed": 0,
-   "gameTime": "Sun 4:15 PM",
-   "gotw": false,
-   "ready": false
-  },
-  {
-   "id": 545784117,
-   "away": "Buccaneers",
-   "home": "Seahawks",
-   "awayTeamId": 776470534,
-   "homeTeamId": 776470558,
-   "awayUser": "AYOS0N",
-   "homeUser": "BAG OF PHISH",
-   "awayHuman": true,
-   "homeHuman": true,
-   "kind": "uvu",
-   "played": false,
-   "awayScore": null,
-   "homeScore": null,
-   "how": null,
-   "forceWin": 2,
-   "timesPlayed": 0,
-   "gameTime": "Sun 4:15 PM",
-   "gotw": false,
-   "ready": false
-  },
-  {
-   "id": 545784124,
-   "away": "Saints",
-   "home": "49ers",
-   "awayTeamId": 776470557,
-   "homeTeamId": 776470528,
-   "awayUser": "Lilgoose3848",
-   "homeUser": "Playboi_Kadi",
-   "awayHuman": true,
-   "homeHuman": true,
-   "kind": "uvu",
-   "played": true,
-   "awayScore": 28,
-   "homeScore": 49,
-   "how": "played",
-   "forceWin": 2,
-   "timesPlayed": 1,
-   "gameTime": "Sun 4:15 PM",
-   "gotw": false,
-   "ready": true
-  },
-  {
-   "id": 545784126,
-   "away": "Rams",
-   "home": "Jets",
-   "awayTeamId": 776470555,
-   "homeTeamId": 776470549,
-   "awayUser": "Chi_Dinero",
-   "homeUser": "kamranH5216",
-   "awayHuman": true,
-   "homeHuman": true,
-   "kind": "uvu",
-   "played": true,
-   "awayScore": 29,
-   "homeScore": 38,
-   "how": "played",
-   "forceWin": 2,
-   "timesPlayed": 1,
-   "gameTime": "Sun 4:15 PM",
-   "gotw": false,
-   "ready": true
-  },
-  {
-   "id": 545784116,
-   "away": "Cardinals",
-   "home": "Eagles",
-   "awayTeamId": 776470535,
-   "homeTeamId": 776470544,
-   "awayUser": "Z00ropa",
-   "homeUser": "zocs325",
-   "awayHuman": true,
-   "homeHuman": true,
-   "kind": "uvu",
-   "played": false,
-   "awayScore": null,
-   "homeScore": null,
-   "how": null,
-   "forceWin": 2,
-   "timesPlayed": 0,
-   "gameTime": "Sun 8:20 PM",
+   "gameTime": "Sat 8:15 PM",
    "gotw": false,
    "ready": false
   }
@@ -367,7 +157,7 @@
    "readyToAdvance": false,
    "online": false,
    "autoPilot": false,
-   "game": "Saints 28, 49ers 49, (1 Start)"
+   "game": ""
   },
   {
    "team": "Bears",
@@ -375,7 +165,7 @@
    "readyToAdvance": false,
    "online": false,
    "autoPilot": false,
-   "game": "@ Bills"
+   "game": ""
   },
   {
    "team": "Bengals",
@@ -383,7 +173,7 @@
    "readyToAdvance": false,
    "online": false,
    "autoPilot": false,
-   "game": "vs Steelers"
+   "game": ""
   },
   {
    "team": "Bills",
@@ -391,7 +181,7 @@
    "readyToAdvance": false,
    "online": false,
    "autoPilot": false,
-   "game": "vs Bears"
+   "game": ""
   },
   {
    "team": "Broncos",
@@ -399,7 +189,7 @@
    "readyToAdvance": false,
    "online": false,
    "autoPilot": false,
-   "game": "vs Panthers"
+   "game": "Bye Week"
   },
   {
    "team": "Browns",
@@ -415,7 +205,7 @@
    "readyToAdvance": true,
    "online": false,
    "autoPilot": true,
-   "game": "@ Seahawks"
+   "game": ""
   },
   {
    "team": "Cardinals",
@@ -423,23 +213,23 @@
    "readyToAdvance": true,
    "online": false,
    "autoPilot": true,
-   "game": "@ Eagles"
+   "game": ""
   },
   {
    "team": "Chargers",
    "user": "Primeape_13",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
-   "game": "vs Chiefs"
+   "game": "@ Patriots"
   },
   {
    "team": "Chiefs",
    "user": "WildHawk307",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
-   "game": "@ Chargers"
+   "game": "Chiefs 13, Texans 31, (1 Start)"
   },
   {
    "team": "Colts",
@@ -447,7 +237,7 @@
    "readyToAdvance": false,
    "online": false,
    "autoPilot": false,
-   "game": "Vikings 31, Colts 17, (1 Start)"
+   "game": ""
   },
   {
    "team": "Commanders",
@@ -455,7 +245,7 @@
    "readyToAdvance": false,
    "online": false,
    "autoPilot": false,
-   "game": "Commanders 38, Falcons 3, (1 Start)"
+   "game": "Bye Week"
   },
   {
    "team": "Cowboys",
@@ -463,15 +253,15 @@
    "readyToAdvance": false,
    "online": false,
    "autoPilot": false,
-   "game": "Packers 24, Cowboys 38, (1 Start)"
+   "game": ""
   },
   {
    "team": "Dolphins",
    "user": "RiverMonster23",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
-   "game": "Patriots 22, Dolphins 25, (1 Start)"
+   "game": ""
   },
   {
    "team": "Eagles",
@@ -479,7 +269,7 @@
    "readyToAdvance": false,
    "online": false,
    "autoPilot": false,
-   "game": "vs Cardinals"
+   "game": "Eagles 22, Lions 31, (1 Start)"
   },
   {
    "team": "Falcons",
@@ -487,7 +277,7 @@
    "readyToAdvance": false,
    "online": false,
    "autoPilot": false,
-   "game": "Commanders 38, Falcons 3, (1 Start)"
+   "game": "vs Vikings"
   },
   {
    "team": "Giants",
@@ -495,7 +285,7 @@
    "readyToAdvance": false,
    "online": false,
    "autoPilot": false,
-   "game": "Giants 27, Lions 34, (1 Start)"
+   "game": ""
   },
   {
    "team": "Jaguars",
@@ -503,7 +293,7 @@
    "readyToAdvance": false,
    "online": false,
    "autoPilot": false,
-   "game": "vs Raiders"
+   "game": ""
   },
   {
    "team": "Jets",
@@ -511,7 +301,7 @@
    "readyToAdvance": false,
    "online": false,
    "autoPilot": false,
-   "game": "Rams 29, Jets 38, (1 Start)"
+   "game": ""
   },
   {
    "team": "Lions",
@@ -519,15 +309,15 @@
    "readyToAdvance": false,
    "online": false,
    "autoPilot": false,
-   "game": "Giants 27, Lions 34, (1 Start)"
+   "game": "Eagles 22, Lions 31, (1 Start)"
   },
   {
    "team": "Packers",
    "user": "SCADE0",
-   "readyToAdvance": true,
+   "readyToAdvance": false,
    "online": false,
-   "autoPilot": true,
-   "game": "Packers 24, Cowboys 38, (1 Start)"
+   "autoPilot": false,
+   "game": ""
   },
   {
    "team": "Panthers",
@@ -535,7 +325,7 @@
    "readyToAdvance": false,
    "online": false,
    "autoPilot": false,
-   "game": "@ Broncos"
+   "game": "@ Rams"
   },
   {
    "team": "Patriots",
@@ -543,7 +333,7 @@
    "readyToAdvance": false,
    "online": false,
    "autoPilot": false,
-   "game": "Patriots 22, Dolphins 25, (1 Start)"
+   "game": "vs Chargers"
   },
   {
    "team": "Rams",
@@ -551,7 +341,7 @@
    "readyToAdvance": false,
    "online": false,
    "autoPilot": false,
-   "game": "Rams 29, Jets 38, (1 Start)"
+   "game": "vs Panthers"
   },
   {
    "team": "Ravens",
@@ -567,7 +357,7 @@
    "readyToAdvance": false,
    "online": false,
    "autoPilot": false,
-   "game": "Saints 28, 49ers 49, (1 Start)"
+   "game": ""
   },
   {
    "team": "Seahawks",
@@ -575,7 +365,7 @@
    "readyToAdvance": false,
    "online": false,
    "autoPilot": false,
-   "game": "vs Buccaneers"
+   "game": ""
   },
   {
    "team": "Steelers",
@@ -583,7 +373,7 @@
    "readyToAdvance": false,
    "online": false,
    "autoPilot": false,
-   "game": "@ Bengals"
+   "game": ""
   },
   {
    "team": "Texans",
@@ -591,15 +381,15 @@
    "readyToAdvance": false,
    "online": false,
    "autoPilot": false,
-   "game": "Titans 0, Texans 16, (1 Start)"
+   "game": "Chiefs 13, Texans 31, (1 Start)"
   },
   {
    "team": "Titans",
    "user": "Hadcore Sloth",
-   "readyToAdvance": true,
+   "readyToAdvance": false,
    "online": false,
-   "autoPilot": true,
-   "game": "Titans 0, Texans 16, (1 Start)"
+   "autoPilot": false,
+   "game": ""
   },
   {
    "team": "Vikings",
@@ -607,12 +397,12 @@
    "readyToAdvance": false,
    "online": false,
    "autoPilot": false,
-   "game": "Vikings 31, Colts 17, (1 Start)"
+   "game": "@ Falcons"
   }
  ],
  "ready": {
-  "games": 16,
-  "ready": 9
+  "games": 6,
+  "ready": 2
  },
  "next": null
 }

@@ -72,6 +72,10 @@
   {
    "week": 18,
    "file": "s2_week18.zip"
+  },
+  {
+   "week": 19,
+   "file": "s2_week19.zip"
   }
  ],
  "seasons": {
@@ -147,13 +151,17 @@
    {
     "week": 18,
     "file": "s2_week18.zip"
+   },
+   {
+    "week": 19,
+    "file": "s2_week19.zip"
    }
   ]
  },
  "latest": {
   "season": 2,
-  "week": 18,
-  "file": "s2_week18.zip"
+  "week": 19,
+  "file": "s2_week19.zip"
  },
- "updated": "2026-12-19 16:23"
+ "updated": "2026-12-20 17:11"
 }
