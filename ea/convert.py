@@ -541,10 +541,13 @@ def next_week(raw, si, human_team_ids):
     week_type, week = si.get("seasonWeekType"), int(si.get("seasonWeek") or 0)
     if week_type == 0:
         stage, idx, ntype = (0, week + 1, 0) if week + 1 < int(si.get("preseasonWeekCount") or 4) else (1, 0, 1)
-    elif week_type == 1:
-        stage, idx, ntype = 1, week + 1, 1
+    elif week_type == 1 or (week_type and 18 <= week < 22):
+        # EA gives each playoff round its own week type, one up per round (Wild Card 2, Divisional 3, ...): a guess
+        # for the next round's, but the bot matches a week it set up early by its games, not this id
+        stage, idx = 1, week + 1
         if idx == 21:                                   # the Pro Bowl week has no league games
             idx = 22
+        ntype = 1 if idx < 18 else 2 if week_type == 1 else week_type + (idx - week)
     else:
         return None
     names = team_names(raw)
