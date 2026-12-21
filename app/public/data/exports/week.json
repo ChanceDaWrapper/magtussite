@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1797819622,
- "advancedAt": 1797816224,
+ "pulled": 1797826756,
+ "advancedAt": 1797823358,
  "id": "2-3-19",
  "season": 2,
  "year": 2028,
@@ -153,7 +153,7 @@
    "team": "Browns",
    "user": "In Da 347",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "@ Texans"
   },
@@ -249,7 +249,7 @@
    "team": "Jaguars",
    "user": "darb2626",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": ""
   },
