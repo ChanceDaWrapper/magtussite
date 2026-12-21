@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1797869957,
- "advancedAt": 1797865517,
+ "pulled": 1797877213,
+ "advancedAt": 1797872773,
  "id": "2-3-19",
  "season": 2,
  "year": 2028,
@@ -209,7 +209,7 @@
    "team": "Cowboys",
    "user": "madmike08",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": ""
   },
