@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1797891607,
- "advancedAt": 1797886080,
+ "pulled": 1797894308,
+ "advancedAt": 1797888781,
  "id": "2-3-19",
  "season": 2,
  "year": 2028,
@@ -76,15 +76,15 @@
    "awayHuman": true,
    "homeHuman": true,
    "kind": "uvu",
-   "played": false,
-   "awayScore": null,
-   "homeScore": null,
-   "how": null,
+   "played": true,
+   "awayScore": 45,
+   "homeScore": 43,
+   "how": "played",
    "forceWin": 2,
    "timesPlayed": 1,
    "gameTime": "Sat 4:35 PM",
    "gotw": false,
-   "ready": false
+   "ready": true
   },
   {
    "id": 545784133,
@@ -155,7 +155,7 @@
    "readyToAdvance": false,
    "online": true,
    "autoPilot": false,
-   "game": "@ Texans"
+   "game": "Browns 45, Texans 43, (1 Start)"
   },
   {
    "team": "Buccaneers",
@@ -337,9 +337,9 @@
    "team": "Texans",
    "user": "BeefSwangin",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
-   "game": "vs Browns"
+   "game": "Browns 45, Texans 43, (1 Start)"
   },
   {
    "team": "Titans",
@@ -360,7 +360,7 @@
  ],
  "ready": {
   "games": 4,
-  "ready": 1
+  "ready": 2
  },
  "next": null
 }
