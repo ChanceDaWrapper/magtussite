@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1797812345,
- "advancedAt": 1797808947,
+ "pulled": 1797819622,
+ "advancedAt": 1797816224,
  "id": "2-3-19",
  "season": 2,
  "year": 2028,
@@ -34,15 +34,15 @@
    "awayHuman": true,
    "homeHuman": true,
    "kind": "uvu",
-   "played": false,
-   "awayScore": null,
-   "homeScore": null,
-   "how": null,
+   "played": true,
+   "awayScore": 14,
+   "homeScore": 41,
+   "how": "played",
    "forceWin": 2,
-   "timesPlayed": 0,
+   "timesPlayed": 1,
    "gameTime": "Sun 3:05 PM",
    "gotw": false,
-   "ready": false
+   "ready": true
   },
   {
    "id": 545784138,
@@ -145,9 +145,9 @@
    "team": "Broncos",
    "user": "chancedawrapper",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
-   "game": "vs Chargers"
+   "game": "Chargers 14, Broncos 41, (1 Start)"
   },
   {
    "team": "Browns",
@@ -177,9 +177,9 @@
    "team": "Chargers",
    "user": "Primeape_13",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
-   "game": "@ Broncos"
+   "game": "Chargers 14, Broncos 41, (1 Start)"
   },
   {
    "team": "Chiefs",
@@ -360,7 +360,7 @@
  ],
  "ready": {
   "games": 4,
-  "ready": 0
+  "ready": 1
  },
  "next": null
 }
