@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1797810334,
- "advancedAt": 1797806936,
+ "pulled": 1797812345,
+ "advancedAt": 1797808947,
  "id": "2-3-19",
  "season": 2,
  "year": 2028,
@@ -113,7 +113,7 @@
    "team": "49ers",
    "user": "Playboi_Kadi",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": ""
   },
@@ -145,7 +145,7 @@
    "team": "Broncos",
    "user": "chancedawrapper",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "vs Chargers"
   },
@@ -177,7 +177,7 @@
    "team": "Chargers",
    "user": "Primeape_13",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "@ Broncos"
   },
@@ -297,7 +297,7 @@
    "team": "Rams",
    "user": "Chi_Dinero",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "@ Lions"
   },
@@ -313,7 +313,7 @@
    "team": "Saints",
    "user": "Lilgoose3848",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": ""
   },
