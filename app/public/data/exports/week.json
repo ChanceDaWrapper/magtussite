@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1797877213,
- "advancedAt": 1797872773,
+ "pulled": 1797891607,
+ "advancedAt": 1797886080,
  "id": "2-3-19",
  "season": 2,
  "year": 2028,
@@ -81,7 +81,7 @@
    "homeScore": null,
    "how": null,
    "forceWin": 2,
-   "timesPlayed": 0,
+   "timesPlayed": 1,
    "gameTime": "Sat 4:35 PM",
    "gotw": false,
    "ready": false
@@ -153,7 +153,7 @@
    "team": "Browns",
    "user": "In Da 347",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "@ Texans"
   },
@@ -337,7 +337,7 @@
    "team": "Texans",
    "user": "BeefSwangin",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "vs Browns"
   },
