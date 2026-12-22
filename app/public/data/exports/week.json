@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1797963545,
- "advancedAt": 1797957521,
+ "pulled": 1797970781,
+ "advancedAt": 1797967261,
  "id": "2-3-19",
  "season": 2,
  "year": 2028,
@@ -97,15 +97,15 @@
    "awayHuman": true,
    "homeHuman": true,
    "kind": "uvu",
-   "played": false,
-   "awayScore": null,
-   "homeScore": null,
-   "how": null,
+   "played": true,
+   "awayScore": 38,
+   "homeScore": 24,
+   "how": "played",
    "forceWin": 2,
-   "timesPlayed": 0,
+   "timesPlayed": 1,
    "gameTime": "Sat 8:15 PM",
    "gotw": false,
-   "ready": false
+   "ready": true
   }
  ],
  "users": [
@@ -153,7 +153,7 @@
    "team": "Browns",
    "user": "In Da 347",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "Browns 45, Texans 43, (1 Start)"
   },
@@ -267,7 +267,7 @@
    "readyToAdvance": false,
    "online": false,
    "autoPilot": false,
-   "game": "vs Rams"
+   "game": "Rams 38, Lions 24, (1 Start)"
   },
   {
    "team": "Packers",
@@ -297,9 +297,9 @@
    "team": "Rams",
    "user": "Chi_Dinero",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
-   "game": "@ Lions"
+   "game": "Rams 38, Lions 24, (1 Start)"
   },
   {
    "team": "Ravens",
@@ -360,7 +360,7 @@
  ],
  "ready": {
   "games": 4,
-  "ready": 2
+  "ready": 3
  },
  "next": null
 }
