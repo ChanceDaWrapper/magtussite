@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1797898755,
- "advancedAt": 1797894166,
+ "pulled": 1797905959,
+ "advancedAt": 1797898727,
  "id": "2-3-19",
  "season": 2,
  "year": 2028,
@@ -153,7 +153,7 @@
    "team": "Browns",
    "user": "In Da 347",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "Browns 45, Texans 43, (1 Start)"
   },
@@ -281,7 +281,7 @@
    "team": "Panthers",
    "user": "biggoose8351",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": ""
   },
