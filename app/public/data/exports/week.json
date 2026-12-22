@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1797970781,
- "advancedAt": 1797967261,
+ "pulled": 1797975127,
+ "advancedAt": 1797972660,
  "id": "2-3-19",
  "season": 2,
  "year": 2028,
@@ -313,7 +313,7 @@
    "team": "Saints",
    "user": "Lilgoose3848",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": ""
   },
