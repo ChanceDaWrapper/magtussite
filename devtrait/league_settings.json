@@ -1,0 +1,124 @@
+{
+ "AGE_CURVE": [
+  [
+   23,
+   100
+  ],
+  [
+   26,
+   80
+  ],
+  [
+   28,
+   60
+  ],
+  [
+   30,
+   40
+  ],
+  [
+   32,
+   20
+  ]
+ ],
+ "DROP_ALL_ZERO_STATS": 1,
+ "EXPECTED_SHARES": {
+  "superstar": {
+   "enabled": false,
+   "shares": {
+    "DB": 0.1,
+    "ED": 0.1,
+    "HB": 0.1,
+    "IDL": 0.1,
+    "K": 0.1,
+    "LB": 0.1,
+    "OL": 0.1,
+    "QB": 0.1,
+    "TE": 0.1,
+    "WR": 0.1
+   }
+  },
+  "xfactor": {
+   "enabled": false,
+   "shares": {
+    "DB": 0.1,
+    "ED": 0.1,
+    "HB": 0.1,
+    "IDL": 0.1,
+    "K": 0.1,
+    "LB": 0.1,
+    "OL": 0.1,
+    "QB": 0.1,
+    "TE": 0.1,
+    "WR": 0.1
+   }
+  }
+ },
+ "FLOAT_FRACTION": {
+  "star": 0.33,
+  "superstar": 0.1,
+  "xfactor": 0.1
+ },
+ "FREEZE_CPU_TEAMS": false,
+ "INERTIA_BONUS": 3.0,
+ "LEAGUE_TARGETS": {
+  "star": 350,
+  "superstar": 90,
+  "xfactor": 40
+ },
+ "MAX_DROP": 1,
+ "MAX_RISE": 1,
+ "MIN_GAMES": 1,
+ "MIN_GAMES_SHARE": 0.0,
+ "POSITION_SHARES": {
+  "DB": 0.15,
+  "ED": 0.1,
+  "HB": 0.1,
+  "IDL": 0.045,
+  "K": 0.02,
+  "LB": 0.045,
+  "OL": 0.1,
+  "QB": 0.085,
+  "TE": 0.05,
+  "WR": 0.2
+ },
+ "REGRESSION_MODE": "light",
+ "ROOKIE_GRACE_ENABLED": 1,
+ "ROOKIE_GRACE_YEARS": 1,
+ "STAT_BASIS": "total",
+ "STAT_SPECS": {
+  "DB": {
+   "defBallProduction": 1.0,
+   "defTotalTackles": 0.0
+  },
+  "ED": {
+   "edProduction": 1.0
+  },
+  "HB": {
+   "hbProduction": 1.0
+  },
+  "IDL": {
+   "idlProduction": 1.0
+  },
+  "K": {},
+  "LB": {
+   "lbProduction": 1.0
+  },
+  "OL": {},
+  "QB": {
+   "qbProduction": 1.0
+  },
+  "TE": {
+   "recProduction": 1.0
+  },
+  "WR": {
+   "recProduction": 1.0
+  }
+ },
+ "WEIGHTS": {
+  "age": 0.0,
+  "ovr": 0.505,
+  "stat": 0.437,
+  "team": 0.058
+ }
+}

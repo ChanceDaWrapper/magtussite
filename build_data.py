@@ -1215,6 +1215,14 @@ def build_season(season, current, ordinal):
     last_wk = max([w for w in played_wks if w <= REG_WEEKS] or played_wks or [0])
     write(base + "lastweek.json", {"week": last_wk, **{k: {"cols": t["cols"], "rows": [r for r in t["rows"] if r[1] == last_wk]} for k, t in logs.items()}})
     write(base + "value.json", value_payload(season) if played else [])       # nothing played: nobody has a value yet
+    if season == current and played:                           # dev trait suggestions (devtrait/: the regression app)
+        try:
+            from devtrait import site as devtrait_site
+            dev = devtrait_site.payload(season, players)
+            if dev is not None:
+                write(base + "dev_projections.json", dev)
+        except Exception as e:                                  # noqa: BLE001
+            print(f"    dev trait projections skipped: {e!r}")
     dr = drive_payload(season)
     if dr is not None:
         write(base + "drives.json", dr)
