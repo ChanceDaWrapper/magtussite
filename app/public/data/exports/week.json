@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1797955036,
- "advancedAt": 1797949152,
+ "pulled": 1797963545,
+ "advancedAt": 1797957521,
  "id": "2-3-19",
  "season": 2,
  "year": 2028,
@@ -153,7 +153,7 @@
    "team": "Browns",
    "user": "In Da 347",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "Browns 45, Texans 43, (1 Start)"
   },
@@ -257,7 +257,7 @@
    "team": "Jets",
    "user": "kamranH5216",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": ""
   },
@@ -297,7 +297,7 @@
    "team": "Rams",
    "user": "Chi_Dinero",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "@ Lions"
   },
