@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1797913148,
- "advancedAt": 1797905957,
+ "pulled": 1797920348,
+ "advancedAt": 1797913148,
  "id": "2-3-19",
  "season": 2,
  "year": 2028,
@@ -153,7 +153,7 @@
    "team": "Browns",
    "user": "In Da 347",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "Browns 45, Texans 43, (1 Start)"
   },
