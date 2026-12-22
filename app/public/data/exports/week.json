@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1797894308,
- "advancedAt": 1797888781,
+ "pulled": 1797898755,
+ "advancedAt": 1797894166,
  "id": "2-3-19",
  "season": 2,
  "year": 2028,
@@ -281,7 +281,7 @@
    "team": "Panthers",
    "user": "biggoose8351",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": ""
   },
