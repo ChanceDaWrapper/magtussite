@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1797949155,
- "advancedAt": 1797941965,
+ "pulled": 1797955036,
+ "advancedAt": 1797949152,
  "id": "2-3-19",
  "season": 2,
  "year": 2028,
@@ -257,7 +257,7 @@
    "team": "Jets",
    "user": "kamranH5216",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": ""
   },
