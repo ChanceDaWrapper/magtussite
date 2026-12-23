@@ -31,7 +31,7 @@ const LOG_KINDS: Record<string, Kind[]> = {
   QB: ['passing', 'rushing'], HB: ['rushing', 'receiving'], WR: ['receiving', 'rushing'], TE: ['receiving'],
   DL: ['defense'], LB: ['defense'], DB: ['defense'], K: ['kicking'], OL: [],
 }
-const CHART_COL: Record<Kind, string> = { passing: 'yds', rushing: 'yds', receiving: 'yds', defense: 'tkl', kicking: 'fgm', punting: 'yds' }
+const CHART_COL: Record<Kind, string> = { passing: 'yds', rushing: 'yds', receiving: 'yds', defense: 'tkl', kicking: 'fgm', punting: 'yds', blocking: 'dp' }
 const CAREER_COLS: Record<string, [string, string][]> = {
   QB: [['pass_comp', 'Cmp'], ['pass_att', 'Att'], ['pass_yds', 'Yds'], ['pass_td', 'TD'], ['pass_int', 'Int'], ['rush_yds', 'Rush'], ['rush_td', 'Rush TD']],
   HB: [['rush_att', 'Att'], ['rush_yds', 'Yds'], ['rush_td', 'TD'], ['rec', 'Rec'], ['rec_yds', 'Rec Yds'], ['rec_td', 'Rec TD'], ['fumbles', 'Fum']],
@@ -113,7 +113,7 @@ export default function PlayerPage() {
   const line = lines.get(pid) ?? {}
   const tiles = (TILES[p.group] ?? []).map(k => CAT[k]).filter(() => Object.keys(line).length > 0)   // none before his first stat
   const kinds = (LOG_KINDS[p.group] ?? (['passing', 'rushing', 'receiving', 'defense'] as Kind[])).filter(k => line[k])
-  const allKinds = (Object.keys(KIND_LABEL) as Kind[]).filter(k => line[k])
+  const allKinds = (Object.keys(KIND_LABEL) as Kind[]).filter(k => k !== 'blocking' && line[k])   // blocking has season totals, no game log
   const kind = kindPick && allKinds.includes(kindPick) ? kindPick : kinds[0] ?? allKinds[0]
   const logT = kind ? f.logs?.[kind] : undefined
   const logCols = logT?.cols ?? []

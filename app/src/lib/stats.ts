@@ -42,6 +42,8 @@ export type Cat = {
   rate?: Kind; term?: string; needsCtx?: boolean
   /** only these positions (the boards rank backs only for the rushing rates) */
   pos?: string[]
+  /** breaks ties in a board (higher first): the sacks-allowed rate has many players at 0 */
+  tie?: (l: Line) => number
 }
 const BACKS = ['HB', 'FB']
 const f1 = (x: number) => x.toFixed(1)
@@ -69,6 +71,8 @@ export const CATS: Cat[] = [
   { key: 'pd', label: 'Passes defended', short: 'PD', get: g('defense', 'pd'), group: 'Defense' },
   { key: 'ff', label: 'Forced fumbles', short: 'FF', get: g('defense', 'ff'), group: 'Defense' },
   { key: 'takeaways', label: 'Takeaways', short: 'Takeaways', get: l => v(l.defense, 'int') + v(l.defense, 'fr'), group: 'Defense' },
+  // tackles for loss are hand-collected from the game's leaderboard: players it doesn't list are unknown, not zero
+  { key: 'tfl', label: 'Tackles for loss', short: 'TFL', get: g('defense', 'tfl'), group: 'Defense' },
   { key: 'fgm', label: 'Field goals made', short: 'FGM', get: g('kicking', 'fgm'), group: 'Kicking' },
   { key: 'fgLong', label: 'Longest field goal', short: 'FG Long', get: g('kicking', 'lng'), group: 'Kicking' },
   // advanced (the boards' numbers): rate stats need 20% of the leader's volume
@@ -99,6 +103,11 @@ export const CATS: Cat[] = [
   { key: 'fgPct', label: 'Field goal %', short: 'FG %', get: A.fgPct, fmt: pc, rate: 'kicking', group: 'Kicking' },
   { key: 'f50m', label: '50+ yard makes', short: '50+', get: g('kicking', 'f50m'), group: 'Kicking' },
   { key: 'tbPct', label: 'Touchback rate', short: 'TB %', get: A.tbPct, fmt: pc, rate: 'kicking', group: 'Kicking' },
+  // blocking (hand-collected, data/manual/): offensive line sacks allowed and snaps
+  { key: 'sa100', label: 'Fewest sacks allowed per 100 downs', short: 'Sacks/100', get: A.saPer100, fmt: x => x.toFixed(2), asc: true, group: 'Blocking',
+    qualify: l => v(l.blocking, 'dp') >= 300, tie: l => v(l.blocking, 'dp') },
+  { key: 'dp', label: 'Downs played', short: 'Downs', get: g('blocking', 'dp'), group: 'Blocking' },
+  { key: 'saMost', label: 'Most sacks allowed', short: 'Sacks allowed', get: g('blocking', 'sa'), group: 'Blocking' },
   { key: 'puntNet', label: 'Net punting average', short: 'Net', get: A.puntNet, fmt: f1, rate: 'punting', group: 'Punting' },
   { key: 'puntAvg', label: 'Gross punting average', short: 'Avg', get: A.puntAvg, fmt: f1, rate: 'punting', group: 'Punting' },
   { key: 'in20', label: 'Inside the 20 rate', short: 'In 20 %', get: A.in20Pct, fmt: pc, rate: 'punting', group: 'Punting' },
@@ -120,7 +129,7 @@ export function leaders(lines: Map<number, Line>, players: Map<number, Player>, 
     if (cat.asc && cat.key === 'tdUnlucky' && value >= 0) continue
     out.push({ id, value, player: p, line: l })
   }
-  out.sort((a, b) => (cat.asc ? a.value - b.value : b.value - a.value))
+  out.sort((a, b) => (cat.asc ? a.value - b.value : b.value - a.value) || (cat.tie ? cat.tie(b.line) - cat.tie(a.line) : 0))
   return out.slice(0, n)
 }
 
@@ -156,11 +165,21 @@ export function statLine(p: Player | undefined, l: Line | undefined): string {
 }
 
 export const KIND_LABEL: Record<Kind, string> = {
-  passing: 'Passing', rushing: 'Rushing', receiving: 'Receiving', defense: 'Defense', kicking: 'Kicking', punting: 'Punting',
+  passing: 'Passing', rushing: 'Rushing', receiving: 'Receiving', defense: 'Defense', kicking: 'Kicking', punting: 'Punting', blocking: 'Blocking',
 }
 export const COL_LABEL: Record<string, string> = {
   g: 'G', att: 'Att', cmp: 'Cmp', yds: 'Yds', td: 'TD', int: 'Int', sk: 'Sk', lng: 'Long', fum: 'Fum', btk: 'BTK',
   yac: 'YAC', x20: '20+', rec: 'Rec', drp: 'Drops', tkl: 'Tkl', pd: 'PD', ff: 'FF', fr: 'FR', sfty: 'Sfty', iry: 'Int Yds',
   ca: 'Catches allowed', fgm: 'FGM', fga: 'FGA', f50m: '50+ M', f50a: '50+ A', xpm: 'XPM', xpa: 'XPA', ktb: 'KO TB',
   pnt: 'Punts', net: 'Net', i20: 'In 20', tb: 'TB', tgt: 'Tgt', koa: 'KO',
+  tfl: 'TFL', dp: 'Downs', sa: 'Sacks allowed', ybc: 'Team YBC/carry',
 }
+/** hover text for a column header */
+export const COL_TITLE: Record<string, string> = {
+  tfl: 'Tackles for loss (hand-collected leaderboard: players it doesn’t list show —)',
+  dp: 'Downs played', sa: 'Sacks allowed (lower is better)', ybc: 'Team rushing yards before contact per carry',
+}
+/** columns where less is better: the first click sorts the smallest to the top */
+export const LOWER_BETTER = new Set(['sa'])
+/** decimals for a column that isn't a count */
+export const COL_DIGITS: Record<string, number> = { ybc: 2 }

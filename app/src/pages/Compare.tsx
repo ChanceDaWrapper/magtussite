@@ -80,7 +80,7 @@ export default function Compare() {
                     <tbody>
                       {[...cols, ...(kind === 'passing' ? ['rating'] : [])].map(c => {
                         const vals = chosen.map(p => (c === 'rating' ? passerRating(lines.get(p.id)?.passing) : v(lines.get(p.id)?.[kind], c)))
-                        const best = c === 'int' || c === 'fum' || c === 'drp' || c === 'sk' ? Math.min(...vals) : Math.max(...vals)
+                        const best = c === 'int' || c === 'fum' || c === 'drp' || c === 'sk' || c === 'sa' ? Math.min(...vals) : Math.max(...vals)
                         return (
                           <tr key={c} onClick={() => c !== 'rating' && setCol(c)} style={{ cursor: 'pointer', background: c === chartCol ? 'var(--surface-2)' : undefined }}>
                             <td className="ink2">{c === 'rating' ? 'Passer rating' : COL_LABEL[c] ?? c}</td>
@@ -95,7 +95,7 @@ export default function Compare() {
             </div>
           )}
 
-          {kind && weeks.length > 1 && (
+          {kind && logT && weeks.length > 1 && (
             <div className="section">
               <Card title={`${COL_LABEL[chartCol] ?? chartCol} by week`} sub="Click a row in the table to chart another stat"
                 right={<Tabs value={cumulative ? 'c' : 'w'} onChange={x => setCumulative(x === 'c')} options={[{ v: 'c', label: 'Running total' }, { v: 'w', label: 'Each game' }]} />}>

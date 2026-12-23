@@ -26,10 +26,25 @@ TIER_INDEX = {t: i for i, t in enumerate(TIERS)}
 TFL_ALIASES = ("defTotalTFL", "defTotalTfl", "TFL", "tfl")
 
 
-# Offensive line: graded on its team's rushing yards per carry, alongside OVR and team record. The engine treats OL as
-# statless (no export has a lineman stat); these settings give it one, fed in as an extra stat sheet (ol_sheet).
-OL_STAT = "teamRushYpc"
-OL_STAT_WEIGHT = 0.19       # raw weight beside WEIGHTS' ovr 0.505 / team 0.058: about a quarter of an OL score
+# Offensive line. With the season's blocking sheet (data/manual/<season dir>/MC_blocking.csv, from the game's stat
+# screens) a lineman is graded like every other position, on one production number:
+#   olProduction = downs played x team rushing yards before contact per carry / 100  -  sacks allowed
+# (run blocking credit for the snaps he played, a point off per sack he gave up). Without the sheet he falls back to
+# his team's rushing yards per carry, at about a quarter of his score.
+OL_FALLBACK_STAT = "teamRushYpc"
+OL_FALLBACK_WEIGHT = 0.19
+OL_RUN, OL_SACKS = "olRunCredit", "sacksAllowed"
+MANUAL = HERE.parent / "data" / "manual"
+
+
+def manual_file(season, name):
+    """data/manual/<season dir>/<name>, or None."""
+    try:
+        import edition
+        path = MANUAL / edition.season_dir(season) / name
+    except Exception:                                   # noqa: BLE001
+        return None
+    return path if path.exists() else None
 
 
 # Site tuning on top of the commissioner's saved settings (2026-12-22): stats count for more than OVR, touchdowns are
@@ -48,25 +63,31 @@ def derived_stats():
     return out
 
 
-def settings():
+def settings(season=None):
     path = HERE / "league_settings.json"
     s = json.loads(path.read_text()) if path.exists() else {}
-    s.update(WEIGHTS=dict(WEIGHTS), DERIVED_STATS=derived_stats(), CAPPED_SLOTS_SPREAD=True)
+    derived = derived_stats()
     specs = {g: dict(v) for g, v in (s.get("STAT_SPECS") or C.STAT_SPECS).items()}
-    specs["OL"] = {OL_STAT: 1.0}
     gw = {g: dict(v) for g, v in C.GROUP_WEIGHTS.items()}
-    gw["OL"] = {"stat": OL_STAT_WEIGHT, "age": 0}
-    s.update(STAT_SPECS=specs, GROUP_WEIGHTS=gw, STATLESS_GROUPS=set(C.STATLESS_GROUPS) - {"OL"},
+    if season is not None and manual_file(season, "MC_blocking.csv"):
+        derived["olProduction"] = {OL_RUN: 1.0, OL_SACKS: -1.0}
+        specs["OL"] = {"olProduction": 1.0}
+        gw["OL"] = {"age": 0}                           # stat / OVR / team weighted like every other position
+    else:
+        specs["OL"] = {OL_FALLBACK_STAT: 1.0}
+        gw["OL"] = {"stat": OL_FALLBACK_WEIGHT, "age": 0}
+    s.update(WEIGHTS=dict(WEIGHTS), DERIVED_STATS=derived, CAPPED_SLOTS_SPREAD=True,
+             STAT_SPECS=specs, GROUP_WEIGHTS=gw, STATLESS_GROUPS=set(C.STATLESS_GROUPS) - {"OL"},
              GROUP_PRIMARY_SOURCE={**C.GROUP_PRIMARY_SOURCE, "OL": "blocking"},
              MAX_TIER={**C.MAX_TIER, "OL": 2, "K": 2})   # Madden never gives OL or kickers X-Factor: Superstar at most
     return s
 
 
-def team_ypc(season):
-    """{team: rushing yards per carry} over the regular season, each week's carries counted for the team they were
-    for that week (a back traded mid-season counts for both)."""
+def team_rushing(season):
+    """{team: (yards per carry, yards before contact per carry)} over the regular season, each week's carries counted
+    for the team they were for that week (a back traded mid-season counts for both)."""
     import statsdata
-    yds, att = {}, {}
+    yds, yac, att = {}, {}, {}
     for w in statsdata.available_weeks(season, "rushing"):
         if w > statsdata.REG_WEEKS:
             continue
@@ -74,20 +95,33 @@ def team_ypc(season):
         if df is None or "rushTotalAtt" not in df:
             continue
         for team, g in df.groupby("team__displayName"):
-            yds[team] = yds.get(team, 0) + pd.to_numeric(g["rushTotalYds"], errors="coerce").sum()
-            att[team] = att.get(team, 0) + pd.to_numeric(g["rushTotalAtt"], errors="coerce").sum()
-    return {t: round(yds[t] / att[t], 2) for t in yds if att.get(t)}
+            num = lambda c: pd.to_numeric(g[c], errors="coerce").sum() if c in g else 0
+            yds[team] = yds.get(team, 0) + num("rushTotalYds")
+            yac[team] = yac.get(team, 0) + num("rushTotalYdsAfterContact")
+            att[team] = att.get(team, 0) + num("rushTotalAtt")
+    return {t: (round(yds[t] / att[t], 2), round((yds[t] - yac[t]) / att[t], 2)) for t in yds if att.get(t)}
 
 
-def ol_sheet(players, teams, ypc):
-    """The extra stat sheet the engine grades OL on: every rostered lineman, his team's YPC, and his team's games."""
+def ol_sheet(players, teams, rush, season):
+    """The extra stat sheet the engine grades OL on. With the blocking sheet: each lineman who played, his games,
+    downs, sacks allowed and run credit (downs x his team's YBC/carry / 100). Without it: every rostered lineman with
+    his team's YPC and his team's games."""
+    path = manual_file(season, "MC_blocking.csv")
+    if path:
+        b = pd.read_csv(path)
+        ybc = [rush.get(t, (None, None))[1] for t in b["team"]]
+        return pd.DataFrame({"player__rosterId": b["rosterId"], "player__fullName": b["fullName"],
+                             "gamesPlayed": b["gamesPlayed"], "downsPlayed": b["downsPlayed"],
+                             OL_SACKS: b["sacksAllowed"], "teamYbc": ybc,
+                             OL_RUN: [None if y is None else round(d * y / 100, 2) for d, y in zip(b["downsPlayed"], ybc)]})
     ol = players[players["position"].isin(C.POSITION_GROUPS["OL"]) & players["team"].notna()]
     games = {}
     if {"displayName", "totalWins", "totalLosses"} <= set(teams.columns):
         for t in teams.itertuples():
             games[t.displayName] = int(t.totalWins) + int(t.totalLosses) + int(getattr(t, "totalTies", 0) or 0)
     return pd.DataFrame({"player__rosterId": ol["rosterId"].to_numpy(), "player__fullName": ol["fullName"].to_numpy(),
-                         "gamesPlayed": [games.get(t) for t in ol["team"]], OL_STAT: [ypc.get(t) for t in ol["team"]]})
+                         "gamesPlayed": [games.get(t) for t in ol["team"]],
+                         OL_FALLBACK_STAT: [rush.get(t, (None,))[0] for t in ol["team"]]})
 
 
 def load_overrides(season):
@@ -149,6 +183,12 @@ def frames(season):
     if any(v is None or not len(v) for v in stats.values()):
         return None
     d = stats["defense"]
+    tfl = manual_file(season, "MC_tfl.csv")
+    if tfl and not any(a in d for a in TFL_ALIASES + ("tacklesforloss",)):
+        # the season's hand-collected TFL (statsdata.load adds Side Scripts' own MC_tfl.csv when it has one).
+        # One row per player here (load() adds a traded player's stints up), so a plain join; blank = not listed.
+        t = pd.read_csv(tfl)[["player__rosterId", "defTotalTFL"]]
+        d = d.merge(t, on="player__rosterId", how="left")
     if "tacklesforloss" not in d:                       # the engine reads TFL as tacklesforloss (ingest.py's alias)
         for alias in TFL_ALIASES:
             if alias in d:
@@ -197,10 +237,12 @@ def payload(season, site_players=None):
     if f is None:
         return None
     passing, rushing, receiving, defense, roster, teams = f
-    ypc = team_ypc(season)
+    rush = team_rushing(season)
+    sheet = ol_sheet(roster, teams, rush, season) if rush else None
+    blocking = sheet is not None and OL_RUN in sheet
     pins, hold, release, n_overrides, skipped = apply_overrides(load_overrides(season), roster)
-    results, diag = perform_regression(passing, rushing, receiving, defense, roster, teams=teams, settings=settings(),
-                                       extra_sources={"blocking": ol_sheet(roster, teams, ypc)} if ypc else None,
+    results, diag = perform_regression(passing, rushing, receiving, defense, roster, teams=teams, settings=settings(season),
+                                       extra_sources={"blocking": sheet} if sheet is not None else None,
                                        overrides=pins or None, forced_hold=hold or None, forced_release=release or None)
 
     # Results carry portraitId + name, not rosterId: map back to the site's player id (this season's rosterId).
@@ -218,7 +260,17 @@ def payload(season, site_players=None):
         if df is None or not len(df):
             continue
         stat_cols = [C.DISPLAY_NAMES[c] for c in C.DISPLAY_STATS.get(gkey, [])]
-        extra = ["Team YPC"] if gkey == "OL" and ypc else []
+        extra = []
+        if gkey == "OL" and blocking:
+            extra = ["Downs", "Sacks allowed", "Team YBC/carry", "OL production"]
+            by_rid = {int(x.player__rosterId): x for x in sheet.itertuples()}
+            ol_cols = lambda pid: (lambda x: [_num(x.downsPlayed, 0), _num(x.sacksAllowed, 0), _num(x.teamYbc, 2),
+                                              _num(None if x.olRunCredit is None or x.olRunCredit != x.olRunCredit
+                                                   else x.olRunCredit - x.sacksAllowed)])(by_rid[pid]) \
+                if pid in by_rid else [None] * 4
+        elif gkey == "OL" and rush:
+            extra = ["Team YPC"]
+            ol_cols = lambda pid, team=None: [None]
         rows = []
         for r in df.to_dict("records"):
             pid = by_full.get((r["portraitId"], r["Full Name"], r["Team"]))
@@ -231,20 +283,21 @@ def payload(season, site_players=None):
             rows.append([pid, r["Full Name"], r["Team"], r["Position"], _num(r["Age"], 0), _num(r["OVR"], 0),
                          prev, proj, _num(r["Score"]), _num(r["Stat %"]), _num(r["Ovr %"]), _num(r["Team %"]),
                          _num(r["Games"], 0), _held(r)] + [_num(r.get(c)) for c in stat_cols]
-                        + ([_num(ypc.get(r["Team"]), 2)] if extra else []))
+                        + ((ol_cols(pid) if blocking else [_num(rush.get(r["Team"], (None,))[0], 2)]) if extra else []))
         groups.append({"key": gkey, "label": C.GROUP_LABELS.get(gkey, gkey), "stats": stat_cols + extra,
                        "up": sum(1 for x in rows if x[7] > x[6]), "down": sum(1 for x in rows if x[7] < x[6]),
                        "rows": rows})
 
-    s = settings()
+    s = settings(season)
     return {
+        "olBasis": "blocking" if blocking else ("teamYpc" if rush else None),
         "built": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "mode": s.get("REGRESSION_MODE", C.REGRESSION_MODE),
         "weights": s.get("WEIGHTS", C.WEIGHTS),
         "tiers": [C.TIER_NAMES[t] for t in TIERS],
         "games": diag.get("season_length"),
         "minGames": diag.get("min_games"),
-        "tfl": "tacklesforloss" in defense and pd.to_numeric(defense["tacklesforloss"], errors="coerce").notna().any(),
+        "tfl": bool("tacklesforloss" in defense and pd.to_numeric(defense["tacklesforloss"], errors="coerce").notna().any()),
         "counts": diag.get("league_counts", {}),
         "targets": diag.get("league_targets", {}),
         "rising": diag.get("progressions", 0), "falling": diag.get("regressions", 0),

@@ -4,15 +4,15 @@ import { playerMap, POS_GROUPS } from '../lib/derive'
 import { useLeague } from '../lib/league'
 import { fmtValue } from '../lib/format'
 import { pickEquiv } from '../lib/pickequiv'
-import { CATS, COL_LABEL, KIND_LABEL, byPlayer, fmtCat, leaders, seasonLines, v, type Row } from '../lib/stats'
+import { CATS, COL_DIGITS, COL_LABEL, COL_TITLE, KIND_LABEL, LOWER_BETTER, byPlayer, fmtCat, leaders, seasonLines, v, type Row } from '../lib/stats'
 import { DERIVED, advCtx, qualifier, MIN_SHARE } from '../lib/advanced'
 import { Term } from '../components/Term'
 import { Link } from 'react-router-dom'
 import { Card, Loading, PageHead, PlayerTag, SortTable, Tabs, TeamTag, type ColDef } from '../components/ui'
 
-const GROUPS = ['Passing', 'Rushing', 'Receiving', 'Total', 'Defense', 'Kicking', 'Punting']
+const GROUPS = ['Passing', 'Rushing', 'Receiving', 'Total', 'Defense', 'Blocking', 'Kicking', 'Punting']
 
-const DEFAULT_SORT: Record<Kind, string> = { passing: 'yds', rushing: 'yds', receiving: 'yds', defense: 'tkl', kicking: 'fgm', punting: 'pnt' }
+const DEFAULT_SORT: Record<Kind, string> = { passing: 'yds', rushing: 'yds', receiving: 'yds', defense: 'tkl', kicking: 'fgm', punting: 'pnt', blocking: 'dp' }
 
 export default function Stats() {
   const { season } = useSeason()
@@ -49,19 +49,24 @@ export default function Stats() {
   if (!f) return <Loading />
 
   const cols = (f.stats[kind]?.cols ?? []).filter(c => !['id', 'team', 'g'].includes(c))
-  const per = (r: Row, c: string) => (perGame && c !== 'lng' && v(r, 'g') ? v(r, c) / v(r, 'g') : v(r, c))
+  const per = (r: Row, c: string) => (perGame && c !== 'lng' && c !== 'ybc' && v(r, 'g') ? v(r, c) / v(r, 'g') : v(r, c))
   const defs: ColDef<Row>[] = [
     { key: 'name', label: 'Player', value: r => players.get(Number(r.id))?.name ?? '', desc: false,
       render: r => <PlayerTag player={players.get(Number(r.id))} size={30} sub={`${players.get(Number(r.id))?.pos ?? ''} · ${players.get(Number(r.id))?.ovr ?? ''} OVR`} /> },
     { key: 'team', label: 'Team', value: r => String(r.team), render: r => <TeamTag team={String(r.team)} abbr size={20} />, desc: false },
     { key: 'g', label: 'G', align: 'r', value: r => v(r, 'g') },
-    ...cols.map(c => ({ key: c, label: COL_LABEL[c] ?? c, align: 'r' as const, value: (r: Row) => per(r, c),
-      render: (r: Row) => { const x = per(r, c); return perGame && c !== 'lng' ? x.toFixed(1) : Number.isInteger(x) ? x.toLocaleString() : x.toFixed(1) } })),
+    ...cols.map(c => ({ key: c, label: COL_LABEL[c] ?? c, title: COL_TITLE[c], align: 'r' as const, desc: LOWER_BETTER.has(c) ? false : undefined,
+      value: (r: Row) => (r[c] == null ? null : per(r, c)),                       // a hand-collected stat with no value (TFL) sorts last
+      render: (r: Row) => {
+        if (r[c] == null) return '—'
+        const x = per(r, c)
+        return COL_DIGITS[c] ? x.toFixed(COL_DIGITS[c]) : perGame && c !== 'lng' ? x.toFixed(1) : Number.isInteger(x) ? x.toLocaleString() : x.toFixed(1)
+      } })),
     { key: 'tv', label: 'Value', title: 'Trade value (No. 1 pick = 3,000)', align: 'r', value: r => players.get(Number(r.id))?.tv ?? -1,
       render: r => { const t = players.get(Number(r.id))?.tv; return t != null ? <>{fmtValue(t)} <small className="muted">{pickEquiv(t)}</small></> : '—' } },
     ...(DERIVED[kind] ?? []).map(d => {
       const get = (r: Row) => d.get(r, lines.get(Number(r.id)) ?? {}, ctx)
-      return { key: d.key, label: d.term ? <Term k={d.term}>{d.label}</Term> : d.label, title: d.title, align: 'r' as const, value: get,
+      return { key: d.key, label: d.term ? <Term k={d.term}>{d.label}</Term> : d.label, title: d.title, align: 'r' as const, desc: d.asc ? false : undefined, value: get,
         render: (r: Row) => get(r).toFixed(d.digits) }
     }),
   ]

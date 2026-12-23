@@ -45,6 +45,7 @@ import seasondata
 import edition  # noqa: E402  (League Website/edition.py: which Madden, and where its seasons' files go)
 import player_ids  # noqa: E402  (League Website/player_ids.py: one id per person across seasons and Maddens)
 import site_extras  # noqa: E402  (League Website/site_extras.py)
+import manual_stats  # noqa: E402  (League Website/manual_stats.py: hand-collected TFL and blocking, data/manual/)
 import statsdata
 import team_value
 import vegas
@@ -582,7 +583,28 @@ def stats_payload(season, game_rows_):
                             **{n: num(r.get(c), 2) or 0 for c, n in cols.items()}}
         totals[kind] = {"cols": ["id", "team", "g"] + names,
                         "rows": [[rid, a["team"], a["g"]] + [num(a[n], 2) for n in names] for rid, a in agg.items()]}
+    add_manual_stats(season, totals)
     return weeks, totals, logs, ids
+
+
+def add_manual_stats(season, totals):
+    """data/manual/<season>/: tackles for loss onto the defense totals, and the "blocking" kind. A season without
+    the files changes nothing. Totals hold one row per player (traded players too), so his TFL lands on that one row
+    and a team's rows never double count it. The TFL list is leaders only: a defender who isn't on it gets None
+    (unknown), not 0."""
+    tfl = manual_stats.tfl(season)
+    if tfl is not None and "defense" in totals:
+        t = totals["defense"]
+        t["cols"].append("tfl")
+        for r in t["rows"]:
+            r.append(tfl.get(r[0]))
+        print(f"    manual TFL: {sum(1 for r in t['rows'] if r[-1] is not None)} of {len(tfl)} listed players matched a defense row")
+    blk = manual_stats.blocking(season)
+    if blk is not None:
+        ybc = manual_stats.team_ybc(season, statsdata.week_frame)
+        totals["blocking"] = {"cols": ["id", "team", "g", "dp", "sa", "ybc"],
+                              "rows": [[rid, b["team"], b["g"], b["dp"], b["sa"], num(ybc.get(b["team"]), 2)]
+                                       for rid, b in blk.items()]}
 
 
 # ---------- AWARDS ----------

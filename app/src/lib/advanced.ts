@@ -81,12 +81,15 @@ export const A = {
   puntAvg: (l: Line) => div(v(l.punting, 'yds'), v(l.punting, 'pnt')),
   puntNet: (l: Line) => div(v(l.punting, 'net'), v(l.punting, 'pnt')),
   in20Pct: (l: Line) => 100 * div(v(l.punting, 'i20'), v(l.punting, 'pnt')),
+  saPer100: (l: Line) => 100 * div(v(l.blocking, 'sa'), v(l.blocking, 'dp')),
+  downsPerG: (l: Line) => div(v(l.blocking, 'dp'), v(l.blocking, 'g')),
 }
 
 /** How much of a kind a player has (for the 20%-of-the-leader rule). */
 export const VOLUME: Record<Kind, (l: Line) => number> = {
   passing: l => v(l.passing, 'att'), rushing: l => v(l.rushing, 'att'), receiving: l => v(l.receiving, 'tgt') || v(l.receiving, 'rec'),
   defense: l => v(l.defense, 'g'), kicking: l => v(l.kicking, 'fga'), punting: l => v(l.punting, 'pnt'),
+  blocking: l => v(l.blocking, 'dp'),
 }
 
 export function qualifier(lines: Map<number, Line>, kind: Kind) {
@@ -96,7 +99,7 @@ export function qualifier(lines: Map<number, Line>, kind: Kind) {
 }
 
 // ---------- STAT EXPLORER COLUMNS ----------
-export type Derived = { key: string; label: string; get: (r: Row, l: Line, c: AdvCtx) => number; digits: number; term?: string; title?: string }
+export type Derived = { key: string; label: string; get: (r: Row, l: Line, c: AdvCtx) => number; digits: number; term?: string; title?: string; asc?: boolean }
 export const DERIVED: Record<Kind, Derived[]> = {
   passing: [
     { key: 'pct', label: 'Cmp %', get: (_r, l) => A.cmpPct(l), digits: 1 },
@@ -146,5 +149,9 @@ export const DERIVED: Record<Kind, Derived[]> = {
     { key: 'avg', label: 'Avg', get: (_r, l) => A.puntAvg(l), digits: 1 },
     { key: 'netavg', label: 'Net avg', get: (_r, l) => A.puntNet(l), digits: 1 },
     { key: 'i20p', label: 'In 20 %', get: (_r, l) => A.in20Pct(l), digits: 1 },
+  ],
+  blocking: [
+    { key: 'sa100', label: 'Sacks/100', get: (_r, l) => A.saPer100(l), digits: 2, asc: true, title: 'Sacks allowed per 100 downs played (lower is better)' },
+    { key: 'dpg', label: 'Downs/G', get: (_r, l) => A.downsPerG(l), digits: 1 },
   ],
 }

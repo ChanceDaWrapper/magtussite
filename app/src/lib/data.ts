@@ -41,8 +41,11 @@ export type Player = {
   tv?: number
 }
 export type Table = { cols: string[]; rows: (number | string | null)[][] }
-export type Kind = 'passing' | 'rushing' | 'receiving' | 'defense' | 'kicking' | 'punting'
-export type Stats = Record<Kind, Table>
+/** the kinds with game logs */
+export type GameKind = 'passing' | 'rushing' | 'receiving' | 'defense' | 'kicking' | 'punting'
+/** blocking is hand-collected (data/manual/): season totals only, and only for seasons that have the file */
+export type Kind = GameKind | 'blocking'
+export type Stats = Record<GameKind, Table> & { blocking?: Table }
 /** site_extras.cards_payload: every rating and the rest of a player's card. */
 export type CardInfo = {
   scheme: number | null; bonus: number | null; cutSave: number | null; cutPen: number | null; trade: number | null
