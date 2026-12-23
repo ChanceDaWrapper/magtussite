@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1797975127,
- "advancedAt": 1797972660,
+ "pulled": 1797985154,
+ "advancedAt": 1797978230,
  "id": "2-3-19",
  "season": 2,
  "year": 2028,
@@ -201,7 +201,7 @@
    "team": "Commanders",
    "user": "IamDouG777",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "vs Falcons"
   },
@@ -233,7 +233,7 @@
    "team": "Falcons",
    "user": "n8faz",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "@ Commanders"
   },
@@ -313,7 +313,7 @@
    "team": "Saints",
    "user": "Lilgoose3848",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": ""
   },
@@ -329,7 +329,7 @@
    "team": "Steelers",
    "user": "WildCylinder422",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": ""
   },
