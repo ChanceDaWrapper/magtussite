@@ -32,9 +32,26 @@ OL_STAT = "teamRushYpc"
 OL_STAT_WEIGHT = 0.19       # raw weight beside WEIGHTS' ovr 0.505 / team 0.058: about a quarter of an OL score
 
 
+# Site tuning on top of the commissioner's saved settings (2026-12-22): stats count for more than OVR, touchdowns are
+# worth half again as much, and the X-Factor slots OL and K can't hold go to the other positions (so the league can
+# reach its X-Factor target) instead of becoming extra OL/K Superstars.
+WEIGHTS = {"stat": 0.55, "age": 0.0, "ovr": 0.40, "team": 0.05}
+TD_SCALE = 1.5
+
+
+def derived_stats():
+    out = {k: dict(v) for k, v in C.DERIVED_STATS.items()}
+    for formula in out.values():
+        for col in formula:
+            if col.endswith("TDs") and not col.startswith("def"):
+                formula[col] = round(formula[col] * TD_SCALE, 3)
+    return out
+
+
 def settings():
     path = HERE / "league_settings.json"
     s = json.loads(path.read_text()) if path.exists() else {}
+    s.update(WEIGHTS=dict(WEIGHTS), DERIVED_STATS=derived_stats(), CAPPED_SLOTS_SPREAD=True)
     specs = {g: dict(v) for g, v in (s.get("STAT_SPECS") or C.STAT_SPECS).items()}
     specs["OL"] = {OL_STAT: 1.0}
     gw = {g: dict(v) for g, v in C.GROUP_WEIGHTS.items()}

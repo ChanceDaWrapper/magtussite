@@ -239,7 +239,21 @@ def _fold_capped_tiers(slots, s):
             if name is None or name not in slots or group not in slots[name]:
                 continue
             n = slots[name].pop(group)
-            if n:
+            if not n:
+                continue
+            # vendored addition: CAPPED_SLOTS_SPREAD hands the tier's slots to the groups that CAN hold it
+            # (in proportion to their own share of it, largest remainder), so the league still reaches its
+            # target for that tier, instead of turning them into extra slots one tier down.
+            takers = {g: c for g, c in slots[name].items() if max_tier.get(g, 3) >= value and c > 0}
+            if getattr(s, 'CAPPED_SLOTS_SPREAD', False) and takers:
+                total = sum(takers.values())
+                raw = {g: n * c / total for g, c in takers.items()}
+                give = {g: int(v) for g, v in raw.items()}
+                for g in sorted(raw, key=lambda g: (-(raw[g] - give[g]), g))[:n - sum(give.values())]:
+                    give[g] += 1
+                for g, k in give.items():
+                    slots[name][g] += k
+            else:
                 slots[target][group] = slots[target].get(group, 0) + n
 
 
