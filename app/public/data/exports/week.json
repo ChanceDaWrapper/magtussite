@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1798042758,
- "advancedAt": 1798035942,
+ "pulled": 1798049946,
+ "advancedAt": 1798041233,
  "id": "2-4-20",
  "season": 2,
  "year": 2028,
@@ -87,7 +87,7 @@
    "team": "Bengals",
    "user": "Cool Roccet 856",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": ""
   },
@@ -167,7 +167,7 @@
    "team": "Cowboys",
    "user": "madmike08",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": ""
   },
@@ -215,7 +215,7 @@
    "team": "Jets",
    "user": "kamranH5216",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": ""
   },
