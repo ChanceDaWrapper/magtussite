@@ -39,8 +39,9 @@ export default function DevTraits({ backend, say }: { backend: Backend; say: (ms
   const [tier, setTier] = useState(0)
   const [note, setNote] = useState('')
   const [busy, setBusy] = useState(false)
+  const [loadErr, setLoadErr] = useState<string | null>(null)
 
-  const load = useCallback(() => { backend.devOverrides(idx).then(setList).catch(e => say(e instanceof Error ? e.message : String(e), true)) }, [backend, idx, say])
+  const load = useCallback(() => { setLoadErr(null); backend.devOverrides(idx).then(setList).catch(e => setLoadErr(e instanceof Error ? e.message : String(e))) }, [backend, idx])
   useEffect(load, [load])
 
   const players = useMemo<Hit[]>(() => {
@@ -68,6 +69,19 @@ export default function DevTraits({ backend, say }: { backend: Backend; say: (ms
     finally { setBusy(false) }
   }
 
+  if (loadErr) {
+    const missing = /dev_overrides/.test(loadErr) && /schema cache|does not exist/.test(loadErr)
+    return (
+      <Card title="Dev trait overrides">
+        <div className="empty">
+          {missing
+            ? <>The overrides table isn’t in the database yet. Run the updated <code>supabase/schema.sql</code> in the Supabase SQL editor, then reload this page.</>
+            : <>Couldn’t load the overrides: {loadErr}</>}
+          <div style={{ marginTop: 10 }}><button className="chip" onClick={load}>Try again</button></div>
+        </div>
+      </Card>
+    )
+  }
   if (!f || !list) return <Loading />
   if (!f.dev) return <Card title="Dev trait overrides"><div className="empty">There are no dev trait projections yet: they start once games are played, and are only kept for the current season.</div></Card>
   const names = f.dev.tiers
