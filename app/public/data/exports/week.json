@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1798049946,
- "advancedAt": 1798041233,
+ "pulled": 1798052647,
+ "advancedAt": 1798043934,
  "id": "2-4-20",
  "season": 2,
  "year": 2028,
@@ -159,7 +159,7 @@
    "team": "Commanders",
    "user": "IamDouG777",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "vs Rams"
   },
@@ -255,7 +255,7 @@
    "team": "Rams",
    "user": "Chi_Dinero",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "@ Commanders"
   },
