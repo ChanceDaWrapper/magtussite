@@ -1,20 +1,20 @@
 {
  "version": 1,
- "pulled": 1798052647,
- "advancedAt": 1798043934,
- "id": "2-4-20",
+ "pulled": 1798057155,
+ "advancedAt": 1798048442,
+ "id": "2-5-22",
  "season": 2,
  "year": 2028,
- "weekType": 4,
- "week": 20,
+ "weekType": 5,
+ "week": 22,
  "display": 0,
- "label": "Conference",
+ "label": "Super Bowl",
  "phase": {
   "reSign": false,
   "freeAgency": false,
   "draftScouting": true,
   "draft": false,
-  "practiceSquad": true,
+  "practiceSquad": false,
   "goals": true,
   "trading": true,
   "weeklyAwards": true,
@@ -24,33 +24,12 @@
  },
  "games": [
   {
-   "id": 545784141,
-   "away": "Browns",
-   "home": "Broncos",
-   "awayTeamId": 776470533,
-   "homeTeamId": 776470532,
-   "awayUser": "In Da 347",
-   "homeUser": "chancedawrapper",
-   "awayHuman": true,
-   "homeHuman": true,
-   "kind": "uvu",
-   "played": true,
-   "awayScore": 31,
-   "homeScore": 38,
-   "how": "played",
-   "forceWin": 2,
-   "timesPlayed": 1,
-   "gameTime": "Sun 3:05 PM",
-   "gotw": false,
-   "ready": true
-  },
-  {
-   "id": 545784131,
-   "away": "Rams",
+   "id": 545784155,
+   "away": "Broncos",
    "home": "Commanders",
-   "awayTeamId": 776470555,
+   "awayTeamId": 776470532,
    "homeTeamId": 776470541,
-   "awayUser": "Chi_Dinero",
+   "awayUser": "chancedawrapper",
    "homeUser": "IamDouG777",
    "awayHuman": true,
    "homeHuman": true,
@@ -61,7 +40,7 @@
    "how": null,
    "forceWin": 2,
    "timesPlayed": 0,
-   "gameTime": "Sun 6:40 PM",
+   "gameTime": "Sun 6:30 PM",
    "gotw": false,
    "ready": false
   }
@@ -105,7 +84,7 @@
    "readyToAdvance": false,
    "online": false,
    "autoPilot": false,
-   "game": "Browns 31, Broncos 38, (1 Start)"
+   "game": "@ Commanders"
   },
   {
    "team": "Browns",
@@ -113,7 +92,7 @@
    "readyToAdvance": false,
    "online": false,
    "autoPilot": false,
-   "game": "Browns 31, Broncos 38, (1 Start)"
+   "game": ""
   },
   {
    "team": "Buccaneers",
@@ -161,13 +140,13 @@
    "readyToAdvance": false,
    "online": true,
    "autoPilot": false,
-   "game": "vs Rams"
+   "game": "vs Broncos"
   },
   {
    "team": "Cowboys",
    "user": "madmike08",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": ""
   },
@@ -255,9 +234,9 @@
    "team": "Rams",
    "user": "Chi_Dinero",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
-   "game": "@ Commanders"
+   "game": ""
   },
   {
    "team": "Ravens",
@@ -271,7 +250,7 @@
    "team": "Saints",
    "user": "Lilgoose3848",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": ""
   },
@@ -311,14 +290,14 @@
    "team": "Vikings",
    "user": "SIEGE A 13",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": ""
   }
  ],
  "ready": {
-  "games": 2,
-  "ready": 1
+  "games": 1,
+  "ready": 0
  },
  "next": null
 }
