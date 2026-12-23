@@ -1,14 +1,14 @@
 {
  "version": 1,
- "pulled": 1797985154,
- "advancedAt": 1797978230,
- "id": "2-3-19",
+ "pulled": 1797988447,
+ "advancedAt": 1797981523,
+ "id": "2-4-20",
  "season": 2,
  "year": 2028,
- "weekType": 3,
- "week": 19,
+ "weekType": 4,
+ "week": 20,
  "display": 0,
- "label": "Divisional",
+ "label": "Conference",
  "phase": {
   "reSign": false,
   "freeAgency": false,
@@ -24,33 +24,33 @@
  },
  "games": [
   {
-   "id": 545784129,
-   "away": "Chargers",
+   "id": 545784141,
+   "away": "Browns",
    "home": "Broncos",
-   "awayTeamId": 776470538,
+   "awayTeamId": 776470533,
    "homeTeamId": 776470532,
-   "awayUser": "Primeape_13",
+   "awayUser": "In Da 347",
    "homeUser": "chancedawrapper",
    "awayHuman": true,
    "homeHuman": true,
    "kind": "uvu",
-   "played": true,
-   "awayScore": 14,
-   "homeScore": 41,
-   "how": "played",
+   "played": false,
+   "awayScore": null,
+   "homeScore": null,
+   "how": null,
    "forceWin": 2,
-   "timesPlayed": 1,
+   "timesPlayed": 0,
    "gameTime": "Sun 3:05 PM",
    "gotw": false,
-   "ready": true
+   "ready": false
   },
   {
-   "id": 545784138,
-   "away": "Falcons",
+   "id": 545784131,
+   "away": "Rams",
    "home": "Commanders",
-   "awayTeamId": 776470545,
+   "awayTeamId": 776470555,
    "homeTeamId": 776470541,
-   "awayUser": "n8faz",
+   "awayUser": "Chi_Dinero",
    "homeUser": "IamDouG777",
    "awayHuman": true,
    "homeHuman": true,
@@ -64,48 +64,6 @@
    "gameTime": "Sun 6:40 PM",
    "gotw": false,
    "ready": false
-  },
-  {
-   "id": 545784136,
-   "away": "Browns",
-   "home": "Texans",
-   "awayTeamId": 776470533,
-   "homeTeamId": 776470560,
-   "awayUser": "In Da 347",
-   "homeUser": "BeefSwangin",
-   "awayHuman": true,
-   "homeHuman": true,
-   "kind": "uvu",
-   "played": true,
-   "awayScore": 45,
-   "homeScore": 43,
-   "how": "played",
-   "forceWin": 2,
-   "timesPlayed": 1,
-   "gameTime": "Sat 4:35 PM",
-   "gotw": false,
-   "ready": true
-  },
-  {
-   "id": 545784133,
-   "away": "Rams",
-   "home": "Lions",
-   "awayTeamId": 776470555,
-   "homeTeamId": 776470550,
-   "awayUser": "Chi_Dinero",
-   "homeUser": "VotiveWord57113",
-   "awayHuman": true,
-   "homeHuman": true,
-   "kind": "uvu",
-   "played": true,
-   "awayScore": 38,
-   "homeScore": 24,
-   "how": "played",
-   "forceWin": 2,
-   "timesPlayed": 1,
-   "gameTime": "Sat 8:15 PM",
-   "gotw": false,
-   "ready": true
   }
  ],
  "users": [
@@ -147,7 +105,7 @@
    "readyToAdvance": false,
    "online": false,
    "autoPilot": false,
-   "game": "Chargers 14, Broncos 41, (1 Start)"
+   "game": "vs Browns"
   },
   {
    "team": "Browns",
@@ -155,7 +113,7 @@
    "readyToAdvance": false,
    "online": false,
    "autoPilot": false,
-   "game": "Browns 45, Texans 43, (1 Start)"
+   "game": "@ Broncos"
   },
   {
    "team": "Buccaneers",
@@ -179,7 +137,7 @@
    "readyToAdvance": false,
    "online": false,
    "autoPilot": false,
-   "game": "Chargers 14, Broncos 41, (1 Start)"
+   "game": ""
   },
   {
    "team": "Chiefs",
@@ -203,7 +161,7 @@
    "readyToAdvance": false,
    "online": true,
    "autoPilot": false,
-   "game": "vs Falcons"
+   "game": "vs Rams"
   },
   {
    "team": "Cowboys",
@@ -235,7 +193,7 @@
    "readyToAdvance": false,
    "online": true,
    "autoPilot": false,
-   "game": "@ Commanders"
+   "game": ""
   },
   {
    "team": "Giants",
@@ -267,7 +225,7 @@
    "readyToAdvance": false,
    "online": false,
    "autoPilot": false,
-   "game": "Rams 38, Lions 24, (1 Start)"
+   "game": ""
   },
   {
    "team": "Packers",
@@ -281,7 +239,7 @@
    "team": "Panthers",
    "user": "biggoose8351",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": ""
   },
@@ -299,13 +257,13 @@
    "readyToAdvance": false,
    "online": false,
    "autoPilot": false,
-   "game": "Rams 38, Lions 24, (1 Start)"
+   "game": "@ Commanders"
   },
   {
    "team": "Ravens",
    "user": "SmoothButter16",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": ""
   },
@@ -313,7 +271,7 @@
    "team": "Saints",
    "user": "Lilgoose3848",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": ""
   },
@@ -329,7 +287,7 @@
    "team": "Steelers",
    "user": "WildCylinder422",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": ""
   },
@@ -339,7 +297,7 @@
    "readyToAdvance": false,
    "online": false,
    "autoPilot": false,
-   "game": "Browns 45, Texans 43, (1 Start)"
+   "game": ""
   },
   {
    "team": "Titans",
@@ -359,8 +317,8 @@
   }
  ],
  "ready": {
-  "games": 4,
-  "ready": 3
+  "games": 2,
+  "ready": 0
  },
  "next": null
 }
