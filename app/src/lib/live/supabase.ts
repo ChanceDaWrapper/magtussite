@@ -4,7 +4,7 @@
 // Reads go straight to the tables (row level security decides what comes back). Every change calls one of the
 // database functions in supabase/schema.sql, which check the caller's permissions themselves.
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
-import type { Activity, Backend, BlockList, Circulation, ClockAction, DevOverride, DraftStatus, LiveDraft, Member, OfferCard, OfferList, OfferRequest, Slot, TeamLink, TradeCard, TradeRoles, Wallet } from './types'
+import type { Activity, Backend, BlockList, Circulation, ClockAction, DevOverride, DevTargets, DraftStatus, LiveDraft, Member, OfferCard, OfferList, OfferRequest, Slot, TeamLink, TradeCard, TradeRoles, Wallet } from './types'
 import { askSite } from '../trades'
 
 type MemberRow = { id: string; discord_id?: string | null; username: string; avatar_url: string | null; team: string | null; role: 'member' | 'admin'; perms: string[] | null; last_seen: string | null }
@@ -164,6 +164,13 @@ export function supabaseBackend(url: string, anonKey: string): Backend {
     },
     async devOverrideSet(season, playerId, mode, tier, note) { await rpc('dev_override_set', { p_season: season, p_player_id: playerId, p_mode: mode, p_tier: tier, p_note: note }) },
     async devOverrideDelete(season, playerId) { await rpc('dev_override_delete', { p_season: season, p_player_id: playerId }) },
+    async devTargets(season) {
+      const { data, error } = await db.from('dev_targets').select('targets').eq('season', season).maybeSingle()
+      fail(error)
+      return (data as { targets: DevTargets } | null)?.targets ?? null
+    },
+    async devTargetsSet(season, targets) { await rpc('dev_targets_set', { p_season: season, p_targets: targets }) },
+    async devTargetsClear(season) { await rpc('dev_targets_clear', { p_season: season }) },
 
     async activity(limit = 80) {
       const { data, error } = await db.from('activity').select('id, at, actor_name, area, what, level, source, details').order('at', { ascending: false }).limit(limit)

@@ -63,7 +63,7 @@ def derived_stats():
     return out
 
 
-def settings(season=None):
+def settings(season=None, targets=None):
     path = HERE / "league_settings.json"
     s = json.loads(path.read_text()) if path.exists() else {}
     derived = derived_stats()
@@ -80,7 +80,33 @@ def settings(season=None):
              STAT_SPECS=specs, GROUP_WEIGHTS=gw, STATLESS_GROUPS=set(C.STATLESS_GROUPS) - {"OL"},
              GROUP_PRIMARY_SOURCE={**C.GROUP_PRIMARY_SOURCE, "OL": "blocking"},
              MAX_TIER={**C.MAX_TIER, "OL": 2, "K": 2})   # Madden never gives OL or kickers X-Factor: Superstar at most
+    apply_targets(s, targets)
     return s
+
+
+def apply_targets(s, targets):
+    """The commissioner's per-position tier targets ({"xfactor": {group: count}, "superstar": {...}}) onto the
+    settings dict, in place. A tier given becomes a manual expected share (the counts themselves: they normalise),
+    the league target for that tier becomes their sum, and the float is shut so the counts land near-exact. OL and K
+    X-Factor are forced to 0 (they can't hold it). Tiers not given keep league_settings.json's values."""
+    if not targets:
+        return
+    shares = {t: dict(s.get("EXPECTED_SHARES") or {}) for t in ("xfactor", "superstar")}
+    league, floats = dict(s.get("LEAGUE_TARGETS") or {}), dict(s.get("FLOAT_FRACTION") or {})
+    for tier in ("xfactor", "superstar"):
+        counts = (targets or {}).get(tier)
+        if not isinstance(counts, dict):
+            continue
+        counts = {g: max(0, int(counts.get(g, 0) or 0)) for g in C.POSITION_GROUPS}
+        if tier == "xfactor":
+            counts["OL"] = counts["K"] = 0
+        if not sum(counts.values()):
+            continue
+        shares[tier] = {"enabled": True, "shares": counts}
+        league[tier] = sum(counts.values())
+        floats[tier] = 0
+    s.update(EXPECTED_SHARES={**(s.get("EXPECTED_SHARES") or {}), **{t: v for t, v in shares.items() if v}},
+             LEAGUE_TARGETS=league, FLOAT_FRACTION=floats)
 
 
 def team_rushing(season):
@@ -140,6 +166,25 @@ def load_overrides(season):
         print(f"   (dev trait overrides not read, projections built without them: {e})", flush=True)
         return []
     return rows if isinstance(rows, list) else []
+
+
+def load_targets(season):
+    """The commissioner's per-position tier targets for this EA season index ({"xfactor": {...}, "superstar": {...}})
+    from the dev_targets table (supabase/schema.sql), or None without SUPABASE_URL / SUPABASE_SECRET_KEY, without a
+    saved row, or if the read fails: the projections must build either way."""
+    url, key = os.environ.get("SUPABASE_URL", "").rstrip("/"), os.environ.get("SUPABASE_SECRET_KEY", "")
+    if not (url and key):
+        return None
+    req = urllib.request.Request(f"{url}/rest/v1/dev_targets?season=eq.{int(season)}&select=targets",
+                                 headers={"apikey": key, "Authorization": f"Bearer {key}"})
+    try:
+        with urllib.request.urlopen(req, timeout=20) as r:
+            rows = json.loads(r.read().decode() or "[]")
+    except (urllib.error.URLError, OSError, ValueError) as e:
+        print(f"   (dev trait targets not read, projections built with the defaults: {e})", flush=True)
+        return None
+    t = rows[0].get("targets") if isinstance(rows, list) and rows and isinstance(rows[0], dict) else None
+    return t if isinstance(t, dict) and t else None
 
 
 def apply_overrides(rows, roster):
@@ -241,7 +286,8 @@ def payload(season, site_players=None):
     sheet = ol_sheet(roster, teams, rush, season) if rush else None
     blocking = sheet is not None and OL_RUN in sheet
     pins, hold, release, n_overrides, skipped = apply_overrides(load_overrides(season), roster)
-    results, diag = perform_regression(passing, rushing, receiving, defense, roster, teams=teams, settings=settings(season),
+    targets = load_targets(season)
+    results, diag = perform_regression(passing, rushing, receiving, defense, roster, teams=teams, settings=settings(season, targets),
                                        extra_sources={"blocking": sheet} if sheet is not None else None,
                                        overrides=pins or None, forced_hold=hold or None, forced_release=release or None)
 
@@ -288,7 +334,7 @@ def payload(season, site_players=None):
                        "up": sum(1 for x in rows if x[7] > x[6]), "down": sum(1 for x in rows if x[7] < x[6]),
                        "rows": rows})
 
-    s = settings(season)
+    s = settings(season, targets)
     return {
         "olBasis": "blocking" if blocking else ("teamYpc" if rush else None),
         "built": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
@@ -300,6 +346,8 @@ def payload(season, site_players=None):
         "tfl": bool("tacklesforloss" in defense and pd.to_numeric(defense["tacklesforloss"], errors="coerce").notna().any()),
         "counts": diag.get("league_counts", {}),
         "targets": diag.get("league_targets", {}),
+        "slots": {t: {g: int(n) for g, n in v.items()} for t, v in (diag.get("slots") or {}).items()},
+        "targetsSet": targets or None,
         "rising": diag.get("progressions", 0), "falling": diag.get("regressions", 0),
         "unchanged": diag.get("unchanged", 0), "held": diag.get("held", 0), "overrides": n_overrides, "overridesSkipped": skipped,
         "cols": ["id", "name", "team", "pos", "age", "ovr", "prev", "proj", "score", "statPct", "ovrPct",

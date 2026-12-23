@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { sf, useFiles, useSeason } from '../lib/data'
-import type { Backend, DevOverride, DevOverrideMode } from '../lib/live/types'
+import type { Backend, DevOverride, DevOverrideMode, DevTargets } from '../lib/live/types'
 import { ago } from '../lib/format'
 import { Card, Loading, TeamTag } from '../components/ui'
 
@@ -9,7 +9,7 @@ import { Card, Loading, TeamTag } from '../components/ui'
 // regrades with them. The public Dev Watch page stays read-only.
 
 /** The part of dev_projections.json this tab reads (the page for it is DevWatch.tsx). */
-type DevFile = { tiers: string[]; overridesSkipped?: number[]; cols: string[]; groups: { key: string; label: string; rows: (string | number | null)[][] }[] }
+type DevFile = { tiers: string[]; overridesSkipped?: number[]; slots?: Record<string, Record<string, number>>; cols: string[]; groups: { key: string; label: string; rows: (string | number | null)[][] }[] }
 type Hit = { id: number; name: string; team: string; pos: string; group: string; ovr: number | null; prev: number; proj: number; held: string | null }
 
 const PILL = ['', 'st', 'ss', 'xf']             // the dev badges the rosters use (layout.css .pill.dev)
@@ -21,6 +21,9 @@ const MODES: { v: DevOverrideMode; label: string; about: string }[] = [
 ]
 /** Madden never gives these groups X-Factor, so they can be pinned up to Superstar only. */
 const NO_XFACTOR = new Set(['OL', 'K'])
+
+/** The tiers the commissioner can set a per-position target for: the slider's top end, and the tier number in the projections. */
+const TARGET_TIERS = [{ key: 'xfactor' as const, name: 'X-Factor', max: 20, tier: 3 }, { key: 'superstar' as const, name: 'Superstar', max: 40, tier: 2 }]
 
 function Dev({ tier, names }: { tier: number; names: string[] }) {
   return <span className={`pill${PILL[tier] ? ` dev ${PILL[tier]}` : ''}`}>{names[tier] ?? TIER_NAMES[tier] ?? '—'}</span>
@@ -40,9 +43,26 @@ export default function DevTraits({ backend, say }: { backend: Backend; say: (ms
   const [note, setNote] = useState('')
   const [busy, setBusy] = useState(false)
   const [loadErr, setLoadErr] = useState<string | null>(null)
+  const [saved, setSaved] = useState<DevTargets | null | undefined>(undefined)       // undefined = not loaded yet
+  const [draft, setDraft] = useState<Required<DevTargets> | null>(null)
 
   const load = useCallback(() => { setLoadErr(null); backend.devOverrides(idx).then(setList).catch(e => setLoadErr(e instanceof Error ? e.message : String(e))) }, [backend, idx])
   useEffect(load, [load])
+  const loadTargets = useCallback(() => { backend.devTargets(idx).then(setSaved).catch(e => setLoadErr(e instanceof Error ? e.message : String(e))) }, [backend, idx])
+  useEffect(loadTargets, [loadTargets])
+  useEffect(() => { setDraft(null) }, [saved])
+
+  // Slider values: what's being edited, else the saved targets, else the counts the engine used on the last build.
+  const base = useMemo<Required<DevTargets>>(() => {
+    const groups = f?.dev?.groups.map(g => g.key) ?? []
+    const from = (tier: 'xfactor' | 'superstar') => Object.fromEntries(groups.map(g => [g, saved?.[tier]?.[g] ?? f?.dev?.slots?.[tier]?.[g] ?? 0]))
+    return { xfactor: from('xfactor'), superstar: from('superstar') }
+  }, [f, saved])
+  const values = draft ?? base
+  const projected = useMemo(() => Object.fromEntries(TARGET_TIERS.map(t => [t.key, Object.fromEntries((f?.dev?.groups ?? []).map(g => {
+    const pi = f!.dev.cols.indexOf('proj')
+    return [g.key, g.rows.filter(r => r[pi] === t.tier).length]
+  }))])), [f])
 
   const players = useMemo<Hit[]>(() => {
     if (!f?.dev) return []
@@ -70,7 +90,7 @@ export default function DevTraits({ backend, say }: { backend: Backend; say: (ms
   }
 
   if (loadErr) {
-    const missing = /dev_overrides/.test(loadErr) && /schema cache|does not exist/.test(loadErr)
+    const missing = /dev_(overrides|targets)/.test(loadErr) && /schema cache|does not exist/.test(loadErr)
     return (
       <Card title="Dev trait overrides">
         <div className="empty">
@@ -82,13 +102,48 @@ export default function DevTraits({ backend, say }: { backend: Backend; say: (ms
       </Card>
     )
   }
-  if (!f || !list) return <Loading />
+  if (!f || !list || saved === undefined) return <Loading />
   if (!f.dev) return <Card title="Dev trait overrides"><div className="empty">There are no dev trait projections yet: they start once games are played, and are only kept for the current season.</div></Card>
   const names = f.dev.tiers
   const tierOk = mode !== 'pin' || tier <= maxTier
 
   return (
     <div className="grid" style={{ gap: 16 }}>
+      <Card title="Dev targets" sub={saved ? 'Custom targets saved' : 'Using the engine’s defaults'}>
+        <p className="muted" style={{ maxWidth: '78ch' }}>
+          How many X-Factors and Superstars each position group should end up with. <b>Changes apply at the next sync</b>, and the engine moves a player at most one
+          trait per season, so a group can fall short of its target for a while. Offensive linemen and kickers never get X-Factor.
+        </p>
+        <div className="dr-row" style={{ alignItems: 'flex-start', gap: 28 }}>
+          {TARGET_TIERS.map(t => {
+            const total = Object.values(values[t.key]).reduce((a, b) => a + b, 0)
+            return (
+              <div key={t.key} style={{ minWidth: 300, flex: '1 1 300px' }}>
+                <h4 style={{ margin: '6px 0' }}>{t.name} <small className="muted">League target: {total}</small></h4>
+                {f.dev.groups.map(g => {
+                  const fixed = t.key === 'xfactor' && NO_XFACTOR.has(g.key)
+                  const v = fixed ? 0 : values[t.key][g.key] ?? 0
+                  const set = (n: number) => setDraft({ ...values, [t.key]: { ...values[t.key], [g.key]: Math.max(0, Math.min(t.max, Math.round(n) || 0)) } })
+                  return (
+                    <div key={g.key} className="dr-row" style={{ flexWrap: 'nowrap', margin: '3px 0' }}>
+                      <span style={{ width: 112 }}>{g.label}</span>
+                      <input type="range" min={0} max={t.max} value={v} disabled={fixed || busy} aria-label={`${t.name} target for ${g.label}`} onChange={e => set(Number(e.target.value))} style={{ flex: 1, minWidth: 80 }} />
+                      <input className="input" type="number" min={0} max={t.max} value={v} disabled={fixed || busy} aria-label={`${t.name} count for ${g.label}`} onChange={e => set(Number(e.target.value))} style={{ width: 60 }} />
+                      <small className="muted" style={{ width: 84, textAlign: 'right' }} title="Projected at the last build">now {projected[t.key]?.[g.key] ?? 0}</small>
+                    </div>)
+                })}
+              </div>)
+          })}
+        </div>
+        <div className="dr-row" style={{ marginTop: 12 }}>
+          <button type="button" className="btn" disabled={busy || !draft}
+            onClick={() => run(async () => { await backend.devTargetsSet(idx, { xfactor: { ...values.xfactor, OL: 0, K: 0 }, superstar: values.superstar }); loadTargets() }, 'Targets saved. They apply from the next sync.')}>Save</button>
+          <button type="button" className="btn ghost" disabled={busy || (!saved && !draft)}
+            onClick={() => run(async () => { await backend.devTargetsClear(idx); setDraft(null); loadTargets() }, 'Targets reset to the engine’s defaults from the next sync.')}>Reset to engine defaults</button>
+          {draft && <button type="button" className="btn ghost" onClick={() => setDraft(null)}>Discard changes</button>}
+        </div>
+      </Card>
+
       <Card title="Dev trait overrides" sub={`Season index ${idx} · ${list.length} saved`}>
         <p className="muted" style={{ maxWidth: '78ch' }}>
           Your calls on the Dev Watch projections. <b>Changes apply at the next sync</b> (the EA import, which also runs by itself every two hours): the public

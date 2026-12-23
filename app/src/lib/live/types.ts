@@ -43,6 +43,8 @@ export type Activity = { id: number; at: string; who: string | null; area: strin
  *  `season` is EA's season index (league.json "idx"); `playerId` is that season's rosterId. pin: hold him at `tier`
  *  (0 Normal .. 3 X-Factor); hold: keep his current trait; release: take him out of a hold and grade him normally. */
 export type DevOverrideMode = 'pin' | 'hold' | 'release'
+/** Per-position tier targets: { xfactor: { QB: 4, ... }, superstar: { ... } }. A tier left out uses the engine's own numbers. */
+export type DevTargets = { xfactor?: Record<string, number>; superstar?: Record<string, number> }
 export type DevOverride = { season: number; playerId: number; mode: DevOverrideMode; tier: number | null; note: string | null; updatedAt: string; updatedBy: string | null }
 export type TeamLink = { discordId: string; team: string; ownerName: string | null; source: 'admin' | 'league file'; member: string | null }
 export type ClockAction = 'start' | 'pause' | 'resume' | 'add'
@@ -212,6 +214,10 @@ export interface Backend {
   devOverrides(season: number): Promise<DevOverride[]>
   devOverrideSet(season: number, playerId: number, mode: DevOverrideMode, tier: number | null, note: string): Promise<void>
   devOverrideDelete(season: number, playerId: number): Promise<void>
+  /** The commissioner's per-position tier targets for a season, or null for the engine's defaults (needs devtrait.manage). Apply at the next EA sync. */
+  devTargets(season: number): Promise<DevTargets | null>
+  devTargetsSet(season: number, targets: DevTargets): Promise<void>
+  devTargetsClear(season: number): Promise<void>
 
   activity(limit?: number): Promise<Activity[]>
   /** Ask the site's server to start the EA sync. Resolves with a message to show. */

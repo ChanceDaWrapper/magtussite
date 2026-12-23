@@ -111,6 +111,15 @@ create table if not exists public.dev_overrides (
   constraint dev_overrides_tier_iff_pin check ((mode = 'pin') = (tier is not null))
 );
 
+-- The commissioner's per-position tier targets for the Dev Watch projections: { "xfactor": {"QB": 4, ...}, "superstar": {...} }.
+-- One row per season (EA season index). No row = the engine's own defaults.
+create table if not exists public.dev_targets (
+  season      int primary key,
+  targets     jsonb not null,
+  updated_by  uuid references auth.users on delete set null,
+  updated_at  timestamptz not null default now()
+);
+
 -- ---------- permission check (used by every rule and function below) ----------
 create or replace function public.has_perm(p text) returns boolean
 language sql stable security definer set search_path = public as $$
@@ -485,6 +494,35 @@ begin
   perform _log2('devtrait', format('Dev trait override removed for player %s (season %s)', p_player_id, p_season), null);
 end $$;
 
+-- Set the per-position tier targets for a season. Applies at the next EA sync.
+create or replace function public.dev_targets_set(p_season int, p_targets jsonb) returns void
+language plpgsql security definer set search_path = public as $$
+declare t text; g record;
+begin
+  if not has_perm('devtrait.manage') then raise exception 'You are not allowed to change dev trait targets'; end if;
+  if p_targets is null or jsonb_typeof(p_targets) <> 'object' then raise exception 'Targets must be an object'; end if;
+  for t in select jsonb_object_keys(p_targets) loop
+    if t not in ('xfactor', 'superstar') then raise exception 'Unknown tier %', t; end if;
+    if jsonb_typeof(p_targets -> t) <> 'object' then raise exception 'Targets for % must be an object of position group to count', t; end if;
+    for g in select key, value from jsonb_each(p_targets -> t) loop
+      if jsonb_typeof(g.value) <> 'number' or (g.value #>> '{}') !~ '^[0-9]+$' or (g.value #>> '{}')::int > 60 then
+        raise exception 'Target for % % must be a whole number from 0 to 60', t, g.key;
+      end if;
+    end loop;
+  end loop;
+  insert into dev_targets (season, targets, updated_by) values (p_season, p_targets, auth.uid())
+  on conflict (season) do update set targets = excluded.targets, updated_by = excluded.updated_by, updated_at = now();
+  perform _log2('devtrait', format('Dev trait targets set (season %s)', p_season), jsonb_build_object('season', p_season, 'targets', p_targets));
+end $$;
+
+create or replace function public.dev_targets_clear(p_season int) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not has_perm('devtrait.manage') then raise exception 'You are not allowed to change dev trait targets'; end if;
+  delete from dev_targets where season = p_season;
+  perform _log2('devtrait', format('Dev trait targets reset to engine defaults (season %s)', p_season), null);
+end $$;
+
 -- ---------- Discord links ----------
 -- Link a Discord account to a team by hand (Admin page). Gives the team to that member now if they've signed in.
 create or replace function public.team_link_set(p_discord_id text, p_team text) returns void
@@ -582,6 +620,11 @@ drop policy if exists "dev_overrides: people who manage dev traits can read" on 
 create policy "dev_overrides: people who manage dev traits can read" on public.dev_overrides for select to authenticated
   using (has_perm('devtrait.manage'));
 
+alter table public.dev_targets enable row level security;
+drop policy if exists "dev_targets: people who manage dev traits can read" on public.dev_targets;
+create policy "dev_targets: people who manage dev traits can read" on public.dev_targets for select to authenticated
+  using (has_perm('devtrait.manage'));
+
 drop policy if exists "activity: people who run things can read" on public.activity;
 create policy "activity: people who run things can read" on public.activity for select to authenticated
   using (has_perm('members.manage') or has_perm('draft.run') or has_perm('draft.manage') or has_perm('ea.import'));
@@ -604,6 +647,9 @@ grant all                            on public.team_links  to service_role;
 revoke all on public.dev_overrides from anon, authenticated;
 grant select                         on public.dev_overrides to authenticated;
 grant all                            on public.dev_overrides to service_role;
+revoke all on public.dev_targets from anon, authenticated;
+grant select                         on public.dev_targets to authenticated;
+grant all                            on public.dev_targets to service_role;
 -- the secret key (server-side only, for example the Discord bot later); the website never uses it
 grant all on public.members, public.watchlist, public.drafts, public.draft_picks, public.activity to service_role;
 
@@ -626,7 +672,9 @@ grant execute on function
   public.team_link_set(text, text),
   public.team_link_delete(text),
   public.dev_override_set(int, bigint, text, int, text),
-  public.dev_override_delete(int, bigint)
+  public.dev_override_delete(int, bigint),
+  public.dev_targets_set(int, jsonb),
+  public.dev_targets_clear(int)
 to authenticated;
 -- the EA sync only (secret key)
 revoke execute on function public.sync_league_links(jsonb) from public, anon, authenticated;

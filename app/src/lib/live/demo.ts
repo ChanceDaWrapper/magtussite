@@ -5,7 +5,7 @@
 // works here works the same against the real thing. Other tabs of the same browser see changes live.
 //
 // Who you are signed in as: localStorage "liveDemoAs" = "u-admin" (default), "u-owner" or "u-fan".
-import type { Activity, AdminView, Backend, DevOverride, DraftStatus, Listing, LiveDraft, Member, MoveKind, OfferRequest, OfferResult, Perm, TeamLink, Wallet, WalletMove } from './types'
+import type { Activity, AdminView, Backend, DevOverride, DevTargets, DraftStatus, Listing, LiveDraft, Member, MoveKind, OfferRequest, OfferResult, Perm, TeamLink, Wallet, WalletMove } from './types'
 import { tradeList, tradeView, type TradeDoc } from '../../../server/trades.js'
 import { NO_TEAM, checkRequest, offerList, offerView, type OfferDoc } from '../../../server/offers.js'
 import { blockMe, blockView, MAX_PER_TEAM } from '../../../server/block.js'
@@ -13,11 +13,11 @@ import { adminView } from '../../../server/admin.js'
 import { demoBot, demoCommittee, demoOffers, demoRoles, type DemoOffer } from './demoOffers'
 
 /** `offers`, `made` (trades the stand-in bot made from offers or direct submits) are the stand-in bot's records. */
-type Store = { links: TeamLink[]; devOverrides: DevOverride[]; members: Member[]; me: string | null; watch: Record<string, string[]>; drafts: Record<string, LiveDraft>; activity: Activity[]
+type Store = { links: TeamLink[]; devOverrides: DevOverride[]; devTargets: Record<number, DevTargets>; members: Member[]; me: string | null; watch: Record<string, string[]>; drafts: Record<string, LiveDraft>; activity: Activity[]
   offers: DemoOffer[]; made: TradeDoc[]; removed: string[] }
 const KEY = 'liveDemo'
 const seed = (): Store => ({
-  me: null, watch: {}, drafts: {}, activity: [], offers: demoOffers(), made: [], removed: [], devOverrides: [],
+  me: null, watch: {}, drafts: {}, activity: [], offers: demoOffers(), made: [], removed: [], devOverrides: [], devTargets: {},
   links: [{ discordId: '370370401722826752', team: '49ers', ownerName: 'Playboi_Kadi', source: 'league file', member: null }],
   members: [
     { id: 'u-admin', discordId: '100000000000000001', username: 'Commissioner (demo)', avatar: null, team: 'Broncos', role: 'admin', perms: [], lastSeen: null },
@@ -164,6 +164,18 @@ export function demoBackend(): Backend {
       need(s, 'devtrait.manage', 'change dev trait overrides')
       s.devOverrides = s.devOverrides.filter(o => !(o.season === season && o.playerId === playerId))
       log(s, 'devtrait', `Dev trait override removed for player ${playerId} (season ${season})`)
+    }),
+
+    devTargets: async season => read().devTargets?.[season] ?? null,
+    devTargetsSet: (season, targets) => act(s => {
+      need(s, 'devtrait.manage', 'change dev trait targets')
+      s.devTargets = { ...(s.devTargets ?? {}), [season]: targets }
+      log(s, 'devtrait', `Dev trait targets set (season ${season})`)
+    }),
+    devTargetsClear: season => act(s => {
+      need(s, 'devtrait.manage', 'change dev trait targets')
+      s.devTargets = Object.fromEntries(Object.entries(s.devTargets ?? {}).filter(([k]) => Number(k) !== season))
+      log(s, 'devtrait', `Dev trait targets reset to engine defaults (season ${season})`)
     }),
 
     activity: async (limit = 80) => read().activity.slice(0, limit),
