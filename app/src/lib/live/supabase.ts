@@ -4,7 +4,7 @@
 // Reads go straight to the tables (row level security decides what comes back). Every change calls one of the
 // database functions in supabase/schema.sql, which check the caller's permissions themselves.
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
-import type { Activity, Backend, BlockList, Circulation, ClockAction, DraftStatus, LiveDraft, Member, OfferCard, OfferList, OfferRequest, Slot, TeamLink, TradeCard, TradeRoles, Wallet } from './types'
+import type { Activity, Backend, BlockList, Circulation, ClockAction, DevOverride, DraftStatus, LiveDraft, Member, OfferCard, OfferList, OfferRequest, Slot, TeamLink, TradeCard, TradeRoles, Wallet } from './types'
 import { askSite } from '../trades'
 
 type MemberRow = { id: string; discord_id?: string | null; username: string; avatar_url: string | null; team: string | null; role: 'member' | 'admin'; perms: string[] | null; last_seen: string | null }
@@ -155,6 +155,15 @@ export function supabaseBackend(url: string, anonKey: string): Backend {
     },
     async setTeamLink(discordId, team) { await rpc('team_link_set', { p_discord_id: discordId, p_team: team }) },
     async deleteTeamLink(discordId) { await rpc('team_link_delete', { p_discord_id: discordId }) },
+
+    async devOverrides(season) {
+      const { data, error } = await db.from('dev_overrides').select('season, player_id, mode, tier, note, updated_at, updated_by').eq('season', season).order('updated_at', { ascending: false })
+      fail(error)
+      return (data as { season: number; player_id: number | string; mode: DevOverride['mode']; tier: number | null; note: string | null; updated_at: string; updated_by: string | null }[])
+        .map((r): DevOverride => ({ season: r.season, playerId: Number(r.player_id), mode: r.mode, tier: r.tier, note: r.note, updatedAt: r.updated_at, updatedBy: r.updated_by }))
+    },
+    async devOverrideSet(season, playerId, mode, tier, note) { await rpc('dev_override_set', { p_season: season, p_player_id: playerId, p_mode: mode, p_tier: tier, p_note: note }) },
+    async devOverrideDelete(season, playerId) { await rpc('dev_override_delete', { p_season: season, p_player_id: playerId }) },
 
     async activity(limit = 80) {
       const { data, error } = await db.from('activity').select('id, at, actor_name, area, what, level, source, details').order('at', { ascending: false }).limit(limit)

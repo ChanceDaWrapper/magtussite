@@ -90,7 +90,7 @@ export default function DevWatch() {
         <div className="tile"><span className="label">Held</span><div className="v num">{d.held}</div><div className="d">rookies, CPU teams, too few games</div></div>
         {['xfactor', 'superstar', 'star'].map(t => (
           <div className="tile" key={t}><span className="label">{names[TIER_KEYS.indexOf(t)]}</span>
-            <div className="v num">{d.counts[t] ?? 0}<small className="muted"> / {d.targets[t] ?? '—'}</small></div><div className="d">now vs target</div></div>
+            <div className="v num">{d.counts[t] ?? 0}<small className="muted"> / {d.targets[t] ?? '—'}</small></div><div className="d">projected vs target</div></div>
         ))}
       </div>
 

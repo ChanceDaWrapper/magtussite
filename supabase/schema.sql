@@ -95,6 +95,22 @@ create table if not exists public.team_links (
   updated_at  timestamptz not null default now()
 );
 
+-- The commissioner's calls on the Dev Watch projections (devtrait/site.py reads these with the secret key at every
+-- EA sync). One row per player per season: season is EA's season index (league.json "idx"), player_id is that
+-- season's rosterId. pin = hold him at `tier` (0 Normal .. 3 X-Factor), hold = keep his current trait, release =
+-- take him out of a hold (rookie, CPU team, injured, too few games) and grade him like anyone else.
+create table if not exists public.dev_overrides (
+  season      int    not null,
+  player_id   bigint not null,
+  mode        text   not null check (mode in ('pin', 'hold', 'release')),
+  tier        int    check (tier between 0 and 3),
+  note        text,
+  updated_by  uuid references auth.users on delete set null,
+  updated_at  timestamptz not null default now(),
+  primary key (season, player_id),
+  constraint dev_overrides_tier_iff_pin check ((mode = 'pin') = (tier is not null))
+);
+
 -- ---------- permission check (used by every rule and function below) ----------
 create or replace function public.has_perm(p text) returns boolean
 language sql stable security definer set search_path = public as $$
@@ -444,6 +460,31 @@ begin
   perform _log('draft', format('%s: reset (all picks removed)', p_key));
 end $$;
 
+-- ---------- dev trait overrides ----------
+-- Set (or change) the commissioner's call on one player. Applies at the next EA sync.
+create or replace function public.dev_override_set(p_season int, p_player_id bigint, p_mode text, p_tier int, p_note text) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not has_perm('devtrait.manage') then raise exception 'You are not allowed to change dev trait overrides'; end if;
+  if p_mode not in ('pin', 'hold', 'release') then raise exception 'Unknown mode %', p_mode; end if;
+  if p_mode = 'pin' and (p_tier is null or p_tier not between 0 and 3) then raise exception 'A pin needs a tier from 0 (Normal) to 3 (X-Factor)'; end if;
+  insert into dev_overrides (season, player_id, mode, tier, note, updated_by)
+  values (p_season, p_player_id, p_mode, case when p_mode = 'pin' then p_tier end, nullif(trim(p_note), ''), auth.uid())
+  on conflict (season, player_id) do update
+    set mode = excluded.mode, tier = excluded.tier, note = excluded.note, updated_by = excluded.updated_by, updated_at = now();
+  perform _log2('devtrait', format('Dev trait %s set for player %s (season %s)%s', p_mode, p_player_id, p_season,
+                                   case when p_mode = 'pin' then format(', tier %s', p_tier) else '' end),
+                jsonb_build_object('season', p_season, 'player', p_player_id, 'mode', p_mode, 'tier', p_tier, 'note', nullif(trim(p_note), '')));
+end $$;
+
+create or replace function public.dev_override_delete(p_season int, p_player_id bigint) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not has_perm('devtrait.manage') then raise exception 'You are not allowed to change dev trait overrides'; end if;
+  delete from dev_overrides where season = p_season and player_id = p_player_id;
+  perform _log2('devtrait', format('Dev trait override removed for player %s (season %s)', p_player_id, p_season), null);
+end $$;
+
 -- ---------- Discord links ----------
 -- Link a Discord account to a team by hand (Admin page). Gives the team to that member now if they've signed in.
 create or replace function public.team_link_set(p_discord_id text, p_team text) returns void
@@ -536,6 +577,11 @@ drop policy if exists "team_links: people who manage members can read" on public
 create policy "team_links: people who manage members can read" on public.team_links for select to authenticated
   using (has_perm('members.manage'));
 
+alter table public.dev_overrides enable row level security;
+drop policy if exists "dev_overrides: people who manage dev traits can read" on public.dev_overrides;
+create policy "dev_overrides: people who manage dev traits can read" on public.dev_overrides for select to authenticated
+  using (has_perm('devtrait.manage'));
+
 drop policy if exists "activity: people who run things can read" on public.activity;
 create policy "activity: people who run things can read" on public.activity for select to authenticated
   using (has_perm('members.manage') or has_perm('draft.run') or has_perm('draft.manage') or has_perm('ea.import'));
@@ -555,6 +601,9 @@ grant select                         on public.activity    to authenticated;
 revoke all on public.team_links from anon, authenticated;
 grant select                         on public.team_links  to authenticated;
 grant all                            on public.team_links  to service_role;
+revoke all on public.dev_overrides from anon, authenticated;
+grant select                         on public.dev_overrides to authenticated;
+grant all                            on public.dev_overrides to service_role;
 -- the secret key (server-side only, for example the Discord bot later); the website never uses it
 grant all on public.members, public.watchlist, public.drafts, public.draft_picks, public.activity to service_role;
 
@@ -575,7 +624,9 @@ grant execute on function
   public.draft_reset(text),
   public.ea_import_log(text),
   public.team_link_set(text, text),
-  public.team_link_delete(text)
+  public.team_link_delete(text),
+  public.dev_override_set(int, bigint, text, int, text),
+  public.dev_override_delete(int, bigint)
 to authenticated;
 -- the EA sync only (secret key)
 revoke execute on function public.sync_league_links(jsonb) from public, anon, authenticated;

@@ -7,6 +7,7 @@ import { clockLeft, onTheClock, PERMS, type Activity, type Backend, type LiveDra
 import { ago } from '../lib/format'
 import { Card, Loading, Logo, PageHead, Tabs } from '../components/ui'
 import Economy from './AdminEconomy'
+import DevTraits from './AdminDevTraits'
 import Dashboard from './AdminDashboard'
 import { useHoncho } from '../lib/block'
 
@@ -14,13 +15,14 @@ import { useHoncho } from '../lib/block'
 // and is listed in TABS below with the permission it needs, so adding an admin tool is: write the component, add
 // one line to TABS. What a member may do here is decided by the database (supabase/schema.sql), not by this page:
 // hiding a tab is only tidiness.
-type TabKey = 'dashboard' | 'draft' | 'members' | 'mc' | 'data' | 'activity'
+type TabKey = 'dashboard' | 'draft' | 'members' | 'mc' | 'devtrait' | 'data' | 'activity'
 type Ctx = { backend: Backend; me: Member; say: (msg: string, bad?: boolean) => void }
 const TABS: { key: TabKey; label: string; show: (can: ReturnType<typeof useAuth>['can'], honcho: boolean) => boolean; render: (c: Ctx) => ReactNode }[] = [
   { key: 'dashboard', label: 'Dashboard', show: (_, honcho) => honcho, render: c => <Dashboard backend={c.backend} /> },
   { key: 'draft', label: 'Draft', show: can => can('draft.run') || can('draft.manage'), render: c => <DraftDesk {...c} /> },
   { key: 'members', label: 'Members', show: can => can('members.manage'), render: c => <Members {...c} /> },
   { key: 'mc', label: 'MC', show: can => can('mc.view'), render: c => <Economy backend={c.backend} /> },
+  { key: 'devtrait', label: 'Dev traits', show: can => can('devtrait.manage'), render: c => <DevTraits backend={c.backend} say={c.say} /> },
   { key: 'data', label: 'League data', show: can => can('ea.import'), render: c => <LeagueData {...c} /> },
   { key: 'activity', label: 'Activity', show: () => true, render: c => <ActivityLog {...c} /> },
 ]
@@ -400,7 +402,7 @@ function LeagueData({ backend, say }: Ctx) {
 }
 
 // ============================================================ ACTIVITY ============================================================
-const AREA_LABEL: Record<string, string> = { all: 'All', ea: 'EA sync', draft: 'Draft', members: 'Members', trades: 'Trades', mc: 'MC', shop: 'Shop', rules: 'Rules', awards: 'Awards', bot: 'Bot' }
+const AREA_LABEL: Record<string, string> = { all: 'All', ea: 'EA sync', draft: 'Draft', members: 'Members', trades: 'Trades', mc: 'MC', devtrait: 'Dev traits', shop: 'Shop', rules: 'Rules', awards: 'Awards', bot: 'Bot' }
 const SOURCE_LABEL: Record<string, string> = { site: 'Admin page', sync: 'EA sync', database: 'Automatic', bot: 'Discord bot' }
 
 /** Details as readable lines: a sentence stays a sentence, nested values become "key: value" rows. */

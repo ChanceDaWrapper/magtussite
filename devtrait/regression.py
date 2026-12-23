@@ -1549,6 +1549,14 @@ def perform_regression(passing, rushing, receiving, defense, players, teams=None
         # what lets a portrait_id captured from the UI keep working across
         # uploads that resolve to a different roster_key.
         portrait_to_pid = dict(zip(_id_key(merged['portraitId']), merged[PID]))
+        # vendored addition: a key written "pid:<id>" is the join key itself (the site's rosterId), not a
+        # portraitId -- portraitIds are shared between players, so the site names players this way.
+        _pids = set(merged[PID])
+        for _k in list(overrides or {}) + list(forced_hold or []) + list(forced_release or []):
+            if isinstance(_k, str) and _k.startswith('pid:'):
+                _v = _id_key(pd.Series([_k[4:]])).iloc[0]
+                if _v in _pids:
+                    portrait_to_pid[_k] = _v
         if overrides:
             translated = {portrait_to_pid[pid]: tier
                          for pid, tier in overrides.items() if pid in portrait_to_pid}
@@ -1596,7 +1604,8 @@ def perform_regression(passing, rushing, receiving, defense, players, teams=None
     # and diag['rookie_grace_column'] already says the check couldn't run.
     if getattr(s, 'ROOKIE_GRACE_ENABLED', False) and years_col:
         years_pro = pd.to_numeric(merged[years_col], errors='coerce')
-        merged['rookie_grace'] = years_pro.notna() & (years_pro <= s.ROOKIE_GRACE_YEARS)
+        # vendored fix: years pro counts from 0, so his first N seasons are 0..N-1 (was `<=`, which held N+1)
+        merged['rookie_grace'] = years_pro.notna() & (years_pro < s.ROOKIE_GRACE_YEARS)
     else:
         merged['rookie_grace'] = False
 

@@ -16,6 +16,7 @@ export const PERMS = [
   { key: 'members.manage', label: 'Manage members', about: 'Change which team a member owns' },
   { key: 'ea.import', label: 'Import from EA', about: 'Start an EA import from the Admin page' },
   { key: 'mc.view', label: 'See every wallet', about: 'The MC in circulation and every member’s balance, on the Admin page' },
+  { key: 'devtrait.manage', label: 'Dev trait overrides', about: 'Pin, hold or release a player’s dev trait in the Dev Watch projections (applies at the next sync)' },
 ] as const
 export type Perm = (typeof PERMS)[number]['key']
 
@@ -38,6 +39,11 @@ export type LiveDraft = {
  *  e.g. a new member). `details`: anything extra, shown under the line. */
 export type Activity = { id: number; at: string; who: string | null; area: string; what: string; level: 'info' | 'warn' | 'error'; source: string; details: unknown }
 /** A Discord account linked to a team: an owner signing in with it lands on that team. */
+/** The commissioner's call on one player's dev trait projection (devtrait/site.py reads these at every EA sync).
+ *  `season` is EA's season index (league.json "idx"); `playerId` is that season's rosterId. pin: hold him at `tier`
+ *  (0 Normal .. 3 X-Factor); hold: keep his current trait; release: take him out of a hold and grade him normally. */
+export type DevOverrideMode = 'pin' | 'hold' | 'release'
+export type DevOverride = { season: number; playerId: number; mode: DevOverrideMode; tier: number | null; note: string | null; updatedAt: string; updatedBy: string | null }
 export type TeamLink = { discordId: string; team: string; ownerName: string | null; source: 'admin' | 'league file'; member: string | null }
 export type ClockAction = 'start' | 'pause' | 'resume' | 'add'
 
@@ -201,6 +207,11 @@ export interface Backend {
   teamLinks(): Promise<TeamLink[]>
   setTeamLink(discordId: string, team: string): Promise<void>
   deleteTeamLink(discordId: string): Promise<void>
+
+  /** The dev trait overrides saved for a season (needs devtrait.manage). They apply at the next EA sync. */
+  devOverrides(season: number): Promise<DevOverride[]>
+  devOverrideSet(season: number, playerId: number, mode: DevOverrideMode, tier: number | null, note: string): Promise<void>
+  devOverrideDelete(season: number, playerId: number): Promise<void>
 
   activity(limit?: number): Promise<Activity[]>
   /** Ask the site's server to start the EA sync. Resolves with a message to show. */

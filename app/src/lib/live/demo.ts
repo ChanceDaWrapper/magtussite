@@ -5,7 +5,7 @@
 // works here works the same against the real thing. Other tabs of the same browser see changes live.
 //
 // Who you are signed in as: localStorage "liveDemoAs" = "u-admin" (default), "u-owner" or "u-fan".
-import type { Activity, AdminView, Backend, DraftStatus, Listing, LiveDraft, Member, MoveKind, OfferRequest, OfferResult, Perm, TeamLink, Wallet, WalletMove } from './types'
+import type { Activity, AdminView, Backend, DevOverride, DraftStatus, Listing, LiveDraft, Member, MoveKind, OfferRequest, OfferResult, Perm, TeamLink, Wallet, WalletMove } from './types'
 import { tradeList, tradeView, type TradeDoc } from '../../../server/trades.js'
 import { NO_TEAM, checkRequest, offerList, offerView, type OfferDoc } from '../../../server/offers.js'
 import { blockMe, blockView, MAX_PER_TEAM } from '../../../server/block.js'
@@ -13,11 +13,11 @@ import { adminView } from '../../../server/admin.js'
 import { demoBot, demoCommittee, demoOffers, demoRoles, type DemoOffer } from './demoOffers'
 
 /** `offers`, `made` (trades the stand-in bot made from offers or direct submits) are the stand-in bot's records. */
-type Store = { links: TeamLink[]; members: Member[]; me: string | null; watch: Record<string, string[]>; drafts: Record<string, LiveDraft>; activity: Activity[]
+type Store = { links: TeamLink[]; devOverrides: DevOverride[]; members: Member[]; me: string | null; watch: Record<string, string[]>; drafts: Record<string, LiveDraft>; activity: Activity[]
   offers: DemoOffer[]; made: TradeDoc[]; removed: string[] }
 const KEY = 'liveDemo'
 const seed = (): Store => ({
-  me: null, watch: {}, drafts: {}, activity: [], offers: demoOffers(), made: [], removed: [],
+  me: null, watch: {}, drafts: {}, activity: [], offers: demoOffers(), made: [], removed: [], devOverrides: [],
   links: [{ discordId: '370370401722826752', team: '49ers', ownerName: 'Playboi_Kadi', source: 'league file', member: null }],
   members: [
     { id: 'u-admin', discordId: '100000000000000001', username: 'Commissioner (demo)', avatar: null, team: 'Broncos', role: 'admin', perms: [], lastSeen: null },
@@ -151,6 +151,20 @@ export function demoBackend(): Backend {
       log(s, 'members', `Discord account ${discordId} linked to the ${team}`, { before, after: team })
     }),
     deleteTeamLink: discordId => act(s => { need(s, 'members.manage', 'manage members'); s.links = s.links.filter(l => l.discordId !== discordId); log(s, 'members', `Discord link ${discordId} removed`) }),
+
+    devOverrides: async season => read().devOverrides.filter(o => o.season === season),
+    devOverrideSet: (season, playerId, mode, tier, note) => act(s => {
+      const m = need(s, 'devtrait.manage', 'change dev trait overrides')
+      if (mode === 'pin' && (tier === null || tier < 0 || tier > 3)) throw new Error('A pin needs a tier from 0 (Normal) to 3 (X-Factor)')
+      const row: DevOverride = { season, playerId, mode, tier: mode === 'pin' ? tier : null, note: note.trim() || null, updatedAt: new Date().toISOString(), updatedBy: m.id }
+      s.devOverrides = [row, ...s.devOverrides.filter(o => !(o.season === season && o.playerId === playerId))]
+      log(s, 'devtrait', `Dev trait ${mode} set for player ${playerId} (season ${season})${mode === 'pin' ? `, tier ${tier}` : ''}`)
+    }),
+    devOverrideDelete: (season, playerId) => act(s => {
+      need(s, 'devtrait.manage', 'change dev trait overrides')
+      s.devOverrides = s.devOverrides.filter(o => !(o.season === season && o.playerId === playerId))
+      log(s, 'devtrait', `Dev trait override removed for player ${playerId} (season ${season})`)
+    }),
 
     activity: async (limit = 80) => read().activity.slice(0, limit),
     eaImport: async force => {
