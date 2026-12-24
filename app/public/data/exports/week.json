@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1798114744,
- "advancedAt": 1798109241,
+ "pulled": 1798122022,
+ "advancedAt": 1798117730,
  "id": "2-8-1",
  "season": 2,
  "year": 2028,
@@ -116,7 +116,7 @@
    "team": "Commanders",
    "user": "IamDouG777",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": ""
   },
