@@ -1,56 +1,34 @@
 {
  "version": 1,
- "pulled": 1798078837,
- "advancedAt": 1798076384,
- "id": "2-5-22",
+ "pulled": 1798083647,
+ "advancedAt": 1798081194,
+ "id": "2-8-1",
  "season": 2,
  "year": 2028,
- "weekType": 5,
- "week": 22,
- "display": 0,
- "label": "Super Bowl",
+ "weekType": 8,
+ "week": 1,
+ "display": 1,
+ "label": "Stage",
  "phase": {
   "reSign": false,
   "freeAgency": false,
   "draftScouting": true,
   "draft": false,
   "practiceSquad": false,
-  "goals": true,
+  "goals": false,
   "trading": true,
-  "weeklyAwards": true,
-  "annualAwards": true,
+  "weeklyAwards": false,
+  "annualAwards": false,
   "advancing": false,
   "autoSimming": false
  },
- "games": [
-  {
-   "id": 545784155,
-   "away": "Broncos",
-   "home": "Commanders",
-   "awayTeamId": 776470532,
-   "homeTeamId": 776470541,
-   "awayUser": "chancedawrapper",
-   "homeUser": "IamDouG777",
-   "awayHuman": true,
-   "homeHuman": true,
-   "kind": "uvu",
-   "played": false,
-   "awayScore": null,
-   "homeScore": null,
-   "how": null,
-   "forceWin": 2,
-   "timesPlayed": 0,
-   "gameTime": "Sun 6:30 PM",
-   "gotw": false,
-   "ready": false
-  }
- ],
+ "games": [],
  "users": [
   {
    "team": "49ers",
    "user": "Playboi_Kadi",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": ""
   },
@@ -66,7 +44,7 @@
    "team": "Bengals",
    "user": "Cool Roccet 856",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": ""
   },
@@ -82,9 +60,9 @@
    "team": "Broncos",
    "user": "chancedawrapper",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
-   "game": "@ Commanders"
+   "game": ""
   },
   {
    "team": "Browns",
@@ -138,15 +116,15 @@
    "team": "Commanders",
    "user": "IamDouG777",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
-   "game": "vs Broncos"
+   "game": ""
   },
   {
    "team": "Cowboys",
    "user": "madmike08",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": ""
   },
@@ -154,7 +132,7 @@
    "team": "Dolphins",
    "user": "RiverMonster23",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": ""
   },
@@ -186,7 +164,7 @@
    "team": "Jets",
    "user": "kamranH5216",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": ""
   },
@@ -296,7 +274,7 @@
   }
  ],
  "ready": {
-  "games": 1,
+  "games": 0,
   "ready": 0
  },
  "next": null
