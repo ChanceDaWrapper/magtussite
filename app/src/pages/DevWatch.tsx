@@ -110,8 +110,9 @@ export default function DevWatch() {
       render: r => { const p = r.id != null ? players.get(r.id) : undefined
         return p ? <PlayerTag player={p} size={30} sub={`${r.pos} · ${r.ovr ?? '—'} OVR · age ${r.age ?? '—'}`} /> : <span><b>{r.name}</b> <small className="muted">{r.pos}</small></span> } },
     // Sorts by where he's headed (projected tier), then the direction (rising, same, falling), then the engine's score.
-    { key: 'move', label: 'Dev trait', title: 'Sorted by the projected trait, then rising before falling, then score',
-      value: r => r.proj * 1000 + (r.proj > r.prev ? 2 : r.proj === r.prev ? 1 : 0) * 200 + (r.score ?? 0),
+    { key: 'move', label: 'Dev trait', title: 'Sorted by the projected trait, then drops, rises and unchanged, then score',
+      // Within a destination tier: drops into it, then rises into it, then players staying there.
+      value: r => r.proj * 1000 + (r.proj < r.prev ? 2 : r.proj > r.prev ? 1 : 0) * 200 + (r.score ?? 0),
       render: r => (
         <div>
           <span className="dw-trait">
