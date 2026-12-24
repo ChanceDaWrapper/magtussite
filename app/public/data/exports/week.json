@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1798122022,
- "advancedAt": 1798117730,
+ "pulled": 1798129155,
+ "advancedAt": 1798124863,
  "id": "2-8-1",
  "season": 2,
  "year": 2028,
@@ -92,7 +92,7 @@
    "team": "Chargers",
    "user": "Primeape_13",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": ""
   },
@@ -116,7 +116,7 @@
    "team": "Commanders",
    "user": "IamDouG777",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": ""
   },
@@ -156,7 +156,7 @@
    "team": "Jaguars",
    "user": "darb2626",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": ""
   },
