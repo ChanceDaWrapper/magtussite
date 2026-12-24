@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1798064412,
- "advancedAt": 1798057030,
+ "pulled": 1798078837,
+ "advancedAt": 1798076384,
  "id": "2-5-22",
  "season": 2,
  "year": 2028,
@@ -50,7 +50,7 @@
    "team": "49ers",
    "user": "Playboi_Kadi",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": ""
   },
@@ -66,7 +66,7 @@
    "team": "Bengals",
    "user": "Cool Roccet 856",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": ""
   },
@@ -154,7 +154,7 @@
    "team": "Dolphins",
    "user": "RiverMonster23",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": ""
   },
@@ -167,18 +167,10 @@
    "game": ""
   },
   {
-   "team": "Falcons",
-   "user": "n8faz",
-   "readyToAdvance": false,
-   "online": false,
-   "autoPilot": false,
-   "game": ""
-  },
-  {
    "team": "Giants",
    "user": "lil querque",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": ""
   },
@@ -227,6 +219,14 @@
    "user": "FRIG0FF69",
    "readyToAdvance": false,
    "online": false,
+   "autoPilot": false,
+   "game": ""
+  },
+  {
+   "team": "Raiders",
+   "user": "n8faz",
+   "readyToAdvance": false,
+   "online": true,
    "autoPilot": false,
    "game": ""
   },
