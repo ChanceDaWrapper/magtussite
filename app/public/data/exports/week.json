@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1798129155,
- "advancedAt": 1798124863,
+ "pulled": 1798132822,
+ "advancedAt": 1798128530,
  "id": "2-8-1",
  "season": 2,
  "year": 2028,
@@ -92,7 +92,7 @@
    "team": "Chargers",
    "user": "Primeape_13",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": ""
   },
@@ -108,7 +108,7 @@
    "team": "Colts",
    "user": "RedStokers",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": ""
   },
