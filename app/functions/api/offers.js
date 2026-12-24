@@ -66,18 +66,26 @@ async function write(request, env, io, me) {
   const checked = checkRequest(action, payload, me)
   if (checked.error) return say(400, checked.error)
 
+  // Two database steps with two different users, so a failure names its step (and the reason goes to the Functions log).
+  // The message carries the driver's error name and code only, never the connection string.
+  let step = 'read'
   try {
     const since = new Date(Date.now() - RATE_MINUTES * 60 * 1000)
     if (await io.count(env, me.discordId, since) >= RATE_LIMIT) {
       return say(429, `That’s ${RATE_LIMIT} requests in ${RATE_MINUTES} minutes. Give it a few minutes, then try again.`)
     }
+    step = 'save'
     const id = await io.add(env, {
       action, by_discord_id: String(me.discordId), by_member_id: String(me.id), by_name: String(me.username || ''),
       payload: checked.payload, at: new Date(), status: 'new', result: null, done_at: null,
     })
     return reply(200, { request: id })
-  } catch {
-    return say(502, 'Couldn’t save your request just now. Try again in a minute.')
+  } catch (e) {
+    const why = [e?.name, e?.codeName || e?.code].filter(Boolean).join(' ') || 'unknown error'
+    console.error(`offers: ${step} step failed: ${why}: ${e?.message ?? e}`)
+    return step === 'read'
+      ? say(502, `Couldn’t check your recent requests (the read-only database user reading site_inbox: ${why}). Try again in a minute.`)
+      : say(502, `Couldn’t save your request (the site_inbox insert user: ${why}). Try again in a minute.`)
   }
 }
 
