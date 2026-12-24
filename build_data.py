@@ -1322,6 +1322,13 @@ def build_season(season, current, ordinal):
             write(base + "allpro.json", allpro_site._clean(ap))
     except (Exception, SystemExit) as e:                        # noqa: BLE001  (Side Scripts can sys.exit)
         print(f"    all-pro skipped: {e!r}")
+    try:                                                        # QB awareness adjustments (qb_awareness_site.py -> Side Scripts' qb_awareness.py)
+        import qb_awareness_site
+        qa = qb_awareness_site.payload(season, players) if played else None
+        if qa is not None:
+            write(base + "qb_awareness.json", qb_awareness_site._clean(qa))
+    except (Exception, SystemExit) as e:                        # noqa: BLE001
+        print(f"    qb awareness skipped: {e!r}")
     dr = drive_payload(season)
     if dr is not None:
         write(base + "drives.json", dr)

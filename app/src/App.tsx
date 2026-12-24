@@ -19,6 +19,7 @@ const Awards = lazy(() => import('./pages/Awards'))
 const Stats = lazy(() => import('./pages/Stats'))
 const DevWatch = lazy(() => import('./pages/DevWatch'))
 const AllPro = lazy(() => import('./pages/AllPro'))
+const QbAwareness = lazy(() => import('./pages/QbAwareness'))
 const Schedule = lazy(() => import('./pages/Schedule'))
 const TeamPage = lazy(() => import('./pages/TeamPage'))
 const PlayerPage = lazy(() => import('./pages/PlayerPage'))
@@ -227,6 +228,7 @@ function Shell({ index, checked }: { index: IndexFile; checked: string | null })
                   <Route path="/stats" element={<Stats />} />
                   <Route path="/dev-watch" element={<DevWatch />} />
                   <Route path="/all-pro" element={<AllPro />} />
+                  <Route path="/qb-awareness" element={<QbAwareness />} />
                   <Route path="/schedule" element={<Schedule />} />
                   <Route path="/teams" element={<Teams />} />
                   <Route path="/trends" element={<Trends />} />

@@ -73,13 +73,14 @@ export function menus(ph: PhaseInfo | null, offers?: { waiting: number } | null)
       { to: '/awards', label: 'Award races', sub: 'MVP, OPOY, DPOY, rookies' },
       { to: '/mvp', label: 'MVP value', sub: 'Who carries his team' },
       { to: '/compare', label: 'Compare players', sub: 'Up to three side by side' },
-      { to: '/all-pro', label: 'All-Pro', sub: 'First and second team at every position' },
-      { to: '/dev-watch', label: 'Dev Watch', sub: 'Suggested dev trait rises and drops' },
       { to: '/abilities', label: 'Abilities', sub: 'Who qualifies for each ability' },
       { to: '/trade-values', label: 'Trade values', sub: 'Every player’s worth, sortable' },
     ] },
-    { label: 'History', color: '#9085e9', items: [
+    { label: 'Season’s end', color: '#9085e9', items: [
       ...(!ph?.review ? [{ to: '/review', label: 'Season review', sub: 'Any season: champion, races, leaders' }] : []),
+      { to: '/all-pro', label: 'All-Pro', sub: 'First and second team at every position' },
+      { to: '/dev-watch', label: 'Dev Watch', sub: 'Suggested dev trait rises and drops' },
+      { to: '/qb-awareness', label: 'QB awareness', sub: 'Who’s playing above or below his rating' },
       { to: '/history/brackets', label: 'Playoff brackets', sub: 'Every saved bracket' },
       { to: '/history/awards', label: 'Award winners', sub: 'Every season’s winners' },
       { to: '/records', label: 'Record book', sub: 'Magtus Bowls, rings, scorigami' },
@@ -114,7 +115,7 @@ function Account() {
 }
 
 /** What each group shows on the slim rail. */
-const RAIL: Record<string, string> = { 'This week': 'WK', Offseason: 'OFF', League: 'LG', Teams: 'TM', Players: 'PL', History: 'HIS', 'Teams by division': 'DIV' }
+const RAIL: Record<string, string> = { 'This week': 'WK', Offseason: 'OFF', League: 'LG', Teams: 'TM', Players: 'PL', 'Season’s end': 'END', 'Teams by division': 'DIV' }
 
 const isOn = (it: Item, path: string) => path === it.to || (!!it.match && path.startsWith(it.match) && !it.not?.some(n => path === n || path.startsWith(`${n}/`)))
 
