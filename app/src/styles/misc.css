@@ -122,3 +122,7 @@
 .feature .fsub { color: var(--muted); font-size: 13px; margin-top: 4px; }
 .feature .big { font-family: Anton, sans-serif; font-size: 22px; margin-top: 10px; display: flex; align-items: center; gap: 8px; line-height: 1.1; }
 
+
+/* Dev Watch: on a phone the dev trait cell wraps (current trait / arrow / projected trait) so it stays beside the player instead of scrolling off. */
+.dw-trait { white-space: nowrap; }
+@media (max-width: 640px) { .dw-trait { white-space: normal; line-height: 1.7; } }

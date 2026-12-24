@@ -1,33 +1,21 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { sf, useFiles, useSeason } from '../lib/data'
-import type { Backend, DevOverride, DevOverrideMode, DevTargets } from '../lib/live/types'
+import type { Backend, DevOverride, DevTargets } from '../lib/live/types'
 import { ago } from '../lib/format'
 import { Card, Loading, TeamTag } from '../components/ui'
+import DevOverrideEditor, { Dev } from '../components/DevOverrideEditor'
+import { NO_XFACTOR } from '../lib/devOverrides'
 
 // Admin -> Dev traits: the commissioner's calls on the Dev Watch projections. They are saved in the database
 // (dev_overrides, needs the devtrait.manage permission) and picked up by the next EA sync (devtrait/site.py), which
-// regrades with them. The public Dev Watch page stays read-only.
+// regrades with them. The editor itself is shared with the Dev Watch page (components/DevOverrideEditor.tsx).
 
 /** The part of dev_projections.json this tab reads (the page for it is DevWatch.tsx). */
 type DevFile = { tiers: string[]; overridesSkipped?: number[]; slots?: Record<string, Record<string, number>>; cols: string[]; groups: { key: string; label: string; rows: (string | number | null)[][] }[] }
 type Hit = { id: number; name: string; team: string; pos: string; group: string; ovr: number | null; prev: number; proj: number; held: string | null }
 
-const PILL = ['', 'st', 'ss', 'xf']             // the dev badges the rosters use (layout.css .pill.dev)
-const TIER_NAMES = ['Normal', 'Star', 'Superstar', 'X-Factor']
-const MODES: { v: DevOverrideMode; label: string; about: string }[] = [
-  { v: 'pin', label: 'Pin', about: 'He ends up at exactly this trait' },
-  { v: 'hold', label: 'Hold', about: 'He keeps the trait he has now' },
-  { v: 'release', label: 'Release', about: 'Grade him like anyone else, even if he would be held (rookie, CPU team, injured, few games)' },
-]
-/** Madden never gives these groups X-Factor, so they can be pinned up to Superstar only. */
-const NO_XFACTOR = new Set(['OL', 'K'])
-
 /** The tiers the commissioner can set a per-position target for: the slider's top end, and the tier number in the projections. */
 const TARGET_TIERS = [{ key: 'xfactor' as const, name: 'X-Factor', max: 20, tier: 3 }, { key: 'superstar' as const, name: 'Superstar', max: 40, tier: 2 }]
-
-function Dev({ tier, names }: { tier: number; names: string[] }) {
-  return <span className={`pill${PILL[tier] ? ` dev ${PILL[tier]}` : ''}`}>{names[tier] ?? TIER_NAMES[tier] ?? '—'}</span>
-}
 
 export default function DevTraits({ backend, say }: { backend: Backend; say: (msg: string, bad?: boolean) => void }) {
   const { current, index } = useSeason()
@@ -38,9 +26,6 @@ export default function DevTraits({ backend, say }: { backend: Backend; say: (ms
   const [list, setList] = useState<DevOverride[] | null>(null)
   const [q, setQ] = useState('')
   const [sel, setSel] = useState<Hit | null>(null)
-  const [mode, setMode] = useState<DevOverrideMode>('pin')
-  const [tier, setTier] = useState(0)
-  const [note, setNote] = useState('')
   const [busy, setBusy] = useState(false)
   const [loadErr, setLoadErr] = useState<string | null>(null)
   const [saved, setSaved] = useState<DevTargets | null | undefined>(undefined)       // undefined = not loaded yet
@@ -77,11 +62,6 @@ export default function DevTraits({ backend, say }: { backend: Backend; say: (ms
     return t.length < 2 ? [] : players.filter(p => p.name.toLowerCase().includes(t)).slice(0, 12)
   }, [players, q])
 
-  const maxTier = sel && NO_XFACTOR.has(sel.group) ? 2 : 3
-  const pick = (p: Hit) => {
-    const have = list?.find(o => o.playerId === p.id)
-    setSel(p); setMode(have?.mode ?? 'pin'); setTier(Math.min(have?.tier ?? p.prev, NO_XFACTOR.has(p.group) ? 2 : 3)); setNote(have?.note ?? '')
-  }
   const run = async (work: () => Promise<unknown>, done: string) => {
     setBusy(true)
     try { await work(); say(done); load() }
@@ -105,7 +85,6 @@ export default function DevTraits({ backend, say }: { backend: Backend; say: (ms
   if (!f || !list || saved === undefined) return <Loading />
   if (!f.dev) return <Card title="Dev trait overrides"><div className="empty">There are no dev trait projections yet: they start once games are played, and are only kept for the current season.</div></Card>
   const names = f.dev.tiers
-  const tierOk = mode !== 'pin' || tier <= maxTier
 
   return (
     <div className="grid" style={{ gap: 16 }}>
@@ -162,7 +141,7 @@ export default function DevTraits({ backend, say }: { backend: Backend; say: (ms
                   <td><b>{p.name}</b>{list.some(o => o.playerId === p.id) && <> <span className="pill gold">override</span></>}</td>
                   <td><TeamTag team={p.team} abbr size={20} /></td><td>{p.pos}</td><td className="num r">{p.ovr ?? '—'}</td>
                   <td style={{ whiteSpace: 'nowrap' }}><Dev tier={p.prev} names={names} /> → <Dev tier={p.proj} names={names} />{p.held && <small className="muted"> held: {p.held}</small>}</td>
-                  <td style={{ textAlign: 'right' }}><button type="button" className="btn ghost" onClick={() => pick(p)}>{sel?.id === p.id ? 'Selected' : 'Choose'}</button></td>
+                  <td style={{ textAlign: 'right' }}><button type="button" className="btn ghost" onClick={() => setSel(p)}>{sel?.id === p.id ? 'Selected' : 'Choose'}</button></td>
                 </tr>))}
               </tbody>
             </table>
@@ -171,23 +150,8 @@ export default function DevTraits({ backend, say }: { backend: Backend; say: (ms
       </Card>
 
       {sel && (
-        <Card title={<>{sel.name} <small className="muted">{sel.pos} · {sel.team}</small></>} sub={<>Now <Dev tier={sel.prev} names={names} /> · projected <Dev tier={sel.proj} names={names} />{sel.held && <small className="muted"> (held: {sel.held})</small>}</>}>
-          <div className="dr-row" style={{ marginBottom: 10, flexWrap: 'wrap' }}>
-            {MODES.map(m => (
-              <label key={m.v} className={`chip${mode === m.v ? ' on' : ''}`} style={{ cursor: 'pointer', paddingLeft: 9 }} title={m.about}>
-                <input type="radio" name="dev-mode" checked={mode === m.v} onChange={() => setMode(m.v)} /> {m.label}
-              </label>))}
-            {mode === 'pin' && (
-              <select className="select" value={tier} onChange={e => setTier(Number(e.target.value))} aria-label="Dev trait to pin">
-                {TIER_NAMES.slice(0, maxTier + 1).map((n, i) => <option key={n} value={i}>{n}</option>)}
-              </select>)}
-            <input className="input" value={note} onChange={e => setNote(e.target.value)} placeholder="Note (optional)" aria-label="Note" style={{ width: 260, maxWidth: '100%' }} />
-            <button type="button" className="btn" disabled={busy || !tierOk}
-              onClick={() => run(() => backend.devOverrideSet(idx, sel.id, mode, mode === 'pin' ? tier : null, note), `Saved. ${sel.name} is ${mode === 'pin' ? `pinned to ${TIER_NAMES[tier]}` : mode === 'hold' ? 'held' : 'released'} from the next sync.`)}>Save</button>
-            <button type="button" className="btn ghost" onClick={() => setSel(null)}>Close</button>
-          </div>
-          <p className="muted" style={{ maxWidth: '78ch', margin: 0 }}>{MODES.find(m => m.v === mode)?.about}. Applies at the next sync.</p>
-        </Card>
+        <DevOverrideEditor key={sel.id} backend={backend} season={idx} player={sel} current={list.find(o => o.playerId === sel.id)} names={names}
+          canRemove={false} say={say} onDone={msg => { say(msg); load() }} onClose={() => setSel(null)} />
       )}
 
       <Card flush title="Active overrides" sub={list.length ? 'Applied the next time the site rebuilds' : undefined}>
