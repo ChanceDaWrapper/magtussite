@@ -1,17 +1,17 @@
 {
  "version": 1,
- "pulled": 1798143544,
- "advancedAt": 1798138103,
- "id": "2-8-1",
+ "pulled": 1798150750,
+ "advancedAt": 1798145309,
+ "id": "2-8-3",
  "season": 2,
  "year": 2028,
  "weekType": 8,
- "week": 1,
- "display": 1,
+ "week": 3,
+ "display": 2,
  "label": "Stage",
  "phase": {
   "reSign": false,
-  "freeAgency": false,
+  "freeAgency": true,
   "draftScouting": true,
   "draft": false,
   "practiceSquad": false,
@@ -100,7 +100,7 @@
    "team": "Chiefs",
    "user": "WildHawk307",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": ""
   },
@@ -124,7 +124,7 @@
    "team": "Cowboys",
    "user": "madmike08",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": ""
   },
@@ -145,6 +145,14 @@
    "game": ""
   },
   {
+   "team": "Falcons",
+   "user": "TheyCallMeGrube",
+   "readyToAdvance": false,
+   "online": false,
+   "autoPilot": false,
+   "game": ""
+  },
+  {
    "team": "Giants",
    "user": "lil querque",
    "readyToAdvance": false,
@@ -156,7 +164,7 @@
    "team": "Jaguars",
    "user": "darb2626",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": ""
   },
@@ -164,7 +172,7 @@
    "team": "Jets",
    "user": "kamranH5216",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": ""
   },
@@ -244,7 +252,7 @@
    "team": "Steelers",
    "user": "WildCylinder422",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": ""
   },
