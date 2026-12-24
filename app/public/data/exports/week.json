@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1798085946,
- "advancedAt": 1798083493,
+ "pulled": 1798093151,
+ "advancedAt": 1798090698,
  "id": "2-8-1",
  "season": 2,
  "year": 2028,
@@ -116,7 +116,7 @@
    "team": "Commanders",
    "user": "IamDouG777",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": ""
   },
@@ -124,7 +124,7 @@
    "team": "Cowboys",
    "user": "madmike08",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": ""
   },
@@ -132,7 +132,7 @@
    "team": "Dolphins",
    "user": "RiverMonster23",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": ""
   },
@@ -204,7 +204,7 @@
    "team": "Raiders",
    "user": "n8faz",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": ""
   },
