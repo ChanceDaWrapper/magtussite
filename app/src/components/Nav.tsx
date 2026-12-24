@@ -17,7 +17,7 @@ type Menu = { label: string; color: string; items: Item[] }
  *  Super Bowl and before week 1, the tank-o-meter and clinch scenarios join late in the season. */
 export function menus(ph: PhaseInfo | null, offers?: { waiting: number } | null): Menu[] {
   const late = !!ph?.late, clinch = !!ph?.clinch, off = !!ph?.offseason
-  const draftRoom: Item = { to: '/draft-room', label: 'Draft room', sub: 'Scouting, and the live board on draft night', tag: 'New', match: '/draft-room/' }
+  const draftRoom: Item = { to: '/draft-room', label: 'Draft room', sub: 'Scouting, and the live board on draft night', match: '/draft-room/' }
   const offseasonItems: Item[] = [
     { to: '/draft', label: 'Draft', sub: 'Every class, graded then and now', match: '/draft/' },
     { to: '/offseason/trades', label: 'Trades', sub: 'Every deal and who’s winning it' },
@@ -45,7 +45,7 @@ export function menus(ph: PhaseInfo | null, offers?: { waiting: number } | null)
       { to: '/standings', label: 'Standings', sub: 'Divisions, conferences, the playoff line' },
       { to: '/power', label: 'Power rankings', sub: 'The ranking race, offense vs defense, luck' },
       { to: '/playoffs', label: 'Playoff odds', sub: '10,000 simulated seasons' },
-      ...(ph?.inSeason ? [{ to: '/what-if', label: 'What-If Machine', sub: 'Pick the winners, watch the odds move', tag: 'New' }] : []),
+      ...(ph?.inSeason ? [{ to: '/what-if', label: 'What-If Machine', sub: 'Pick the winners, watch the odds move' }] : []),
       ...(late ? [{ to: '/tank', label: 'Tank-O-Meter', sub: 'The race for the No. 1 pick', tag: 'Late' }] : []),
       { to: '/schedule-strength/sos', label: 'Schedule strength', sub: 'The road behind and ahead', match: '/schedule-strength/' },
       { to: '/drives', label: 'Drives', sub: 'How every possession ends' },
@@ -54,12 +54,12 @@ export function menus(ph: PhaseInfo | null, offers?: { waiting: number } | null)
     ] },
     { label: 'Teams', color: '#1baf7a', items: [
       { to: '/teams', label: 'All teams', sub: 'Every franchise, ranked and mapped' },
-      { to: '/team-stats/ranks', label: 'Team stats', sub: 'League ranks, position strength, style', tag: 'New', match: '/team-stats/' },
+      { to: '/team-stats/ranks', label: 'Team stats', sub: 'League ranks, position strength, style', match: '/team-stats/' },
       { to: '/rosters/units', label: 'Roster lab', sub: 'What every roster is worth', match: '/rosters/' },
       { to: '/matchup', label: 'Matchup machine', sub: 'Any two teams head to head' },
       { to: '/owners', label: 'Owners', sub: 'Every owner’s record and rings' },
-      { to: '/trades', label: 'Trade cards', sub: 'Every trade made in Discord and the committee’s vote', tag: 'New', match: '/trades/', not: ['/trades/new', '/trades/offers', '/trades/block'] },
-      { to: '/trades/block', label: 'Trade block', sub: 'Players owners are shopping', tag: 'New' },
+      { to: '/trades', label: 'Trade cards', sub: 'Every trade made in Discord and the committee’s vote', match: '/trades/', not: ['/trades/new', '/trades/offers', '/trades/block'] },
+      { to: '/trades/block', label: 'Trade block', sub: 'Players owners are shopping' },
       // for owners (a member with a team): build a trade, and the offers you're in
       ...(offers ? [
         { to: '/trades/new', label: 'Make a trade', sub: 'Build an offer for another owner' },
@@ -68,21 +68,22 @@ export function menus(ph: PhaseInfo | null, offers?: { waiting: number } | null)
     ] },
     { label: 'Players', color: '#e87ba4', items: [
       { to: '/stats', label: 'Stats', sub: 'Leaders and the full stat explorer', match: '/players/' },
-      { to: '/qbs', label: 'QB Annual', sub: 'Every passer graded and ranked', tag: 'New', match: '/qbs/' },
+      { to: '/qbs', label: 'QB Annual', sub: 'Every passer graded and ranked', match: '/qbs/' },
       { to: '/stats/advanced', label: 'Advanced stats', sub: 'The weekly boards as charts' },
       { to: '/awards', label: 'Award races', sub: 'MVP, OPOY, DPOY, rookies' },
       { to: '/mvp', label: 'MVP value', sub: 'Who carries his team' },
       { to: '/compare', label: 'Compare players', sub: 'Up to three side by side' },
-      { to: '/dev-watch', label: 'Dev Watch', sub: 'Suggested dev trait rises and drops', tag: 'New' },
-      { to: '/abilities', label: 'Abilities', sub: 'Who qualifies for each ability', tag: 'New' },
-      { to: '/trade-values', label: 'Trade values', sub: 'Every player’s worth, sortable', tag: 'New' },
+      { to: '/all-pro', label: 'All-Pro', sub: 'First and second team at every position' },
+      { to: '/dev-watch', label: 'Dev Watch', sub: 'Suggested dev trait rises and drops' },
+      { to: '/abilities', label: 'Abilities', sub: 'Who qualifies for each ability' },
+      { to: '/trade-values', label: 'Trade values', sub: 'Every player’s worth, sortable' },
     ] },
     { label: 'History', color: '#9085e9', items: [
       ...(!ph?.review ? [{ to: '/review', label: 'Season review', sub: 'Any season: champion, races, leaders' }] : []),
       { to: '/history/brackets', label: 'Playoff brackets', sub: 'Every saved bracket' },
       { to: '/history/awards', label: 'Award winners', sub: 'Every season’s winners' },
       { to: '/records', label: 'Record book', sub: 'Magtus Bowls, rings, scorigami' },
-      ...(!off ? [{ ...offseasonItems[0], label: 'Draft history', tag: 'New' },
+      ...(!off ? [{ ...offseasonItems[0], label: 'Draft history' },
         ...offseasonItems.slice(1).map(i => ({ ...i, label: `Last ${i.label.toLowerCase()}` }))] : []),
     ] },
   ]

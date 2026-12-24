@@ -707,8 +707,9 @@ def records_payload():
     d = {"cols": list(drafts.columns),
          "rows": [[num(v, 1) if isinstance(v, (int, float, np.number)) else v for v in row]
                   for row in drafts.itertuples(index=False)]}
-    return {"games": g, "careers": c, "drafts": d, "champions": champions_payload(),
-            "brackets": brackets_payload(games), "awards": awards_payload(), "owners": owner_names()}
+    champs = champions_payload(games)
+    return {"games": g, "careers": c, "drafts": d, "champions": champs,
+            "brackets": brackets_payload(games, champs), "awards": awards_payload(champs), "owners": owner_names()}
 
 
 # ---------- HISTORY: BRACKETS, AWARDS, OWNERS ----------
@@ -724,40 +725,48 @@ def owner_names():
     return {str(r.gamertag): str(r.name) for r in df.itertuples()}
 
 
-def brackets_payload(games):
+def season_owners(games, seeds, madden, year):
+    """(owner by team, teams whose owner was borrowed, seed by team) for one saved season. This season's games
+    first, then the same Madden's other seasons, nearest first; the saved seeds' owners win over both."""
+    own = lambda x: x if isinstance(x, str) and x else None   # noqa: E731
+    g = games[(games["madden"] == madden) & (games["year"] == year)]
+    known, inferred = {}, set()
+    for r in g.itertuples():
+        for t, o in ((r.home, r.home_owner), (r.away, r.away_owner)):
+            if own(o):
+                known.setdefault(t, o)
+    same = games[(games["madden"] == madden) & (games["year"] != year)]
+    for other_year in sorted(same["year"].unique(), key=lambda y: abs(y - year)):
+        for r in same[same["year"] == other_year].itertuples():
+            for t, o in ((r.home, r.home_owner), (r.away, r.away_owner)):
+                if own(o) and t not in known:
+                    known[t] = o
+                    inferred.add(t)
+    sd = seeds[(seeds["madden"] == madden) & (seeds["year"] == year)]
+    seed = {r.team: int(r.seed) for r in sd.itertuples()}
+    for r in sd.itertuples():
+        if own(r.owner):
+            known[r.team] = r.owner
+            inferred.discard(r.team)
+    return known, inferred, seed
+
+
+def brackets_payload(games, champions=None):
     """Every saved season's playoffs: the games round by round, each team's seed (when saved),
     conference and owner. A season whose games were saved without owners borrows them from another
     season of the same Madden (owners keep their team within one Madden) and is marked inferred."""
     seeds = league_records.load_seeds()
-    champs = {(c["madden"], c["year"]): c for c in champions_payload() if c.get("madden") and c.get("year")}
+    champs = {(c["madden"], c["year"]): c
+              for c in (champions if champions is not None else champions_payload(games)) if c.get("madden") and c.get("year")}
     conf = {}
     for t in seasondata.teams_df(seasondata.newest_season()).itertuples():
         conf[t.displayName] = t.conferenceName               # a team's conference never changes
-    own = lambda x: x if isinstance(x, str) and x else None   # noqa: E731
     out = []
     for (madden, year), g in games.groupby(["madden", "year"], sort=True):
         po = g[g["week"] > REG_WEEKS].sort_values(["week", "game_id"])
         if po.empty:
             continue
-        # who owned each team: this season's games first, then the same Madden's other seasons, nearest first
-        known, inferred = {}, set()
-        for r in g.itertuples():
-            for t, o in ((r.home, r.home_owner), (r.away, r.away_owner)):
-                if own(o):
-                    known.setdefault(t, o)
-        same = games[(games["madden"] == madden) & (games["year"] != year)]
-        for other_year in sorted(same["year"].unique(), key=lambda y: abs(y - year)):
-            for r in same[same["year"] == other_year].itertuples():
-                for t, o in ((r.home, r.home_owner), (r.away, r.away_owner)):
-                    if own(o) and t not in known:
-                        known[t] = o
-                        inferred.add(t)
-        sd = seeds[(seeds["madden"] == madden) & (seeds["year"] == year)]
-        seed = {r.team: int(r.seed) for r in sd.itertuples()}
-        for r in sd.itertuples():
-            if own(r.owner):
-                known[r.team] = r.owner
-                inferred.discard(r.team)
+        known, inferred, seed = season_owners(games, seeds, madden, year)   # who owned each team
         teams = sorted(set(po["home"]) | set(po["away"]))
         bowl = champs.get((madden, int(year)))
         out.append({
@@ -774,13 +783,14 @@ def brackets_payload(games):
 AWARDS_FILE = Path("Data/league_records/awards.csv")
 
 
-def awards_payload():
+def awards_payload(champions=None):
     """Every season's award winners (Data/league_records/awards.csv, kept by hand), with the season's
     Madden and year when the champions list knows them."""
     if not AWARDS_FILE.exists():
         return []
     df = pd.read_csv(AWARDS_FILE, keep_default_na=False)
-    when = {c["bowl"]: (c.get("madden"), c.get("year")) for c in champions_payload()}
+    when = {c["bowl"]: (c.get("madden"), c.get("year"))
+            for c in (champions if champions is not None else champions_payload())}
     return [{"season": int(r.season), "award": r.award, "pos": r.position, "player": r.player, "line": r.line,
              "madden": when.get(int(r.season), (None, None))[0], "year": when.get(int(r.season), (None, None))[1]}
             for r in df.itertuples()]
@@ -789,8 +799,27 @@ def awards_payload():
 CHAMPIONS_FILE = Path("Data/league_records/champions.csv")
 
 
-def champions_payload():
-    """Every Magtus Bowl as the league posted it (Data/league_records/champions.csv, kept by hand)."""
+def roman(n):
+    out = ""
+    for v, sym in ((1000, "M"), (900, "CM"), (500, "D"), (400, "CD"), (100, "C"), (90, "XC"), (50, "L"),
+                   (40, "XL"), (10, "X"), (9, "IX"), (5, "V"), (4, "IV"), (1, "I")):
+        while n >= v:
+            out += sym
+            n -= v
+    return out
+
+
+def _season_order(madden, year):
+    """Chronological sort key of a (madden, year) season: Madden 25 before Madden 27, then by year."""
+    m = re.search(r"\d+", str(madden))
+    return (int(m.group()) if m else 0, int(year))
+
+
+def champions_payload(games=None):
+    """Every Magtus Bowl: as the league posted it (Data/league_records/champions.csv, kept by hand; it can
+    carry extras like the MVP and the posted date), plus any season whose Super Bowl was played (week 23 in
+    the saved games) but has no row yet. Those are numbered right after the latest earlier bowl, with the
+    teams, scores and owners read off the game, and no MVP or posted date."""
     if not CHAMPIONS_FILE.exists():
         return []
     df = pd.read_csv(CHAMPIONS_FILE, dtype=str).fillna("")
@@ -798,7 +827,48 @@ def champions_payload():
     for r in df.to_dict("records"):
         out.append({k: (num(v) if k in ("bowl", "winner_score", "loser_score", "year") and v else (v or None))
                     for k, v in r.items()})
-    return sorted(out, key=lambda r: r["bowl"] or 0)
+    out = sorted(out, key=lambda r: r["bowl"] or 0)
+    return sorted(out + _unposted_champions(out, games), key=lambda r: r["bowl"] or 0)
+
+
+def _unposted_champions(rows, games=None):
+    """Champion rows for played Super Bowls that champions.csv has no row for, oldest season first. A season's
+    number is the highest posted bowl of any earlier season, plus one; if that number is already taken (the
+    csv and the games disagree about the order) the season is left out with a warning, never guessed."""
+    if not rows:
+        return []
+    if games is None:
+        games = league_records.load_games()
+    sb = games[(games["week"] == 23) & games["home_score"].notna() & games["away_score"].notna()]
+    have = {(r["madden"], r["year"]) for r in rows if r.get("madden") and r.get("year")}
+    todo = sorted({(m, int(y)) for m, y in zip(sb["madden"], sb["year"])} - have, key=lambda k: _season_order(*k))
+    if not todo:
+        return []
+    seeds = league_records.load_seeds()
+    names = {t.lower(): n for t, n in owner_names().items()}
+    taken = {r["bowl"] for r in rows if r.get("bowl")}
+    dated = [(_season_order(r["madden"], r["year"]), r["bowl"]) for r in rows if r.get("madden") and r.get("year") and r.get("bowl")]
+    out = []
+    for madden, year in todo:
+        g = sb[(sb["madden"] == madden) & (sb["year"] == year)].sort_values("game_id").iloc[0]
+        hs, as_ = int(g["home_score"]), int(g["away_score"])
+        if hs == as_:
+            continue                                               # no champion from a tie
+        bowl = max([b for o, b in dated if o < _season_order(madden, year)], default=0) + 1
+        if bowl in taken:
+            print(f"    champions: {madden} {year} has a played Super Bowl but Magtus Bowl {roman(bowl)} is "
+                  f"already in champions.csv; add its row by hand")
+            continue
+        known = season_owners(games, seeds, madden, year)[0]
+        win, lose = (g["home"], g["away"]) if hs > as_ else (g["away"], g["home"])
+        who = lambda t: (names.get(str(known[t]).lower(), known[t]) if known.get(t) else None)   # noqa: E731
+        out.append({"bowl": bowl, "name": f"Magtus Bowl {roman(bowl)}", "posted": None,
+                    "winner_team": win, "winner_owner": who(win), "winner_score": max(hs, as_),
+                    "loser_team": lose, "loser_owner": who(lose), "loser_score": min(hs, as_),
+                    "mvp_position": None, "mvp": None, "madden": madden, "year": int(year)})
+        taken.add(bowl)
+        dated.append((_season_order(madden, year), bowl))
+    return out
 
 
 # ---------- LEAGUE TRENDS ----------
@@ -1245,6 +1315,13 @@ def build_season(season, current, ordinal):
                 write(base + "dev_projections.json", dev)
         except Exception as e:                                  # noqa: BLE001
             print(f"    dev trait projections skipped: {e!r}")
+    try:                                                        # All-Pro first and second teams (allpro_site.py -> Side Scripts' allpro.py)
+        import allpro_site
+        ap = allpro_site.payload(season, players) if played else None
+        if ap is not None:
+            write(base + "allpro.json", allpro_site._clean(ap))
+    except (Exception, SystemExit) as e:                        # noqa: BLE001  (Side Scripts can sys.exit)
+        print(f"    all-pro skipped: {e!r}")
     dr = drive_payload(season)
     if dr is not None:
         write(base + "drives.json", dr)

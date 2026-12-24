@@ -227,7 +227,7 @@ function BowlHistory({ bowls }: { bowls: Champion[] }) {
             <div className="display" style={{ fontSize: 30, display: 'flex', alignItems: 'center', gap: 10 }}>
               {latest.winner_team && <Logo team={latest.winner_team} size={38} />}{latest.winner_owner}{latest.winner_team ? ` · ${latest.winner_team}` : ''}
             </div>
-            <div className="muted">{latest.winner_score}–{latest.loser_score} over {latest.loser_owner}{latest.loser_team ? ` (${latest.loser_team})` : ''} · MVP {latest.mvp_position} {latest.mvp}</div>
+            <div className="muted">{latest.winner_score}–{latest.loser_score} over {latest.loser_owner}{latest.loser_team ? ` (${latest.loser_team})` : ''}{latest.mvp ? ` · MVP ${latest.mvp_position ?? ''} ${latest.mvp}` : ''}</div>
           </div>
         </div>
       )}
@@ -242,7 +242,7 @@ function BowlHistory({ bowls }: { bowls: Champion[] }) {
                 <td className="c"><span className="display" style={{ fontSize: 19 }}>{b.winner_score}–{b.loser_score}</span>
                   {b.winner_score - b.loser_score <= 3 && <div><span className="pill gold">Thriller</span></div>}</td>
                 <td>{ROUND_TEAM(b.loser_team, b.loser_owner, 22, false)}</td>
-                <td><span className="pill">{b.mvp_position}</span> <b>{b.mvp}</b></td>
+                <td>{b.mvp ? <><span className="pill">{b.mvp_position}</span> <b>{b.mvp}</b></> : <span className="muted">—</span>}</td>
                 <td className="r muted">{b.posted ? new Date(`${b.posted}T12:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '—'}</td>
               </tr>
             ))}
