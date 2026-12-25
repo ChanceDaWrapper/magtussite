@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1798215638,
- "advancedAt": 1798210197,
+ "pulled": 1798222814,
+ "advancedAt": 1798217373,
  "id": "2-8-3",
  "season": 2,
  "year": 2028,
@@ -164,7 +164,7 @@
    "team": "Jaguars",
    "user": "darb2626",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": ""
   },
@@ -212,7 +212,7 @@
    "team": "Raiders",
    "user": "n8faz",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": ""
   },
@@ -220,7 +220,7 @@
    "team": "Rams",
    "user": "Chi_Dinero",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": ""
   },
@@ -236,7 +236,7 @@
    "team": "Saints",
    "user": "Lilgoose3848",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": ""
   },
@@ -262,14 +262,6 @@
    "readyToAdvance": false,
    "online": false,
    "autoPilot": false,
-   "game": ""
-  },
-  {
-   "team": "Titans",
-   "user": "Hadcore Sloth",
-   "readyToAdvance": true,
-   "online": false,
-   "autoPilot": true,
    "game": ""
   },
   {
