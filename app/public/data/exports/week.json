@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1798222814,
- "advancedAt": 1798217373,
+ "pulled": 1798228572,
+ "advancedAt": 1798223131,
  "id": "2-8-3",
  "season": 2,
  "year": 2028,
@@ -188,7 +188,7 @@
    "team": "Packers",
    "user": "SCADE0",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": ""
   },
@@ -212,7 +212,7 @@
    "team": "Raiders",
    "user": "n8faz",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": ""
   },
@@ -236,7 +236,7 @@
    "team": "Saints",
    "user": "Lilgoose3848",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": ""
   },
