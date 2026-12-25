@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1798201147,
- "advancedAt": 1798195706,
+ "pulled": 1798207102,
+ "advancedAt": 1798201661,
  "id": "2-8-3",
  "season": 2,
  "year": 2028,
@@ -76,7 +76,7 @@
    "team": "Buccaneers",
    "user": "AYOS0N",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": ""
   },
