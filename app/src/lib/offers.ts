@@ -5,9 +5,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useAuth } from './live/auth'
 import { getBackend } from './live/backend'
-import type { OfferAction, OfferCard, OfferList, OfferPayload, OfferResult, OfferSide, OfferStatus, TradeCard } from './live/types'
+import type { LeagueAction, OfferAction, OfferCard, OfferList, OfferPayload, OfferResult, OfferSide, OfferStatus, TradeCard } from './live/types'
 import { tradeChanged, useLoad } from './trades'
 import { mcValue } from '../../server/trades.js'
+import { LEAGUE_ACTIONS as LEAGUE } from '../../server/league.js'
 
 export const OFFER_STATUS: Record<OfferStatus, { label: string; tone: 'build' | 'vote' | 'good' | 'done' | 'bad' | 'off' }> = {
   live: { label: 'Live', tone: 'vote' },
@@ -84,11 +85,13 @@ export function useOffer(id: string | null) {
 /** Ask the bot to do something and wait for its answer: files the request, then asks how it's going every 2 seconds for
  *  up to 30. Resolves with the bot's own message, or says the bot hasn't answered yet (the request stays filed and goes
  *  through when it's back). Never rejects: a problem comes back as { ok: false, message }. */
-export async function sendRequest(action: OfferAction, payload: OfferPayload): Promise<OfferResult> {
+export async function sendRequest(action: OfferAction | LeagueAction, payload: OfferPayload): Promise<OfferResult> {
   const backend = await getBackend()
   if (!backend) return { ok: false, message: 'Sign in with Discord first.' }
   let id: string
-  try { id = (await backend.askOffers(action, payload)).request } catch (e) { return { ok: false, message: e instanceof Error ? e.message : String(e) } }
+  // The Admin page's league requests go through /api/league; everything else through /api/offers. Both answer the same way.
+  const league = (LEAGUE as string[]).includes(action)
+  try { id = (league ? await backend.askLeague(action as LeagueAction, payload) : await backend.askOffers(action as OfferAction, payload)).request } catch (e) { return { ok: false, message: e instanceof Error ? e.message : String(e) } }
   changedAt = Date.now()
   const started = Date.now()
   for (;;) {
@@ -111,7 +114,7 @@ export function useSend(after?: (r: OfferResult) => void) {
   const [said, setSaid] = useState<Said>({ busy: false, message: null, ok: true })
   const last = useRef(after)
   useEffect(() => { last.current = after })
-  const send = useCallback(async (action: OfferAction, payload: OfferPayload) => {
+  const send = useCallback(async (action: OfferAction | LeagueAction, payload: OfferPayload) => {
     setSaid({ busy: true, message: 'Sending…', ok: true })
     const r = await sendRequest(action, payload)
     setSaid({ busy: false, message: r.message, ok: r.ok && !r.pending })      // no answer in time shows as a warning, not a success

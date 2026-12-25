@@ -21,5 +21,4 @@ export function sight(doc: TradeDoc, me: Viewer, now?: number): { names: boolean
 export function rolesOf(doc: unknown, me: { discordId?: string | null } | null): { committee: boolean; override: boolean }
 export function tradeView(doc: TradeDoc, me: Viewer, now?: number, roles?: { committee: boolean; override: boolean } | null): TradeCard | null
 export function tradeList(docs: TradeDoc[], me: Viewer, now?: number, roles?: { committee: boolean; override: boolean } | null): TradeCard[]
-export function madeInGame(view: TradeCard, rosterOf: (id: string) => { name: string; team: string | null } | null,
-  pickOwner: (key: string) => string | null | undefined): boolean
+export function madeInGame(view: TradeCard, rosterOf: (id: string) => { name: string; team: string | null } | null): boolean

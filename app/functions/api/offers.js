@@ -13,10 +13,10 @@
 //
 // Signing in is required for everything. An offer is private to its two owners: not even an admin sees one here.
 // The rules are in app/server/offers.js; the settings this needs are listed in app/server/bot.js.
-import { botDocs, hasBot, hasInbox, inboxAdd, inboxCount, inboxGet, kept, reply, say, whoIs } from '../../server/bot.js'
+import { botDocs, hasBot, hasInbox, inboxAdd, inboxCount, inboxGet, kept, reply, say, teamOwners, whoIs } from '../../server/bot.js'
 import { NO_TEAM, RATE_LIMIT, RATE_MINUTES, checkRequest, offerList, offerView, requestView } from '../../server/offers.js'
 
-const real = { fetch: (...a) => fetch(...a), docs: botDocs, kept, add: inboxAdd, get: inboxGet, count: inboxCount }
+const real = { fetch: (...a) => fetch(...a), owners: teamOwners, docs: botDocs, kept, add: inboxAdd, get: inboxGet, count: inboxCount }
 const SETUP = 'Trade offers aren’t connected on this site yet (the server is missing MONGODB_URI_READONLY or MONGODB_URI_INBOX). See docs/LIVE-SETUP.md.'
 
 async function read(request, env, io, me) {

@@ -5,10 +5,10 @@
 // A Cloudflare Pages Function; it deploys with the site. It only ever READS: the bot's notes of each MC move
 // (MongoDB, a read-only user) and the balances UnbelievaBoat holds (GET). Moving MC stays in Discord, with the bot.
 // The settings it needs are listed in app/server/bot.js; the wallet rules are in app/server/wallet.js.
-import { botDocs, can, hasBot, hasEconomy, kept, reply, say, ubBalance, ubLeaderboard, ubSymbol, whoIs } from '../../server/bot.js'
+import { botDocs, can, hasBot, hasEconomy, kept, reply, say, teamOwners, ubBalance, ubLeaderboard, ubSymbol, whoIs } from '../../server/bot.js'
 import { circulation, circulationFromNotes, slice, walletView } from '../../server/wallet.js'
 
-const real = { fetch: (...a) => fetch(...a), docs: botDocs, kept }
+const real = { fetch: (...a) => fetch(...a), owners: teamOwners, docs: botDocs, kept }
 
 export async function wallet(request, env, io = real) {
   const { me, error } = await whoIs(request, env, io)

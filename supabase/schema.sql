@@ -25,7 +25,9 @@
 -- app/src/lib/live/types.ts and check it with has_perm('its.name') in a function. Today's:
 --   draft.run        enter picks, run the clock, fix a pick, move a traded pick
 --   draft.manage     set up, activate, complete, reset a draft
---   members.manage   change a member's team (only admins change roles and permissions)
+--   members.manage   change a member's team, through the Discord bot (only admins change roles and permissions)
+--   picks.manage     import or move draft picks, through the Discord bot (no database function: the site's
+--                    /api/league checks it, and the bot checks the member is a Discord admin)
 --   ea.import        start an EA import from the Admin page
 -- =====================================================================================================
 
@@ -85,15 +87,20 @@ alter table public.activity add column if not exists source  text not null defau
 alter table public.activity add column if not exists details jsonb;                           -- shown under the line
 create index if not exists activity_at on public.activity (at desc);
 
--- Discord account -> team. "league file" rows come from Side Scripts/Data/discord_ids.csv (the EA sync sends it
--- every run); "admin" rows were made on the Admin page and are never overwritten by the file.
+-- Discord account -> team: the website's copy of the Discord bot's record of who runs each team (its team_stint
+-- documents, the one record). The bot writes it with the secret key after every change ("bot" rows) and puts it
+-- right every 5 minutes; signing in reads it (_apply_link). "admin" and "league file" rows are from before: the
+-- Admin page's old link box and Side Scripts/Data/discord_ids.csv, which the EA sync no longer sends.
 create table if not exists public.team_links (
   discord_id  text primary key,
   team        text not null,
   owner_name  text,
-  source      text not null default 'admin' check (source in ('admin', 'league file')),
+  source      text not null default 'admin' check (source in ('admin', 'league file', 'bot')),
   updated_at  timestamptz not null default now()
 );
+-- (a table made before the bot kept it allows only 'admin' and 'league file': widen its check)
+alter table public.team_links drop constraint if exists team_links_source_check;
+alter table public.team_links add constraint team_links_source_check check (source in ('admin', 'league file', 'bot'));
 
 -- The commissioner's calls on the Dev Watch projections (devtrait/site.py reads these with the secret key at every
 -- EA sync). One row per player per season: season is EA's season index (league.json "idx"), player_id is that
@@ -286,8 +293,10 @@ begin
   return me;
 end $$;
 
--- Change a member. Anyone with members.manage may set the team; only an admin may change the role or the
--- permissions; the last admin can't be demoted (the site would be locked out of its own Admin page).
+-- Change a member's role or permissions: only an admin may; the last admin can't be demoted (the site would be
+-- locked out of its own Admin page). p_team is IGNORED: who runs a team is the Discord bot's record, changed on the
+-- Admin page's "Every team" board (a request the bot carries out, for a Discord admin) or with /team assign, and the
+-- bot writes members.team itself with the secret key. (The parameter stays so older pages don't break.)
 create or replace function public.member_update(p_id uuid, p_team text, p_role text, p_perms text[]) returns public.members
 language plpgsql security definer set search_path = public as $$
 declare old members; new_row members;
@@ -302,7 +311,7 @@ begin
   if old.role = 'admin' and p_role <> 'admin' and (select count(*) from members where role = 'admin') <= 1 then
     raise exception 'This is the only admin. Make someone else an admin first.';
   end if;
-  update members set team = nullif(p_team, ''), role = p_role, perms = coalesce(p_perms, '{}') where id = p_id
+  update members set role = p_role, perms = coalesce(p_perms, '{}') where id = p_id
   returning * into new_row;
   perform _log2('members', format('%s: team %s, role %s, permissions %s', new_row.username,
                                  coalesce(new_row.team, 'none'), new_row.role,
@@ -524,28 +533,18 @@ begin
 end $$;
 
 -- ---------- Discord links ----------
--- Link a Discord account to a team by hand (Admin page). Gives the team to that member now if they've signed in.
+-- Retired: the Discord bot keeps team_links now (see the table above). Kept only so an old page gets a clear answer;
+-- nobody signed in may call them (the grants below).
 create or replace function public.team_link_set(p_discord_id text, p_team text) returns void
 language plpgsql security definer set search_path = public as $$
-declare who uuid; before text;
 begin
-  if not has_perm('members.manage') then raise exception 'You are not allowed to manage members'; end if;
-  if p_discord_id !~ '^[0-9]{15,22}$' then raise exception 'A Discord ID is the long number from Copy User ID'; end if;
-  select team into before from team_links where discord_id = p_discord_id;
-  insert into team_links (discord_id, team, source) values (p_discord_id, p_team, 'admin')
-  on conflict (discord_id) do update set team = excluded.team, source = 'admin', updated_at = now();
-  select id into who from members where discord_id = p_discord_id;
-  if who is not null then update members set team = p_team where id = who; end if;
-  perform _log2('members', format('Discord account %s linked to the %s', p_discord_id, p_team),
-                jsonb_build_object('before', before, 'after', p_team, 'member', (select username from members where id = who)));
+  raise exception 'Discord links are kept by the Discord bot now. Change a team on the Admin page''s Every team board, or with /team assign.';
 end $$;
 
 create or replace function public.team_link_delete(p_discord_id text) returns void
 language plpgsql security definer set search_path = public as $$
 begin
-  if not has_perm('members.manage') then raise exception 'You are not allowed to manage members'; end if;
-  delete from team_links where discord_id = p_discord_id;
-  perform _log2('members', format('Discord link %s removed (the member keeps their current team)', p_discord_id), null);
+  raise exception 'Discord links are kept by the Discord bot now. Change a team on the Admin page''s Every team board, or with /team unassign.';
 end $$;
 
 -- The EA sync sends Side Scripts/Data/discord_ids.csv here every run (with the secret key; not callable from the
@@ -669,16 +668,18 @@ grant execute on function
   public.draft_trade(text, int, text),
   public.draft_reset(text),
   public.ea_import_log(text),
-  public.team_link_set(text, text),
-  public.team_link_delete(text),
   public.dev_override_set(int, bigint, text, int, text),
   public.dev_override_delete(int, bigint),
   public.dev_targets_set(int, jsonb),
   public.dev_targets_clear(int)
 to authenticated;
--- the EA sync only (secret key)
+-- the EA sync only (secret key). The EA sync no longer sends the league file (the bot keeps team_links), but the
+-- function stays for a commissioner who runs it by hand.
 revoke execute on function public.sync_league_links(jsonb) from public, anon, authenticated;
 grant execute on function public.sync_league_links(jsonb) to service_role;
+-- retired (the bot keeps team_links): nobody signed in may call these any more
+revoke execute on function public.team_link_set(text, text), public.team_link_delete(text) from public, anon, authenticated;
+grant execute on function public.team_link_set(text, text), public.team_link_delete(text) to service_role;
 
 -- the log writer is for the functions above only
 revoke execute on function public._log(text, text) from public, anon, authenticated;

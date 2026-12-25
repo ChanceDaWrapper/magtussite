@@ -513,9 +513,8 @@ def run():
     elif EA:
         live_log.log(f"EA sync started ({how}{f' by {who}' if who else ''}{', forced rebuild' if FORCE else ''})", level="info")
         live_log.note_pull(os.environ.get("HOLD_UNTIL"))   # the bot's next 24 hour mark, for the timer
-        n = live_log.sync_team_links(str(SIDE / "Data" / "discord_ids.csv"))
-        if n:
-            say(f"   Discord links: {n}")
+        # Discord links are the Discord bot's now (its team_stint records; it writes team_links itself), so the
+        # league file (Side Scripts/Data/discord_ids.csv) is no longer sent: it would only bring old links back.
     try:
         main()
     except SystemExit as e:

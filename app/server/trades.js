@@ -230,12 +230,12 @@ export function tradeList(docs, me, now = Date.now() / 1000, roles = null) {
 
 /** Has an approved trade been made in Madden, going by the site's latest pull? Every player each team sent is on the
  *  other team's roster now (the same man: the id AND the name, because EA hands a retired player's id to someone
- *  new), and every pick each team sent is the other team's on the pick list (which follows the trade log Madden
- *  exports). A pick that's no longer on the list (its draft has been held) doesn't count either way. At least one
- *  piece has to show it, so a trade of MC alone never does: an admin marks that one done in Discord.
- *  view: tradeView's answer. rosterOf(id): { name, team } for the player with that roster id now, or null.
- *  pickOwner(key): who holds that pick ("2029-1-Bears") now, or null when it's not on the list. */
-export function madeInGame(view, rosterOf, pickOwner) {
+ *  new). Picks are never evidence: Madden's export has no picks, the bot's pick ledger moved them when the trade was
+ *  approved, and trade.json's owners are only a stale copy. At least one player has to show it, so a trade of picks
+ *  or MC alone never does: an admin marks that one done in Discord (/trade done). The bot's made_in_game (trades.py)
+ *  is the same rule; change one and the other must follow.
+ *  view: tradeView's answer. rosterOf(id): { name, team } for the player with that roster id now, or null. */
+export function madeInGame(view, rosterOf) {
   if (!view || view.status !== 'approved') return false
   const [a, b] = view.teams
   let shown = 0
@@ -244,12 +244,6 @@ export function madeInGame(view, rosterOf, pickOwner) {
     for (const p of side.players) {
       const now = rosterOf(p.id)
       if (!now || (p.name && !same(now.name, p.name)) || !same(now.team, to)) return false
-      shown++
-    }
-    for (const k of side.picks) {
-      const owner = pickOwner(k.key)
-      if (owner === null || owner === undefined) continue
-      if (!same(owner, to)) return false
       shown++
     }
   }

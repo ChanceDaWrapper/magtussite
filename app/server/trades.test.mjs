@@ -116,16 +116,16 @@ check('held after the vote: owners and staff only', tradeView(base({ decision_er
 const view = tradeView(approved, null)
 const roster = rows => id => rows[id] ?? null
 const moved = { 501: { name: 'A', team: 'Jets' }, 502: { name: 'B', team: 'Jets' }, 777: { name: 'C', team: 'Bears' } }
-check('made in game: every player on his new team, the pick too', madeInGame(view, roster(moved), k => (k === '2029-1-Bears' ? 'Jets' : null)))
-check('a pick whose draft has been held doesn’t hold it up', madeInGame(view, roster(moved), () => null))
-check('not yet: one player still on his old team', !madeInGame(view, roster({ ...moved, 777: { name: 'C', team: 'Jets' } }), () => null))
-check('not yet: the pick still the Bears’', !madeInGame(view, roster(moved), () => 'Bears'))
-check('not yet: a player off every roster', !madeInGame(view, roster({ 501: moved[501], 502: moved[502] }), () => null))
-check('EA gave his id to someone else: not him', !madeInGame(view, roster({ ...moved, 777: { name: 'Somebody New', team: 'Bears' } }), () => null))
+check('made in game: every player on his new team (the pick isn’t looked at: the ledger moved it at approval)', madeInGame(view, roster(moved)))
+check('not yet: one player still on his old team', !madeInGame(view, roster({ ...moved, 777: { name: 'C', team: 'Jets' } })))
+check('not yet: a player off every roster', !madeInGame(view, roster({ 501: moved[501], 502: moved[502] })))
+check('EA gave his id to someone else: not him', !madeInGame(view, roster({ ...moved, 777: { name: 'Somebody New', team: 'Bears' } })))
 const mcOnly = { ...view, sides: { Bears: { ...view.sides.Bears, players: [], picks: [] }, Jets: { ...view.sides.Jets, players: [], picks: [] } } }
-check('MC alone never shows it', !madeInGame(mcOnly, roster(moved), () => null))
-check('only an approved trade', !madeInGame(tradeView(base(), null), roster(moved), () => 'Jets') && !madeInGame(null, roster(moved), () => null))
-check('approved before the snapshot: by id alone', madeInGame(tradeView(base({ status: 'approved' }), null), roster({ 501: { name: 'Anyone', team: 'Jets' }, 502: { name: 'B', team: 'Jets' }, 777: { name: 'C', team: 'Bears' } }), () => 'Jets'))
+check('MC alone never shows it', !madeInGame(mcOnly, roster(moved)))
+const picksOnly = { ...view, sides: { Bears: { ...view.sides.Bears, players: [] }, Jets: { ...view.sides.Jets, players: [] } } }
+check('picks alone never show it either: an admin’s Done does', picksOnly.sides.Bears.picks.length > 0 && !madeInGame(picksOnly, roster(moved)))
+check('only an approved trade', !madeInGame(tradeView(base(), null), roster(moved)) && !madeInGame(null, roster(moved)))
+check('approved before the snapshot: by id alone', madeInGame(tradeView(base({ status: 'approved' }), null), roster({ 501: { name: 'Anyone', team: 'Jets' }, 502: { name: 'B', team: 'Jets' }, 777: { name: 'C', team: 'Bears' } })))
 
 const all = [base(), open, approved, { ...base(), id: 'T3', n: 3, status: 'done', done_at: 50 }, base({ status: 'cancelled' }), { ...open, created_at: NOW - 48 * HOUR }].map((d, i) => ({ ...d, id: d.id === 'T12' ? `T${10 + i}` : d.id, n: d.id === 'T12' ? 10 + i : d.n }))
 check('the list: newest first, private ones left out', tradeList(all, null).map(t => t.id).join() === 'T12,T10,T3' && tradeList(all, admin).length === 4, tradeList(all, null).map(t => t.id))

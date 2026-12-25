@@ -135,13 +135,12 @@ step 7). Then run **Actions → Publish site → Run workflow**. The sidebar now
 **The first person to sign in becomes the admin.** Sign in yourself before telling anyone. Check `/admin` opens.
 After that, everyone who signs in is a plain member until an admin changes it.
 
-### 6. Detailed EA sync logging and automatic team links (recommended)
+### 6. Detailed EA sync logging (recommended)
 Add the Supabase **secret key** (`sb_secret_…`, Project Settings → API Keys) to the site repo's GitHub secrets as
 `SUPABASE_SECRET_KEY`. With it, every EA sync run:
 - writes each step to the Admin page's **Activity** tab (started by whom, nothing new or what was imported, the
   build, the push, the publish to Vercel, and any error with its message);
-- sends `Side Scripts/Data/discord_ids.csv` to the database, so an owner listed there gets their team the moment they
-  first sign in. Links can also be added or changed by hand on Admin → Members → Discord links (those always win).
+- (it used to send `Side Scripts/Data/discord_ids.csv` for team links; the Discord bot keeps those now, see 12).
 
 The secret key stays in GitHub. Never put it in Cloudflare, Vercel or anywhere with `VITE_` in the name.
 
@@ -192,12 +191,14 @@ A member is an **admin** (everything) or a **member** with any of these ticked o
 |---|---|
 | Run the draft (`draft.run`) | Enter picks, run the clock, fix a pick, move a traded pick |
 | Manage the draft (`draft.manage`) | Set up, activate, complete or reset a draft |
-| Manage members (`members.manage`) | Change which team a member owns |
+| Manage members (`members.manage`) | Change which team a member owns (the bot does it, for a Discord admin) |
+| Manage draft picks (`picks.manage`) | Import who holds each pick, or move one (the bot does it, for a Discord admin) |
 | Import from EA (`ea.import`) | Start an EA import |
 
 Only admins change roles and permissions, and the last admin can't be demoted.
 
-These rules are enforced in the database, in `supabase/schema.sql`. The website hiding a button is only tidiness.
+These rules are enforced in the database, in `supabase/schema.sql`, and for teams and picks by the Discord bot (see 12).
+The website hiding a button is only tidiness.
 
 ---
 
@@ -278,7 +279,8 @@ that against stand-ins.
 What the league keeps: a trade still being built is wiped 24 hours after it was started, and a called-off trade
 isn't kept at all. The bot deletes both; the site stops showing them at once either way. Vetoed, voting, approved
 and completed trades stay. An approved trade shows as **Completed in game** as soon as the site's latest pull from
-Madden has every player it moved on his new team and every pick with its new owner (the bot marks it done too).
+Madden has every player it moved on his new team (the bot marks it done too). Picks never decide it: the pick ledger
+moved them when the trade was approved, so a trade of picks or MC alone waits for an admin's Done (`/trade done`).
 While the committee votes, the card says which way it's leaning.
 
 What MC counts for in a trade is the commissioner's table, copied from the bot (`MC_POINTS` in
@@ -323,6 +325,40 @@ No extra setting is needed on the site.
 
 Without `MONGODB_URI_INBOX` the builder still shows, and sending says the site isn't connected yet.
 `node app/server/offers.test.mjs` and `node app/server/balance.test.mjs` check the rules against stand-ins.
+
+### 12. Who runs each team, and who holds each pick (one record, the bot's)
+Both are the Discord bot's records, and the site and the bot read the same ones:
+- **Who runs each team** is the bot's `team_stint` documents. `/team assign`, `/join` and the Admin page's **Members →
+  Every team** board change it; the board files a request (`team.assign` / `team.unassign`) that the bot carries out.
+  After every change the bot writes the website's copy (`team_links` with source `bot`, and `members.team`) with the
+  secret key, and puts the whole copy right every 5 minutes. On the site, a member's team comes from the bot's record
+  (`whoIs` in `app/server/bot.js`); the website's copy is only used while the bot's database can't be reached, and for
+  a team the bot has nobody on yet.
+- **Who holds each pick** is the bot's pick ledger (`pick_ledger` / `current`). The Admin page's **Draft picks** tab
+  imports it from Madden's draft pick screens (a file) or moves one pick by hand (`picks.import` / `picks.set`). An
+  approved trade moves its picks in it by itself. Every trade page shows it (owners from the ledger, slots and values
+  still from `trade.json`); before the first import, everything goes by `trade.json` as before.
+
+The bot only does these for a **Discord admin** (the server's owner, an administrator, the `ADMIN_ROLE_ID` role, or
+Manage Server when that isn't set), checked in Discord on each request. On the site the tabs need **Manage members** and
+**Manage draft picks** (`picks.manage`), but that only hides buttons.
+
+Turn it on, in this order:
+1. **Supabase → SQL Editor**: re-run `supabase/schema.sql`. It lets `team_links` hold the bot's rows, stops the Admin
+   page changing a member's team directly (only the bot does, with the secret key), and retires the old link box.
+2. **Deploy the bot** (Railway) with this change, and check its variables: `SUPABASE_URL` and `SUPABASE_SECRET_KEY`
+   must both be set, or the bot changes teams in Discord but says the website wasn't updated.
+3. **Publish the site** (GitHub → Actions → Publish site → Run workflow). It needs `MONGODB_URI_READONLY` and
+   `MONGODB_URI_INBOX` (steps 9 and 11).
+4. **Admin → Draft picks → Import from Madden**: upload the pick file (columns `owner_team,year,round,pick,from_abbr`;
+   `from_abbr` blank for a team's own pick, else the original team's abbreviation, e.g. `DEN`). Check the preview of
+   what changes hands, then Import. The first year must be complete; later years can be partial.
+5. **Admin → Members → Every team**: check every team's owner. A team whose owner was only ever linked by the league
+   file has nobody in the bot yet: pick the member, or type their Discord ID. Until a team has someone in the bot, a
+   member's old link to it still counts on the site.
+6. Give **Manage draft picks** to anyone besides admins who should import picks (Admin → Members), if anyone.
+
+`node app/server/league.test.mjs` checks the site's half against stand-ins; the bot's `tests/test_picks.py` the bot's.
 
 ### Working on it without touching the real database
 With the dev server running, in the browser console:

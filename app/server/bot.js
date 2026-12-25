@@ -1,7 +1,9 @@
 // Shared by the site's server functions (app/functions/api/*) that show what the Discord bot keeps: MC wallets
 // today; trades, award votes and rule proposals use the same three pieces as they're added.
 //
-//   whoIs     who is asking, decided by the database from THEIR sign-in (so it can't be faked)
+//   whoIs     who is asking, decided by the database from THEIR sign-in (so it can't be faked); their team comes from
+//             the bot's record of who runs each team (owners) when the bot's database is connected
+//   owners    who runs each team, and picks, who holds each draft pick: the bot's one record of each, read-only
 //   botDocs   the bot's documents of one kind, read with a READ-ONLY database user. Nothing here can write.
 //   economy   UnbelievaBoat, which holds the MC balances. GET only: the site never moves MC.
 //   inbox     the one place the site WRITES: a request the bot picks up (a trade offer, say). The bot checks it with
@@ -21,7 +23,22 @@ import { MongoClient, ObjectId } from 'mongodb'
 export const reply = (status, body, cache = 'no-store') => Response.json(body, { status, headers: { 'Cache-Control': cache } })
 export const say = (status, message, extra) => reply(status, { message, ...extra })
 
-/** The signed-in member asking: { me: { id, discordId, username, team, role, perms } }, or { error: a Response }. */
+/** The team this member runs: the bot's record (`owners`, {team: discord id}) wherever it has one for them or for
+ *  their team, else the website's own copy (`members.team`) for a team the bot has nobody on yet. So once the bot
+ *  says who runs a team, nobody else gets it here, whatever a stale link says. `owners` null (not connected, or
+ *  unreachable) or empty (no team assigned in the bot yet): the website's copy alone, as before. */
+export function teamOf(discordId, siteTeam, owners) {
+  if (!owners || !Object.keys(owners).length) return siteTeam || null
+  const did = discordId ? String(discordId) : ''
+  const mine = did ? Object.keys(owners).find(t => String(owners[t]) === did) : undefined
+  if (mine) return mine
+  if (!siteTeam) return null
+  const key = String(siteTeam).toLowerCase()
+  return Object.keys(owners).some(t => t.toLowerCase() === key) ? null : siteTeam
+}
+
+/** The signed-in member asking: { me: { id, discordId, username, team, role, perms } }, or { error: a Response }.
+ *  `io.owners`, when given, is env => {team: discord id} or null (see teamOwners): the team then comes from teamOf. */
 export async function whoIs(request, env, io = { fetch }) {
   const url = env.VITE_SUPABASE_URL, anon = env.VITE_SUPABASE_ANON_KEY
   if (!url || !anon) return { error: say(500, 'Sign-in is not set up on the server (the Supabase settings are missing).') }
@@ -36,7 +53,13 @@ export async function whoIs(request, env, io = { fetch }) {
   if (!r.ok) return { error: say(502, 'Could not check who you are. Try again.') }
   const row = await r.json().catch(() => null)
   if (!row || !row.id) return { error: say(401, 'Sign in first.') }
-  return { me: { id: row.id, discordId: row.discord_id || null, username: row.username, team: row.team || null, role: row.role, perms: row.perms || [] } }
+  let team = row.team || null
+  if (io.owners) {
+    let owners = null
+    try { owners = await io.owners(env) } catch (e) { console.error(`whoIs: the bot's team owners couldn't be read (${e?.name || 'error'}); using the website's copy`) }
+    team = teamOf(row.discord_id, row.team, owners)
+  }
+  return { me: { id: row.id, discordId: row.discord_id || null, username: row.username, team, role: row.role, perms: row.perms || [] } }
 }
 
 /** Admins can do everything; others only what's been ticked for them (the same rule as the database's has_perm). */
@@ -75,6 +98,35 @@ export async function botDocs(env, kind, parent) {
     await client.close().catch(() => {})
   }
 }
+
+// ---------- who runs each team, who holds each pick (the bot's one record of each) ----------
+/** Who runs each team now: {team: discord id (a string)}, from the bot's open `team_stint` documents. `/team assign`,
+ *  `/join` and the Admin page's "Every team" board (through the bot) are the only things that change it. */
+export async function owners(env, docs = botDocs) {
+  const out = {}
+  for (const s of await docs(env, 'team_stint')) {
+    if (!s || s.ended_at || !s.team_name || s.discord_id === undefined || s.discord_id === null) continue
+    out[String(s.team_name)] = String(s.discord_id)
+  }
+  return out
+}
+
+/** The same, with each owner's Discord name as the bot saved it: {team: {discord_id, name}}. */
+export async function ownerRows(env, docs = botDocs) {
+  const out = {}
+  for (const s of await docs(env, 'team_stint')) {
+    if (!s || s.ended_at || !s.team_name || s.discord_id === undefined || s.discord_id === null) continue
+    out[String(s.team_name)] = { discord_id: String(s.discord_id), name: String(s.discord_name || '') }
+  }
+  return out
+}
+
+/** For whoIs (`io.owners`): owners, kept 15 seconds at the edge, or null when the bot's database isn't connected. */
+export const teamOwners = env => (hasBot(env) ? kept('team-owners', 15, () => owners(env)) : null)
+
+/** The pick ledger (`pick_ledger` / `current`, picks.py in the bot): {years, picks: {key: {owner, ...}}, ...}, or
+ *  null before the commissioner's first import. Keys look like "2029-7-Broncos" (year, round, original team). */
+export const picks = (env, doc = botDoc) => doc(env, 'pick_ledger', 'current')
 
 // ---------- the inbox (requests the site files for the bot) ----------
 /** Can this server file requests for the bot? (Reading the bot's answers also needs MONGODB_URI_READONLY: hasBot.) */

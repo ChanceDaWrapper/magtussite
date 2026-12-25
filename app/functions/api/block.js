@@ -4,11 +4,11 @@
 // read-only user), kept 30 seconds at the edge. Listing and removing go through POST /api/offers (block.add,
 // block.remove): the bot decides who may. Public; signed in, the answer also has `me: { team, honcho }` (which of
 // the listings get a Remove button). The rules are in app/server/block.js.
-import { botDoc, botDocs, hasBot, kept, reply, whoIs } from '../../server/bot.js'
+import { botDoc, botDocs, hasBot, kept, reply, teamOwners, whoIs } from '../../server/bot.js'
 import { blockMe, blockView } from '../../server/block.js'
 import { rolesOf } from '../../server/trades.js'
 
-const real = { fetch: (...a) => fetch(...a), docs: botDocs, doc: botDoc, kept }
+const real = { fetch: (...a) => fetch(...a), owners: teamOwners, docs: botDocs, doc: botDoc, kept }
 
 export async function block(request, env, io = real) {
   if (!hasBot(env)) return reply(200, { listings: [], connected: false }, 'public, max-age=60')

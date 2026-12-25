@@ -13,7 +13,8 @@
 export const PERMS = [
   { key: 'draft.run', label: 'Run the draft', about: 'Enter picks, run the clock, fix a pick, move a traded pick' },
   { key: 'draft.manage', label: 'Manage the draft', about: 'Set up, activate, complete or reset a draft' },
-  { key: 'members.manage', label: 'Manage members', about: 'Change which team a member owns' },
+  { key: 'members.manage', label: 'Manage members', about: 'Change which team a member owns (the bot does it, for a Discord admin)' },
+  { key: 'picks.manage', label: 'Manage draft picks', about: 'Import who holds each draft pick, or move one by hand (the bot does it, for a Discord admin)' },
   { key: 'ea.import', label: 'Import from EA', about: 'Start an EA import from the Admin page' },
   { key: 'mc.view', label: 'See every wallet', about: 'The MC in circulation and every member’s balance, on the Admin page' },
   { key: 'devtrait.manage', label: 'Dev trait overrides', about: 'Pin, hold or release a player’s dev trait in the Dev Watch projections (applies at the next sync)' },
@@ -46,7 +47,7 @@ export type DevOverrideMode = 'pin' | 'hold' | 'release'
 /** Per-position tier targets: { xfactor: { QB: 4, ... }, superstar: { ... } }. A tier left out uses the engine's own numbers. */
 export type DevTargets = { xfactor?: Record<string, number>; superstar?: Record<string, number> }
 export type DevOverride = { season: number; playerId: number; mode: DevOverrideMode; tier: number | null; note: string | null; updatedAt: string; updatedBy: string | null }
-export type TeamLink = { discordId: string; team: string; ownerName: string | null; source: 'admin' | 'league file'; member: string | null }
+export type TeamLink = { discordId: string; team: string; ownerName: string | null; source: 'admin' | 'league file' | 'bot'; member: string | null }
 export type ClockAction = 'start' | 'pause' | 'resume' | 'add'
 
 /** MC wallets. UnbelievaBoat (in Discord) holds the balances; the bot writes down every MC move it makes. The site
@@ -172,6 +173,8 @@ export type { AdminView } from '../../../server/admin.js'
 export type OfferResult = { ok: boolean; message: string; offer_id?: string; trade_id?: string; pending?: boolean }
 /** A request on its way: new (filed) · working (the bot has it) · done · failed. */
 export type OfferRequest = { status: 'new' | 'working' | 'done' | 'failed'; result: OfferResult | null }
+/** Who runs each team and who holds each pick, from the bot (app/server/league.js), and what the Admin page can ask for. */
+export type { LeagueAction, LeaguePicks, LeagueView, PickRow } from '../../../server/league.js'
 
 export interface Backend {
   /** 'demo' shows a banner so nobody mistakes it for the real thing. */
@@ -188,6 +191,8 @@ export interface Backend {
   clockOffset(): Promise<number>
 
   members(): Promise<Member[]>
+  /** A member's role and permissions. `team` is their team as it is, passed through unchanged: the Discord bot changes
+   *  teams (the Admin page's team board), and supabase.ts says why it's still sent. */
   updateMember(id: string, patch: { team: string | null; role: Member['role']; perms: string[] }): Promise<void>
 
   watchlist(): Promise<string[]>
@@ -206,9 +211,8 @@ export interface Backend {
   draftTrade(key: string, slot: number, team: string): Promise<void>
   draftReset(key: string): Promise<void>
 
+  /** The website's copy of who runs each team (team_links), which the Discord bot keeps. Read-only here. */
   teamLinks(): Promise<TeamLink[]>
-  setTeamLink(discordId: string, team: string): Promise<void>
-  deleteTeamLink(discordId: string): Promise<void>
 
   /** The dev trait overrides saved for a season (needs devtrait.manage). They apply at the next EA sync. */
   devOverrides(season: number): Promise<DevOverride[]>
@@ -245,6 +249,12 @@ export interface Backend {
   admin(): Promise<import('../../../server/admin.js').AdminView>
   /** How a request is going, and the bot's answer once it has one. */
   request(id: string): Promise<OfferRequest>
+
+  /** Who runs each team and who holds each draft pick: the bot's records, the one copy the bot and the site read.
+   *  Works signed out (owners by name). `fresh`: skip the server's few seconds of cache. */
+  league(fresh?: boolean): Promise<import('../../../server/league.js').LeagueView>
+  /** Ask the bot to change one (the Admin page). The bot does it only for a Discord admin. Resolves with the request's id. */
+  askLeague(action: import('../../../server/league.js').LeagueAction, payload: OfferPayload): Promise<{ request: string }>
 }
 
 /** Admins can do everything; others only what's been ticked for them. */

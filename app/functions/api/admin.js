@@ -6,11 +6,11 @@
 // in the bot's "trade_roles" document under `override` (the Trade override role), or the answer is a 403 and nothing
 // else is read. Nothing here is cached at the edge. Read-only: the actions stay where they are. The rules are in
 // app/server/admin.js; the quiet streaks and inbox health in it are never published anywhere else.
-import { botDoc, botDocs, hasBot, reply, say, whoIs } from '../../server/bot.js'
+import { botDoc, botDocs, hasBot, reply, say, teamOwners, whoIs } from '../../server/bot.js'
 import { rolesOf } from '../../server/trades.js'
 import { adminView } from '../../server/admin.js'
 
-const real = { fetch: (...a) => fetch(...a), docs: botDocs, doc: botDoc }
+const real = { fetch: (...a) => fetch(...a), owners: teamOwners, docs: botDocs, doc: botDoc }
 export const HONCHOS_ONLY = 'Head honchos only. This page is for the people with the trade override role.'
 
 export async function admin(request, env, io = real) {

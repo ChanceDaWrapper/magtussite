@@ -87,8 +87,8 @@ function fillSide(t: TradeCard, team: string, byId: Map<string, Player>, picks: 
 export function fillTrade(given: TradeCard, players: Player[] | null | undefined, file: TradeFile | null | undefined): Filled {
   const byId = new Map((players ?? []).map(p => [String(p.id), p]))
   const picks = new Map((file?.picks ?? []).map(p => [`${p.year}-${p.rnd}-${p.orig}`, p]))
-  // Approved, and the latest pull from Madden shows every piece on its new team: it's been made in game.
-  const inGame = madeInGame(given, id => { const p = byId.get(id); return p ? { name: p.name, team: p.team } : null }, key => picks.get(key)?.owner ?? null)
+  // Approved, and the latest pull from Madden shows every player on his new team: it's been made in game.
+  const inGame = madeInGame(given, id => { const p = byId.get(id); return p ? { name: p.name, team: p.team } : null })
   const t: TradeCard = inGame ? { ...given, status: 'done' } : given
   const a = fillSide(t, t.teams[0], byId, picks), b = fillSide(t, t.teams[1], byId, picks)
   const top = Math.max(a.value, b.value), gap = Math.abs(a.value - b.value)

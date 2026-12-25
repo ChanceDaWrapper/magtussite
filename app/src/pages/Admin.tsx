@@ -3,7 +3,10 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useLeague } from '../lib/league'
 import { useAuth } from '../lib/live/auth'
 import { projShort, useClassIndex, useDraftClass, useLiveDraft, useNow, type DraftClass, type Prospect } from '../lib/live/draft'
-import { clockLeft, onTheClock, PERMS, type Activity, type Backend, type LiveDraft, type Member, type Slot, type TeamLink } from '../lib/live/types'
+import { clockLeft, onTheClock, PERMS, type Activity, type Backend, type LeagueAction, type LeagueView, type LiveDraft, type Member, type PickRow, type Slot, type TeamLink } from '../lib/live/types'
+import { sendRequest } from '../lib/offers'
+import { forgetPickLedger, useTradeFiles } from '../lib/tradeview'
+import { pickDiff, pickSummary, readPickFile } from '../../server/league.js'
 import { ago } from '../lib/format'
 import { Card, Loading, Logo, PageHead, Tabs } from '../components/ui'
 import Economy from './AdminEconomy'
@@ -15,12 +18,13 @@ import { useHoncho } from '../lib/block'
 // and is listed in TABS below with the permission it needs, so adding an admin tool is: write the component, add
 // one line to TABS. What a member may do here is decided by the database (supabase/schema.sql), not by this page:
 // hiding a tab is only tidiness.
-type TabKey = 'dashboard' | 'draft' | 'members' | 'mc' | 'devtrait' | 'data' | 'activity'
+type TabKey = 'dashboard' | 'draft' | 'members' | 'picks' | 'mc' | 'devtrait' | 'data' | 'activity'
 type Ctx = { backend: Backend; me: Member; say: (msg: string, bad?: boolean) => void }
 const TABS: { key: TabKey; label: string; show: (can: ReturnType<typeof useAuth>['can'], honcho: boolean) => boolean; render: (c: Ctx) => ReactNode }[] = [
   { key: 'dashboard', label: 'Dashboard', show: (_, honcho) => honcho, render: c => <Dashboard backend={c.backend} /> },
   { key: 'draft', label: 'Draft', show: can => can('draft.run') || can('draft.manage'), render: c => <DraftDesk {...c} /> },
   { key: 'members', label: 'Members', show: can => can('members.manage'), render: c => <Members {...c} /> },
+  { key: 'picks', label: 'Draft picks', show: can => can('picks.manage'), render: c => <DraftPicks {...c} /> },
   { key: 'mc', label: 'MC', show: can => can('mc.view'), render: c => <Economy backend={c.backend} /> },
   { key: 'devtrait', label: 'Dev traits', show: can => can('devtrait.manage'), render: c => <DevTraits backend={c.backend} say={c.say} /> },
   { key: 'data', label: 'League data', show: can => can('ea.import'), render: c => <LeagueData {...c} /> },
@@ -238,114 +242,142 @@ function FixAndTrade({ backend, draft, cls, byId, busy, act, teamNames }: { back
 type Who = 'all' | 'owners' | 'noteam' | 'staff'
 const WHO: { v: Who; label: string }[] = [{ v: 'all', label: 'Everyone' }, { v: 'owners', label: 'Owners' }, { v: 'noteam', label: 'No team' }, { v: 'staff', label: 'Commissioners' }]
 
+/** Ask the Discord bot to change something (who runs a team, who holds a pick) and say its answer. The bot is the one
+ *  record of both and does it only for a Discord admin; the site's copy follows. */
+function useBotAsk(say: Ctx['say'], after: () => void) {
+  const [busy, setBusy] = useState(false)
+  const ask = useCallback(async (action: LeagueAction, payload: Record<string, unknown>) => {
+    setBusy(true)
+    say('Sent to the bot…')
+    try {
+      const r = await sendRequest(action, payload)
+      say(r.message, !r.ok || !!r.pending)
+      return r
+    } finally { setBusy(false); after() }
+  }, [say, after])
+  return { busy, ask }
+}
+
 function Members({ backend, me, say }: Ctx) {
   const { teams } = useLeague()
   const [list, setList] = useState<Member[] | null>(null)
   const [links, setLinks] = useState<TeamLink[] | null>(null)
+  const [league, setLeague] = useState<LeagueView | null | 'off'>(null)
   const [q, setQ] = useState('')
   const [who, setWho] = useState<Who>('all')
-  const { busy, run } = useAction(say)
+  const { busy: saving, run } = useAction(say)
   const load = useCallback(() => {
     backend.members().then(setList).catch(e => say(String(e?.message ?? e), true))
     backend.teamLinks().then(setLinks).catch(e => say(String(e?.message ?? e), true))
+    backend.league(true).then(setLeague).catch(() => setLeague('off'))
   }, [backend, say])
   useEffect(load, [load])
+  const { busy: asking, ask } = useBotAsk(say, load)
   if (!list) return <Loading what="Loading members" />
+  const busy = saving || asking
   const isAdmin = me.role === 'admin'
-  const save = (m: Member, patch: Partial<Pick<Member, 'team' | 'role' | 'perms'>>) =>
+  const save = (m: Member, patch: Partial<Pick<Member, 'role' | 'perms'>>) =>
     run(async () => { await backend.updateMember(m.id, { team: m.team, role: m.role, perms: m.perms, ...patch }); load() }, `${m.username} updated.`)
   const names = [...teams.keys()].sort()
-  const byTeam = new Map<string, Member[]>()
-  list.forEach(m => { if (m.team) byTeam.set(m.team, [...(byTeam.get(m.team) ?? []), m]) })
-  /** Give a team to one member (or to nobody), taking it from whoever had it: one team, one member. */
-  const setOwner = (team: string, id: string) => {
-    const next = list.find(m => m.id === id) ?? null, had = byTeam.get(team) ?? []
-    run(async () => {
-      if (next) await backend.updateMember(next.id, { team, role: next.role, perms: next.perms })
-      for (const m of had) if (m.id !== next?.id) await backend.updateMember(m.id, { team: null, role: m.role, perms: m.perms })
-      load()
-    }, next ? `${next.username} now has the ${team}.` : `The ${team} have no member now.`)
-  }
+  const owners = league && league !== 'off' ? league.owners : null
+  /** Who runs each team: the bot's record. The site's own copy (members.team) only while the bot isn't reachable. */
+  const teamOf = (m: Member) => (owners ? Object.keys(owners).find(t => owners[t].discord_id && owners[t].discord_id === m.discordId) ?? null : m.team)
+  const setOwner = (team: string, discordId: string) => (discordId ? ask('team.assign', { team, discord_id: discordId }) : ask('team.unassign', { team }))
   const staff = (m: Member) => m.role === 'admin' || m.perms.length > 0
-  const count: Record<Who, number> = { all: list.length, owners: list.filter(m => m.team).length, noteam: list.filter(m => !m.team).length, staff: list.filter(staff).length }
+  const count: Record<Who, number> = { all: list.length, owners: list.filter(m => teamOf(m)).length, noteam: list.filter(m => !teamOf(m)).length, staff: list.filter(staff).length }
   const s = q.trim().toLowerCase()
-  const shown = list.filter(m => (who === 'all' || (who === 'owners' ? !!m.team : who === 'noteam' ? !m.team : staff(m)))
-    && (!s || `${m.username} ${m.team ?? ''} ${m.discordId ?? ''}`.toLowerCase().includes(s)))
-  const unowned = names.filter(t => !byTeam.has(t))
+  const shown = list.filter(m => (who === 'all' || (who === 'owners' ? !!teamOf(m) : who === 'noteam' ? !teamOf(m) : staff(m)))
+    && (!s || `${m.username} ${teamOf(m) ?? ''} ${m.discordId ?? ''}`.toLowerCase().includes(s)))
+  const unowned = owners ? names.filter(t => !owners[t]) : []
   return (
     <div className="grid" style={{ gap: 16 }}>
-      <TeamBoard names={names} list={list} byTeam={byTeam} links={links} busy={busy} setOwner={setOwner} />
+      <TeamBoard names={names} list={list} owners={owners} off={league === 'off'} busy={busy} setOwner={setOwner} />
       <Card title="Members" sub={`${list.length} signed in so far · ${list.filter(m => m.role === 'admin').length} admin(s) · ${count.noteam} without a team`}
         right={<span className="dr-row"><Tabs value={who} options={WHO.map(w => ({ v: w.v, label: `${w.label} ${count[w.v]}` }))} onChange={setWho} />
           <input className="input" type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="Name, team or Discord ID" aria-label="Find a member" /></span>}>
-        <p className="muted" style={{ maxWidth: '75ch' }}>Someone appears here the first time they sign in with Discord. Give them their team, and tick anything they should be able to do. Admins can do everything, including this page.{!isAdmin && ' You can change teams; only an admin can change roles and permissions.'}</p>
+        <p className="muted" style={{ maxWidth: '75ch' }}>Someone appears here the first time they sign in with Discord. Give them their team (the Discord bot does it, and it’s the same as <code>/team assign</code>), and tick anything they should be able to do. Admins can do everything, including this page.{!isAdmin && ' Team changes are applied by the Discord bot and need a Discord admin (the bot checks your Discord roles); only a site admin can change roles and permissions.'}</p>
         <div className="table-wrap">
           <table className="t dr-members">
             <thead><tr><th>Member</th><th>Team</th><th>Role</th><th>May also…</th><th>Last seen</th></tr></thead>
             <tbody>
-              {shown.map(m => (
-                <tr key={m.id}>
-                  <td><span className="dr-row">{m.avatar ? <img className="dr-avatar" src={m.avatar} alt="" /> : <span className="dr-avatar">{m.username[0]?.toUpperCase()}</span>}
-                    <span><b>{m.username}</b>{m.id === me.id && <> <span className="pill">you</span></>}<small className="dr-sub num" title="Discord ID">{m.discordId ?? 'no Discord ID on this sign-in'}</small></span></span></td>
-                  <td><span className="dr-row">{m.team && <Logo team={m.team} size={22} />}
-                    <select className="select" value={m.team ?? ''} disabled={busy} onChange={e => save(m, { team: e.target.value || null })} aria-label={`Team for ${m.username}`}>
-                      <option value="">No team</option>{names.map(t => <option key={t} value={t}>{t}{byTeam.has(t) && m.team !== t ? ' (has a member)' : ''}</option>)}
-                    </select></span></td>
-                  <td><select className="select" value={m.role} disabled={busy || !isAdmin} onChange={e => save(m, { role: e.target.value as Member['role'] })} aria-label={`Role for ${m.username}`}><option value="member">Member</option><option value="admin">Admin</option></select></td>
-                  <td>{m.role === 'admin' ? <span className="muted">Everything</span> : (
-                    <span className="dr-perms">{PERMS.map(p => <label key={p.key} title={p.about}><input type="checkbox" checked={m.perms.includes(p.key)} disabled={busy || !isAdmin}
-                      onChange={e => save(m, { perms: e.target.checked ? [...m.perms, p.key] : m.perms.filter(x => x !== p.key) })} /> {p.label}</label>)}
-                      {isAdmin && <span className="dr-permset">
-                        <button type="button" className="dr-link" disabled={busy || PERMS.every(p => m.perms.includes(p.key))} onClick={() => save(m, { perms: PERMS.map(p => p.key) })} aria-label={`Tick everything for ${m.username}`}>All</button>
-                        <button type="button" className="dr-link" disabled={busy || !m.perms.length} onClick={() => save(m, { perms: [] })} aria-label={`Untick everything for ${m.username}`}>None</button></span>}</span>)}</td>
-                  <td className="muted">{m.lastSeen ? ago(Date.parse(m.lastSeen)) : '—'}</td>
-                </tr>
-              ))}
+              {shown.map(m => {
+                const team = teamOf(m)
+                return (
+                  <tr key={m.id}>
+                    <td><span className="dr-row">{m.avatar ? <img className="dr-avatar" src={m.avatar} alt="" /> : <span className="dr-avatar">{m.username[0]?.toUpperCase()}</span>}
+                      <span><b>{m.username}</b>{m.id === me.id && <> <span className="pill">you</span></>}<small className="dr-sub num" title="Discord ID">{m.discordId ?? 'no Discord ID on this sign-in'}</small></span></span></td>
+                    <td><span className="dr-row">{team && <Logo team={team} size={22} />}
+                      <select className="select" value={team ?? ''} disabled={busy || !m.discordId || !owners} title={!m.discordId ? 'No Discord account on this sign-in, so the bot can’t give them a team' : undefined}
+                        onChange={e => void (e.target.value ? setOwner(e.target.value, m.discordId ?? '') : team && setOwner(team, ''))} aria-label={`Team for ${m.username}`}>
+                        <option value="">No team</option>{names.map(t => <option key={t} value={t}>{t}{owners?.[t] && team !== t ? ` (${owners[t].name || 'has an owner'})` : ''}</option>)}
+                      </select></span></td>
+                    <td><select className="select" value={m.role} disabled={busy || !isAdmin} onChange={e => save(m, { role: e.target.value as Member['role'] })} aria-label={`Role for ${m.username}`}><option value="member">Member</option><option value="admin">Admin</option></select></td>
+                    <td>{m.role === 'admin' ? <span className="muted">Everything</span> : (
+                      <span className="dr-perms">{PERMS.map(p => <label key={p.key} title={p.about}><input type="checkbox" checked={m.perms.includes(p.key)} disabled={busy || !isAdmin}
+                        onChange={e => save(m, { perms: e.target.checked ? [...m.perms, p.key] : m.perms.filter(x => x !== p.key) })} /> {p.label}</label>)}
+                        {isAdmin && <span className="dr-permset">
+                          <button type="button" className="dr-link" disabled={busy || PERMS.every(p => m.perms.includes(p.key))} onClick={() => save(m, { perms: PERMS.map(p => p.key) })} aria-label={`Tick everything for ${m.username}`}>All</button>
+                          <button type="button" className="dr-link" disabled={busy || !m.perms.length} onClick={() => save(m, { perms: [] })} aria-label={`Untick everything for ${m.username}`}>None</button></span>}</span>)}</td>
+                    <td className="muted">{m.lastSeen ? ago(Date.parse(m.lastSeen)) : '—'}</td>
+                  </tr>
+                )
+              })}
             </tbody>
           </table>
         </div>
         {!shown.length && <div className="empty">Nobody matches.</div>}
       </Card>
-      <TeamLinks backend={backend} say={say} names={names} links={links} onChange={load} />
+      <TeamLinks links={links} />
       <Card title="What each permission allows">
         <ul className="dr-permlist">{PERMS.map(p => <li key={p.key}><b>{p.label}</b> <span className="muted">{p.about}</span></li>)}<li><b>Admin</b> <span className="muted">All of the above, plus changing roles and permissions. The last admin can’t be demoted.</span></li></ul>
-        {unowned.length > 0 && <p className="muted">No member yet for: {unowned.join(', ')}.</p>}
+        {unowned.length > 0 && <p className="muted">Nobody runs: {unowned.join(', ')}.</p>}
       </Card>
     </div>
   )
 }
 
-/** Every team on one screen: the member who has it on the site, who the league's own list says owns it, and whether
- *  that owner has signed in yet. Pick a member here to hand a team over. */
-function TeamBoard({ names, list, byTeam, links, busy, setOwner }: { names: string[]; list: Member[]; byTeam: Map<string, Member[]>; links: TeamLink[] | null; busy: boolean; setOwner: (team: string, id: string) => void }) {
-  const free = list.filter(m => !m.team)
-  const rows = names.map(team => {
-    const owners = byTeam.get(team) ?? [], link = links?.find(l => l.team === team) ?? null
-    return { team, owners, link, state: owners.length ? 'in' as const : link ? 'wait' as const : 'none' as const }
+/** Every team on one screen: who runs it (the Discord bot's record, the one the bot and the site both go by), and
+ *  whether that member has signed in to the site yet. Pick a member, or type a Discord ID for someone who hasn't
+ *  signed in, and the bot hands the team over (taking it from whoever had it, and freeing the team they leave). */
+function TeamBoard({ names, list, owners, off, busy, setOwner }: { names: string[]; list: Member[]; owners: LeagueView['owners'] | null; off: boolean; busy: boolean; setOwner: (team: string, discordId: string) => void }) {
+  const [team, setTeam] = useState(names[0] ?? '')
+  const [id, setId] = useState('')
+  if (!owners) {
+    return <Card title="Every team"><div className="empty">{off ? 'The Discord bot’s records can’t be read on this site right now, so teams can’t be changed here. /team assign in Discord still works.' : <Loading what="Asking the bot who runs each team" />}</div></Card>
+  }
+  const byDiscord = new Map(list.filter(m => m.discordId).map(m => [m.discordId as string, m]))
+  const taken = new Set(Object.values(owners).map(o => o.discord_id))
+  const free = list.filter(m => m.discordId && !taken.has(m.discordId))
+  const rows = names.map(t => {
+    const o = owners[t] ?? null, member = o?.discord_id ? byDiscord.get(o.discord_id) ?? null : null
+    return { t, o, member, state: o ? (member ? 'in' as const : 'wait' as const) : 'none' as const }
   })
   const n = (state: string) => rows.filter(r => r.state === state).length
   return (
-    <Card flush title="Every team" sub={`${n('in')} with a member · ${n('wait')} linked and waiting for a first sign-in · ${n('none')} with no one`}>
+    <Card flush title="Every team" sub={`${n('in')} run by a member who has signed in · ${n('wait')} waiting for their first sign-in · ${n('none')} with no one`}>
+      <div className="dr-row" style={{ margin: '10px 16px 14px', flexWrap: 'wrap' }}>
+        <span className="muted">Someone who hasn’t signed in yet:</span>
+        <select className="select" value={team} onChange={e => setTeam(e.target.value)} aria-label="Team">{names.map(x => <option key={x}>{x}</option>)}</select>
+        <input className="input" value={id} onChange={e => setId(e.target.value.replace(/\D/g, ''))} placeholder="Discord ID (right-click a user → Copy User ID)" aria-label="Discord ID" style={{ width: 300, maxWidth: '100%' }} />
+        <button type="button" className="btn" disabled={busy || id.length < 15} onClick={() => { setOwner(team, id); setId('') }}>Give them the {team}</button>
+      </div>
       <div className="table-wrap">
         <table className="t dr-members">
-          <thead><tr><th>Team</th><th>Member on the site</th><th>League’s list</th><th>Status</th><th>Last seen</th></tr></thead>
+          <thead><tr><th>Team</th><th>Runs it (the bot’s record)</th><th>Discord ID</th><th>Status</th><th>Last seen</th></tr></thead>
           <tbody>
-            {rows.map(({ team, owners, link, state }) => {
-              const cur = owners[0]
-              return (
-                <tr key={team}>
-                  <td><span className="dr-row"><Logo team={team} size={22} /><b>{team}</b></span></td>
-                  <td><select className="select" value={cur?.id ?? ''} disabled={busy} onChange={e => setOwner(team, e.target.value)} aria-label={`Member for the ${team}`}>
-                    <option value="">No member</option>
-                    {cur && <option value={cur.id}>{cur.username}</option>}
-                    {free.map(m => <option key={m.id} value={m.id}>{m.username}</option>)}
-                  </select>{owners.length > 1 && <small className="dr-sub">also {owners.slice(1).map(m => m.username).join(', ')}</small>}</td>
-                  <td>{link ? <>{link.ownerName ?? <span className="muted">no name</span>}<small className="dr-sub num">{link.discordId}</small></> : <span className="muted">not listed</span>}</td>
-                  <td><span className={`pill ${state === 'in' ? 'in' : state === 'wait' ? 'gold' : 'out'}`}>{state === 'in' ? 'Signed in' : state === 'wait' ? 'Waiting for first sign-in' : 'No owner'}</span></td>
-                  <td className="muted">{cur?.lastSeen ? ago(Date.parse(cur.lastSeen)) : '—'}</td>
-                </tr>
-              )
-            })}
+            {rows.map(({ t, o, member, state }) => (
+              <tr key={t}>
+                <td><span className="dr-row"><Logo team={t} size={22} /><b>{t}</b></span></td>
+                <td><select className="select" value={o?.discord_id ?? ''} disabled={busy} onChange={e => setOwner(t, e.target.value)} aria-label={`Who runs the ${t}`}>
+                  <option value="">No one</option>
+                  {o && <option value={o.discord_id}>{member?.username ?? o.name ?? o.discord_id}</option>}
+                  {free.map(m => <option key={m.id} value={m.discordId as string}>{m.username}</option>)}
+                </select>{member && o?.name && o.name !== member.username && <small className="dr-sub">{o.name} in Discord</small>}</td>
+                <td className="num muted">{o?.discord_id ?? '—'}</td>
+                <td><span className={`pill ${state === 'in' ? 'in' : state === 'wait' ? 'gold' : 'out'}`}>{state === 'in' ? 'Signed in' : state === 'wait' ? 'Waiting for first sign-in' : 'No owner'}</span></td>
+                <td className="muted">{member?.lastSeen ? ago(Date.parse(member.lastSeen)) : '—'}</td>
+              </tr>
+            ))}
           </tbody>
         </table>
       </div>
@@ -353,38 +385,108 @@ function TeamBoard({ names, list, byTeam, links, busy, setOwner }: { names: stri
   )
 }
 
-/** Discord accounts linked to teams: an owner who signs in with a linked account lands on their team automatically.
- *  The league's own list (Side Scripts/Data/discord_ids.csv) arrives with every EA sync; links added here win over it. */
-function TeamLinks({ backend, say, names, links, onChange }: { backend: Backend; say: Ctx['say']; names: string[]; links: TeamLink[] | null; onChange: () => void }) {
-  const [id, setId] = useState('')
-  const [team, setTeam] = useState(names[0] ?? '')
-  const { busy, run } = useAction(say)
-  const done = onChange
-  const unlinked = links ? names.filter(n => !links.some(l => l.team === n)) : []
+/** The website's own copy of who runs each team, which signing in reads: the bot writes it after every change (and
+ *  puts it right every 5 minutes), so it's shown here, not edited. */
+function TeamLinks({ links }: { links: TeamLink[] | null }) {
+  const from = (s: TeamLink['source']) => (s === 'bot' ? 'Discord bot' : s === 'admin' ? 'Admin page (old)' : 'League file (old)')
   return (
-    <Card title="Discord links" sub={links ? `${links.length} linked · ${links.filter(l => l.member).length} of them have signed in · ${unlinked.length} team(s) with no Discord ID` : undefined}>
-      <p className="muted" style={{ maxWidth: '78ch' }}>An owner whose Discord account is listed here gets their team the moment they first sign in; nobody has to join them by hand. The league’s list (<code>Side Scripts/Data/discord_ids.csv</code>) comes in with every EA sync. Add or change one here and it stays, whatever the file says.</p>
-      <div className="dr-row" style={{ margin: '10px 0 14px' }}>
-        <input className="input" value={id} onChange={e => setId(e.target.value.trim())} placeholder="Discord ID (right-click a user → Copy User ID)" aria-label="Discord ID" style={{ width: 300, maxWidth: '100%' }} />
-        <select className="select" value={team} onChange={e => setTeam(e.target.value)} aria-label="Team">{names.map(n => <option key={n}>{n}</option>)}</select>
-        <button type="button" className="btn" disabled={busy || !id} onClick={() => run(async () => { await backend.setTeamLink(id, team); setId(''); done() }, `Linked to the ${team}.`)}>Link</button>
-      </div>
+    <Card title="Discord links on the website" sub={links ? `${links.length} linked · ${links.filter(l => l.member).length} of them have signed in` : undefined}>
+      <p className="muted" style={{ maxWidth: '78ch' }}>The website’s copy of the bot’s record, so an owner lands on their team the moment they first sign in. The bot keeps it in step after every change; change a team on the board above (or with <code>/team assign</code>), not here. A link marked “old” was made before the bot kept this copy, and the bot replaces it once it has someone on that team.</p>
       {!links ? <Loading /> : (
         <div className="table-wrap">
           <table className="t">
-            <thead><tr><th>Team</th><th>Owner</th><th>Discord ID</th><th>Signed in as</th><th>From</th><th /></tr></thead>
+            <thead><tr><th>Team</th><th>Owner</th><th>Discord ID</th><th>Signed in as</th><th>From</th></tr></thead>
             <tbody>{links.map(l => (
               <tr key={l.discordId}>
                 <td><span className="dr-row"><Logo team={l.team} size={20} />{l.team}</span></td><td>{l.ownerName ?? '—'}</td><td className="num muted">{l.discordId}</td>
-                <td>{l.member ?? <span className="muted">not yet</span>}</td><td><span className="pill">{l.source === 'admin' ? 'Admin page' : 'League file'}</span></td>
-                <td style={{ textAlign: 'right' }}><Confirm label="Remove" ask="Remove this link?" yes="Remove" disabled={busy} onYes={() => run(async () => { await backend.deleteTeamLink(l.discordId); done() }, 'Link removed.')} /></td>
+                <td>{l.member ?? <span className="muted">not yet</span>}</td><td><span className="pill">{from(l.source)}</span></td>
               </tr>))}
             </tbody>
           </table>
         </div>
       )}
-      {unlinked.length > 0 && <p className="muted" style={{ marginTop: 10 }}>No Discord ID yet: {unlinked.join(', ')}.</p>}
     </Card>
+  )
+}
+
+// ============================================================ DRAFT PICKS ============================================================
+/** Who holds every draft pick: the bot's pick ledger, the one record the bot trades from and every trade page shows.
+ *  Import it from Madden's draft pick screens (a file), then fix one pick by hand when needed. Approved trades move
+ *  picks in it by themselves. */
+function DraftPicks({ backend, say }: Ctx) {
+  const { teams } = useLeague()
+  const files = useTradeFiles()
+  const [league, setLeague] = useState<LeagueView | null | 'off'>(null)
+  const load = useCallback(() => { forgetPickLedger(); backend.league(true).then(setLeague).catch(() => setLeague('off')) }, [backend])
+  useEffect(load, [load])
+  const { busy, ask } = useBotAsk(say, load)
+  const [file, setFile] = useState<{ name: string; rows: PickRow[]; problems: string[] } | null>(null)
+  const names = [...teams.keys()].sort()
+  const abbr = useMemo(() => Object.fromEntries([...teams.values()].map(t => [t.abbr, t.name])), [teams])
+  const ledger = league && league !== 'off' ? league.picks : null
+  /** Who holds a pick now, as the site shows it: the ledger (its original team for a pick it doesn't list), else trade.json. */
+  const held = useMemo(() => new Map((files?.trade?.picks ?? []).map(p => [`${p.year}-${p.rnd}-${p.orig}`, p.owner])), [files])
+  const years = useMemo(() => [...new Set((files?.trade?.picks ?? []).map(p => p.year))].sort(), [files])
+  const [one, setOne] = useState({ year: 0, rnd: 1, orig: names[0] ?? '', owner: names[0] ?? '', reason: '' })
+  const year = one.year || years[0] || 0
+  const key = `${year}-${one.rnd}-${one.orig}`
+  if (league === null || !files) return <Loading what="Asking the bot who holds each pick" />
+  if (league === 'off') return <Card title="Draft picks"><div className="empty">The Discord bot’s records can’t be read on this site right now. Try again in a minute.</div></Card>
+
+  const read = async (f: File) => {
+    const text = await f.text()
+    const got = readPickFile(text, abbr)
+    const sum = pickSummary(got.rows)
+    setFile({ name: f.name, rows: got.rows, problems: [...got.problems, ...sum.problems] })
+  }
+  const summary = file ? pickSummary(file.rows) : null
+  const diff = file ? pickDiff(file.rows, k => held.get(k)) : []
+  const first = file && file.rows.length ? Math.min(...file.rows.map(r => r.year)) : null
+  return (
+    <div className="grid" style={{ gap: 16 }}>
+      <Card title="Who holds each pick" sub={ledger ? `Imported ${ledger.importedAt ? ago(ledger.importedAt * 1000) : ''}${ledger.importedBy ? ` by ${ledger.importedBy}` : ''} · the ${ledger.years.join(', ')} drafts · ${Object.keys(ledger.owners).length} picks listed (any other is its original team’s)` : 'Not imported yet'}>
+        <p className="muted" style={{ maxWidth: '78ch' }}>
+          {ledger
+            ? <>The Discord bot keeps this list and trades from it; every trade page on the site shows it. An approved trade moves its picks here by itself, the moment it’s approved. A pick an import doesn’t cover keeps the owner it had here (its original team, unless a trade or a fix moved it).</>
+            : <>Until the first import the bot and the site both go by the trade log in <code>trade.json</code>, which can miss trades made in Madden. Import Madden’s draft pick screens below to make this the one list.</>}
+        </p>
+      </Card>
+
+      <Card title="Import from Madden" sub="A file with one row per pick: owner_team, year, round, pick (overall), from_abbr (blank for a team’s own pick).">
+        <p className="muted" style={{ maxWidth: '78ch' }}>Only the picks in the file change, in one step. The first year must have every pick; later years can be partial (what’s left out is left as it is). If the file gives a pick a trade had moved to another team, the bot does what the file says and names that trade in its answer. Approved trades still waiting to be made in Madden are applied again after the import. The bot checks the file again before it saves anything.</p>
+        <input type="file" accept=".csv,text/csv" disabled={busy} onChange={e => { const f = e.target.files?.[0]; if (f) void read(f) }} aria-label="Pick file" />
+        {file && summary && (
+          <div style={{ marginTop: 12 }}>
+            <p><b>{file.name}</b>: {file.rows.length} picks ({Object.entries(summary.perYear).map(([y, n]) => `${y}: ${n}`).join(' · ')}).{first !== null && (summary.perYear[first] ?? 0) < names.length * 7 && <span className="dr-danger"> The {first} draft needs all {names.length * 7} picks.</span>}</p>
+            {file.problems.length > 0 && <ul className="dr-danger">{file.problems.slice(0, 20).map(p => <li key={p}>{p}</li>)}{file.problems.length > 20 && <li>…and {file.problems.length - 20} more</li>}</ul>}
+            <p className="muted">{diff.length} pick(s) change hands against what the site shows now:</p>
+            {diff.length > 0 && (
+              <div className="table-wrap" style={{ maxHeight: 320, overflow: 'auto' }}>
+                <table className="t"><thead><tr><th>Pick</th><th>Now</th><th>After</th></tr></thead>
+                  <tbody>{diff.map(d => <tr key={d.key}><td className="num">{d.key}</td><td>{d.from}</td><td><b>{d.to}</b></td></tr>)}</tbody></table>
+              </div>
+            )}
+            <div className="dr-row" style={{ marginTop: 10 }}>
+              <Confirm label={`Import ${file.rows.length} picks`} ask="Replace the whole pick list with this file?" yes="Import" disabled={busy || file.problems.length > 0 || !file.rows.length}
+                onYes={() => void ask('picks.import', { rows: file.rows }).then(r => { if (r.ok && !r.pending) setFile(null) })} />
+              <button type="button" className="btn ghost" disabled={busy} onClick={() => setFile(null)}>Clear</button>
+            </div>
+          </div>
+        )}
+      </Card>
+
+      <Card title="Move one pick" sub={ledger ? `Now: ${key} is the ${held.get(key) ?? one.orig}’` : 'Import the picks first'}>
+        <div className="dr-row" style={{ flexWrap: 'wrap' }}>
+          <select className="select" value={year} onChange={e => setOne({ ...one, year: Number(e.target.value) })} aria-label="Draft year">{years.map(y => <option key={y} value={y}>{y}</option>)}</select>
+          <select className="select" value={one.rnd} onChange={e => setOne({ ...one, rnd: Number(e.target.value) })} aria-label="Round">{[1, 2, 3, 4, 5, 6, 7].map(r => <option key={r} value={r}>Round {r}</option>)}</select>
+          <select className="select" value={one.orig} onChange={e => setOne({ ...one, orig: e.target.value })} aria-label="Original team">{names.map(t => <option key={t} value={t}>{t}’ own</option>)}</select>
+          <span className="muted">now held by</span>
+          <select className="select" value={one.owner} onChange={e => setOne({ ...one, owner: e.target.value })} aria-label="New owner">{names.map(t => <option key={t}>{t}</option>)}</select>
+          <input className="input" value={one.reason} onChange={e => setOne({ ...one, reason: e.target.value })} placeholder="Why (kept with the pick)" aria-label="Reason" style={{ width: 260, maxWidth: '100%' }} />
+          <button type="button" className="btn" disabled={busy || !ledger || !one.reason.trim()} onClick={() => void ask('picks.set', { key, owner: one.owner, reason: one.reason.trim() }).then(r => { if (r.ok) setOne({ ...one, reason: '' }) })}>Move it</button>
+        </div>
+      </Card>
+    </div>
   )
 }
 

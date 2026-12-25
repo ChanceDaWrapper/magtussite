@@ -103,6 +103,8 @@ export function supabaseBackend(url: string, anonKey: string): Backend {
       fail(error)
       return (data as MemberRow[]).map(member)
     },
+    // p_team: the member's team as it is. schema.sql's member_update ignores it now, but a database still on the older
+    // function writes it, so sending anything else would clear their team there. Drop it once every database is updated.
     async updateMember(id, patch) { await rpc('member_update', { p_id: id, p_team: patch.team ?? '', p_role: patch.role, p_perms: patch.perms }) },
 
     async watchlist() {
@@ -153,8 +155,6 @@ export function supabaseBackend(url: string, anonKey: string): Backend {
       return (l.data as { discord_id: string; team: string; owner_name: string | null; source: TeamLink['source'] }[])
         .map((r): TeamLink => ({ discordId: r.discord_id, team: r.team, ownerName: r.owner_name, source: r.source, member: who.get(r.discord_id) ?? null }))
     },
-    async setTeamLink(discordId, team) { await rpc('team_link_set', { p_discord_id: discordId, p_team: team }) },
-    async deleteTeamLink(discordId) { await rpc('team_link_delete', { p_discord_id: discordId }) },
 
     async devOverrides(season) {
       const { data, error } = await db.from('dev_overrides').select('season, player_id, mode, tier, note, updated_at, updated_by').eq('season', season).order('updated_at', { ascending: false })
@@ -197,6 +197,8 @@ export function supabaseBackend(url: string, anonKey: string): Backend {
     admin: () => api('/api/admin'),
     askOffers: (action, payload) => api<{ request: string }>('/api/offers', { action, payload }),
     request: id => api<OfferRequest>(`/api/offers?request=${encodeURIComponent(id)}`),
+    league: fresh => open(`/api/league${fresh ? '?fresh=1' : ''}`),
+    askLeague: (action, payload) => api<{ request: string }>('/api/league', { action, payload }),
   }
 
 }

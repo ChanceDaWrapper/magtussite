@@ -12,10 +12,10 @@
 // No sign-in is needed for a trade that has been sent to the committee, so the link works for anyone who clicks it.
 // Who voted which way, and each veto's reason, is public too. Signing in adds what's private: the trade's history
 // (team owners, staff) and trades still being built (their two owners, staff). The rules are in app/server/trades.js; the settings this needs are listed in app/server/bot.js.
-import { botDoc, botDocs, hasBot, kept, reply, say, whoIs } from '../../server/bot.js'
+import { botDoc, botDocs, hasBot, kept, reply, say, teamOwners, whoIs } from '../../server/bot.js'
 import { rolesOf, tradeList, tradeView } from '../../server/trades.js'
 
-const real = { fetch: (...a) => fetch(...a), docs: botDocs, doc: botDoc, kept }
+const real = { fetch: (...a) => fetch(...a), owners: teamOwners, docs: botDocs, doc: botDoc, kept }
 
 export async function trades(request, env, io = real) {
   if (!hasBot(env)) return say(503, 'Trades aren’t connected on this site yet (the server has no MONGODB_URI_READONLY). See docs/LIVE-SETUP.md.', { setup: true })
