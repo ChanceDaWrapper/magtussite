@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1798157948,
- "advancedAt": 1798152507,
+ "pulled": 1798165150,
+ "advancedAt": 1798159709,
  "id": "2-8-3",
  "season": 2,
  "year": 2028,
@@ -60,7 +60,7 @@
    "team": "Broncos",
    "user": "chancedawrapper",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": ""
   },
@@ -68,7 +68,7 @@
    "team": "Browns",
    "user": "In Da 347",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": ""
   },
@@ -76,7 +76,7 @@
    "team": "Buccaneers",
    "user": "AYOS0N",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": ""
   },
@@ -116,7 +116,7 @@
    "team": "Commanders",
    "user": "IamDouG777",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": ""
   },
@@ -252,7 +252,7 @@
    "team": "Steelers",
    "user": "WildCylinder422",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": ""
   },
