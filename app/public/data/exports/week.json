@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1798208413,
- "advancedAt": 1798202972,
+ "pulled": 1798215638,
+ "advancedAt": 1798210197,
  "id": "2-8-3",
  "season": 2,
  "year": 2028,
@@ -220,7 +220,7 @@
    "team": "Rams",
    "user": "Chi_Dinero",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": ""
   },
@@ -244,7 +244,7 @@
    "team": "Seahawks",
    "user": "BAG OF PHISH",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": ""
   },
