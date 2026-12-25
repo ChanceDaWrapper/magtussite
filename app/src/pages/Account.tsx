@@ -48,7 +48,7 @@ export default function Account() {
 
       <div className="dr-two section">
         <Card title="Your team">
-          {team ? (
+          {auth.teamLoading ? <p className="muted">Loading…</p> : team ? (
             <Link to={`/teams/${slug(team.name)}`} className="acct-team card-link">
               <Logo team={team.name} size={44} /><span><b>{team.city} {team.name}</b><span className="muted">{team.conf} · {team.div}</span></span>
             </Link>

@@ -8,10 +8,10 @@ import { Loading, PageHead } from './ui'
 /** Offers are for signed-in members who own a team. Anyone else gets a short note instead of `children`, which is given
  *  the member's team. */
 export function OwnerGate({ eyebrow, title, children }: { eyebrow: string; title: string; children: (team: string) => ReactNode }) {
-  const { configured, loading, me, signIn } = useAuth()
+  const { configured, loading, me, teamLoading, signIn } = useAuth()
   const head = <PageHead eyebrow={eyebrow} title={title} />
   if (!configured) return <div>{head}<div className="empty">Sign-in isn’t set up on this site yet.</div></div>
-  if (loading) return <Loading />
+  if (loading || teamLoading) return <Loading />
   if (!me) return (
     <div>{head}
       <div className="crash"><h2 className="display">Sign in as a team owner</h2>

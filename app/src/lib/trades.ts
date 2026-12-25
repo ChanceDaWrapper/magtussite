@@ -105,7 +105,8 @@ export function fillTrade(given: TradeCard, players: Player[] | null | undefined
 
 /** GET one of the site's own server functions. `token`: the member's sign-in, when there is one. */
 export async function askSite<T>(path: string, token?: string | null): Promise<T> {
-  const r = await fetch(path, token ? { headers: { Authorization: `Bearer ${token}` } } : undefined)
+  // Signed in, the answer is about you: never one the browser kept from before you signed in (some are cacheable).
+  const r = await fetch(path, token ? { headers: { Authorization: `Bearer ${token}` }, cache: 'no-store' } : undefined)
   // The dev server has no server functions: it answers every address with the site's own page.
   if (!(r.headers.get('content-type') ?? '').includes('json')) throw new Error(import.meta.env.DEV ? 'This comes from the site’s server, which the local dev server doesn’t run. It works on the published site.' : 'This isn’t connected on the site yet.')
   const body = await r.json().catch(() => ({})) as T & { message?: string }

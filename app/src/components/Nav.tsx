@@ -93,7 +93,7 @@ export function menus(ph: PhaseInfo | null, offers?: { waiting: number } | null)
 /** The foot of the sidebar: sign in with Discord, or who you are (with the Admin link for those who have one).
  *  Shows nothing at all when the site has no sign-in set up (lib/live/backend.ts). */
 function Account() {
-  const { configured, loading, me, admin, signIn, signOut } = useAuth()
+  const { configured, loading, me, teamLoading, admin, signIn, signOut } = useAuth()
   const honcho = useHoncho()
   if (!configured || loading) return null
   if (!me) return (
@@ -107,7 +107,7 @@ function Account() {
     <div className="sn-acct">
       <Link to="/account" className="sn-me" title="Your account">
         {me.avatar ? <img className="sn-avatar" src={me.avatar} alt="" width={32} height={32} /> : <span className="sn-avatar">{me.username[0]?.toUpperCase()}</span>}
-        <div className="sn-who"><b title={me.username}>{me.username}</b><small>{me.team ?? (me.role === 'admin' ? 'Admin' : 'Member')}</small></div>
+        <div className="sn-who"><b title={me.username}>{me.username}</b><small>{teamLoading ? '…' : me.team ?? (me.role === 'admin' ? 'Admin' : 'Member')}</small></div>
       </Link>
       <div className="sn-acct-links">{(admin || honcho) && <Link to="/admin">Admin</Link>}<button onClick={signOut}>Sign out</button></div>
     </div>
