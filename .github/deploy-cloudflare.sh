@@ -91,6 +91,9 @@ fi
 if [ "$reused" != "1" ]; then
   npm ci --no-audit --no-fund || fail "npm ci failed" "See the run's log on GitHub (Actions)."
   npm run build || fail "the site's build failed" "See the run's log on GitHub (Actions)."
+elif [ ! -d node_modules/mongodb ]; then
+  # A reused dist/ skips the build, but wrangler still bundles app/functions, which import mongodb: install the packages.
+  npm ci --no-audit --no-fund || fail "npm ci failed" "See the run's log on GitHub (Actions)."
 fi
 
 # 3. Upload. Run from app/ so Cloudflare also picks up app/functions (the Import button's /api/ea-sync).
