@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1798186815,
- "advancedAt": 1798181374,
+ "pulled": 1798194008,
+ "advancedAt": 1798188567,
  "id": "2-8-3",
  "season": 2,
  "year": 2028,
@@ -252,7 +252,7 @@
    "team": "Steelers",
    "user": "WildCylinder422",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": ""
   },
