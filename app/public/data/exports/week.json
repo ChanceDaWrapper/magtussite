@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1798165150,
- "advancedAt": 1798159709,
+ "pulled": 1798168267,
+ "advancedAt": 1798162826,
  "id": "2-8-3",
  "season": 2,
  "year": 2028,
@@ -76,7 +76,7 @@
    "team": "Buccaneers",
    "user": "AYOS0N",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": ""
   },
@@ -116,7 +116,7 @@
    "team": "Commanders",
    "user": "IamDouG777",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": ""
   },
@@ -132,7 +132,7 @@
    "team": "Dolphins",
    "user": "RiverMonster23",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": ""
   },
@@ -212,7 +212,7 @@
    "team": "Raiders",
    "user": "n8faz",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": ""
   },
@@ -276,7 +276,7 @@
    "team": "Vikings",
    "user": "SIEGE A 13",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": ""
   }
