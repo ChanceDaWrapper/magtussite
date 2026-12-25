@@ -79,6 +79,7 @@ export function menus(ph: PhaseInfo | null, offers?: { waiting: number } | null)
     { label: 'Season’s end', color: '#9085e9', items: [
       ...(!ph?.review ? [{ to: '/review', label: 'Season review', sub: 'Any season: champion, races, leaders' }] : []),
       { to: '/all-pro', label: 'All-Pro', sub: 'First and second team at every position' },
+      { to: '/top-100', label: 'Top 100', sub: 'The league’s 100 best players, ranked' },
       { to: '/dev-watch', label: 'Dev Watch', sub: 'Suggested dev trait rises and drops' },
       { to: '/qb-awareness', label: 'QB awareness', sub: 'Who’s playing above or below his rating' },
       { to: '/history/brackets', label: 'Playoff brackets', sub: 'Every saved bracket' },

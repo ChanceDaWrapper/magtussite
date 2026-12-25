@@ -20,6 +20,7 @@ const Stats = lazy(() => import('./pages/Stats'))
 const DevWatch = lazy(() => import('./pages/DevWatch'))
 const AllPro = lazy(() => import('./pages/AllPro'))
 const QbAwareness = lazy(() => import('./pages/QbAwareness'))
+const Top100 = lazy(() => import('./pages/Top100'))
 const Schedule = lazy(() => import('./pages/Schedule'))
 const TeamPage = lazy(() => import('./pages/TeamPage'))
 const PlayerPage = lazy(() => import('./pages/PlayerPage'))
@@ -66,7 +67,7 @@ function sectionOf(path: string) {
   if (/^\/(standings|power|playoffs|tank|schedule-strength|drives|trends|what-if)/.test(path)) return 'league'
   if (/^\/(teams|team-stats|rosters|matchup|owners|trades)/.test(path)) return 'teams'
   if (/^\/(stats|awards|mvp|compare|players|qbs)/.test(path)) return 'players'
-  if (/^\/(history|records|review|draft)/.test(path)) return 'history'
+  if (/^\/(history|records|review|draft|top-100)/.test(path)) return 'history'
   return 'week'
 }
 
@@ -228,6 +229,7 @@ function Shell({ index, checked }: { index: IndexFile; checked: string | null })
                   <Route path="/stats" element={<Stats />} />
                   <Route path="/dev-watch" element={<DevWatch />} />
                   <Route path="/all-pro" element={<AllPro />} />
+                  <Route path="/top-100" element={<Top100 />} />
                   <Route path="/qb-awareness" element={<QbAwareness />} />
                   <Route path="/schedule" element={<Schedule />} />
                   <Route path="/teams" element={<Teams />} />
