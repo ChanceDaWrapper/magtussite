@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1798258858,
- "advancedAt": 1798252835,
+ "pulled": 1798264866,
+ "advancedAt": 1798258843,
  "id": "2-8-3",
  "season": 2,
  "year": 2028,
@@ -60,7 +60,7 @@
    "team": "Broncos",
    "user": "chancedawrapper",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": ""
   },
@@ -124,7 +124,7 @@
    "team": "Cowboys",
    "user": "madmike08",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": ""
   },
