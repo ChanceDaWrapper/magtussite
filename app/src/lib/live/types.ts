@@ -14,7 +14,7 @@ export const PERMS = [
   { key: 'draft.run', label: 'Run the draft', about: 'Enter picks, run the clock, fix a pick, move a traded pick' },
   { key: 'draft.manage', label: 'Manage the draft', about: 'Set up, activate, complete or reset a draft' },
   { key: 'members.manage', label: 'Manage members', about: 'Change which team a member owns (the bot does it, for a Discord admin)' },
-  { key: 'picks.manage', label: 'Manage draft picks', about: 'Import who holds each draft pick, or move one by hand (the bot does it, for a Discord admin)' },
+  { key: 'picks.manage', label: 'Manage draft picks', about: 'Import who holds each draft pick, move one by hand, or record a pick trade made in another bot (the bot does it, for a Discord admin)' },
   { key: 'ea.import', label: 'Import from EA', about: 'Start an EA import from the Admin page' },
   { key: 'mc.view', label: 'See every wallet', about: 'The MC in circulation and every member’s balance, on the Admin page' },
   { key: 'devtrait.manage', label: 'Dev trait overrides', about: 'Pin, hold or release a player’s dev trait in the Dev Watch projections (applies at the next sync)' },

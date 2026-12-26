@@ -343,6 +343,27 @@ function demoLeague(s: Store, m: Member, action: string, p: Record<string, unkno
     const changed = rows.filter(r => r.owner !== r.orig).length
     return { ok: true, message: `Imported ${rows.length} picks for the ${years.join(', ')} drafts: ${changed} are held by another team.` }
   }
+  if (action === 'picks.transfer') {
+    // the bot's PickLedger.transfer: every pick with the team sending it and none in an approved trade, or nothing moves
+    const led = s.league.ledger
+    if (!led) return { ok: false, message: 'Import the picks from Madden first (Admin → Draft picks).' }
+    const a = String(p.team_a), b = String(p.team_b)
+    const moves = [...(p.a_sends as string[]).map(key => ({ key, from: a, to: b })), ...(p.b_sends as string[]).map(key => ({ key, from: b, to: a }))]
+    const waiting = new Set(allTrades(s).filter(t => t.status === 'approved')
+      .flatMap(t => Object.values(t.sides as Record<string, { picks?: string[] }>).flatMap(x => x.picks ?? [])).map(k => k.toLowerCase()))
+    const holder = (key: string) => led.picks[key]?.owner ?? key.split('-').slice(2).join('-')
+    const wrong = moves.flatMap(m => waiting.has(m.key.toLowerCase()) ? [`${m.key} is in an approved trade waiting on Madden.`]
+      : holder(m.key) !== m.from ? [`${m.key} is with the ${holder(m.key)}, not the ${m.from}.`] : [])
+    if (wrong.length) return { ok: false, message: `Nothing moved: ${wrong.join(' ')}` }
+    for (const m of moves) led.picks[m.key] = { owner: m.to, confirmed: true }
+    led.version++
+    const toB = moves.filter(m => m.to === b).map(m => m.key), toA = moves.filter(m => m.to === a).map(m => m.key)
+    const [giver, getter, out, back] = (toB.length ? [a, b, toB, toA] : [b, a, toA, toB]) as [string, string, string[], string[]]
+    const count = `${out.length} pick${out.length === 1 ? '' : 's'}`
+    return { ok: true, message: back.length
+      ? `Moved ${count} from the ${giver} to the ${getter} and ${back.length} back: ${out.join(', ')} to the ${getter}; ${back.join(', ')} to the ${giver}.`
+      : `Moved ${count} from the ${giver} to the ${getter}: ${out.join(', ')}.` }
+  }
   const key = String(p.key), owner = String(p.owner), led = s.league.ledger
   if (!led) return { ok: false, message: 'Import the picks from Madden first (Admin → Draft picks).' }
   const [y, rd, orig] = [Number(key.split('-')[0]), Number(key.split('-')[1]), key.split('-').slice(2).join('-')]

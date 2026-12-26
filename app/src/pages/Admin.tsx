@@ -6,7 +6,8 @@ import { projShort, useClassIndex, useDraftClass, useLiveDraft, useNow, type Dra
 import { clockLeft, onTheClock, PERMS, type Activity, type Backend, type LeagueAction, type LeagueView, type LiveDraft, type Member, type PickRow, type Slot, type TeamLink } from '../lib/live/types'
 import { sendRequest } from '../lib/offers'
 import { forgetPickLedger, useTradeFiles } from '../lib/tradeview'
-import { pickDiff, pickSummary, readPickFile } from '../../server/league.js'
+import { MAX_TRANSFER, MAX_TRANSFER_REASON, applyLedger, pickDiff, pickSummary, readPickFile } from '../../server/league.js'
+import type { TradeFile } from '../lib/trades'
 import { ago } from '../lib/format'
 import { Card, Loading, Logo, PageHead, Tabs } from '../components/ui'
 import Economy from './AdminEconomy'
@@ -411,8 +412,8 @@ function TeamLinks({ links }: { links: TeamLink[] | null }) {
 
 // ============================================================ DRAFT PICKS ============================================================
 /** Who holds every draft pick: the bot's pick ledger, the one record the bot trades from and every trade page shows.
- *  Import it from Madden's draft pick screens (a file), then fix one pick by hand when needed. Approved trades move
- *  picks in it by themselves. */
+ *  Import it from Madden's draft pick screens (a file), then fix one pick, or record a trade made in another bot, by
+ *  hand when needed. Approved trades move picks in it by themselves. */
 function DraftPicks({ backend, say }: Ctx) {
   const { teams } = useLeague()
   const files = useTradeFiles()
@@ -424,8 +425,10 @@ function DraftPicks({ backend, say }: Ctx) {
   const names = [...teams.keys()].sort()
   const abbr = useMemo(() => Object.fromEntries([...teams.values()].map(t => [t.abbr, t.name])), [teams])
   const ledger = league && league !== 'off' ? league.picks : null
-  /** Who holds a pick now, as the site shows it: the ledger (its original team for a pick it doesn't list), else trade.json. */
-  const held = useMemo(() => new Map((files?.trade?.picks ?? []).map(p => [`${p.year}-${p.rnd}-${p.orig}`, p.owner])), [files])
+  /** trade.json's picks with who holds each now, as the site shows it: the ledger as just read (its original team for a
+   *  pick it doesn't list), else trade.json. */
+  const current = useMemo(() => applyLedger(files?.trade, ledger)?.picks ?? [], [files, ledger])
+  const held = useMemo(() => new Map(current.map(p => [`${p.year}-${p.rnd}-${p.orig}`, p.owner])), [current])
   const years = useMemo(() => [...new Set((files?.trade?.picks ?? []).map(p => p.year))].sort(), [files])
   const [one, setOne] = useState({ year: 0, rnd: 1, orig: names[0] ?? '', owner: names[0] ?? '', reason: '' })
   const year = one.year || years[0] || 0
@@ -486,7 +489,64 @@ function DraftPicks({ backend, say }: Ctx) {
           <button type="button" className="btn" disabled={busy || !ledger || !one.reason.trim()} onClick={() => void ask('picks.set', { key, owner: one.owner, reason: one.reason.trim() }).then(r => { if (r.ok) setOne({ ...one, reason: '' }) })}>Move it</button>
         </div>
       </Card>
+
+      <TradeElsewhere picks={current} draftYear={files.trade.draftYear} names={names} ready={!!ledger} busy={busy} ask={ask} />
     </div>
+  )
+}
+
+/** A pick trade made in another bot, recorded here (picks.transfer; /magpicks transfer does the same): tick what each
+ *  team sends, check the moves, and the bot makes them all in one step or none of them. */
+function TradeElsewhere({ picks, draftYear, names, ready, busy, ask }: { picks: TradeFile['picks']; draftYear: number; names: string[]; ready: boolean; busy: boolean; ask: ReturnType<typeof useBotAsk>['ask'] }) {
+  const [[a, b], setTeams] = useState<[string, string]>(['', ''])
+  const [ticked, setTicked] = useState<Set<string>>(() => new Set())
+  const [reason, setReason] = useState('')
+  const keyOf = (p: TradeFile['picks'][number]) => `${p.year}-${p.rnd}-${p.orig}`
+  // a tick means "this team sends this pick": if the pick changes hands, it doesn't come ticked on the other side
+  const tickOf = (team: string, p: TradeFile['picks'][number]) => `${team}:${keyOf(p)}`
+  // "2029 1.23", as other bots write it: the first draft's slots are its order; later drafts' aren't known yet
+  const label = (p: TradeFile['picks'][number]) => `${p.year} ${p.year === draftYear ? `${p.rnd}.${String(p.slot).padStart(2, '0')}` : `round ${p.rnd}`}${p.orig === p.owner ? '' : ` (from the ${p.orig})`}`
+  const sides = [a, b].map(team => ({ team, list: picks.filter(p => p.owner === team).sort((x, y) => x.year - y.year || x.rnd - y.rnd || x.slot - y.slot) }))
+  const moves = a && b && a !== b
+    ? sides.flatMap(({ team, list }) => list.filter(p => ticked.has(tickOf(team, p))).map(p => ({ key: keyOf(p), label: label(p), from: team, to: team === a ? b : a })))
+    : []
+  const toggle = (k: string) => setTicked(s => { const next = new Set(s); if (!next.delete(k)) next.add(k); return next })
+  const send = () => void ask('picks.transfer', { team_a: a, team_b: b, a_sends: moves.filter(m => m.from === a).map(m => m.key), b_sends: moves.filter(m => m.from === b).map(m => m.key), reason: reason.trim() })
+    .then(r => { if (r.ok && !r.pending) { setTicked(new Set()); setReason('') } })
+  return (
+    <Card title="Record a trade made elsewhere" sub={ready ? 'A pick trade approved in another bot: every pick moves at once' : 'Import the picks first'}>
+      <p className="muted" style={{ maxWidth: '78ch' }}>Tick what each team sends. The bot moves every pick in one step, or none of them if one isn’t with the team sending it or is in an approved trade waiting on Madden. In Discord, <code>/magpicks transfer</code> does the same.</p>
+      <div className="dr-two">
+        {sides.map(({ team, list }, i) => (
+          <div key={i}>
+            <select className="select" value={team} onChange={e => setTeams(i === 0 ? [e.target.value, b] : [a, e.target.value])} aria-label={i === 0 ? 'Team A' : 'Team B'}>
+              <option value="">{i === 0 ? 'Team A' : 'Team B'}…</option>
+              {names.map(t => <option key={t}>{t}</option>)}
+            </select>
+            {team && (
+              <div role="group" aria-label={`Picks the ${team} send`} style={{ display: 'grid', gap: 4, marginTop: 8, maxHeight: 260, overflow: 'auto', alignContent: 'start' }}>
+                <b>The {team} send:</b>
+                {list.map(p => <label key={keyOf(p)}><input type="checkbox" checked={ticked.has(tickOf(team, p))} onChange={() => toggle(tickOf(team, p))} /> {label(p)}</label>)}
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+      {a !== '' && a === b && <p className="dr-danger">Pick two different teams.</p>}
+      {moves.length > 0 && (
+        <div className="table-wrap" style={{ marginTop: 12 }}>
+          <table className="t"><thead><tr><th>Pick</th><th>From</th><th>To</th></tr></thead>
+            <tbody>{moves.map(m => <tr key={m.key}><td className="num">{m.label}</td><td>{m.from}</td><td><b>{m.to}</b></td></tr>)}</tbody></table>
+        </div>
+      )}
+      {moves.length > MAX_TRANSFER && <p className="dr-danger">At most {MAX_TRANSFER} picks in one go.</p>}
+      <div className="dr-row" style={{ flexWrap: 'wrap', marginTop: 10 }}>
+        <input className="input" value={reason} maxLength={MAX_TRANSFER_REASON} onChange={e => setReason(e.target.value)} placeholder="Why, e.g. approved in Neon" aria-label="Why the picks moved" style={{ width: 300, maxWidth: '100%' }} />
+        <button type="button" className="btn" disabled={busy || !ready || !moves.length || moves.length > MAX_TRANSFER || !reason.trim()} onClick={send}>
+          {moves.length ? `Record ${moves.length} move${moves.length === 1 ? '' : 's'}` : 'Record the trade'}
+        </button>
+      </div>
+    </Card>
   )
 }
 

@@ -192,7 +192,7 @@ A member is an **admin** (everything) or a **member** with any of these ticked o
 | Run the draft (`draft.run`) | Enter picks, run the clock, fix a pick, move a traded pick |
 | Manage the draft (`draft.manage`) | Set up, activate, complete or reset a draft |
 | Manage members (`members.manage`) | Change which team a member owns (the bot does it, for a Discord admin) |
-| Manage draft picks (`picks.manage`) | Import who holds each pick, or move one (the bot does it, for a Discord admin) |
+| Manage draft picks (`picks.manage`) | Import who holds each pick, move one, or record a trade made in another bot (the bot does it, for a Discord admin) |
 | Import from EA (`ea.import`) | Start an EA import |
 
 Only admins change roles and permissions, and the last admin can't be demoted.
@@ -335,9 +335,10 @@ Both are the Discord bot's records, and the site and the bot read the same ones:
   (`whoIs` in `app/server/bot.js`); the website's copy is only used while the bot's database can't be reached, and for
   a team the bot has nobody on yet.
 - **Who holds each pick** is the bot's pick ledger (`pick_ledger` / `current`). The Admin page's **Draft picks** tab
-  imports it from Madden's draft pick screens (a file) or moves one pick by hand (`picks.import` / `picks.set`). An
-  approved trade moves its picks in it by itself. Every trade page shows it (owners from the ledger, slots and values
-  still from `trade.json`); before the first import, everything goes by `trade.json` as before.
+  imports it from Madden's draft pick screens (a file) or moves one pick by hand (`picks.import` / `picks.set`), and
+  records a pick trade made in another bot, both sides in one step (`picks.transfer`; the bot's `/magpicks transfer`
+  does the same). An approved trade moves its picks in it by itself. Every trade page shows it (owners from the
+  ledger, slots and values still from `trade.json`); before the first import, everything goes by `trade.json` as before.
 
 The bot only does these for a **Discord admin** (the server's owner, an administrator, the `ADMIN_ROLE_ID` role, or
 Manage Server when that isn't set), checked in Discord on each request. On the site the tabs need **Manage members** and

@@ -9,15 +9,20 @@
 //   team.unassign   {team}                                 members.manage
 //   picks.import    {rows: [{year, round, pick, orig, owner}], years?}   picks.manage
 //   picks.set       {key: "2029-7-Broncos", owner, reason}               picks.manage
+//   picks.transfer  {team_a, team_b, a_sends: [keys], b_sends: [keys], reason}   picks.manage
+//                   (a pick trade made in another bot: every pick both ways at once)
 
-export const LEAGUE_ACTIONS = ['team.assign', 'team.unassign', 'picks.import', 'picks.set']
-export const PERM_OF = { 'team.assign': 'members.manage', 'team.unassign': 'members.manage', 'picks.import': 'picks.manage', 'picks.set': 'picks.manage' }
+export const LEAGUE_ACTIONS = ['team.assign', 'team.unassign', 'picks.import', 'picks.set', 'picks.transfer']
+export const PERM_OF = { 'team.assign': 'members.manage', 'team.unassign': 'members.manage', 'picks.import': 'picks.manage', 'picks.set': 'picks.manage', 'picks.transfer': 'picks.manage' }
 /** Settling 32 teams takes 32 requests, so the Admin page gets more room than offers (RATE_LIMIT in offers.js). */
 export const LEAGUE_RATE_LIMIT = 60
 export const LEAGUE_RATE_MINUTES = 10
 /** Three drafts of 7 rounds for up to 32 teams. */
 export const MAX_ROWS = 3 * 7 * 32
 export const MAX_REASON = 300
+/** picks.transfer: the most picks in one, and the reason's length (the bot's picks.py MAX_TRANSFER, MAX_REASON). */
+export const MAX_TRANSFER = 20
+export const MAX_TRANSFER_REASON = 200
 export const KEY_RE = /^(\d{4})-([1-7])-([A-Za-z0-9 .'&-]{2,40})$/
 
 const name = v => (typeof v === 'string' ? v.trim() : '')
@@ -28,8 +33,9 @@ const int = v => (typeof v === 'number' && Number.isInteger(v) ? v : typeof v ==
 const allowed = (me, perm) => !!me && (me.role === 'admin' || (me.perms || []).includes(perm))
 
 /** A request from the Admin page, checked for shape only (the bot checks teams, the ledger and the member's roles):
- *  { payload } with only the fields the bot reads, or { error, status }. */
-export function checkLeague(action, payload, me) {
+ *  { payload } with only the fields the bot reads, or { error, status }. teams: the league's team names, when the
+ *  caller has them; picks.transfer's teams and the teams in its pick keys are then checked against them. */
+export function checkLeague(action, payload, me, teams) {
   if (!LEAGUE_ACTIONS.includes(action)) return { error: 'That isn’t something the Admin page can ask for.', status: 400 }
   if (!allowed(me, PERM_OF[action])) return { error: `You need the “${PERM_OF[action]}” permission for that.`, status: 403 }
   const p = payload && typeof payload === 'object' && !Array.isArray(payload) ? payload : null
@@ -51,6 +57,22 @@ export function checkLeague(action, payload, me) {
     if (!reason) return { error: 'Say why the pick is moving (it’s kept with the pick’s history).', status: 400 }
     if (reason.length > MAX_REASON) return { error: `Keep the reason under ${MAX_REASON} characters.`, status: 400 }
     return { payload: { key, owner, reason } }
+  }
+  if (action === 'picks.transfer') {
+    const league = new Set((teams || []).map(t => String(t).toLowerCase()))
+    const known = t => !league.size || league.has(t.toLowerCase())
+    const team_a = teamName(p.team_a), team_b = teamName(p.team_b)
+    if (!team_a || !team_b || !known(team_a) || !known(team_b)) return { error: 'Say which two teams made the trade.', status: 400 }
+    if (team_a.toLowerCase() === team_b.toLowerCase()) return { error: 'A trade is between two different teams.', status: 400 }
+    if (!Array.isArray(p.a_sends) || !Array.isArray(p.b_sends)) return { error: 'List the picks each team sends.', status: 400 }
+    const a_sends = p.a_sends.map(name), b_sends = p.b_sends.map(name), keys = [...a_sends, ...b_sends]
+    if (!keys.length || keys.length > MAX_TRANSFER) return { error: `A transfer moves 1 to ${MAX_TRANSFER} picks.`, status: 400 }
+    if (!keys.every(k => { const m = KEY_RE.exec(k); return m && known(m[3]) })) return { error: 'A pick looks like 2029-7-Broncos (year, round, original team).', status: 400 }
+    if (new Set(keys.map(k => k.toLowerCase())).size !== keys.length) return { error: 'List each pick once, on one side.', status: 400 }
+    const reason = name(p.reason)
+    if (!reason) return { error: 'Say why the picks are moving (it’s kept with each pick’s history).', status: 400 }
+    if (reason.length > MAX_TRANSFER_REASON) return { error: `Keep the reason to ${MAX_TRANSFER_REASON} characters.`, status: 400 }
+    return { payload: { team_a, team_b, a_sends, b_sends, reason } }
   }
   // picks.import
   if (!Array.isArray(p.rows) || !p.rows.length) return { error: 'There are no picks in the file.', status: 400 }
