@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1798273156,
- "advancedAt": 1798266116,
+ "pulled": 1798280407,
+ "advancedAt": 1798273208,
  "id": "2-8-3",
  "season": 2,
  "year": 2028,
@@ -244,7 +244,7 @@
    "team": "Seahawks",
    "user": "BAG OF PHISH",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": ""
   },
