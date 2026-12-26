@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1798287551,
- "advancedAt": 1798281315,
+ "pulled": 1798290968,
+ "advancedAt": 1798284732,
  "id": "2-8-3",
  "season": 2,
  "year": 2028,
@@ -204,7 +204,7 @@
    "team": "Patriots",
    "user": "FRIG0FF69",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": ""
   },
