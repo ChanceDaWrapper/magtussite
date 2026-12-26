@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1798264866,
- "advancedAt": 1798258843,
+ "pulled": 1798273156,
+ "advancedAt": 1798266116,
  "id": "2-8-3",
  "season": 2,
  "year": 2028,
@@ -28,7 +28,7 @@
    "team": "49ers",
    "user": "Playboi_Kadi",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": ""
   },
@@ -156,7 +156,7 @@
    "team": "Giants",
    "user": "lil querque",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": ""
   },
