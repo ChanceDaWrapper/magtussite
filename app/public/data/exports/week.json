@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1798243719,
- "advancedAt": 1798240128,
+ "pulled": 1798251560,
+ "advancedAt": 1798243658,
  "id": "2-8-3",
  "season": 2,
  "year": 2028,
@@ -132,7 +132,7 @@
    "team": "Dolphins",
    "user": "RiverMonster23",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": ""
   },
@@ -164,7 +164,7 @@
    "team": "Jaguars",
    "user": "darb2626",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": ""
   },
@@ -188,7 +188,7 @@
    "team": "Packers",
    "user": "SCADE0",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": ""
   },
@@ -244,7 +244,7 @@
    "team": "Seahawks",
    "user": "BAG OF PHISH",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": ""
   },
