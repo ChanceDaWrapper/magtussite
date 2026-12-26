@@ -199,6 +199,7 @@ export default function PlayerPage() {
             </div>
           </div>
           <div className="pp-shield">
+            {p.team && <img className="pp-mark" src={`/${team?.logo}`} alt="" />}
             <div className="pp-tier">{tier.name}</div>
             <div className="n display">{p.ovr}</div>
             <div className="l">Overall</div>

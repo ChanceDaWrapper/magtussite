@@ -5,8 +5,10 @@
     linear-gradient(120deg, color-mix(in srgb, var(--tc) 94%, #000) 0%, color-mix(in srgb, var(--tc) 60%, #05070d) 55%, color-mix(in srgb, var(--tc2) 70%, #05070d) 100%);
   box-shadow: var(--shadow), inset 0 0 0 1px rgba(255,255,255,.1); }
 .pp-hero > * { position: relative; z-index: 1; }
-.pp-ghost { position: absolute !important; z-index: 0 !important; right: -50px; top: -70px; width: 380px; height: 380px; opacity: .12; object-fit: contain; pointer-events: none; }
-.pp-num { position: absolute !important; z-index: 0 !important; left: 42%; top: -34px; font-size: 300px; line-height: 1; font-style: italic; color: transparent;
+.pp-ghost { position: absolute !important; z-index: 0 !important; right: -50px; top: -70px; width: 380px; height: 380px; opacity: .12; object-fit: contain; pointer-events: none; display: none; }
+/* with the overall box beside the name, the box carries the team logo (the hero's big one would poke out around it) */
+.pp-mark { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: contain; opacity: .12; pointer-events: none; }
+.pp-num { position: absolute !important; z-index: 0 !important; left: 42%; top: -.03em; font-size: 300px; line-height: 1; font-style: italic; color: transparent;
   -webkit-text-stroke: 2px rgba(255,255,255,.1); pointer-events: none; user-select: none; }
 .pp-top { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 22px; align-items: center; }
 .pp-portrait { position: relative; padding: 5px; border-radius: 50%; background: rgba(255,255,255,.28); }
@@ -17,7 +19,9 @@
 @keyframes pp-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .dev-xf .pp-portrait::before { animation: none; } }
 .pp-portrait > * { position: relative; }
-.pp-portrait .avatar, .pp-portrait img { display: block; border-radius: 50%; background: #0b0e16; }
+.pp-portrait img { display: block; border-radius: 50%; background: #0b0e16; }
+/* no headshot: initials on the team color. Leave display alone, .avatar-fallback's grid is what centers them */
+.pp-portrait .avatar-fallback { line-height: 1; color: #fff; background: color-mix(in srgb, var(--tc) 55%, #0b0e16); }
 .pp-portrait > .pp-pos { position: absolute; left: 50%; bottom: -8px; transform: translateX(-50%); padding: 2px 10px; border-radius: 6px; font-size: 14px; background: var(--tb); color: #0b0e16; box-shadow: 0 3px 8px rgba(0,0,0,.4); }
 .pp-id { min-width: 0; display: grid; gap: 6px; }
 .pp-eyebrow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: 14px; letter-spacing: .08em; text-transform: uppercase; color: rgba(255,255,255,.85); }
@@ -29,9 +33,10 @@
 .pp-tagline::first-letter { text-transform: uppercase; }
 .pp-pills { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .pp-pill { background: rgba(255,255,255,.18) !important; color: #fff !important; }
-.pp-shield { justify-self: end; text-align: center; min-width: 136px; padding: 10px 18px 14px; color: #fff;
+.pp-pills .dev { box-shadow: 0 0 0 1px rgba(255,255,255,.8); }   /* the dev badge's own color can match the team's */
+.pp-shield { position: relative; isolation: isolate; overflow: hidden; justify-self: end; text-align: center; min-width: 136px; padding: 12px 18px; color: #fff;
   background: linear-gradient(180deg, rgba(0,0,0,.5), rgba(0,0,0,.28)); border: 2px solid var(--tier);
-  border-radius: 16px 16px 50% 50% / 16px 16px 26% 26%; box-shadow: 0 0 26px color-mix(in srgb, var(--tier) 35%, transparent), inset 0 0 22px color-mix(in srgb, var(--tier) 14%, transparent); }
+  border-radius: 16px; box-shadow: 0 0 26px color-mix(in srgb, var(--tier) 35%, transparent), inset 0 0 22px color-mix(in srgb, var(--tier) 14%, transparent); }
 .pp-tier { display: inline-block; padding: 1px 10px; border-radius: 999px; background: var(--tier); color: #0b0e16; font-family: "Barlow Condensed", sans-serif; font-weight: 800; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; }
 .pp-shield .n { font-size: 76px; line-height: 1; color: var(--tier); text-shadow: 0 3px 12px rgba(0,0,0,.45); margin-top: 4px; }
 .pp-shield .l { font-size: 11px; font-weight: 800; letter-spacing: .22em; text-transform: uppercase; opacity: .8; }
@@ -57,10 +62,11 @@
 .pp-hero .tile .label { color: rgba(255,255,255,.72) !important; }
 .pp-hero .tile .v { color: #fff !important; }
 .pp-hero .tile .d { color: rgba(255,255,255,.75); }
-@media (max-width: 900px), (min-width: 901px) and (max-width: 1148px) { .pp-top { grid-template-columns: auto minmax(0, 1fr); } .pp-shield { grid-column: 1 / 3; justify-self: stretch; border-radius: 16px; display: grid; grid-template-columns: auto auto 1fr; align-items: center; gap: 4px 14px; text-align: left; }
+@media (max-width: 900px), (min-width: 901px) and (max-width: 1148px) { .pp-top { grid-template-columns: auto minmax(0, 1fr); } .pp-shield { grid-column: 1 / 3; justify-self: stretch; display: grid; grid-template-columns: auto auto 1fr; align-items: center; gap: 4px 14px; text-align: left; }
   .pp-shield .n { font-size: 52px; margin: 0; grid-row: 1 / 3; grid-column: 1; } .pp-tier { grid-column: 2; justify-self: start; } .pp-shield .l { grid-column: 2; } .pp-shield .s { grid-column: 3; grid-row: auto; text-align: right; }
+  .pp-ghost { display: block; } .pp-mark { display: none; }
   .pp-sig { grid-template-columns: 1fr; } .pp-num { font-size: 200px; left: 30%; } }
 @media (max-width: 560px) { .pp-hero { padding: 18px 16px; } .pp-top { grid-template-columns: 1fr; justify-items: center; text-align: center; } .pp-shield { grid-column: 1; } .pp-eyebrow, .pp-pills, .pp-hero .player-facts { justify-content: center; }
-  .pp-portrait img, .pp-portrait .avatar { width: 112px !important; height: 112px !important; } }
+  .pp-portrait img, .pp-portrait .avatar { width: 112px !important; height: 112px !important; } .pp-portrait .avatar-fallback { font-size: 42px !important; } }
 .snap-gauge { gap: 10px; } .snap-gauge svg { width: 150px; height: auto; } .snap-rings { flex: 1; } .snap-rings span { overflow: visible; }
 
