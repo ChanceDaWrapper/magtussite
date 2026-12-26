@@ -41,14 +41,11 @@ Bears,2030,3,68,,Bears
 Bears,2030,5,132,,Bears
 Bears,2030,6,164,,Bears
 Bears,2030,7,196,,Bears
-Vikings,2029,1,24,,Vikings
-Vikings,2029,2,44,DAL,Cowboys
 Vikings,2029,3,88,,Vikings
 Vikings,2029,5,152,,Vikings
 Vikings,2029,6,184,,Vikings
 Vikings,2029,7,201,BUF,Bills
 Vikings,2029,7,216,,Vikings
-Vikings,2030,1,7,,Vikings
 Vikings,2030,2,39,,Vikings
 Vikings,2030,3,67,DAL,Cowboys
 Vikings,2030,4,103,,Vikings
@@ -58,12 +55,14 @@ Vikings,2031,1,25,,Vikings
 Vikings,2031,2,57,,Vikings
 Vikings,2031,3,89,,Vikings
 Vikings,2031,4,121,,Vikings
+Titans,2029,1,24,MIN,Vikings
 Titans,2029,2,43,,Titans
 Titans,2029,4,107,,Titans
 Titans,2029,5,139,,Titans
 Titans,2029,6,171,,Titans
 Titans,2029,7,203,,Titans
 Titans,2030,1,6,,Titans
+Titans,2030,1,7,MIN,Vikings
 Titans,2030,2,38,,Titans
 Titans,2030,3,70,,Titans
 Titans,2030,4,102,,Titans
@@ -142,6 +141,7 @@ Ravens,2030,3,90,,Ravens
 Ravens,2030,4,122,,Ravens
 Ravens,2030,5,154,,Ravens
 Ravens,2030,6,186,,Ravens
+Rams,2029,1,29,CLE,Browns
 Rams,2029,1,30,,Rams
 Rams,2029,2,58,LAC,Chargers
 Rams,2029,2,62,,Rams
@@ -156,7 +156,6 @@ Rams,2030,3,89,LAC,Chargers
 Rams,2030,4,104,,Rams
 Rams,2030,5,136,,Rams
 Rams,2030,6,168,,Rams
-Raiders,2029,1,3,,Raiders
 Raiders,2029,2,35,,Raiders
 Raiders,2029,3,67,,Raiders
 Raiders,2029,4,99,,Raiders
@@ -269,7 +268,6 @@ Giants,2030,4,126,NE,Patriots
 Giants,2030,5,138,,Giants
 Giants,2030,6,170,,Giants
 Giants,2030,7,202,,Giants
-Browns,2029,1,29,,Browns
 Browns,2029,2,61,,Browns
 Browns,2029,3,93,,Browns
 Browns,2029,5,157,,Browns
@@ -325,6 +323,7 @@ Eagles,2030,3,88,,Eagles
 Eagles,2030,4,100,CHI,Bears
 Eagles,2030,4,120,,Eagles
 Eagles,2030,5,152,,Eagles
+Dolphins,2029,1,3,LV,Raiders
 Dolphins,2029,2,46,,Dolphins
 Dolphins,2029,3,78,,Dolphins
 Dolphins,2029,4,110,,Dolphins
@@ -340,6 +339,7 @@ Dolphins,2030,7,203,,Dolphins
 Dolphins,2031,1,11,,Dolphins
 Dolphins,2031,2,43,,Dolphins
 Cowboys,2029,1,11,TEN,Titans
+Cowboys,2029,2,44,,Cowboys
 Cowboys,2029,2,57,HOU,Texans
 Cowboys,2029,3,75,TEN,Titans
 Cowboys,2029,6,172,,Cowboys
