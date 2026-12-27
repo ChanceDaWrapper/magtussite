@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1798395611,
- "advancedAt": 1798388860,
+ "pulled": 1798397830,
+ "advancedAt": 1798391079,
  "id": "2-8-7",
  "season": 2,
  "year": 2028,
@@ -132,7 +132,7 @@
    "team": "Dolphins",
    "user": "RiverMonster23",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": ""
   },
@@ -228,7 +228,7 @@
    "team": "Ravens",
    "user": "SmoothButter16",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": ""
   },
@@ -260,7 +260,7 @@
    "team": "Texans",
    "user": "BeefSwangin",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": ""
   },
