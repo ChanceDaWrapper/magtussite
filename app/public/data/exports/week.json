@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1798328685,
- "advancedAt": 1798324942,
+ "pulled": 1798330754,
+ "advancedAt": 1798327011,
  "id": "2-8-3",
  "season": 2,
  "year": 2028,
@@ -212,7 +212,7 @@
    "team": "Raiders",
    "user": "n8faz",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": ""
   },
@@ -268,7 +268,7 @@
    "team": "Vikings",
    "user": "SIEGE A 13",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": ""
   }
