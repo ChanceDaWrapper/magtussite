@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1798397830,
- "advancedAt": 1798391079,
+ "pulled": 1798402815,
+ "advancedAt": 1798400656,
  "id": "2-8-7",
  "season": 2,
  "year": 2028,
@@ -60,7 +60,7 @@
    "team": "Broncos",
    "user": "chancedawrapper",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": ""
   },
@@ -132,7 +132,7 @@
    "team": "Dolphins",
    "user": "RiverMonster23",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": ""
   },
@@ -260,7 +260,7 @@
    "team": "Texans",
    "user": "BeefSwangin",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": ""
   },
