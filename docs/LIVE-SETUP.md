@@ -8,6 +8,7 @@ change by the second or belong to one person. Those live in a small database (Su
 | Who has signed in, their team, what they may do | `members` table | Admins (Admin page → Members) |
 | Each member's starred prospects | `watchlist` table | Only that member |
 | The live draft: status, order, clock, picks | `drafts`, `draft_picks` tables | People who run or manage the draft |
+| Who holds each draft pick | `pick_ledger` table (one row) | People who manage draft picks, and the Discord bot |
 | A log of every change made by hand | `activity` table | Written automatically |
 | MC wallets: balances and every MC move | Not here: UnbelievaBoat and the bot's own database. The site only reads them (step 9) | Nobody, from the site. MC moves in Discord |
 | Trades made with the bot: the pieces, the vote | Not here: the bot's own database. The site only reads it (step 10) | Nobody, from the site. Trades are built and voted on in Discord |
@@ -192,12 +193,12 @@ A member is an **admin** (everything) or a **member** with any of these ticked o
 | Run the draft (`draft.run`) | Enter picks, run the clock, fix a pick, move a traded pick |
 | Manage the draft (`draft.manage`) | Set up, activate, complete or reset a draft |
 | Manage members (`members.manage`) | Change which team a member owns (the bot does it, for a Discord admin) |
-| Manage draft picks (`picks.manage`) | Import who holds each pick, move one, or record a trade made in another bot (the bot does it, for a Discord admin) |
+| Manage draft picks (`picks.manage`) | Import who holds each pick, move one, or record a trade made in another bot (at once, without the bot) |
 | Import from EA (`ea.import`) | Start an EA import |
 
 Only admins change roles and permissions, and the last admin can't be demoted.
 
-These rules are enforced in the database, in `supabase/schema.sql`, and for teams and picks by the Discord bot (see 12).
+These rules are enforced in the database, in `supabase/schema.sql`, and for teams by the Discord bot (see 12).
 The website hiding a button is only tidiness.
 
 ---
@@ -326,31 +327,37 @@ No extra setting is needed on the site.
 Without `MONGODB_URI_INBOX` the builder still shows, and sending says the site isn't connected yet.
 `node app/server/offers.test.mjs` and `node app/server/balance.test.mjs` check the rules against stand-ins.
 
-### 12. Who runs each team, and who holds each pick (one record, the bot's)
-Both are the Discord bot's records, and the site and the bot read the same ones:
+### 12. Who runs each team, and who holds each pick (one record of each)
+The site and the Discord bot use the same record of each:
 - **Who runs each team** is the bot's `team_stint` documents. `/team assign`, `/join` and the Admin page's **Members →
   Every team** board change it; the board files a request (`team.assign` / `team.unassign`) that the bot carries out.
   After every change the bot writes the website's copy (`team_links` with source `bot`, and `members.team`) with the
   secret key, and puts the whole copy right every 5 minutes. On the site, a member's team comes from the bot's record
   (`whoIs` in `app/server/bot.js`); the website's copy is only used while the bot's database can't be reached, and for
   a team the bot has nobody on yet.
-- **Who holds each pick** is the bot's pick ledger (`pick_ledger` / `current`). The Admin page's **Draft picks** tab
-  imports it from Madden's draft pick screens (a file) or moves one pick by hand (`picks.import` / `picks.set`), and
-  records a pick trade made in another bot, both sides in one step (`picks.transfer`; the bot's `/magpicks transfer`
-  does the same). An approved trade moves its picks in it by itself. Every trade page shows it (owners from the
-  ledger, slots and values still from `trade.json`); before the first import, everything goes by `trade.json` as before.
+- **Who holds each pick** is the pick ledger: one row in this site's own database (`pick_ledger`), which the site and
+  the bot both read and write. The Admin page's **Draft picks** tab imports it from Madden's draft pick screens (a
+  file) or moves one pick by hand (`picks.import` / `picks.set`), and records a pick trade made in another bot, both
+  sides in one step (`picks.transfer`; the bot's `/magpicks transfer` does the same). These go through `/api/picks`
+  and count at once, whether or not the bot is running. An approved trade moves its picks in it by itself (the
+  bot). Every trade page shows it (owners from the ledger, slots and values still from `trade.json`); before the first
+  import, everything goes by `trade.json` as before. When it can't be read, the pages say so and show the last list
+  that browser saw.
 
-The bot only does these for a **Discord admin** (the server's owner, an administrator, the `ADMIN_ROLE_ID` role, or
-Manage Server when that isn't set), checked in Discord on each request. On the site the tabs need **Manage members** and
-**Manage draft picks** (`picks.manage`), but that only hides buttons.
+The bot only changes a team for a **Discord admin** (the server's owner, an administrator, the `ADMIN_ROLE_ID` role, or
+Manage Server when that isn't set), checked in Discord on each request; on the site the tab needs **Manage members**, but
+that only hides buttons. Draft picks go by the site's own **Manage draft picks** (`picks.manage`), which the database
+checks on every change: being a Discord admin neither gives it nor is needed. Every change is a line in Activity.
 
 Turn it on, in this order:
 1. **Supabase → SQL Editor**: re-run `supabase/schema.sql`. It lets `team_links` hold the bot's rows, stops the Admin
-   page changing a member's team directly (only the bot does, with the secret key), and retires the old link box.
+   page changing a member's team directly (only the bot does, with the secret key), retires the old link box, and
+   makes the `pick_ledger` table. Do this before the bot: the new bot can't handle trades until the table is there.
 2. **Deploy the bot** (Railway) with this change, and check its variables: `SUPABASE_URL` and `SUPABASE_SECRET_KEY`
-   must both be set, or the bot changes teams in Discord but says the website wasn't updated.
-3. **Publish the site** (GitHub → Actions → Publish site → Run workflow). It needs `MONGODB_URI_READONLY` and
-   `MONGODB_URI_INBOX` (steps 9 and 11).
+   must both be set, or the bot changes teams in Discord but says the website wasn't updated, and keeps a pick list
+   of its own that the site can't see (its log has an error about it at start).
+3. **Publish the site** (GitHub → Actions → Publish site → Run workflow). Teams need `MONGODB_URI_READONLY`
+   and `MONGODB_URI_INBOX` (steps 9 and 11); draft picks need nothing new.
 4. **Admin → Draft picks → Import from Madden**: upload the pick file (columns `owner_team,year,round,pick,from_abbr`;
    `from_abbr` blank for a team's own pick, else the original team's abbreviation, e.g. `DEN`). Check the preview of
    what changes hands, then Import. The first year must be complete; later years can be partial.
@@ -359,7 +366,9 @@ Turn it on, in this order:
    member's old link to it still counts on the site.
 6. Give **Manage draft picks** to anyone besides admins who should import picks (Admin → Members), if anyone.
 
-`node app/server/league.test.mjs` checks the site's half against stand-ins; the bot's `tests/test_picks.py` the bot's.
+`node app/server/league.test.mjs` and `picks.test.mjs` check the site's half against stand-ins; the bot's
+`tests/test_picks.py` and `test_picks_store.py` the bot's. The rules about picks are in both (`app/server/picks.js`,
+the bot's `bot/picks.py`), held together by one file of cases (`picks.cases.json`).
 
 ### Working on it without touching the real database
 With the dev server running, in the browser console:
@@ -386,8 +395,8 @@ committed). With that file there, `npm --prefix app run dev -- --mode demo` stil
   which the site never reads or shows.
 - **If live updates ever stall** the page re-reads the draft every 15 seconds anyway, and again whenever the tab
   comes back into view.
-- **Not built yet**: the Discord bot doesn't read or write this database, so it won't announce picks or sync owners
-  until it's taught to (same tables, same rules).
+- **Not built yet**: the Discord bot doesn't read the live draft, so it won't announce its picks until it's taught to
+  (same tables, same rules).
 
 ## Owners who are out (CPU teams)
 

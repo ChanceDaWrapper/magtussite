@@ -1,27 +1,25 @@
-// GET  /api/league                  who runs each team and who holds each draft pick: { owners, picks }
+// GET  /api/league                  who runs each team: { owners }
 //                                   (add &fresh=1 to skip the few seconds' cache, after a change)
-// POST /api/league  { action, payload }   the Admin page asks the bot to change one: team.assign, team.unassign,
-//                                   picks.import, picks.set, picks.transfer. Answers { request: <id> }; its progress
-//                                   is read with GET /api/offers?request=<id>, like every request the site files.
+// POST /api/league  { action, payload }   the Admin page asks the bot to change one: team.assign, team.unassign.
+//                                   Answers { request: <id> }; its progress is read with GET /api/offers?request=<id>,
+//                                   like every request the site files.
 //
-// A Cloudflare Pages Function; it deploys with the site. Both records are the Discord bot's (its team_stint and
-// pick_ledger documents), the one copy the bot and the site read; this only READS them (a read-only database user).
-// A POST files a request in the bot's `site_inbox` (an insert-only user). The bot does it only after checking in
-// Discord that the member asking is an admin there; the site permission checked here (members.manage, picks.manage)
-// only spares a request the bot would refuse.
+// A Cloudflare Pages Function; it deploys with the site. The record is the Discord bot's (its team_stint documents),
+// the one copy the bot and the site read; this only READS it (a read-only database user). A POST files a request in the
+// bot's `site_inbox` (an insert-only user). The bot does it only after checking in Discord that the member asking is an
+// admin there; the site permission checked here (members.manage) only spares a request the bot would refuse.
+// Who holds each draft pick isn't here: that's /api/picks.
 //
-// No sign-in is needed to read: each team's owner by name, and every pick's owner, are public. Signed in, the owners
-// carry their Discord ids too. The rules are in app/server/league.js; the settings are listed in app/server/bot.js.
-import { botDoc, botDocs, hasBot, hasInbox, inboxAdd, inboxCount, kept, ownerRows, picks, reply, say, teamOwners, whoIs } from '../../server/bot.js'
-import { LEAGUE_RATE_LIMIT, LEAGUE_RATE_MINUTES, checkLeague, leagueView } from '../../server/league.js'
+// No sign-in is needed to read: each team's owner by name is public. Signed in, the owners carry their Discord ids too.
+// The rules are in app/server/league.js; the settings are listed in app/server/bot.js.
+import { botDocs, hasBot, hasInbox, inboxAdd, inboxCount, kept, ownerRows, reply, say, teamOwners, whoIs } from '../../server/bot.js'
+import { LEAGUE_RATE_LIMIT, LEAGUE_RATE_MINUTES, PICK_ACTIONS, checkLeague, leagueView } from '../../server/league.js'
 
 const real = {
   fetch: (...a) => fetch(...a), owners: teamOwners, kept, add: inboxAdd, count: inboxCount,
-  ownerRows: env => ownerRows(env, botDocs), ledger: env => picks(env, botDoc),
-  // the league's team names: the bot's `team` documents (teams.py), saved after each Neon upload
-  teams: async env => (await botDocs(env, 'team')).map(t => String(t.name || '')).filter(Boolean),
+  ownerRows: env => ownerRows(env, botDocs),
 }
-const SETUP = 'The league’s teams and picks aren’t connected on this site yet (the server has no MONGODB_URI_READONLY). See docs/LIVE-SETUP.md.'
+const SETUP = 'The league’s teams aren’t connected on this site yet (the server has no MONGODB_URI_READONLY). See docs/LIVE-SETUP.md.'
 const NO_INBOX = 'The Admin page can’t send changes to the bot yet (the server has no MONGODB_URI_INBOX). See docs/LIVE-SETUP.md.'
 
 async function read(request, env, io) {
@@ -30,17 +28,12 @@ async function read(request, env, io) {
     me = (await whoIs(request, env, io)).me || null
   }
   const fresh = !!new URL(request.url).searchParams.get('fresh')
-  let step = 'owners'
   try {
     const rows = fresh ? await io.ownerRows(env) : await io.kept('league-owners', 15, () => io.ownerRows(env))
-    step = 'picks'
-    const ledger = fresh ? await io.ledger(env) : await io.kept('league-picks', 15, () => io.ledger(env))
-    return reply(200, { ...leagueView(rows, ledger, me), signedIn: !!me })
+    return reply(200, { ...leagueView(rows, me), signedIn: !!me })
   } catch (e) {
-    console.error(`league: reading ${step} failed: ${e?.name || 'error'} ${e?.codeName || e?.code || ''}`)
-    return say(502, step === 'owners'
-      ? 'Couldn’t read who runs each team from the bot just now. Try again in a minute.'
-      : 'Couldn’t read the draft picks from the bot just now. Try again in a minute.')
+    console.error(`league: reading owners failed: ${e?.name || 'error'} ${e?.codeName || e?.code || ''}`)
+    return say(502, 'Couldn’t read who runs each team from the bot just now. Try again in a minute.')
   }
 }
 
@@ -50,13 +43,9 @@ async function write(request, env, io) {
   if (error) return error
   const body = await request.json().catch(() => null)
   if (!body || typeof body !== 'object' || Array.isArray(body)) return say(400, 'The request wasn’t readable.')
+  if (PICK_ACTIONS.includes(body.action)) return say(400, 'The site changes draft picks itself now. Reload this page, then try again.')
   if (!me.discordId) return say(403, 'Your sign-in has no Discord account on it, so the bot can’t check that you’re an admin.')
-  let checked = checkLeague(body.action, body.payload, me)
-  if (!checked.error && body.action === 'picks.transfer') {
-    // the names against the league's teams too, when the bot's list is there (all 32); the bot checks them either way
-    const teams = await io.kept('league-teams', 60, () => io.teams(env)).catch(() => null)
-    if (teams && teams.length >= 32) checked = checkLeague(body.action, checked.payload, me, teams)
-  }
+  const checked = checkLeague(body.action, body.payload, me)
   if (checked.error) return say(checked.status, checked.error)
 
   let step = 'read'

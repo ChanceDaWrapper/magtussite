@@ -3,7 +3,7 @@
 //
 //   whoIs     who is asking, decided by the database from THEIR sign-in (so it can't be faked); their team comes from
 //             the bot's record of who runs each team (owners) when the bot's database is connected
-//   owners    who runs each team, and picks, who holds each draft pick: the bot's one record of each, read-only
+//   owners    who runs each team: the bot's one record of it, read-only
 //   botDocs   the bot's documents of one kind, read with a READ-ONLY database user. Nothing here can write.
 //   economy   UnbelievaBoat, which holds the MC balances. GET only: the site never moves MC.
 //   inbox     the one place the site WRITES: a request the bot picks up (a trade offer, say). The bot checks it with
@@ -99,7 +99,7 @@ export async function botDocs(env, kind, parent) {
   }
 }
 
-// ---------- who runs each team, who holds each pick (the bot's one record of each) ----------
+// ---------- who runs each team (the bot's one record of it) ----------
 /** Who runs each team now: {team: discord id (a string)}, from the bot's open `team_stint` documents. `/team assign`,
  *  `/join` and the Admin page's "Every team" board (through the bot) are the only things that change it. */
 export async function owners(env, docs = botDocs) {
@@ -123,10 +123,6 @@ export async function ownerRows(env, docs = botDocs) {
 
 /** For whoIs (`io.owners`): owners, kept 15 seconds at the edge, or null when the bot's database isn't connected. */
 export const teamOwners = env => (hasBot(env) ? kept('team-owners', 15, () => owners(env)) : null)
-
-/** The pick ledger (`pick_ledger` / `current`, picks.py in the bot): {years, picks: {key: {owner, ...}}, ...}, or
- *  null before the commissioner's first import. Keys look like "2029-7-Broncos" (year, round, original team). */
-export const picks = (env, doc = botDoc) => doc(env, 'pick_ledger', 'current')
 
 // ---------- the inbox (requests the site files for the bot) ----------
 /** Can this server file requests for the bot? (Reading the bot's answers also needs MONGODB_URI_READONLY: hasBot.) */

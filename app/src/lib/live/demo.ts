@@ -6,7 +6,10 @@
 //
 // Who you are signed in as: localStorage "liveDemoAs" = "u-admin" (default), "u-owner" or "u-fan".
 import type { Activity, AdminView, Backend, DevOverride, DevTargets, DraftStatus, LeagueView, Listing, LiveDraft, Member, MoveKind, OfferRequest, OfferResult, Perm, TeamLink, Wallet, WalletMove } from './types'
-import { checkLeague, leagueView, pickSummary, type PickRow } from '../../../server/league.js'
+import type { IndexFile, League } from '../data'
+import type { TradeFile } from '../trades'
+import { checkLeague, leagueView } from '../../../server/league.js'
+import { PickError, changePicks, ledgerView, type PickLedger } from '../../../server/picks.js'
 import { tradeList, tradeView, type TradeDoc } from '../../../server/trades.js'
 import { NO_TEAM, checkRequest, offerList, offerView, type OfferDoc } from '../../../server/offers.js'
 import { blockMe, blockView, MAX_PER_TEAM } from '../../../server/block.js'
@@ -16,9 +19,8 @@ import { demoBot, demoCommittee, demoOffers, demoRoles, type DemoOffer } from '.
 /** `offers`, `made` (trades the stand-in bot made from offers or direct submits) are the stand-in bot's records. */
 type Store = { links: TeamLink[]; devOverrides: DevOverride[]; devTargets: Record<number, DevTargets>; members: Member[]; me: string | null; watch: Record<string, string[]>; drafts: Record<string, LiveDraft>; activity: Activity[]
   offers: DemoOffer[]; made: TradeDoc[]; removed: string[]
-  /** the stand-in bot's team stints and pick ledger (the real ones: the bot's teams.py and picks.py) */
-  league: { owners: Record<string, { discord_id: string; name: string }>; ledger: DemoLedger | null } }
-type DemoLedger = { years: number[]; imported_at: number; imported_by: string; version: number; picks: Record<string, { owner: string; confirmed: boolean }> }
+  /** the stand-in bot's team stints (the bot's teams.py), and the pick ledger (the database's pick_ledger row) */
+  league: { owners: Record<string, { discord_id: string; name: string }>; ledger: PickLedger | null } }
 const KEY = 'liveDemo'
 const seed = (): Store => ({
   me: null, watch: {}, drafts: {}, activity: [], offers: demoOffers(), made: [], removed: [], devOverrides: [], devTargets: {},
@@ -265,7 +267,7 @@ export function demoBackend(): Backend {
     league: async () => {
       await new Promise(r => setTimeout(r, 150))
       const s = read()
-      return { ...leagueView(s.league.owners, s.league.ledger, me(s)), signedIn: !!me(s) } as LeagueView
+      return { ...leagueView(s.league.owners, me(s)), signedIn: !!me(s) } as LeagueView
     },
     askLeague: async (action, payload) => {
       await new Promise(r => setTimeout(r, 300))
@@ -278,6 +280,25 @@ export function demoBackend(): Backend {
       const id = `demo${(++requestSeq).toString(16).padStart(20, '0')}`
       answers.set(id, { status: result.ok ? 'done' : 'failed', result })
       return { request: id }
+    },
+    picks: async () => {
+      await new Promise(r => setTimeout(r, 150))
+      const s = read()
+      return ledgerView(s.league.ledger, !!me(s))
+    },
+    changePicks: async (action, payload) => {
+      const site = await demoSite()
+      const s = read(), m = signedIn(s)
+      const checked = checkLeague(action, payload, viewer(m), site.teams)
+      if (!checked.payload) throw new Error(checked.error)
+      try {
+        const r = changePicks(action, checked.payload, s.league.ledger, { by: `${m.username} (website)`, byId: m.discordId, ...site, now: Math.floor(Date.now() / 1000) })
+        if (r.doc) { s.league.ledger = { ...r.doc, version: (s.league.ledger?.version ?? 0) + 1 }; log(s, 'picks', r.what); write(s) }
+        return { ok: true, message: r.message, picks: ledgerView(s.league.ledger, true) }
+      } catch (e) {
+        if (!(e instanceof PickError)) throw e
+        return { ok: false, message: e.message, picks: ledgerView(s.league.ledger, true) }
+      }
     },
     request: async id => {
       await new Promise(r => setTimeout(r, 100))
@@ -312,8 +333,7 @@ function demoBlockMove(action: 'block.add' | 'block.remove', m: Member, payload:
 
 /** The stand-in bot's league requests: only the demo commissioner counts as a Discord admin (the real bot asks Discord). */
 function demoLeague(s: Store, m: Member, action: string, p: Record<string, unknown>): OfferResult {
-  if (m.id !== 'u-admin') return { ok: false, message: 'Only a Discord admin can change teams and picks. Ask a commissioner.' }
-  const by = `${m.username} (website)`
+  if (m.id !== 'u-admin') return { ok: false, message: 'Only a Discord admin can change teams. Ask a commissioner.' }
   if (action === 'team.assign' || action === 'team.unassign') {
     const team = String(p.team)
     if (action === 'team.unassign') {
@@ -332,47 +352,16 @@ function demoLeague(s: Store, m: Member, action: string, p: Record<string, unkno
     s.members.forEach(x => { if (x.team === team && x.discordId !== did) x.team = null; if (x.discordId === did) x.team = team })
     return { ok: true, message: [`${name} now runs the ${team}.`, left ? `They no longer run the ${left}.` : '', replaced && replaced.discord_id !== did ? `${replaced.name} had the ${team} and has no team now.` : ''].filter(Boolean).join(' ') }
   }
-  if (action === 'picks.import') {
-    const rows = p.rows as PickRow[], sum = pickSummary(rows)
-    if (sum.problems.length) return { ok: false, message: `Nothing was imported: ${sum.problems.slice(0, 5).join(' ')}` }
-    const first = Math.min(...rows.map(r => r.year)), years = (p.years as number[] | undefined) ?? [first, first + 1, first + 2]
-    const picks: DemoLedger['picks'] = {}
-    for (const r of rows) picks[`${r.year}-${r.round}-${r.orig}`] = { owner: r.owner, confirmed: true }
-    const before = s.league.ledger
-    s.league.ledger = { years, imported_at: Math.floor(Date.now() / 1000), imported_by: by, version: (before?.version ?? 0) + 1, picks }
-    const changed = rows.filter(r => r.owner !== r.orig).length
-    return { ok: true, message: `Imported ${rows.length} picks for the ${years.join(', ')} drafts: ${changed} are held by another team.` }
-  }
-  if (action === 'picks.transfer') {
-    // the bot's PickLedger.transfer: every pick with the team sending it and none in an approved trade, or nothing moves
-    const led = s.league.ledger
-    if (!led) return { ok: false, message: 'Import the picks from Madden first (Admin → Draft picks).' }
-    const a = String(p.team_a), b = String(p.team_b)
-    const moves = [...(p.a_sends as string[]).map(key => ({ key, from: a, to: b })), ...(p.b_sends as string[]).map(key => ({ key, from: b, to: a }))]
-    const waiting = new Set(allTrades(s).filter(t => t.status === 'approved')
-      .flatMap(t => Object.values(t.sides as Record<string, { picks?: string[] }>).flatMap(x => x.picks ?? [])).map(k => k.toLowerCase()))
-    const holder = (key: string) => led.picks[key]?.owner ?? key.split('-').slice(2).join('-')
-    const wrong = moves.flatMap(m => waiting.has(m.key.toLowerCase()) ? [`${m.key} is in an approved trade waiting on Madden.`]
-      : holder(m.key) !== m.from ? [`${m.key} is with the ${holder(m.key)}, not the ${m.from}.`] : [])
-    if (wrong.length) return { ok: false, message: `Nothing moved: ${wrong.join(' ')}` }
-    for (const m of moves) led.picks[m.key] = { owner: m.to, confirmed: true }
-    led.version++
-    const toB = moves.filter(m => m.to === b).map(m => m.key), toA = moves.filter(m => m.to === a).map(m => m.key)
-    const [giver, getter, out, back] = (toB.length ? [a, b, toB, toA] : [b, a, toA, toB]) as [string, string, string[], string[]]
-    const count = `${out.length} pick${out.length === 1 ? '' : 's'}`
-    return { ok: true, message: back.length
-      ? `Moved ${count} from the ${giver} to the ${getter} and ${back.length} back: ${out.join(', ')} to the ${getter}; ${back.join(', ')} to the ${giver}.`
-      : `Moved ${count} from the ${giver} to the ${getter}: ${out.join(', ')}.` }
-  }
-  const key = String(p.key), owner = String(p.owner), led = s.league.ledger
-  if (!led) return { ok: false, message: 'Import the picks from Madden first (Admin → Draft picks).' }
-  const [y, rd, orig] = [Number(key.split('-')[0]), Number(key.split('-')[1]), key.split('-').slice(2).join('-')]
-  if (!led.years.includes(y)) return { ok: false, message: `The ledger covers the ${led.years.join(', ')} drafts, not ${y}.` }
-  const from = led.picks[key]?.owner ?? orig
-  if (from === owner) return { ok: true, message: `The ${key} pick is already the ${owner}’. Nothing changed.` }
-  led.picks[key] = { owner, confirmed: led.picks[key]?.confirmed ?? false }
-  led.version++
-  return { ok: true, message: `The ${y} round ${rd} pick (${orig}’s) moved from the ${from} to the ${owner}.` }
+  return { ok: false, message: `I don't know the request \`${action}\`.` }
+}
+
+/** The league's team names and trade.json's picks, from the site's own files (as /api/picks reads them). */
+async function demoSite() {
+  const get = async (path: string) => (await fetch(`/data/${path}`)).json()
+  const index = await get('index.json') as IndexFile
+  const dir = index.seasons.find(x => x.season === index.current)?.dir
+  const [league, trade] = await Promise.all([get(`${dir}/league.json`) as Promise<League>, (get(`${dir}/trade.json`) as Promise<TradeFile>).catch(() => null)])
+  return { teams: league.teams.map(t => t.name), sitePicks: trade?.picks ?? null }
 }
 
 /** Every trade the stand-in bot has: the ones it made (or changed), then the made-up ones it hasn't touched or removed. */

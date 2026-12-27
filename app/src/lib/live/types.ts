@@ -14,7 +14,7 @@ export const PERMS = [
   { key: 'draft.run', label: 'Run the draft', about: 'Enter picks, run the clock, fix a pick, move a traded pick' },
   { key: 'draft.manage', label: 'Manage the draft', about: 'Set up, activate, complete or reset a draft' },
   { key: 'members.manage', label: 'Manage members', about: 'Change which team a member owns (the bot does it, for a Discord admin)' },
-  { key: 'picks.manage', label: 'Manage draft picks', about: 'Import who holds each draft pick, move one by hand, or record a pick trade made in another bot (the bot does it, for a Discord admin)' },
+  { key: 'picks.manage', label: 'Manage draft picks', about: 'Import who holds each draft pick, move one by hand, or record a pick trade made in another bot (takes effect at once)' },
   { key: 'ea.import', label: 'Import from EA', about: 'Start an EA import from the Admin page' },
   { key: 'mc.view', label: 'See every wallet', about: 'The MC in circulation and every member’s balance, on the Admin page' },
   { key: 'devtrait.manage', label: 'Dev trait overrides', about: 'Pin, hold or release a player’s dev trait in the Dev Watch projections (applies at the next sync)' },
@@ -173,8 +173,8 @@ export type { AdminView } from '../../../server/admin.js'
 export type OfferResult = { ok: boolean; message: string; offer_id?: string; trade_id?: string; pending?: boolean }
 /** A request on its way: new (filed) · working (the bot has it) · done · failed. */
 export type OfferRequest = { status: 'new' | 'working' | 'done' | 'failed'; result: OfferResult | null }
-/** Who runs each team and who holds each pick, from the bot (app/server/league.js), and what the Admin page can ask for. */
-export type { LeagueAction, LeaguePicks, LeagueView, PickRow } from '../../../server/league.js'
+/** Who runs each team (the bot's record), who holds each pick (the pick ledger), and what the Admin page can change. */
+export type { LeagueAction, LeaguePicks, LeagueView, PickAction, PickRow, PicksAnswer } from '../../../server/league.js'
 
 export interface Backend {
   /** 'demo' shows a banner so nobody mistakes it for the real thing. */
@@ -250,11 +250,15 @@ export interface Backend {
   /** How a request is going, and the bot's answer once it has one. */
   request(id: string): Promise<OfferRequest>
 
-  /** Who runs each team and who holds each draft pick: the bot's records, the one copy the bot and the site read.
+  /** Who runs each team: the bot's record, the one copy the bot and the site read.
    *  Works signed out (owners by name). `fresh`: skip the server's few seconds of cache. */
   league(fresh?: boolean): Promise<import('../../../server/league.js').LeagueView>
   /** Ask the bot to change one (the Admin page). The bot does it only for a Discord admin. Resolves with the request's id. */
   askLeague(action: import('../../../server/league.js').LeagueAction, payload: OfferPayload): Promise<{ request: string }>
+  /** Who holds each draft pick, or null before the first import. Works signed out. Rejects when it can't be read. */
+  picks(): Promise<import('../../../server/league.js').LeaguePicks | null>
+  /** Change who holds picks (the Admin page). Done by the time it answers; `ok` false says why it wasn't. */
+  changePicks(action: import('../../../server/league.js').PickAction, payload: Record<string, unknown>): Promise<import('../../../server/league.js').PicksAnswer>
 }
 
 /** Admins can do everything; others only what's been ticked for them. */

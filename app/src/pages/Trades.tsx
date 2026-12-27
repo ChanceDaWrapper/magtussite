@@ -8,6 +8,7 @@ import { day, date, left, num, pieceText, useTradeFiles } from '../lib/tradeview
 import { fillTrade, leanOf, STATUS, useTrade, useTrades, type Filled, type FilledSide } from '../lib/trades'
 import { Card, Loading, Logo, PageHead, Tabs } from '../components/ui'
 import { HeroTeam, Scale, SideCard } from '../components/TradeParts'
+import { PicksNotice } from '../components/PicksNotice'
 import { CommitteeBar } from '../components/CommitteeBar'
 import { TradeRowActions } from '../components/TradeRowActions'
 
@@ -80,6 +81,7 @@ function One({ id }: { id: string }) {
           {trade.post && <a className="btn ghost" href={trade.post} target="_blank" rel="noreferrer">Open in Discord</a>}
         </div>
       </div>
+      <PicksNotice note={files?.notice} />
 
       <section className="tcard-hero fade-in" style={{ '--a': A?.color ?? '#333', '--b': B?.color ?? '#333' } as CSSProperties}>
         <HeroTeam side={f.a} city={A?.city} owner={A?.owner} won={f.winner === f.a.team} />
@@ -198,6 +200,7 @@ function All() {
         Trades made in Madden are on the <Link to="/offseason/trades">Trades</Link> page.
       </PageHead>
 
+      <PicksNotice note={files?.notice} />
       {error && <Card><p className="tcard-msg">{error}</p><div className="tcard-actions"><button type="button" className="btn ghost" onClick={reload}>Try again</button></div></Card>}
       {!error && !filled && <Loading what="Loading trades" />}
       {filled && <>

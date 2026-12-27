@@ -89,7 +89,7 @@ export async function sendRequest(action: OfferAction | LeagueAction, payload: O
   const backend = await getBackend()
   if (!backend) return { ok: false, message: 'Sign in with Discord first.' }
   let id: string
-  // The Admin page's league requests go through /api/league; everything else through /api/offers. Both answer the same way.
+  // The Admin page's requests about who runs a team go through /api/league; everything else through /api/offers. Both answer the same way.
   const league = (LEAGUE as string[]).includes(action)
   try { id = (league ? await backend.askLeague(action as LeagueAction, payload) : await backend.askOffers(action as OfferAction, payload)).request } catch (e) { return { ok: false, message: e instanceof Error ? e.message : String(e) } }
   changedAt = Date.now()

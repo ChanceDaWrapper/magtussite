@@ -8,6 +8,7 @@ import { offerAsTrade, until, useOffer, useOffers, useSend } from '../lib/offers
 import { day, pieceText, useTradeFiles } from '../lib/tradeview'
 import { Card, Loading, Logo, PageHead } from '../components/ui'
 import { HeroTeam, Scale, SideCard } from '../components/TradeParts'
+import { PicksNotice } from '../components/PicksNotice'
 import { OfferPill, OwnerGate, SendNote } from '../components/OfferBits'
 
 // Your trade offers: /trades/offers is the list (waiting on you, waiting on them, finished), /trades/offers/O7 is one offer
@@ -54,6 +55,7 @@ function All() {
         Private trade offers between you and another owner. Each offer has its own private chat in Discord, and each deal needs both owners to approve it; then it goes to the trade committee.
       </PageHead>
 
+      <PicksNotice note={files?.notice} />
       <SendNote said={said} />
       {!said.message && note && <div className="toff-note ok" role="status">{note}</div>}
       {sure && live.length > 0 && (
@@ -159,6 +161,7 @@ function One({ id }: { id: string }) {
           {live && <button type="button" className="btn ghost" onClick={reload} disabled={loading}>{loading ? 'Loading…' : 'Refresh'}</button>}
         </div>
       </div>
+      <PicksNotice note={files?.notice} />
 
       <section className="tcard-hero fade-in" style={{ '--a': A?.color ?? '#333', '--b': B?.color ?? '#333' } as CSSProperties}>
         <HeroTeam side={f.a} city={A?.city} owner={A?.owner} won={f.winner === f.a.team} />

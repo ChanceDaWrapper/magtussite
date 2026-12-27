@@ -1,9 +1,9 @@
-// node app/server/league.test.mjs      Who runs each team and who holds each pick, as the site reads them from the bot
-// (owners, picks, teamOf and whoIs in bot.js), the Admin page's requests and its pick file (league.js), and the
-// /api/league function. Stand-ins for the databases: nothing here touches a real service.
+// node app/server/league.test.mjs      Who runs each team, as the site reads it from the bot (owners, teamOf and whoIs in
+// bot.js), the Admin page's requests, its pick file and the pick list on trade.json (league.js), and the /api/league
+// function. The pick ledger itself: picks.test.mjs. Stand-ins for the databases: nothing here touches a real service.
 import { readFileSync } from 'node:fs'
 import { league } from '../functions/api/league.js'
-import { ownerRows, owners, picks, teamOf, whoIs } from './bot.js'
+import { ownerRows, owners, teamOf, whoIs } from './bot.js'
 import { LEAGUE_RATE_LIMIT, applyLedger, checkLeague, leagueView, pickDiff, pickSummary, readPickFile, slotTeams } from './league.js'
 
 let failed = 0
@@ -23,12 +23,6 @@ const o = await owners({}, docs)
 check('owners: open stints only, ids as text', JSON.stringify(o) === JSON.stringify({ Bears: MIKE, Lions: SAM }), o)
 const rows = await ownerRows({}, docs)
 check('ownerRows: with the Discord name the bot saved', rows.Lions.name === 'Lions | Sam' && rows.Bears.discord_id === MIKE && !rows.Jets, rows)
-const ledgerDoc = { years: [2029, 2030, 2031], imported_at: 100, imported_by: 'Chance (website)', version: 3,
-  picks: { '2029-7-Broncos': { owner: 'Patriots', confirmed: true }, '2030-1-Bears': { owner: 'Lions', confirmed: false } } }
-let asked = null
-const ld = await picks({}, async (env, kind, id) => { asked = [kind, id]; return ledgerDoc })
-check('picks: the one ledger document', asked.join() === 'pick_ledger,current' && ld === ledgerDoc)
-
 // ---------- a member's team ----------
 check('the bot says Mike runs the Bears: the Bears, whatever the site’s copy says', teamOf(MIKE, 'Jets', o) === 'Bears' && teamOf(MIKE, null, o) === 'Bears')
 check('a stale link to a team the bot has someone else on: no team', teamOf(AL, 'Lions', o) === null)
@@ -72,7 +66,7 @@ check('picks.set: a key that isn’t one, a missing reason, a long reason', chec
   && checkLeague('picks.set', { key: '2029-7-Broncos', owner: 'Patriots', reason: 'x'.repeat(301) }, admin).status === 400)
 check('picks.set: 49ers keys are fine', !!checkLeague('picks.set', { key: '2029-1-49ers', owner: 'Bears', reason: 'x' }, admin).payload)
 c = checkLeague('picks.import', { rows: [{ year: '2029', round: 7, pick: 194, orig: 'Broncos', owner: 'Patriots', junk: 1 }, { year: 2030, round: 1, orig: 'Bears', owner: 'Bears' }] }, admin)
-check('picks.import: rows cleaned to what the bot reads, a missing pick number left out', JSON.stringify(c.payload.rows) === JSON.stringify([{ year: 2029, round: 7, pick: 194, orig: 'Broncos', owner: 'Patriots' }, { year: 2030, round: 1, orig: 'Bears', owner: 'Bears' }]), c)
+check('picks.import: rows cleaned to what is read, a missing pick number left out', JSON.stringify(c.payload.rows) === JSON.stringify([{ year: 2029, round: 7, pick: 194, orig: 'Broncos', owner: 'Patriots' }, { year: 2030, round: 1, orig: 'Bears', owner: 'Bears' }]), c)
 check('picks.import: an incomplete row, no rows, too many rows', checkLeague('picks.import', { rows: [{ year: 2029, round: 1, orig: 'Bears' }] }, admin).status === 400
   && checkLeague('picks.import', { rows: [] }, admin).status === 400 && checkLeague('picks.import', { rows: Array(700).fill({ year: 2029, round: 1, orig: 'Bears', owner: 'Bears' }) }, admin).status === 400)
 check('an action the Admin page doesn’t have: refused', checkLeague('offer.new', {}, admin).status === 400)
@@ -81,7 +75,7 @@ const LEAGUE = ['Bears', 'Buccaneers', 'Commanders', '49ers']
 const trade = { team_a: ' Commanders', team_b: 'Buccaneers', a_sends: ['2029-1-Commanders', '2029-2-Bears '], b_sends: ['2029-1-Buccaneers'], reason: ' Approved in Neon ', extra: 1 }
 const refused = (change, teams = LEAGUE) => checkLeague('picks.transfer', { ...trade, ...change }, admin, teams).status === 400
 c = checkLeague('picks.transfer', trade, admin, LEAGUE)
-check('picks.transfer: trimmed, only what the bot reads', JSON.stringify(c.payload) === JSON.stringify({ team_a: 'Commanders', team_b: 'Buccaneers', a_sends: ['2029-1-Commanders', '2029-2-Bears'], b_sends: ['2029-1-Buccaneers'], reason: 'Approved in Neon' }), c)
+check('picks.transfer: trimmed, only what is read', JSON.stringify(c.payload) === JSON.stringify({ team_a: 'Commanders', team_b: 'Buccaneers', a_sends: ['2029-1-Commanders', '2029-2-Bears'], b_sends: ['2029-1-Buccaneers'], reason: 'Approved in Neon' }), c)
 check('picks.transfer needs picks.manage', checkLeague('picks.transfer', trade, membersMgr).status === 403 && !!checkLeague('picks.transfer', trade, { ...fan, perms: ['picks.manage'] }).payload)
 check('picks.transfer: one side can send nothing', !!checkLeague('picks.transfer', { ...trade, b_sends: [] }, admin, LEAGUE).payload)
 check('picks.transfer: two different teams from the league (any case)', refused({ team_b: 'commanders' }) && refused({ team_b: 'Rams' }) && refused({ team_a: '' })
@@ -89,7 +83,7 @@ check('picks.transfer: two different teams from the league (any case)', refused(
 check('picks.transfer: keys well-formed, for a team in the league', refused({ a_sends: ['2029-8-Commanders'] }) && refused({ a_sends: ['2029 1.23'] })
   && refused({ a_sends: ['2029-1-Rams'] }) && refused({ a_sends: [7] }) && refused({ a_sends: '2029-1-Commanders' }) && refused({ b_sends: undefined })
   && !!checkLeague('picks.transfer', { ...trade, a_sends: ['2029-1-49ers'] }, admin, LEAGUE).payload)
-check('picks.transfer: without the league list, the shape only (the bot checks the teams)', !!checkLeague('picks.transfer', { ...trade, team_b: 'Rams' }, admin).payload)
+check('picks.transfer: without the league list, the shape only', !!checkLeague('picks.transfer', { ...trade, team_b: 'Rams' }, admin).payload)
 check('picks.transfer: 1 to 20 picks, each once and on one side', refused({ a_sends: [], b_sends: [] })
   && refused({ a_sends: [1, 2, 3, 4, 5, 6, 7].map(n => `2030-${n}-Commanders`).concat([1, 2, 3, 4, 5, 6, 7].map(n => `2031-${n}-Commanders`)), b_sends: [1, 2, 3, 4, 5, 6, 7].map(n => `2030-${n}-Buccaneers`) })
   && refused({ a_sends: ['2029-1-Commanders', '2029-1-commanders'] }) && refused({ b_sends: ['2029-1-commanders'] })
@@ -97,12 +91,10 @@ check('picks.transfer: 1 to 20 picks, each once and on one side', refused({ a_se
 check('picks.transfer: a reason, up to 200 characters', refused({ reason: '  ' }) && refused({ reason: 'x'.repeat(201) }) && !!checkLeague('picks.transfer', { ...trade, reason: 'x'.repeat(200) }, admin).payload)
 
 // ---------- what GET shows ----------
-let v = leagueView(rows, ledgerDoc, null)
-check('signed out: owners by name only, no Discord ids', v.owners.Bears.name === 'Bears | Mike' && !JSON.stringify(v).includes(MIKE) && v.picks.importedBy === null, v)
-v = leagueView(rows, ledgerDoc, admin)
-check('signed in: with Discord ids', v.owners.Bears.discord_id === MIKE && v.picks.importedBy === 'Chance (website)', v)
-check('picks: every owner, which aren’t confirmed', v.picks.owners['2029-7-Broncos'] === 'Patriots' && v.picks.unconfirmed.join() === '2030-1-Bears' && v.picks.years.join() === '2029,2030,2031', v.picks)
-check('no ledger yet: picks null', leagueView(rows, null, null).picks === null)
+let v = leagueView(rows, null)
+check('signed out: owners by name only, no Discord ids', v.owners.Bears.name === 'Bears | Mike' && !JSON.stringify(v).includes(MIKE), v)
+v = leagueView(rows, admin)
+check('signed in: with Discord ids', v.owners.Bears.discord_id === MIKE, v)
 
 // ---------- the pick file ----------
 const ABBR = { DEN: 'Broncos', NE: 'Patriots', AZ: 'Cardinals', CHI: 'Bears' }
@@ -152,8 +144,7 @@ if (REAL) {
 const tokens = { 'tok-admin': { id: 'a', discord_id: MIKE, username: 'Chance', team: null, role: 'admin', perms: [] },
   'tok-fan': { id: 'c', discord_id: AL, username: 'Al', team: null, role: 'member', perms: [] },
   'tok-nodiscord': { id: 'd', discord_id: null, username: 'x', team: null, role: 'admin', perms: [] } }
-const NFL = ['Bears', 'Buccaneers', 'Commanders', ...Array.from({ length: 29 }, (_, i) => `Team ${i + 1}`)]
-function world({ recent = 0, down = null, teams = NFL } = {}) {
+function world({ recent = 0, down = null } = {}) {
   const seen = { added: [], counted: null, kept: [] }
   return {
     seen,
@@ -164,8 +155,6 @@ function world({ recent = 0, down = null, teams = NFL } = {}) {
     owners: async () => o,
     kept: async (name, seconds, make) => { seen.kept.push(name); return make() },
     ownerRows: async () => { if (down === 'owners') throw new Error('down'); return rows },
-    ledger: async () => { if (down === 'picks') throw new Error('down'); return ledgerDoc },
-    teams: async () => { if (down === 'teams') throw new Error('down'); return teams },
     add:async (env, row) => { if (down === 'save') throw Object.assign(new Error('nope'), { name: 'MongoServerError', codeName: 'Unauthorized' }); seen.added.push(row); return 'a1b2c3d4e5f60718293a4b5c' },
     count: async (env, did, since) => { if (down === 'read') throw new Error('x'); seen.counted = [did, since]; return recent },
   }
@@ -178,14 +167,13 @@ const ask = async (token, io = world(), env = ENV, init = {}, q = '') => {
 const post = (body, token = 'tok-admin', io = world(), env = ENV) => ask(token, io, env, { method: 'POST', body: JSON.stringify(body) })
 
 let r = await ask(null)
-check('GET signed out: owners and picks, no ids, cached at the edge', r.status === 200 && r.body.owners.Lions.name === 'Lions | Sam' && !JSON.stringify(r.body).includes(SAM)
-  && r.body.picks.owners['2029-7-Broncos'] === 'Patriots' && r.io.seen.kept.join() === 'league-owners,league-picks', r)
+check('GET signed out: owners, no ids, cached at the edge', r.status === 200 && r.body.owners.Lions.name === 'Lions | Sam' && !JSON.stringify(r.body).includes(SAM) && !('picks' in r.body) && r.io.seen.kept.join() === 'league-owners', r)
 r = await ask('tok-admin')
 check('GET signed in: ids too', r.status === 200 && r.body.owners.Lions.discord_id === SAM && r.body.signedIn, r)
 r = await ask(null, world(), ENV, {}, '?fresh=1')
 check('GET fresh: past the cache', r.status === 200 && r.io.seen.kept.length === 0, r)
-r = await ask(null, world({ down: 'picks' }))
-check('GET with the ledger unreadable: says which', r.status === 502 && /draft picks/.test(r.body.message), r)
+r = await ask(null, world({ down: 'owners' }))
+check('GET with the bot’s records unreadable: says so', r.status === 502 && /who runs each team/.test(r.body.message), r)
 r = await ask(null, world(), { ...ENV, MONGODB_URI_READONLY: '' })
 check('not connected: says what’s missing', r.status === 503 && r.body.setup, r)
 
@@ -196,7 +184,7 @@ r = await post({ action: 'team.assign', payload: { team: 'Bears', discord_id: SA
 check('POST by a member without the permission: refused, nothing filed', r.status === 403 && r.io.seen.added.length === 0, r)
 r = await post({ action: 'team.assign', payload: { team: 'Bears', discord_id: SAM } }, null)
 check('POST signed out: refused', r.status === 401 && r.io.seen.added.length === 0, r)
-r = await post({ action: 'picks.import', payload: { rows: [{ year: 2029, round: 1, orig: 'Bears', owner: 'Bears' }] } }, 'tok-nodiscord')
+r = await post({ action: 'team.unassign', payload: { team: 'Lions' } }, 'tok-nodiscord')
 check('POST with no Discord account: the bot couldn’t check, so refused', r.status === 403 && r.io.seen.added.length === 0, r)
 r = await post({ action: 'team.unassign', payload: { team: 'Lions' } }, 'tok-admin', world({ recent: LEAGUE_RATE_LIMIT }))
 check('POST past the rate limit: refused', r.status === 429 && r.io.seen.added.length === 0, r)
@@ -207,15 +195,7 @@ check('POST when the count fails: names that step', r.status === 502 && /read-on
 r = await post({ action: 'team.unassign', payload: { team: 'Lions' } }, 'tok-admin', world(), { ...ENV, MONGODB_URI_INBOX: '' })
 check('POST with no inbox user: says what’s missing', r.status === 503 && /MONGODB_URI_INBOX/.test(r.body.message), r)
 r = await post({ action: 'picks.transfer', payload: trade })
-check('POST picks.transfer: filed with the checked payload', r.status === 200 && r.io.seen.added[0]?.action === 'picks.transfer'
-  && r.io.seen.added[0].payload.a_sends.join() === '2029-1-Commanders,2029-2-Bears' && r.io.seen.added[0].payload.reason === 'Approved in Neon', r)
-r = await post({ action: 'picks.transfer', payload: { ...trade, team_b: 'Rams', b_sends: [] } })
-check('POST picks.transfer: a team not in the bot’s list is refused, nothing filed', r.status === 400 && r.io.seen.added.length === 0, r)
-r = await post({ action: 'picks.transfer', payload: { ...trade, team_b: 'Rams', b_sends: [] } }, 'tok-admin', world({ down: 'teams' }))
-const short = await post({ action: 'picks.transfer', payload: { ...trade, team_b: 'Rams', b_sends: [] } }, 'tok-admin', world({ teams: ['Bears'] }))
-check('POST picks.transfer: with the list unreadable or incomplete, the bot does the team check', r.status === 200 && short.status === 200, [r, short])
-r = await post({ action: 'picks.transfer', payload: trade }, 'tok-fan')
-check('POST picks.transfer without the permission: refused', r.status === 403 && r.io.seen.added.length === 0, r)
+check('POST about picks, from a page opened before this moved: told to reload, nothing filed', r.status === 400 && /Reload this page/.test(r.body.message) && r.io.seen.added.length === 0, r)
 
 console.log(failed ? `\n${failed} FAILED` : '\nAll passed')
 process.exit(failed ? 1 : 0)

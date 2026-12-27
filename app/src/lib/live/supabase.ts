@@ -4,7 +4,7 @@
 // Reads go straight to the tables (row level security decides what comes back). Every change calls one of the
 // database functions in supabase/schema.sql, which check the caller's permissions themselves.
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
-import type { Activity, Backend, BlockList, Circulation, ClockAction, DevOverride, DevTargets, DraftStatus, LiveDraft, Member, OfferCard, OfferList, OfferRequest, Slot, TeamLink, TradeCard, TradeRoles, Wallet } from './types'
+import type { Activity, Backend, BlockList, Circulation, ClockAction, DevOverride, DevTargets, DraftStatus, LeaguePicks, LiveDraft, Member, OfferCard, OfferList, OfferRequest, PicksAnswer, Slot, TeamLink, TradeCard, TradeRoles, Wallet } from './types'
 import { askSite } from '../trades'
 
 type MemberRow = { id: string; discord_id?: string | null; username: string; avatar_url: string | null; team: string | null; role: 'member' | 'admin'; perms: string[] | null; last_seen: string | null }
@@ -199,6 +199,8 @@ export function supabaseBackend(url: string, anonKey: string): Backend {
     request: id => api<OfferRequest>(`/api/offers?request=${encodeURIComponent(id)}`),
     league: fresh => open(`/api/league${fresh ? '?fresh=1' : ''}`),
     askLeague: (action, payload) => api<{ request: string }>('/api/league', { action, payload }),
+    picks: async () => (await open<{ picks: LeaguePicks | null }>('/api/picks')).picks,
+    changePicks: (action, payload) => api<PicksAnswer>('/api/picks', { action, payload }),
   }
 
 }

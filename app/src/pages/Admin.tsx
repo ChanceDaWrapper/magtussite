@@ -3,13 +3,14 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useLeague } from '../lib/league'
 import { useAuth } from '../lib/live/auth'
 import { projShort, useClassIndex, useDraftClass, useLiveDraft, useNow, type DraftClass, type Prospect } from '../lib/live/draft'
-import { clockLeft, onTheClock, PERMS, type Activity, type Backend, type LeagueAction, type LeagueView, type LiveDraft, type Member, type PickRow, type Slot, type TeamLink } from '../lib/live/types'
+import { clockLeft, onTheClock, PERMS, type Activity, type Backend, type LeagueAction, type LeagueView, type LiveDraft, type Member, type PickAction, type PickRow, type Slot, type TeamLink } from '../lib/live/types'
 import { sendRequest } from '../lib/offers'
-import { forgetPickLedger, useTradeFiles } from '../lib/tradeview'
-import { MAX_TRANSFER, MAX_TRANSFER_REASON, applyLedger, pickDiff, pickSummary, readPickFile } from '../../server/league.js'
+import { pickLedger, rememberPicks, usePickLedger, useTradeFiles } from '../lib/tradeview'
+import { MAX_TRANSFER, MAX_TRANSFER_REASON, pickDiff, pickSummary, readPickFile } from '../../server/league.js'
 import type { TradeFile } from '../lib/trades'
 import { ago } from '../lib/format'
 import { Card, Loading, Logo, PageHead, Tabs } from '../components/ui'
+import { PicksNotice } from '../components/PicksNotice'
 import Economy from './AdminEconomy'
 import DevTraits from './AdminDevTraits'
 import Dashboard from './AdminDashboard'
@@ -243,8 +244,7 @@ function FixAndTrade({ backend, draft, cls, byId, busy, act, teamNames }: { back
 type Who = 'all' | 'owners' | 'noteam' | 'staff'
 const WHO: { v: Who; label: string }[] = [{ v: 'all', label: 'Everyone' }, { v: 'owners', label: 'Owners' }, { v: 'noteam', label: 'No team' }, { v: 'staff', label: 'Commissioners' }]
 
-/** Ask the Discord bot to change something (who runs a team, who holds a pick) and say its answer. The bot is the one
- *  record of both and does it only for a Discord admin; the site's copy follows. */
+/** Ask the Discord bot to change who runs a team, and say its answer. The bot is the one record of that and does it only for a Discord admin; the site's copy follows. */
 function useBotAsk(say: Ctx['say'], after: () => void) {
   const [busy, setBusy] = useState(false)
   const ask = useCallback(async (action: LeagueAction, payload: Record<string, unknown>) => {
@@ -411,30 +411,48 @@ function TeamLinks({ links }: { links: TeamLink[] | null }) {
 }
 
 // ============================================================ DRAFT PICKS ============================================================
-/** Who holds every draft pick: the bot's pick ledger, the one record the bot trades from and every trade page shows.
+/** Change who holds picks. The answer has the list as it is afterwards, which every page then shows at once. */
+function usePickChange(backend: Backend, say: Ctx['say']) {
+  const [busy, setBusy] = useState(false)
+  const ask = useCallback(async (action: PickAction, payload: Record<string, unknown>) => {
+    setBusy(true)
+    say('Saving…')
+    try {
+      const r = await backend.changePicks(action, payload)
+      rememberPicks(r.picks)
+      say(r.message, !r.ok)
+      return r.ok
+    } catch (e) {
+      say(e instanceof Error ? e.message : String(e), true)
+      void pickLedger(true)                           // it may have been saved all the same: show what's there
+      return false
+    } finally { setBusy(false) }
+  }, [backend, say])
+  return { busy, ask }
+}
+
+/** Who holds every draft pick: the pick ledger, the one record the bot trades from and every trade page shows.
  *  Import it from Madden's draft pick screens (a file), then fix one pick, or record a trade made in another bot, by
  *  hand when needed. Approved trades move picks in it by themselves. */
 function DraftPicks({ backend, say }: Ctx) {
   const { teams } = useLeague()
   const files = useTradeFiles()
-  const [league, setLeague] = useState<LeagueView | null | 'off'>(null)
-  const load = useCallback(() => { forgetPickLedger(); backend.league(true).then(setLeague).catch(() => setLeague('off')) }, [backend])
-  useEffect(load, [load])
-  const { busy, ask } = useBotAsk(say, load)
+  const news = usePickLedger()
+  useEffect(() => { void pickLedger(true) }, [])      // the list as it is now, not up to a minute ago
+  const { busy, ask } = usePickChange(backend, say)
   const [file, setFile] = useState<{ name: string; rows: PickRow[]; problems: string[] } | null>(null)
   const names = [...teams.keys()].sort()
   const abbr = useMemo(() => Object.fromEntries([...teams.values()].map(t => [t.abbr, t.name])), [teams])
-  const ledger = league && league !== 'off' ? league.picks : null
-  /** trade.json's picks with who holds each now, as the site shows it: the ledger as just read (its original team for a
-   *  pick it doesn't list), else trade.json. */
-  const current = useMemo(() => applyLedger(files?.trade, ledger)?.picks ?? [], [files, ledger])
+  const ledger = news?.picks ?? null
+  /** trade.json's picks with who holds each now, as every page shows it (useTradeFiles). */
+  const current = useMemo(() => files?.trade?.picks ?? [], [files])
   const held = useMemo(() => new Map(current.map(p => [`${p.year}-${p.rnd}-${p.orig}`, p.owner])), [current])
   const years = useMemo(() => [...new Set((files?.trade?.picks ?? []).map(p => p.year))].sort(), [files])
   const [one, setOne] = useState({ year: 0, rnd: 1, orig: names[0] ?? '', owner: names[0] ?? '', reason: '' })
   const year = one.year || years[0] || 0
   const key = `${year}-${one.rnd}-${one.orig}`
-  if (league === null || !files) return <Loading what="Asking the bot who holds each pick" />
-  if (league === 'off') return <Card title="Draft picks"><div className="empty">The Discord bot’s records can’t be read on this site right now. Try again in a minute.</div></Card>
+  if (!news || !files) return <Loading what="Loading the draft picks" />
+  if (news.problem === 'none') return <Card title="Draft picks"><div className="empty">The draft pick list couldn’t be loaded just now. <button type="button" className="btn ghost" onClick={() => void pickLedger(true)}>Try again</button></div></Card>
 
   const read = async (f: File) => {
     const text = await f.text()
@@ -447,16 +465,17 @@ function DraftPicks({ backend, say }: Ctx) {
   const first = file && file.rows.length ? Math.min(...file.rows.map(r => r.year)) : null
   return (
     <div className="grid" style={{ gap: 16 }}>
+      <PicksNotice note={files.notice} />
       <Card title="Who holds each pick" sub={ledger ? `Imported ${ledger.importedAt ? ago(ledger.importedAt * 1000) : ''}${ledger.importedBy ? ` by ${ledger.importedBy}` : ''} · the ${ledger.years.join(', ')} drafts · ${Object.keys(ledger.owners).length} picks listed (any other is its original team’s)` : 'Not imported yet'}>
         <p className="muted" style={{ maxWidth: '78ch' }}>
           {ledger
-            ? <>The Discord bot keeps this list and trades from it; every trade page on the site shows it. An approved trade moves its picks here by itself, the moment it’s approved. A pick an import doesn’t cover keeps the owner it had here (its original team, unless a trade or a fix moved it).</>
+            ? <>Every trade page on the site shows this list, and the Discord bot trades from it. A change here counts at once, whether or not the bot is running. An approved trade moves its picks here by itself, the moment it’s approved. A pick an import doesn’t cover keeps the owner it had here (its original team, unless a trade or a fix moved it).</>
             : <>Until the first import the bot and the site both go by the trade log in <code>trade.json</code>, which can miss trades made in Madden. Import Madden’s draft pick screens below to make this the one list.</>}
         </p>
       </Card>
 
       <Card title="Import from Madden" sub="A file with one row per pick: owner_team, year, round, pick (overall), from_abbr (blank for a team’s own pick).">
-        <p className="muted" style={{ maxWidth: '78ch' }}>Only the picks in the file change, in one step. The first year must have every pick; later years can be partial (what’s left out is left as it is). If the file gives a pick a trade had moved to another team, the bot does what the file says and names that trade in its answer. Approved trades still waiting to be made in Madden are applied again after the import. The bot checks the file again before it saves anything.</p>
+        <p className="muted" style={{ maxWidth: '78ch' }}>Only the picks in the file change, in one step. The first year must have every pick; later years can be partial (what’s left out is left as it is). If the file gives a pick a trade had moved to another team, the file wins and the answer names that trade. Approved trades still waiting to be made in Madden get their picks back within about 5 minutes (the Discord bot does that part). The file is checked again before anything is saved.</p>
         <input type="file" accept=".csv,text/csv" disabled={busy} onChange={e => { const f = e.target.files?.[0]; if (f) void read(f) }} aria-label="Pick file" />
         {file && summary && (
           <div style={{ marginTop: 12 }}>
@@ -470,8 +489,8 @@ function DraftPicks({ backend, say }: Ctx) {
               </div>
             )}
             <div className="dr-row" style={{ marginTop: 10 }}>
-              <Confirm label={`Import ${file.rows.length} picks`} ask="Replace the whole pick list with this file?" yes="Import" disabled={busy || file.problems.length > 0 || !file.rows.length}
-                onYes={() => void ask('picks.import', { rows: file.rows }).then(r => { if (r.ok && !r.pending) setFile(null) })} />
+              <Confirm label={`Import ${file.rows.length} picks`} ask="Set these picks’ owners from this file?" yes="Import" disabled={busy || file.problems.length > 0 || !file.rows.length}
+                onYes={() => void ask('picks.import', { rows: file.rows }).then(ok => { if (ok) setFile(null) })} />
               <button type="button" className="btn ghost" disabled={busy} onClick={() => setFile(null)}>Clear</button>
             </div>
           </div>
@@ -486,7 +505,7 @@ function DraftPicks({ backend, say }: Ctx) {
           <span className="muted">now held by</span>
           <select className="select" value={one.owner} onChange={e => setOne({ ...one, owner: e.target.value })} aria-label="New owner">{names.map(t => <option key={t}>{t}</option>)}</select>
           <input className="input" value={one.reason} onChange={e => setOne({ ...one, reason: e.target.value })} placeholder="Why (kept with the pick)" aria-label="Reason" style={{ width: 260, maxWidth: '100%' }} />
-          <button type="button" className="btn" disabled={busy || !ledger || !one.reason.trim()} onClick={() => void ask('picks.set', { key, owner: one.owner, reason: one.reason.trim() }).then(r => { if (r.ok) setOne({ ...one, reason: '' }) })}>Move it</button>
+          <button type="button" className="btn" disabled={busy || !ledger || !one.reason.trim()} onClick={() => void ask('picks.set', { key, owner: one.owner, reason: one.reason.trim() }).then(ok => { if (ok) setOne(o => ({ ...o, reason: '' })) })}>Move it</button>
         </div>
       </Card>
 
@@ -496,8 +515,8 @@ function DraftPicks({ backend, say }: Ctx) {
 }
 
 /** A pick trade made in another bot, recorded here (picks.transfer; /magpicks transfer does the same): tick what each
- *  team sends, check the moves, and the bot makes them all in one step or none of them. */
-function TradeElsewhere({ picks, draftYear, names, ready, busy, ask }: { picks: TradeFile['picks']; draftYear: number; names: string[]; ready: boolean; busy: boolean; ask: ReturnType<typeof useBotAsk>['ask'] }) {
+ *  team sends, check the moves, and they're all made in one step or none of them. */
+function TradeElsewhere({ picks, draftYear, names, ready, busy, ask }: { picks: TradeFile['picks']; draftYear: number; names: string[]; ready: boolean; busy: boolean; ask: ReturnType<typeof usePickChange>['ask'] }) {
   const [[a, b], setTeams] = useState<[string, string]>(['', ''])
   const [ticked, setTicked] = useState<Set<string>>(() => new Set())
   const [reason, setReason] = useState('')
@@ -512,10 +531,10 @@ function TradeElsewhere({ picks, draftYear, names, ready, busy, ask }: { picks: 
     : []
   const toggle = (k: string) => setTicked(s => { const next = new Set(s); if (!next.delete(k)) next.add(k); return next })
   const send = () => void ask('picks.transfer', { team_a: a, team_b: b, a_sends: moves.filter(m => m.from === a).map(m => m.key), b_sends: moves.filter(m => m.from === b).map(m => m.key), reason: reason.trim() })
-    .then(r => { if (r.ok && !r.pending) { setTicked(new Set()); setReason('') } })
+    .then(ok => { if (ok) { setTicked(new Set()); setReason('') } })
   return (
     <Card title="Record a trade made elsewhere" sub={ready ? 'A pick trade approved in another bot: every pick moves at once' : 'Import the picks first'}>
-      <p className="muted" style={{ maxWidth: '78ch' }}>Tick what each team sends. The bot moves every pick in one step, or none of them if one isn’t with the team sending it or is in an approved trade waiting on Madden. In Discord, <code>/magpicks transfer</code> does the same.</p>
+      <p className="muted" style={{ maxWidth: '78ch' }}>Tick what each team sends. Every pick moves in one step, or none of them if one isn’t with the team sending it. Don’t record a trade the bot itself approved: it moves those picks on its own. In Discord, <code>/magpicks transfer</code> does the same.</p>
       <div className="dr-two">
         {sides.map(({ team, list }, i) => (
           <div key={i}>
@@ -564,7 +583,7 @@ function LeagueData({ backend, say }: Ctx) {
 }
 
 // ============================================================ ACTIVITY ============================================================
-const AREA_LABEL: Record<string, string> = { all: 'All', ea: 'EA sync', draft: 'Draft', members: 'Members', trades: 'Trades', mc: 'MC', devtrait: 'Dev traits', shop: 'Shop', rules: 'Rules', awards: 'Awards', bot: 'Bot' }
+const AREA_LABEL: Record<string, string> = { all: 'All', ea: 'EA sync', draft: 'Draft', picks: 'Draft picks', members: 'Members', trades: 'Trades', mc: 'MC', devtrait: 'Dev traits', shop: 'Shop', rules: 'Rules', awards: 'Awards', bot: 'Bot' }
 const SOURCE_LABEL: Record<string, string> = { site: 'Admin page', sync: 'EA sync', database: 'Automatic', bot: 'Discord bot' }
 
 /** Details as readable lines: a sentence stays a sentence, nested values become "key: value" rows. */

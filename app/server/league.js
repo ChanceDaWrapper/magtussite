@@ -1,18 +1,21 @@
-// Who runs each team and who holds each draft pick, as the site shows them: the rules behind /api/league
-// (app/functions/api/league.js). No network here: the function reads the bot's records and hands them in.
+// Who runs each team and who holds each draft pick: the rules behind /api/league and the checks /api/picks makes first
+// (app/functions/api/league.js and picks.js), and the pick file and pick list as the pages use them. No network here.
 //
-// Both come from the Discord bot's database, the one record of each (the bot's teams.py and picks.py). The site never
-// writes them: the Admin page files a request (POST /api/league) and the bot does it, after checking in Discord that
-// the member asking is an admin there. Checking the site permission below only spares a pointless request.
-//
+// Who runs each team is the Discord bot's record (its teams.py). The site never writes it: the Admin page files a
+// request (POST /api/league) and the bot does it, after checking in Discord that the member asking is an admin there.
+// Checking the site permission below only spares a pointless request.
 //   team.assign     {team, discord_id}                     members.manage
 //   team.unassign   {team}                                 members.manage
+//
+// Who holds each pick is the pick ledger in the site's own database, which the bot uses too. The Admin page changes it
+// directly (POST /api/picks); the rules for that are in picks.js.
 //   picks.import    {rows: [{year, round, pick, orig, owner}], years?}   picks.manage
 //   picks.set       {key: "2029-7-Broncos", owner, reason}               picks.manage
 //   picks.transfer  {team_a, team_b, a_sends: [keys], b_sends: [keys], reason}   picks.manage
 //                   (a pick trade made in another bot: every pick both ways at once)
 
-export const LEAGUE_ACTIONS = ['team.assign', 'team.unassign', 'picks.import', 'picks.set', 'picks.transfer']
+export const LEAGUE_ACTIONS = ['team.assign', 'team.unassign']
+export const PICK_ACTIONS = ['picks.import', 'picks.set', 'picks.transfer']
 export const PERM_OF = { 'team.assign': 'members.manage', 'team.unassign': 'members.manage', 'picks.import': 'picks.manage', 'picks.set': 'picks.manage', 'picks.transfer': 'picks.manage' }
 /** Settling 32 teams takes 32 requests, so the Admin page gets more room than offers (RATE_LIMIT in offers.js). */
 export const LEAGUE_RATE_LIMIT = 60
@@ -20,7 +23,7 @@ export const LEAGUE_RATE_MINUTES = 10
 /** Three drafts of 7 rounds for up to 32 teams. */
 export const MAX_ROWS = 3 * 7 * 32
 export const MAX_REASON = 300
-/** picks.transfer: the most picks in one, and the reason's length (the bot's picks.py MAX_TRANSFER, MAX_REASON). */
+/** picks.transfer: the most picks in one, and the reason's length (also the bot's picks.py MAX_TRANSFER, MAX_REASON). */
 export const MAX_TRANSFER = 20
 export const MAX_TRANSFER_REASON = 200
 export const KEY_RE = /^(\d{4})-([1-7])-([A-Za-z0-9 .'&-]{2,40})$/
@@ -32,11 +35,11 @@ const int = v => (typeof v === 'number' && Number.isInteger(v) ? v : typeof v ==
 /** Admins can do everything; others only what's ticked for them (the same rule as bot.js's can). */
 const allowed = (me, perm) => !!me && (me.role === 'admin' || (me.perms || []).includes(perm))
 
-/** A request from the Admin page, checked for shape only (the bot checks teams, the ledger and the member's roles):
- *  { payload } with only the fields the bot reads, or { error, status }. teams: the league's team names, when the
+/** A request from the Admin page, checked for shape only (the bot checks teams and the member's roles; picks.js the
+ *  ledger): { payload } with only the fields that are read, or { error, status }. teams: the league's team names, when the
  *  caller has them; picks.transfer's teams and the teams in its pick keys are then checked against them. */
 export function checkLeague(action, payload, me, teams) {
-  if (!LEAGUE_ACTIONS.includes(action)) return { error: 'That isn’t something the Admin page can ask for.', status: 400 }
+  if (!LEAGUE_ACTIONS.includes(action) && !PICK_ACTIONS.includes(action)) return { error: 'That isn’t something the Admin page can ask for.', status: 400 }
   if (!allowed(me, PERM_OF[action])) return { error: `You need the “${PERM_OF[action]}” permission for that.`, status: 403 }
   const p = payload && typeof payload === 'object' && !Array.isArray(payload) ? payload : null
   if (!p) return { error: 'The request has nothing in it.', status: 400 }
@@ -94,32 +97,14 @@ export function checkLeague(action, payload, me, teams) {
   return { payload: out }
 }
 
-/** What GET /api/league answers. ownerRows: {team: {discord_id, name}} (bot.js ownerRows); ledger: the bot's pick
- *  ledger or null. The owners' Discord ids only for a signed-in member; names for everyone (they're on the site's
- *  team pages already). Picks: {key: owner} for every pick the ledger has, plus which were confirmed by an import. */
-export function leagueView(ownerRows, ledger, me) {
+/** What GET /api/league answers. ownerRows: {team: {discord_id, name}} (bot.js ownerRows). The owners' Discord ids only
+ *  for a signed-in member; names for everyone (they're on the site's team pages already). */
+export function leagueView(ownerRows, me) {
   const owners = {}
   for (const [team, o] of Object.entries(ownerRows || {})) {
     owners[team] = me ? { name: o.name || '', discord_id: String(o.discord_id) } : { name: o.name || '' }
   }
-  let picks = null
-  if (ledger && ledger.picks && typeof ledger.picks === 'object') {
-    const held = {}, unconfirmed = []
-    for (const [key, p] of Object.entries(ledger.picks)) {
-      if (!p || !p.owner) continue
-      held[key] = String(p.owner)
-      if (!p.confirmed) unconfirmed.push(key)
-    }
-    picks = {
-      years: (ledger.years || []).map(Number),
-      importedAt: ledger.imported_at ?? null,
-      importedBy: me ? ledger.imported_by ?? null : null,
-      version: ledger.version ?? null,
-      owners: held,
-      unconfirmed,
-    }
-  }
-  return { owners, picks }
+  return { owners }
 }
 
 /** The original team of each pick slot in a year, from trade.json: {slot: team}. A file row's original team is the
@@ -146,7 +131,7 @@ const csvCells = line => {
 
 /** The Admin page's pick file, read: one row per pick with owner_team, year, round, pick (overall) and from_abbr (the
  *  original team's abbreviation; blank for the owner's own pick). An `orig` column, when there is one, is used as is.
- *  abbr: {abbreviation: team}. Answers { rows, problems }: rows the bot's import takes, problems one line each. */
+ *  abbr: {abbreviation: team}. Answers { rows, problems }: rows the import takes, problems one line each. */
 export function readPickFile(text, abbr) {
   const lines = String(text || '').replace(/^\uFEFF/, '').split(/\r?\n/).filter(l => l.trim())
   if (!lines.length) return { rows: [], problems: ['The file is empty.'] }
@@ -188,7 +173,7 @@ export function pickDiff(rows, current) {
 }
 
 /** A quick look at a file before it's sent: rows per year, and any pick listed twice or any overall pick used twice.
- *  The bot checks all of this again (and more: known teams, a complete first year), so this is only for the preview. */
+ *  The server checks all of this again (and more: known teams, a complete first year), so this is only for the preview. */
 export function pickSummary(rows) {
   const perYear = {}, seen = new Map(), slots = new Map(), twice = []
   for (const r of rows) {
@@ -206,7 +191,7 @@ export function pickSummary(rows) {
   return { perYear, problems: twice }
 }
 
-/** trade.json with each pick's owner from the bot's pick ledger (leagueView's `picks`), the one record the bot trades
+/** trade.json with each pick's owner from the pick ledger (GET /api/picks), the one record the site and the bot trade
  *  from. Slots and values stay trade.json's. The bot's rule (trades.build_assets): a pick the ledger lists is that
  *  owner's; else, in a draft the ledger covers, its original team's; else (a draft it doesn't cover) trade.json's
  *  owner. The ledger lists a pick in a draft it doesn't cover once an approved trade has moved it. No ledger yet: the

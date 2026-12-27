@@ -14,6 +14,7 @@
 --   draft_picks   the picks entered so far
 --   team_links    Discord account -> team, so an owner lands on their team the first time they sign in
 --   activity      who changed what, and everything the EA sync did, for the Admin page
+--   pick_ledger   who holds every draft pick: one row, which the website and the Discord bot both read and write
 --
 -- THE SECURITY MODEL, in one paragraph: every table has row level security on, and no table can be written
 -- by a browser directly (except a member's own watchlist). Every change goes through one of the functions
@@ -26,8 +27,7 @@
 --   draft.run        enter picks, run the clock, fix a pick, move a traded pick
 --   draft.manage     set up, activate, complete, reset a draft
 --   members.manage   change a member's team, through the Discord bot (only admins change roles and permissions)
---   picks.manage     import or move draft picks, through the Discord bot (no database function: the site's
---                    /api/league checks it, and the bot checks the member is a Discord admin)
+--   picks.manage     import or move draft picks (pick_ledger_full and pick_ledger_save check it)
 --   ea.import        start an EA import from the Admin page
 -- =====================================================================================================
 
@@ -124,6 +124,18 @@ create table if not exists public.dev_targets (
   season      int primary key,
   targets     jsonb not null,
   updated_by  uuid references auth.users on delete set null,
+  updated_at  timestamptz not null default now()
+);
+
+-- Who holds every draft pick: one row, the one record. The website changes it with pick_ledger_save (below), the
+-- Discord bot with the secret key when a trade is approved (the bot's picks.py, which also describes `data`). `version`
+-- goes up by one on every save, and a save says which version it read, so two at once can't undo each other. No row:
+-- the picks haven't been imported yet. `data` has Discord ids in the picks' histories, so nobody reads the table
+-- itself: everyone gets pick_ledger_view.
+create table if not exists public.pick_ledger (
+  id          text primary key default 'current' check (id = 'current'),
+  version     int not null check (version > 0),
+  data        jsonb not null check (jsonb_typeof(data) = 'object'),
   updated_at  timestamptz not null default now()
 );
 
@@ -532,6 +544,78 @@ begin
   perform _log2('devtrait', format('Dev trait targets reset to engine defaults (season %s)', p_season), null);
 end $$;
 
+-- ---------- draft picks ----------
+-- Who holds each pick, for every page: { years, imported_at, imported_by, version, owners: {"2029-7-Broncos": team},
+-- unconfirmed: [keys] }, or null before the first import. Who imported it is only for signed-in members, and nothing
+-- else in the ledger (the picks' histories, with Discord ids) is given out here.
+create or replace function public.pick_ledger_view() returns jsonb
+language sql stable security definer set search_path = public, pg_temp as $$
+  select jsonb_build_object(
+    'years', coalesce(l.data -> 'years', '[]'::jsonb),
+    'imported_at', l.data -> 'imported_at',
+    'imported_by', case when exists (select 1 from members m where m.id = auth.uid()) then l.data -> 'imported_by' end,
+    'version', l.version,
+    'owners', (select coalesce(jsonb_object_agg(p.key, p.value -> 'owner'), '{}'::jsonb)
+               from jsonb_each(l.data -> 'picks') p where coalesce(p.value ->> 'owner', '') <> ''),
+    'unconfirmed', (select coalesce(jsonb_agg(p.key order by p.key), '[]'::jsonb) from jsonb_each(l.data -> 'picks') p
+                    where coalesce(p.value ->> 'owner', '') <> '' and p.value -> 'confirmed' is distinct from 'true'::jsonb))
+  from pick_ledger l where l.id = 'current';
+$$;
+
+-- The whole ledger, to change it: { version, data }, or null before the first import.
+create or replace function public.pick_ledger_full() returns jsonb
+language plpgsql stable security definer set search_path = public, pg_temp as $$
+begin
+  if not has_perm('picks.manage') then
+    raise exception 'You are not allowed to change draft picks' using errcode = 'insufficient_privilege';
+  end if;
+  return (select jsonb_build_object('version', l.version, 'data', l.data) from pick_ledger l where l.id = 'current');
+end $$;
+
+-- Save the whole ledger, only if it is still at the version that was read (p_expected; 0: only if there is none yet).
+-- Returns { ok: true, version } or, when somebody else saved first, { ok: false, conflict: true, version } with nothing
+-- written: read it again and redo the change. p_what is the Activity line, written with the change or not at all. The
+-- rules about picks are the website's (app/server/picks.js); this only refuses something that isn't a ledger.
+create or replace function public.pick_ledger_save(p_expected int, p_data jsonb, p_what text) returns jsonb
+language plpgsql security definer set search_path = public, pg_temp as $$
+declare n int;
+begin
+  if not has_perm('picks.manage') then
+    raise exception 'You are not allowed to change draft picks' using errcode = 'insufficient_privilege';
+  end if;
+  if p_expected is null or p_expected < 0 then raise exception 'Say which version of the pick list you changed'; end if;
+  if coalesce(trim(p_what), '') = '' then raise exception 'Say what changed'; end if;
+  if p_data is null or jsonb_typeof(p_data) <> 'object' or jsonb_typeof(p_data -> 'picks') is distinct from 'object'
+     or jsonb_typeof(p_data -> 'years') is distinct from 'array' or jsonb_typeof(p_data -> 'trades') is distinct from 'object'
+     or jsonb_typeof(p_data -> 'imported_at') is distinct from 'number' then
+    raise exception 'That isn''t a pick list';
+  end if;
+  if octet_length(p_data::text) > 4000000 then raise exception 'That pick list is too big'; end if;
+  if p_data -> 'years' = '[]'::jsonb or p_data -> 'picks' = '{}'::jsonb
+     or exists (select 1 from jsonb_array_elements(p_data -> 'years') y where y #>> '{}' !~ '^2[01][0-9]{2}$') then
+    raise exception 'That pick list has no picks, or no draft years';
+  end if;
+  if exists (select 1 from jsonb_each(p_data -> 'picks') p
+             where p.key !~ '^[0-9]{4}-[1-7]-.+$' or jsonb_typeof(p.value) <> 'object'
+                or jsonb_typeof(p.value -> 'owner') is distinct from 'string' or trim(p.value ->> 'owner') = ''
+                or jsonb_typeof(p.value -> 'moves') is distinct from 'array') then
+    raise exception 'A pick in that list has no owner, or isn''t a pick';
+  end if;
+
+  if p_expected = 0 then
+    insert into pick_ledger (id, version, data) values ('current', 1, jsonb_set(p_data, '{version}', '1'))
+    on conflict (id) do nothing returning version into n;
+  else
+    update pick_ledger set version = p_expected + 1, data = jsonb_set(p_data, '{version}', to_jsonb(p_expected + 1)), updated_at = now()
+    where id = 'current' and version = p_expected returning version into n;
+  end if;
+  if n is null then
+    return jsonb_build_object('ok', false, 'conflict', true, 'version', (select version from pick_ledger where id = 'current'));
+  end if;
+  perform _log2('picks', left(p_what, 500), jsonb_build_object('version', n));
+  return jsonb_build_object('ok', true, 'version', n);
+end $$;
+
 -- ---------- Discord links ----------
 -- Retired: the Discord bot keeps team_links now (see the table above). Kept only so an old page gets a clear answer;
 -- nobody signed in may call them (the grants below).
@@ -624,6 +708,9 @@ drop policy if exists "dev_targets: people who manage dev traits can read" on pu
 create policy "dev_targets: people who manage dev traits can read" on public.dev_targets for select to authenticated
   using (has_perm('devtrait.manage'));
 
+-- no policy: the website only reaches it through the pick_ledger functions
+alter table public.pick_ledger enable row level security;
+
 drop policy if exists "activity: people who run things can read" on public.activity;
 create policy "activity: people who run things can read" on public.activity for select to authenticated
   using (has_perm('members.manage') or has_perm('draft.run') or has_perm('draft.manage') or has_perm('ea.import'));
@@ -649,7 +736,9 @@ grant all                            on public.dev_overrides to service_role;
 revoke all on public.dev_targets from anon, authenticated;
 grant select                         on public.dev_targets to authenticated;
 grant all                            on public.dev_targets to service_role;
--- the secret key (server-side only, for example the Discord bot later); the website never uses it
+revoke all on public.pick_ledger from public, anon, authenticated;
+grant all                            on public.pick_ledger to service_role;
+-- the secret key (server-side only: the Discord bot and the EA sync); the website never uses it
 grant all on public.members, public.watchlist, public.drafts, public.draft_picks, public.activity to service_role;
 
 -- functions: the permission checks are also used by the read rules, so visitors need them too; every function that
@@ -673,6 +762,10 @@ grant execute on function
   public.dev_targets_set(int, jsonb),
   public.dev_targets_clear(int)
 to authenticated;
+-- who holds each pick is public; the whole record, and changing it, is for a member who may (each checks that itself)
+revoke execute on function public.pick_ledger_view(), public.pick_ledger_full(), public.pick_ledger_save(int, jsonb, text) from public, anon, authenticated;
+grant execute on function public.pick_ledger_view() to anon, authenticated;
+grant execute on function public.pick_ledger_full(), public.pick_ledger_save(int, jsonb, text) to authenticated;
 -- the EA sync only (secret key). The EA sync no longer sends the league file (the bot keeps team_links), but the
 -- function stays for a commissioner who runs it by hand.
 revoke execute on function public.sync_league_links(jsonb) from public, anon, authenticated;

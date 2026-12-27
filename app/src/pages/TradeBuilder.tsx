@@ -10,6 +10,7 @@ import { fillTrade, useTrades, type TradeFile } from '../lib/trades'
 import { Avatar, Card, DevPill, Loading, Logo, PageHead } from '../components/ui'
 import { AutoBalance } from '../components/AutoBalance'
 import { BuildTrade } from '../components/BuildTrade'
+import { PicksNotice } from '../components/PicksNotice'
 import { Scale } from '../components/TradeParts'
 import { OwnerGate, SendNote } from '../components/OfferBits'
 import { MAX_MC, MAX_PIECES } from '../../server/offers.js'
@@ -144,6 +145,7 @@ function Builder({ team }: { team: string }) {
   return (
     <div className="tcard tbuild">
       {head}
+      <PicksNotice note={files?.notice} />
 
       {!counterMode && (
         <div className="tbuild-pick">
