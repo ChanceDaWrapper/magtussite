@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1798345221,
- "advancedAt": 1798335920,
+ "pulled": 1798350858,
+ "advancedAt": 1798341557,
  "id": "2-8-3",
  "season": 2,
  "year": 2028,
@@ -28,7 +28,7 @@
    "team": "49ers",
    "user": "Playboi_Kadi",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": ""
   },
@@ -68,7 +68,7 @@
    "team": "Browns",
    "user": "In Da 347",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": ""
   },
@@ -164,7 +164,7 @@
    "team": "Jaguars",
    "user": "darb2626",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": ""
   },
@@ -172,7 +172,7 @@
    "team": "Jets",
    "user": "kamranH5216",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": ""
   },
@@ -212,7 +212,7 @@
    "team": "Raiders",
    "user": "n8faz",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": ""
   },
@@ -244,7 +244,7 @@
    "team": "Seahawks",
    "user": "BAG OF PHISH",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": ""
   },
