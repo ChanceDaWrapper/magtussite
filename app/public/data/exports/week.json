@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1798453107,
- "advancedAt": 1798448100,
+ "pulled": 1798460353,
+ "advancedAt": 1798455346,
  "id": "3-0-3",
  "season": 3,
  "year": 2029,
@@ -28,7 +28,7 @@
    "team": "49ers",
    "user": "Playboi_Kadi",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "Bye Week"
   },
