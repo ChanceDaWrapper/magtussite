@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1798430856,
- "advancedAt": 1798428697,
+ "pulled": 1798438703,
+ "advancedAt": 1798436544,
  "id": "3-0-3",
  "season": 3,
  "year": 2029,
@@ -28,7 +28,7 @@
    "team": "49ers",
    "user": "Playboi_Kadi",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "Bye Week"
   },
@@ -52,7 +52,7 @@
    "team": "Bills",
    "user": "xTOPESx",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "Bye Week"
   },
@@ -68,7 +68,7 @@
    "team": "Browns",
    "user": "In Da 347",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "Bye Week"
   },
@@ -92,7 +92,7 @@
    "team": "Chargers",
    "user": "Primeape_13",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "Bye Week"
   },
@@ -132,7 +132,7 @@
    "team": "Dolphins",
    "user": "RiverMonster23",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "Bye Week"
   },
@@ -140,7 +140,7 @@
    "team": "Eagles",
    "user": "zocs325",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "Bye Week"
   },
@@ -148,7 +148,7 @@
    "team": "Falcons",
    "user": "TheyCallMeGrube",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "Bye Week"
   },
@@ -156,7 +156,7 @@
    "team": "Giants",
    "user": "lil querque",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "Bye Week"
   },
@@ -164,7 +164,7 @@
    "team": "Jaguars",
    "user": "darb2626",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "Bye Week"
   },
@@ -180,7 +180,7 @@
    "team": "Lions",
    "user": "VotiveWord57113",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "Bye Week"
   },
@@ -188,7 +188,7 @@
    "team": "Packers",
    "user": "SCADE0",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "Bye Week"
   },
@@ -228,7 +228,7 @@
    "team": "Ravens",
    "user": "SmoothButter16",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "Bye Week"
   },
