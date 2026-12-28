@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1798438703,
- "advancedAt": 1798436544,
+ "pulled": 1798440366,
+ "advancedAt": 1798438207,
  "id": "3-0-3",
  "season": 3,
  "year": 2029,
@@ -92,7 +92,7 @@
    "team": "Chargers",
    "user": "Primeape_13",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "Bye Week"
   },
@@ -132,7 +132,7 @@
    "team": "Dolphins",
    "user": "RiverMonster23",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "Bye Week"
   },
@@ -212,7 +212,7 @@
    "team": "Raiders",
    "user": "n8faz",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "Bye Week"
   },
