@@ -1,25 +1,25 @@
 {
  "version": 1,
- "pulled": 1798415981,
- "advancedAt": 1798413822,
- "id": "2-8-7",
+ "pulled": 1798424333,
+ "advancedAt": 1798422174,
+ "id": "2-8-11",
  "season": 2,
  "year": 2028,
  "weekType": 8,
- "week": 7,
- "display": 6,
+ "week": 11,
+ "display": 9,
  "label": "Stage",
  "phase": {
   "reSign": false,
-  "freeAgency": true,
+  "freeAgency": false,
   "draftScouting": true,
-  "draft": false,
+  "draft": true,
   "practiceSquad": false,
   "goals": false,
   "trading": true,
   "weeklyAwards": false,
   "annualAwards": false,
-  "advancing": false,
+  "advancing": true,
   "autoSimming": false
  },
  "games": [],
@@ -28,7 +28,7 @@
    "team": "49ers",
    "user": "Playboi_Kadi",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": ""
   },
@@ -52,7 +52,7 @@
    "team": "Bills",
    "user": "xTOPESx",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": ""
   },
@@ -60,7 +60,7 @@
    "team": "Broncos",
    "user": "chancedawrapper",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": ""
   },
@@ -68,7 +68,7 @@
    "team": "Browns",
    "user": "In Da 347",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": ""
   },
@@ -84,7 +84,7 @@
    "team": "Cardinals",
    "user": "Z00ropa",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": ""
   },
@@ -100,7 +100,7 @@
    "team": "Chiefs",
    "user": "WildHawk307",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": ""
   },
@@ -124,7 +124,7 @@
    "team": "Cowboys",
    "user": "madmike08",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": ""
   },
@@ -132,7 +132,7 @@
    "team": "Dolphins",
    "user": "RiverMonster23",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": ""
   },
@@ -148,7 +148,7 @@
    "team": "Falcons",
    "user": "TheyCallMeGrube",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": ""
   },
@@ -156,7 +156,7 @@
    "team": "Giants",
    "user": "lil querque",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": ""
   },
@@ -172,7 +172,7 @@
    "team": "Jets",
    "user": "kamranH5216",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": ""
   },
@@ -188,7 +188,7 @@
    "team": "Packers",
    "user": "SCADE0",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": ""
   },
@@ -197,7 +197,7 @@
    "user": "biggoose8351",
    "readyToAdvance": false,
    "online": false,
-   "autoPilot": false,
+   "autoPilot": true,
    "game": ""
   },
   {
@@ -212,7 +212,7 @@
    "team": "Raiders",
    "user": "n8faz",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": ""
   },
@@ -220,7 +220,7 @@
    "team": "Rams",
    "user": "Chi_Dinero",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": ""
   },
@@ -249,18 +249,10 @@
    "game": ""
   },
   {
-   "team": "Steelers",
-   "user": "WildCylinder422",
-   "readyToAdvance": false,
-   "online": false,
-   "autoPilot": false,
-   "game": ""
-  },
-  {
    "team": "Texans",
    "user": "BeefSwangin",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": ""
   },
