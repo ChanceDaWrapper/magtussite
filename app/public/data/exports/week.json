@@ -1,25 +1,25 @@
 {
  "version": 1,
- "pulled": 1798424333,
- "advancedAt": 1798422174,
- "id": "2-8-11",
- "season": 2,
- "year": 2028,
- "weekType": 8,
- "week": 11,
- "display": 9,
- "label": "Stage",
+ "pulled": 1798430856,
+ "advancedAt": 1798428697,
+ "id": "3-0-3",
+ "season": 3,
+ "year": 2029,
+ "weekType": 0,
+ "week": 3,
+ "display": 4,
+ "label": "Preseason Preseason Week",
  "phase": {
   "reSign": false,
   "freeAgency": false,
-  "draftScouting": true,
-  "draft": true,
-  "practiceSquad": false,
-  "goals": false,
+  "draftScouting": false,
+  "draft": false,
+  "practiceSquad": true,
+  "goals": true,
   "trading": true,
   "weeklyAwards": false,
   "annualAwards": false,
-  "advancing": true,
+  "advancing": false,
   "autoSimming": false
  },
  "games": [],
@@ -30,7 +30,7 @@
    "readyToAdvance": false,
    "online": true,
    "autoPilot": false,
-   "game": ""
+   "game": "Bye Week"
   },
   {
    "team": "Bears",
@@ -38,7 +38,7 @@
    "readyToAdvance": false,
    "online": false,
    "autoPilot": false,
-   "game": ""
+   "game": "Bye Week"
   },
   {
    "team": "Bengals",
@@ -46,7 +46,7 @@
    "readyToAdvance": false,
    "online": true,
    "autoPilot": false,
-   "game": ""
+   "game": "Bye Week"
   },
   {
    "team": "Bills",
@@ -54,15 +54,15 @@
    "readyToAdvance": false,
    "online": true,
    "autoPilot": false,
-   "game": ""
+   "game": "Bye Week"
   },
   {
    "team": "Broncos",
    "user": "chancedawrapper",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
-   "game": ""
+   "game": "Bye Week"
   },
   {
    "team": "Browns",
@@ -70,7 +70,7 @@
    "readyToAdvance": false,
    "online": true,
    "autoPilot": false,
-   "game": ""
+   "game": "Bye Week"
   },
   {
    "team": "Buccaneers",
@@ -78,15 +78,15 @@
    "readyToAdvance": false,
    "online": false,
    "autoPilot": false,
-   "game": ""
+   "game": "Bye Week"
   },
   {
    "team": "Cardinals",
    "user": "Z00ropa",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
-   "game": ""
+   "game": "Bye Week"
   },
   {
    "team": "Chargers",
@@ -94,15 +94,15 @@
    "readyToAdvance": false,
    "online": false,
    "autoPilot": false,
-   "game": ""
+   "game": "Bye Week"
   },
   {
    "team": "Chiefs",
    "user": "WildHawk307",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
-   "game": ""
+   "game": "Bye Week"
   },
   {
    "team": "Colts",
@@ -110,39 +110,39 @@
    "readyToAdvance": false,
    "online": false,
    "autoPilot": false,
-   "game": ""
+   "game": "Bye Week"
   },
   {
    "team": "Commanders",
    "user": "IamDouG777",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
-   "game": ""
+   "game": "Bye Week"
   },
   {
    "team": "Cowboys",
    "user": "madmike08",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
-   "game": ""
+   "game": "Bye Week"
   },
   {
    "team": "Dolphins",
    "user": "RiverMonster23",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
-   "game": ""
+   "game": "Bye Week"
   },
   {
    "team": "Eagles",
    "user": "zocs325",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
-   "game": ""
+   "game": "Bye Week"
   },
   {
    "team": "Falcons",
@@ -150,7 +150,7 @@
    "readyToAdvance": false,
    "online": true,
    "autoPilot": false,
-   "game": ""
+   "game": "Bye Week"
   },
   {
    "team": "Giants",
@@ -158,7 +158,7 @@
    "readyToAdvance": false,
    "online": true,
    "autoPilot": false,
-   "game": ""
+   "game": "Bye Week"
   },
   {
    "team": "Jaguars",
@@ -166,15 +166,15 @@
    "readyToAdvance": false,
    "online": true,
    "autoPilot": false,
-   "game": ""
+   "game": "Bye Week"
   },
   {
    "team": "Jets",
    "user": "kamranH5216",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
-   "game": ""
+   "game": "Bye Week"
   },
   {
    "team": "Lions",
@@ -182,7 +182,7 @@
    "readyToAdvance": false,
    "online": false,
    "autoPilot": false,
-   "game": ""
+   "game": "Bye Week"
   },
   {
    "team": "Packers",
@@ -190,15 +190,15 @@
    "readyToAdvance": false,
    "online": true,
    "autoPilot": false,
-   "game": ""
+   "game": "Bye Week"
   },
   {
    "team": "Panthers",
    "user": "biggoose8351",
    "readyToAdvance": false,
    "online": false,
-   "autoPilot": true,
-   "game": ""
+   "autoPilot": false,
+   "game": "Bye Week"
   },
   {
    "team": "Patriots",
@@ -206,7 +206,7 @@
    "readyToAdvance": false,
    "online": false,
    "autoPilot": false,
-   "game": ""
+   "game": "Bye Week"
   },
   {
    "team": "Raiders",
@@ -214,15 +214,15 @@
    "readyToAdvance": false,
    "online": true,
    "autoPilot": false,
-   "game": ""
+   "game": "Bye Week"
   },
   {
    "team": "Rams",
    "user": "Chi_Dinero",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
-   "game": ""
+   "game": "Bye Week"
   },
   {
    "team": "Ravens",
@@ -230,7 +230,7 @@
    "readyToAdvance": false,
    "online": true,
    "autoPilot": false,
-   "game": ""
+   "game": "Bye Week"
   },
   {
    "team": "Saints",
@@ -238,7 +238,7 @@
    "readyToAdvance": false,
    "online": false,
    "autoPilot": false,
-   "game": ""
+   "game": "Bye Week"
   },
   {
    "team": "Seahawks",
@@ -246,28 +246,374 @@
    "readyToAdvance": false,
    "online": true,
    "autoPilot": false,
-   "game": ""
+   "game": "Bye Week"
   },
   {
    "team": "Texans",
    "user": "BeefSwangin",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
-   "game": ""
+   "game": "Bye Week"
   },
   {
    "team": "Vikings",
    "user": "SIEGE A 13",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
-   "game": ""
+   "game": "Bye Week"
   }
  ],
  "ready": {
   "games": 0,
   "ready": 0
  },
- "next": null
+ "next": {
+  "id": "3-1-0",
+  "season": 3,
+  "year": 2029,
+  "weekType": 1,
+  "week": 0,
+  "display": 1,
+  "label": "Week 1",
+  "games": [
+   {
+    "id": 545784063,
+    "away": "Bears",
+    "home": "Ravens",
+    "awayTeamId": 776470529,
+    "homeTeamId": 776470556,
+    "awayUser": "",
+    "homeUser": "",
+    "awayHuman": true,
+    "homeHuman": true,
+    "kind": "uvu",
+    "played": false,
+    "awayScore": null,
+    "homeScore": null,
+    "how": null,
+    "forceWin": null,
+    "timesPlayed": 0,
+    "gameTime": "",
+    "gotw": false,
+    "ready": false
+   },
+   {
+    "id": 545784070,
+    "away": "49ers",
+    "home": "Colts",
+    "awayTeamId": 776470528,
+    "homeTeamId": 776470540,
+    "awayUser": "",
+    "homeUser": "",
+    "awayHuman": true,
+    "homeHuman": true,
+    "kind": "uvu",
+    "played": false,
+    "awayScore": null,
+    "homeScore": null,
+    "how": null,
+    "forceWin": null,
+    "timesPlayed": 0,
+    "gameTime": "",
+    "gotw": false,
+    "ready": false
+   },
+   {
+    "id": 545784079,
+    "away": "Texans",
+    "home": "Jaguars",
+    "awayTeamId": 776470560,
+    "homeTeamId": 776470548,
+    "awayUser": "",
+    "homeUser": "",
+    "awayHuman": true,
+    "homeHuman": true,
+    "kind": "uvu",
+    "played": false,
+    "awayScore": null,
+    "homeScore": null,
+    "how": null,
+    "forceWin": null,
+    "timesPlayed": 0,
+    "gameTime": "",
+    "gotw": false,
+    "ready": false
+   },
+   {
+    "id": 545784080,
+    "away": "Buccaneers",
+    "home": "Vikings",
+    "awayTeamId": 776470534,
+    "homeTeamId": 776470562,
+    "awayUser": "",
+    "homeUser": "",
+    "awayHuman": true,
+    "homeHuman": true,
+    "kind": "uvu",
+    "played": false,
+    "awayScore": null,
+    "homeScore": null,
+    "how": null,
+    "forceWin": null,
+    "timesPlayed": 0,
+    "gameTime": "",
+    "gotw": false,
+    "ready": false
+   },
+   {
+    "id": 545784083,
+    "away": "Lions",
+    "home": "Packers",
+    "awayTeamId": 776470550,
+    "homeTeamId": 776470551,
+    "awayUser": "",
+    "homeUser": "",
+    "awayHuman": true,
+    "homeHuman": true,
+    "kind": "uvu",
+    "played": false,
+    "awayScore": null,
+    "homeScore": null,
+    "how": null,
+    "forceWin": null,
+    "timesPlayed": 0,
+    "gameTime": "",
+    "gotw": false,
+    "ready": false
+   },
+   {
+    "id": 545784086,
+    "away": "Titans",
+    "home": "Jets",
+    "awayTeamId": 776470561,
+    "homeTeamId": 776470549,
+    "awayUser": "",
+    "homeUser": "",
+    "awayHuman": false,
+    "homeHuman": true,
+    "kind": "uvc",
+    "played": false,
+    "awayScore": null,
+    "homeScore": null,
+    "how": null,
+    "forceWin": null,
+    "timesPlayed": 0,
+    "gameTime": "",
+    "gotw": false,
+    "ready": true
+   },
+   {
+    "id": 545784087,
+    "away": "Patriots",
+    "home": "Browns",
+    "awayTeamId": 776470553,
+    "homeTeamId": 776470533,
+    "awayUser": "",
+    "homeUser": "",
+    "awayHuman": true,
+    "homeHuman": true,
+    "kind": "uvu",
+    "played": false,
+    "awayScore": null,
+    "homeScore": null,
+    "how": null,
+    "forceWin": null,
+    "timesPlayed": 0,
+    "gameTime": "",
+    "gotw": false,
+    "ready": false
+   },
+   {
+    "id": 545784090,
+    "away": "Bengals",
+    "home": "Steelers",
+    "awayTeamId": 776470530,
+    "homeTeamId": 776470559,
+    "awayUser": "",
+    "homeUser": "",
+    "awayHuman": true,
+    "homeHuman": false,
+    "kind": "uvc",
+    "played": false,
+    "awayScore": null,
+    "homeScore": null,
+    "how": null,
+    "forceWin": null,
+    "timesPlayed": 0,
+    "gameTime": "",
+    "gotw": false,
+    "ready": true
+   },
+   {
+    "id": 545784068,
+    "away": "Chiefs",
+    "home": "Commanders",
+    "awayTeamId": 776470539,
+    "homeTeamId": 776470541,
+    "awayUser": "",
+    "homeUser": "",
+    "awayHuman": true,
+    "homeHuman": true,
+    "kind": "uvu",
+    "played": false,
+    "awayScore": null,
+    "homeScore": null,
+    "how": null,
+    "forceWin": null,
+    "timesPlayed": 0,
+    "gameTime": "",
+    "gotw": false,
+    "ready": false
+   },
+   {
+    "id": 545784075,
+    "away": "Saints",
+    "home": "Dolphins",
+    "awayTeamId": 776470557,
+    "homeTeamId": 776470543,
+    "awayUser": "",
+    "homeUser": "",
+    "awayHuman": true,
+    "homeHuman": true,
+    "kind": "uvu",
+    "played": false,
+    "awayScore": null,
+    "homeScore": null,
+    "how": null,
+    "forceWin": null,
+    "timesPlayed": 0,
+    "gameTime": "",
+    "gotw": false,
+    "ready": false
+   },
+   {
+    "id": 545784078,
+    "away": "Giants",
+    "home": "Cardinals",
+    "awayTeamId": 776470547,
+    "homeTeamId": 776470535,
+    "awayUser": "",
+    "homeUser": "",
+    "awayHuman": true,
+    "homeHuman": true,
+    "kind": "uvu",
+    "played": false,
+    "awayScore": null,
+    "homeScore": null,
+    "how": null,
+    "forceWin": null,
+    "timesPlayed": 0,
+    "gameTime": "",
+    "gotw": false,
+    "ready": false
+   },
+   {
+    "id": 545784085,
+    "away": "Bills",
+    "home": "Chargers",
+    "awayTeamId": 776470531,
+    "homeTeamId": 776470538,
+    "awayUser": "",
+    "homeUser": "",
+    "awayHuman": true,
+    "homeHuman": true,
+    "kind": "uvu",
+    "played": false,
+    "awayScore": null,
+    "homeScore": null,
+    "how": null,
+    "forceWin": null,
+    "timesPlayed": 0,
+    "gameTime": "",
+    "gotw": false,
+    "ready": false
+   },
+   {
+    "id": 545784106,
+    "away": "Falcons",
+    "home": "Panthers",
+    "awayTeamId": 776470545,
+    "homeTeamId": 776470552,
+    "awayUser": "",
+    "homeUser": "",
+    "awayHuman": true,
+    "homeHuman": true,
+    "kind": "uvu",
+    "played": false,
+    "awayScore": null,
+    "homeScore": null,
+    "how": null,
+    "forceWin": null,
+    "timesPlayed": 0,
+    "gameTime": "",
+    "gotw": false,
+    "ready": false
+   },
+   {
+    "id": 545784094,
+    "away": "Cowboys",
+    "home": "Eagles",
+    "awayTeamId": 776470542,
+    "homeTeamId": 776470544,
+    "awayUser": "",
+    "homeUser": "",
+    "awayHuman": true,
+    "homeHuman": true,
+    "kind": "uvu",
+    "played": false,
+    "awayScore": null,
+    "homeScore": null,
+    "how": null,
+    "forceWin": null,
+    "timesPlayed": 0,
+    "gameTime": "",
+    "gotw": false,
+    "ready": false
+   },
+   {
+    "id": 545784092,
+    "away": "Rams",
+    "home": "Seahawks",
+    "awayTeamId": 776470555,
+    "homeTeamId": 776470558,
+    "awayUser": "",
+    "homeUser": "",
+    "awayHuman": true,
+    "homeHuman": true,
+    "kind": "uvu",
+    "played": false,
+    "awayScore": null,
+    "homeScore": null,
+    "how": null,
+    "forceWin": null,
+    "timesPlayed": 0,
+    "gameTime": "",
+    "gotw": false,
+    "ready": false
+   },
+   {
+    "id": 545784096,
+    "away": "Raiders",
+    "home": "Broncos",
+    "awayTeamId": 776470554,
+    "homeTeamId": 776470532,
+    "awayUser": "",
+    "homeUser": "",
+    "awayHuman": true,
+    "homeHuman": true,
+    "kind": "uvu",
+    "played": false,
+    "awayScore": null,
+    "homeScore": null,
+    "how": null,
+    "forceWin": null,
+    "timesPlayed": 0,
+    "gameTime": "",
+    "gotw": false,
+    "ready": false
+   }
+  ]
+ }
 }
