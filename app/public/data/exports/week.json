@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1798467551,
- "advancedAt": 1798461924,
+ "pulled": 1798474721,
+ "advancedAt": 1798468786,
  "id": "3-0-3",
  "season": 3,
  "year": 2029,
@@ -108,7 +108,7 @@
    "team": "Colts",
    "user": "RedStokers",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "Bye Week"
   },
@@ -116,7 +116,7 @@
    "team": "Commanders",
    "user": "IamDouG777",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "Bye Week"
   },
@@ -132,7 +132,7 @@
    "team": "Dolphins",
    "user": "RiverMonster23",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "Bye Week"
   },
