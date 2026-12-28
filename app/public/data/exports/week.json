@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1798440366,
- "advancedAt": 1798438207,
+ "pulled": 1798453107,
+ "advancedAt": 1798448100,
  "id": "3-0-3",
  "season": 3,
  "year": 2029,
@@ -44,7 +44,7 @@
    "team": "Bengals",
    "user": "Cool Roccet 856",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "Bye Week"
   },
@@ -180,7 +180,7 @@
    "team": "Lions",
    "user": "VotiveWord57113",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "Bye Week"
   },
@@ -244,7 +244,15 @@
    "team": "Seahawks",
    "user": "BAG OF PHISH",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
+   "autoPilot": false,
+   "game": "Bye Week"
+  },
+  {
+   "team": "Steelers",
+   "user": "WildCylinder422",
+   "readyToAdvance": false,
+   "online": false,
    "autoPilot": false,
    "game": "Bye Week"
   },
@@ -434,8 +442,8 @@
     "awayUser": "",
     "homeUser": "",
     "awayHuman": true,
-    "homeHuman": false,
-    "kind": "uvc",
+    "homeHuman": true,
+    "kind": "uvu",
     "played": false,
     "awayScore": null,
     "homeScore": null,
@@ -444,7 +452,7 @@
     "timesPlayed": 0,
     "gameTime": "",
     "gotw": false,
-    "ready": true
+    "ready": false
    },
    {
     "id": 545784068,
