@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1798493241,
- "advancedAt": 1798489773,
+ "pulled": 1798496303,
+ "advancedAt": 1798492835,
  "id": "3-1-0",
  "season": 3,
  "year": 2029,
@@ -396,16 +396,16 @@
   {
    "team": "Broncos",
    "user": "chancedawrapper",
-   "readyToAdvance": false,
+   "readyToAdvance": true,
    "online": false,
-   "autoPilot": false,
+   "autoPilot": true,
    "game": "vs Raiders"
   },
   {
    "team": "Browns",
    "user": "In Da 347",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "vs Patriots"
   },
@@ -453,7 +453,7 @@
    "team": "Commanders",
    "user": "IamDouG777",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "vs Chiefs"
   },
@@ -493,7 +493,7 @@
    "team": "Giants",
    "user": "lil querque",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "@ Cardinals"
   },
@@ -533,7 +533,7 @@
    "team": "Panthers",
    "user": "biggoose8351",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "vs Falcons"
   },
@@ -549,7 +549,7 @@
    "team": "Raiders",
    "user": "n8faz",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "@ Broncos"
   },
@@ -573,7 +573,7 @@
    "team": "Saints",
    "user": "Lilgoose3848",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "@ Dolphins"
   },
@@ -605,7 +605,7 @@
    "team": "Vikings",
    "user": "SIEGE A 13",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "vs Buccaneers"
   }
