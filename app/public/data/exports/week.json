@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1798503512,
- "advancedAt": 1798500044,
+ "pulled": 1798510749,
+ "advancedAt": 1798507281,
  "id": "3-1-0",
  "season": 3,
  "year": 2029,
@@ -60,7 +60,7 @@
    "homeScore": null,
    "how": null,
    "forceWin": 2,
-   "timesPlayed": 0,
+   "timesPlayed": 1,
    "gameTime": "Sun 1:00 PM",
    "gotw": false,
    "ready": false
@@ -97,15 +97,15 @@
    "awayHuman": true,
    "homeHuman": true,
    "kind": "uvu",
-   "played": false,
-   "awayScore": null,
-   "homeScore": null,
-   "how": null,
+   "played": true,
+   "awayScore": 13,
+   "homeScore": 7,
+   "how": "played",
    "forceWin": 2,
    "timesPlayed": 1,
    "gameTime": "Sun 1:00 PM",
    "gotw": false,
-   "ready": false
+   "ready": true
   },
   {
    "id": 545784083,
@@ -118,15 +118,15 @@
    "awayHuman": true,
    "homeHuman": true,
    "kind": "uvu",
-   "played": false,
-   "awayScore": null,
-   "homeScore": null,
-   "how": null,
+   "played": true,
+   "awayScore": 40,
+   "homeScore": 14,
+   "how": "played",
    "forceWin": 2,
-   "timesPlayed": 0,
+   "timesPlayed": 1,
    "gameTime": "Sun 1:00 PM",
    "gotw": false,
-   "ready": false
+   "ready": true
   },
   {
    "id": 545784086,
@@ -181,15 +181,15 @@
    "awayHuman": true,
    "homeHuman": true,
    "kind": "uvu",
-   "played": false,
-   "awayScore": null,
-   "homeScore": null,
-   "how": null,
+   "played": true,
+   "awayScore": 20,
+   "homeScore": 21,
+   "how": "played",
    "forceWin": 2,
-   "timesPlayed": 0,
+   "timesPlayed": 2,
    "gameTime": "Sun 1:00 PM",
    "gotw": false,
-   "ready": false
+   "ready": true
   },
   {
    "id": 545784068,
@@ -381,9 +381,9 @@
    "team": "Bengals",
    "user": "Cool Roccet 856",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
-   "game": "@ Steelers"
+   "game": "Bengals 20, Steelers 21, (2 Starts)"
   },
   {
    "team": "Bills",
@@ -413,9 +413,9 @@
    "team": "Buccaneers",
    "user": "AYOS0N",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
-   "game": "@ Vikings"
+   "game": "Buccaneers 13, Vikings 7, (1 Start)"
   },
   {
    "team": "Cardinals",
@@ -429,7 +429,7 @@
    "team": "Chargers",
    "user": "Primeape_13",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "vs Bills"
   },
@@ -445,7 +445,7 @@
    "team": "Colts",
    "user": "RedStokers",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "vs 49ers"
   },
@@ -517,17 +517,17 @@
    "team": "Lions",
    "user": "VotiveWord57113",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
-   "game": "@ Packers"
+   "game": "Lions 40, Packers 14, (1 Start)"
   },
   {
    "team": "Packers",
    "user": "SCADE0",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
-   "game": "vs Lions"
+   "game": "Lions 40, Packers 14, (1 Start)"
   },
   {
    "team": "Panthers",
@@ -565,7 +565,7 @@
    "team": "Ravens",
    "user": "SmoothButter16",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "vs Bears"
   },
@@ -591,7 +591,7 @@
    "readyToAdvance": false,
    "online": false,
    "autoPilot": false,
-   "game": "vs Bengals"
+   "game": "Bengals 20, Steelers 21, (2 Starts)"
   },
   {
    "team": "Texans",
@@ -605,14 +605,14 @@
    "team": "Vikings",
    "user": "SIEGE A 13",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
-   "game": "vs Buccaneers"
+   "game": "Buccaneers 13, Vikings 7, (1 Start)"
   }
  ],
  "ready": {
   "games": 16,
-  "ready": 2
+  "ready": 5
  },
  "next": {
   "id": "3-1-1",
