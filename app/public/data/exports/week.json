@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1798568307,
- "advancedAt": 1798555870,
+ "pulled": 1798575505,
+ "advancedAt": 1798569214,
  "id": "3-1-0",
  "season": 3,
  "year": 2029,
@@ -381,7 +381,7 @@
    "team": "Bengals",
    "user": "Cool Roccet 856",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "Bengals 20, Steelers 21, (2 Starts)"
   },
@@ -413,7 +413,7 @@
    "team": "Buccaneers",
    "user": "AYOS0N",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "Buccaneers 13, Vikings 7, (1 Start)"
   },
