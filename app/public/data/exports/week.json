@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1798525106,
- "advancedAt": 1798521638,
+ "pulled": 1798532312,
+ "advancedAt": 1798524576,
  "id": "3-1-0",
  "season": 3,
  "year": 2029,
@@ -365,7 +365,7 @@
    "team": "49ers",
    "user": "Playboi_Kadi",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "49ers 48, Colts 0, (1 Start)"
   },
@@ -381,7 +381,7 @@
    "team": "Bengals",
    "user": "Cool Roccet 856",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "Bengals 20, Steelers 21, (2 Starts)"
   },
@@ -453,7 +453,7 @@
    "team": "Commanders",
    "user": "IamDouG777",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "Chiefs 15, Commanders 59, (1 Start)"
   },
@@ -461,7 +461,7 @@
    "team": "Cowboys",
    "user": "madmike08",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "@ Eagles"
   },
