@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1798517905,
- "advancedAt": 1798514437,
+ "pulled": 1798525106,
+ "advancedAt": 1798521638,
  "id": "3-1-0",
  "season": 3,
  "year": 2029,
@@ -202,15 +202,15 @@
    "awayHuman": true,
    "homeHuman": true,
    "kind": "uvu",
-   "played": false,
-   "awayScore": null,
-   "homeScore": null,
-   "how": null,
+   "played": true,
+   "awayScore": 15,
+   "homeScore": 59,
+   "how": "played",
    "forceWin": 2,
-   "timesPlayed": 0,
+   "timesPlayed": 1,
    "gameTime": "Sun 4:15 PM",
    "gotw": false,
-   "ready": false
+   "ready": true
   },
   {
    "id": 545784075,
@@ -365,7 +365,7 @@
    "team": "49ers",
    "user": "Playboi_Kadi",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "49ers 48, Colts 0, (1 Start)"
   },
@@ -381,7 +381,7 @@
    "team": "Bengals",
    "user": "Cool Roccet 856",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "Bengals 20, Steelers 21, (2 Starts)"
   },
@@ -405,7 +405,7 @@
    "team": "Browns",
    "user": "In Da 347",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "vs Patriots"
   },
@@ -439,7 +439,7 @@
    "readyToAdvance": false,
    "online": false,
    "autoPilot": false,
-   "game": "@ Commanders"
+   "game": "Chiefs 15, Commanders 59, (1 Start)"
   },
   {
    "team": "Colts",
@@ -453,9 +453,9 @@
    "team": "Commanders",
    "user": "IamDouG777",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
-   "game": "vs Chiefs"
+   "game": "Chiefs 15, Commanders 59, (1 Start)"
   },
   {
    "team": "Cowboys",
@@ -469,7 +469,7 @@
    "team": "Dolphins",
    "user": "RiverMonster23",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "Saints 13, Dolphins 7, (1 Start)"
   },
@@ -485,7 +485,7 @@
    "team": "Falcons",
    "user": "TheyCallMeGrube",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "Falcons 15, Panthers 45, (1 Start)"
   },
@@ -501,7 +501,7 @@
    "team": "Jaguars",
    "user": "darb2626",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "vs Texans"
   },
@@ -573,7 +573,7 @@
    "team": "Saints",
    "user": "Lilgoose3848",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "Saints 13, Dolphins 7, (1 Start)"
   },
@@ -620,7 +620,7 @@
  ],
  "ready": {
   "games": 16,
-  "ready": 7
+  "ready": 8
  },
  "next": {
   "id": "3-1-1",
