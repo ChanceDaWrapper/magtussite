@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1798496303,
- "advancedAt": 1798492835,
+ "pulled": 1798503512,
+ "advancedAt": 1798500044,
  "id": "3-1-0",
  "season": 3,
  "year": 2029,
@@ -102,7 +102,7 @@
    "homeScore": null,
    "how": null,
    "forceWin": 2,
-   "timesPlayed": 0,
+   "timesPlayed": 1,
    "gameTime": "Sun 1:00 PM",
    "gotw": false,
    "ready": false
@@ -349,15 +349,15 @@
    "awayHuman": true,
    "homeHuman": true,
    "kind": "uvu",
-   "played": false,
-   "awayScore": null,
-   "homeScore": null,
-   "how": null,
+   "played": true,
+   "awayScore": 28,
+   "homeScore": 31,
+   "how": "played",
    "forceWin": 2,
-   "timesPlayed": 0,
+   "timesPlayed": 1,
    "gameTime": "Thu 8:30 PM",
    "gotw": false,
-   "ready": false
+   "ready": true
   }
  ],
  "users": [
@@ -365,7 +365,7 @@
    "team": "49ers",
    "user": "Playboi_Kadi",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "@ Colts"
   },
@@ -399,7 +399,7 @@
    "readyToAdvance": true,
    "online": false,
    "autoPilot": true,
-   "game": "vs Raiders"
+   "game": "Raiders 28, Broncos 31, (1 Start)"
   },
   {
    "team": "Browns",
@@ -429,7 +429,7 @@
    "team": "Chargers",
    "user": "Primeape_13",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "vs Bills"
   },
@@ -493,7 +493,7 @@
    "team": "Giants",
    "user": "lil querque",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "@ Cardinals"
   },
@@ -533,7 +533,7 @@
    "team": "Panthers",
    "user": "biggoose8351",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "vs Falcons"
   },
@@ -549,9 +549,9 @@
    "team": "Raiders",
    "user": "n8faz",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
-   "game": "@ Broncos"
+   "game": "Raiders 28, Broncos 31, (1 Start)"
   },
   {
    "team": "Rams",
@@ -565,7 +565,7 @@
    "team": "Ravens",
    "user": "SmoothButter16",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "vs Bears"
   },
@@ -605,14 +605,14 @@
    "team": "Vikings",
    "user": "SIEGE A 13",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "vs Buccaneers"
   }
  ],
  "ready": {
   "games": 16,
-  "ready": 1
+  "ready": 2
  },
  "next": {
   "id": "3-1-1",
