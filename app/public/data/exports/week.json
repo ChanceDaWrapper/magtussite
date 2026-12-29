@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1798575505,
- "advancedAt": 1798569214,
+ "pulled": 1798578964,
+ "advancedAt": 1798572673,
  "id": "3-1-0",
  "season": 3,
  "year": 2029,
@@ -509,7 +509,7 @@
    "team": "Jets",
    "user": "kamranH5216",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "vs Titans"
   },
@@ -605,7 +605,7 @@
    "team": "Titans",
    "user": "xAAx Podgemania",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "@ Jets"
   },
