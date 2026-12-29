@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1798578964,
- "advancedAt": 1798572673,
+ "pulled": 1798581730,
+ "advancedAt": 1798575439,
  "id": "3-1-0",
  "season": 3,
  "year": 2029,
@@ -144,7 +144,7 @@
    "homeScore": null,
    "how": null,
    "forceWin": 2,
-   "timesPlayed": 0,
+   "timesPlayed": 1,
    "gameTime": "Sun 1:00 PM",
    "gotw": false,
    "ready": false
@@ -413,7 +413,7 @@
    "team": "Buccaneers",
    "user": "AYOS0N",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "Buccaneers 13, Vikings 7, (1 Start)"
   },
@@ -421,7 +421,7 @@
    "team": "Cardinals",
    "user": "Z00ropa",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "vs Giants"
   },
