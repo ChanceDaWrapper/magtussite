@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1798510749,
- "advancedAt": 1798507281,
+ "pulled": 1798513266,
+ "advancedAt": 1798509798,
  "id": "3-1-0",
  "season": 3,
  "year": 2029,
@@ -55,15 +55,15 @@
    "awayHuman": true,
    "homeHuman": true,
    "kind": "uvu",
-   "played": false,
-   "awayScore": null,
-   "homeScore": null,
-   "how": null,
+   "played": true,
+   "awayScore": 48,
+   "homeScore": 0,
+   "how": "played",
    "forceWin": 2,
    "timesPlayed": 1,
    "gameTime": "Sun 1:00 PM",
    "gotw": false,
-   "ready": false
+   "ready": true
   },
   {
    "id": 545784079,
@@ -134,11 +134,11 @@
    "home": "Jets",
    "awayTeamId": 776470561,
    "homeTeamId": 776470549,
-   "awayUser": "",
+   "awayUser": "xAAx Podgemania",
    "homeUser": "kamranH5216",
-   "awayHuman": false,
+   "awayHuman": true,
    "homeHuman": true,
-   "kind": "uvc",
+   "kind": "uvu",
    "played": false,
    "awayScore": null,
    "homeScore": null,
@@ -147,7 +147,7 @@
    "timesPlayed": 0,
    "gameTime": "Sun 1:00 PM",
    "gotw": false,
-   "ready": true
+   "ready": false
   },
   {
    "id": 545784087,
@@ -291,7 +291,7 @@
    "homeScore": null,
    "how": null,
    "forceWin": 2,
-   "timesPlayed": 0,
+   "timesPlayed": 1,
    "gameTime": "Sun 8:20 PM",
    "gotw": false,
    "ready": false
@@ -365,9 +365,9 @@
    "team": "49ers",
    "user": "Playboi_Kadi",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
-   "game": "@ Colts"
+   "game": "49ers 48, Colts 0, (1 Start)"
   },
   {
    "team": "Bears",
@@ -405,7 +405,7 @@
    "team": "Browns",
    "user": "In Da 347",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "vs Patriots"
   },
@@ -445,9 +445,9 @@
    "team": "Colts",
    "user": "RedStokers",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
-   "game": "vs 49ers"
+   "game": "49ers 48, Colts 0, (1 Start)"
   },
   {
    "team": "Commanders",
@@ -485,7 +485,7 @@
    "team": "Falcons",
    "user": "TheyCallMeGrube",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "@ Panthers"
   },
@@ -501,7 +501,7 @@
    "team": "Jaguars",
    "user": "darb2626",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "vs Texans"
   },
@@ -517,7 +517,7 @@
    "team": "Lions",
    "user": "VotiveWord57113",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "Lions 40, Packers 14, (1 Start)"
   },
@@ -533,7 +533,7 @@
    "team": "Panthers",
    "user": "biggoose8351",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "vs Falcons"
   },
@@ -573,7 +573,7 @@
    "team": "Saints",
    "user": "Lilgoose3848",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "@ Dolphins"
   },
@@ -602,10 +602,18 @@
    "game": "@ Jaguars"
   },
   {
+   "team": "Titans",
+   "user": "xAAx Podgemania",
+   "readyToAdvance": false,
+   "online": true,
+   "autoPilot": false,
+   "game": "@ Jets"
+  },
+  {
    "team": "Vikings",
    "user": "SIEGE A 13",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "Buccaneers 13, Vikings 7, (1 Start)"
   }
@@ -821,8 +829,8 @@
     "awayUser": "",
     "homeUser": "",
     "awayHuman": true,
-    "homeHuman": false,
-    "kind": "uvc",
+    "homeHuman": true,
+    "kind": "uvu",
     "played": false,
     "awayScore": null,
     "homeScore": null,
@@ -831,7 +839,7 @@
     "timesPlayed": 0,
     "gameTime": "",
     "gotw": false,
-    "ready": true
+    "ready": false
    },
    {
     "id": 545784066,
