@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1798561114,
- "advancedAt": 1798548677,
+ "pulled": 1798568307,
+ "advancedAt": 1798555870,
  "id": "3-1-0",
  "season": 3,
  "year": 2029,
@@ -328,15 +328,15 @@
    "awayHuman": true,
    "homeHuman": true,
    "kind": "uvu",
-   "played": false,
-   "awayScore": null,
-   "homeScore": null,
-   "how": null,
+   "played": true,
+   "awayScore": 34,
+   "homeScore": 10,
+   "how": "played",
    "forceWin": 2,
-   "timesPlayed": 0,
+   "timesPlayed": 2,
    "gameTime": "Mon 10:15 PM",
    "gotw": false,
-   "ready": false
+   "ready": true
   },
   {
    "id": 545784096,
@@ -509,7 +509,7 @@
    "team": "Jets",
    "user": "kamranH5216",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "vs Titans"
   },
@@ -559,7 +559,7 @@
    "readyToAdvance": false,
    "online": false,
    "autoPilot": false,
-   "game": "@ Seahawks"
+   "game": "Rams 34, Seahawks 10, (2 Starts)"
   },
   {
    "team": "Ravens",
@@ -581,9 +581,9 @@
    "team": "Seahawks",
    "user": "BAG OF PHISH",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
-   "game": "vs Rams"
+   "game": "Rams 34, Seahawks 10, (2 Starts)"
   },
   {
    "team": "Steelers",
@@ -620,7 +620,7 @@
  ],
  "ready": {
   "games": 16,
-  "ready": 8
+  "ready": 9
  },
  "next": {
   "id": "3-1-1",
