@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1798597111,
- "advancedAt": 1798594560,
+ "pulled": 1798598712,
+ "advancedAt": 1798596161,
  "id": "3-1-0",
  "season": 3,
  "year": 2029,
@@ -429,7 +429,7 @@
    "team": "Chargers",
    "user": "Primeape_13",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "vs Bills"
   },
@@ -493,7 +493,7 @@
    "team": "Giants",
    "user": "lil querque",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "Giants 23, Cardinals 21, (1 Start)"
   },
@@ -581,7 +581,7 @@
    "team": "Seahawks",
    "user": "BAG OF PHISH",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "Rams 34, Seahawks 10, (2 Starts)"
   },
