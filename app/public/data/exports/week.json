@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1798589946,
- "advancedAt": 1798585248,
+ "pulled": 1798597111,
+ "advancedAt": 1798594560,
  "id": "3-1-0",
  "season": 3,
  "year": 2029,
@@ -39,7 +39,7 @@
    "homeScore": null,
    "how": null,
    "forceWin": 2,
-   "timesPlayed": 0,
+   "timesPlayed": 1,
    "gameTime": "Sun 1:00 PM",
    "gotw": false,
    "ready": false
@@ -81,7 +81,7 @@
    "homeScore": null,
    "how": null,
    "forceWin": 2,
-   "timesPlayed": 0,
+   "timesPlayed": 1,
    "gameTime": "Sun 1:00 PM",
    "gotw": false,
    "ready": false
@@ -165,7 +165,7 @@
    "homeScore": null,
    "how": null,
    "forceWin": 2,
-   "timesPlayed": 0,
+   "timesPlayed": 1,
    "gameTime": "Sun 1:00 PM",
    "gotw": false,
    "ready": false
@@ -365,7 +365,7 @@
    "team": "49ers",
    "user": "Playboi_Kadi",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "49ers 48, Colts 0, (1 Start)"
   },
@@ -373,7 +373,7 @@
    "team": "Bears",
    "user": "Spaz3rdBars",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "@ Ravens"
   },
@@ -381,7 +381,7 @@
    "team": "Bengals",
    "user": "Cool Roccet 856",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "Bengals 20, Steelers 21, (2 Starts)"
   },
@@ -389,7 +389,7 @@
    "team": "Bills",
    "user": "xTOPESx",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "@ Chargers"
   },
@@ -405,7 +405,7 @@
    "team": "Browns",
    "user": "In Da 347",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "vs Patriots"
   },
@@ -429,7 +429,7 @@
    "team": "Chargers",
    "user": "Primeape_13",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "vs Bills"
   },
@@ -501,7 +501,7 @@
    "team": "Jaguars",
    "user": "darb2626",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "vs Texans"
   },
@@ -541,7 +541,7 @@
    "team": "Patriots",
    "user": "FRIG0FF69",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "@ Browns"
   },
@@ -565,7 +565,7 @@
    "team": "Ravens",
    "user": "SmoothButter16",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "vs Bears"
   },
@@ -597,7 +597,7 @@
    "team": "Texans",
    "user": "BeefSwangin",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "@ Jaguars"
   },
