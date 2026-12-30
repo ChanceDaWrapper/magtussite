@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1798604351,
- "advancedAt": 1798601800,
+ "pulled": 1798618703,
+ "advancedAt": 1798612396,
  "id": "3-1-0",
  "season": 3,
  "year": 2029,
@@ -413,7 +413,7 @@
    "team": "Buccaneers",
    "user": "AYOS0N",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "Buccaneers 13, Vikings 7, (1 Start)"
   },
@@ -469,7 +469,7 @@
    "team": "Dolphins",
    "user": "RiverMonster23",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "Saints 13, Dolphins 7, (1 Start)"
   },
@@ -509,7 +509,7 @@
    "team": "Jets",
    "user": "kamranH5216",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "Titans 14, Jets 38, (1 Start)"
   },
