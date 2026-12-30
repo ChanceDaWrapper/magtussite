@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1798640305,
- "advancedAt": 1798634382,
+ "pulled": 1798647502,
+ "advancedAt": 1798641579,
  "id": "3-1-0",
  "season": 3,
  "year": 2029,
@@ -307,15 +307,15 @@
    "awayHuman": true,
    "homeHuman": true,
    "kind": "uvu",
-   "played": false,
-   "awayScore": null,
-   "homeScore": null,
-   "how": null,
+   "played": true,
+   "awayScore": 13,
+   "homeScore": 39,
+   "how": "played",
    "forceWin": 2,
-   "timesPlayed": 0,
+   "timesPlayed": 1,
    "gameTime": "Mon 7:00 PM",
    "gotw": false,
-   "ready": false
+   "ready": true
   },
   {
    "id": 545784092,
@@ -429,7 +429,7 @@
    "team": "Chargers",
    "user": "Primeape_13",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "Bills 7, Chargers 40, (1 Start)"
   },
@@ -461,9 +461,9 @@
    "team": "Cowboys",
    "user": "madmike08",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
-   "game": "@ Eagles"
+   "game": "Cowboys 13, Eagles 39, (1 Start)"
   },
   {
    "team": "Dolphins",
@@ -476,10 +476,10 @@
   {
    "team": "Eagles",
    "user": "zocs325",
-   "readyToAdvance": false,
+   "readyToAdvance": true,
    "online": false,
    "autoPilot": false,
-   "game": "vs Cowboys"
+   "game": "Cowboys 13, Eagles 39, (1 Start)"
   },
   {
    "team": "Falcons",
@@ -501,7 +501,7 @@
    "team": "Jaguars",
    "user": "darb2626",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "Texans 30, Jaguars 12, (1 Start)"
   },
@@ -620,7 +620,7 @@
  ],
  "ready": {
   "games": 16,
-  "ready": 15
+  "ready": 16
  },
  "next": {
   "id": "3-1-1",
