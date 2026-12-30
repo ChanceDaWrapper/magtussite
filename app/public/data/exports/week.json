@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1798661901,
- "advancedAt": 1798655978,
+ "pulled": 1798669108,
+ "advancedAt": 1798663185,
  "id": "3-1-1",
  "season": 3,
  "year": 2029,
@@ -139,15 +139,15 @@
    "awayHuman": true,
    "homeHuman": true,
    "kind": "uvu",
-   "played": false,
-   "awayScore": null,
-   "homeScore": null,
-   "how": null,
+   "played": true,
+   "awayScore": 27,
+   "homeScore": 24,
+   "how": "played",
    "forceWin": 2,
    "timesPlayed": 1,
    "gameTime": "Sun 1:00 PM",
    "gotw": false,
-   "ready": false
+   "ready": true
   },
   {
    "id": 545784074,
@@ -186,7 +186,7 @@
    "homeScore": null,
    "how": null,
    "forceWin": 2,
-   "timesPlayed": 0,
+   "timesPlayed": 1,
    "gameTime": "Sun 1:00 PM",
    "gotw": false,
    "ready": false
@@ -244,15 +244,15 @@
    "awayHuman": true,
    "homeHuman": true,
    "kind": "uvu",
-   "played": false,
-   "awayScore": null,
-   "homeScore": null,
-   "how": null,
+   "played": true,
+   "awayScore": 7,
+   "homeScore": 44,
+   "how": "played",
    "forceWin": 2,
-   "timesPlayed": 0,
+   "timesPlayed": 1,
    "gameTime": "Sun 4:15 PM",
    "gotw": false,
-   "ready": false
+   "ready": true
   },
   {
    "id": 545784069,
@@ -265,15 +265,15 @@
    "awayHuman": true,
    "homeHuman": true,
    "kind": "uvu",
-   "played": false,
-   "awayScore": null,
-   "homeScore": null,
-   "how": null,
+   "played": true,
+   "awayScore": 28,
+   "homeScore": 29,
+   "how": "played",
    "forceWin": 2,
    "timesPlayed": 1,
    "gameTime": "Sun 4:15 PM",
    "gotw": false,
-   "ready": false
+   "ready": true
   },
   {
    "id": 545784076,
@@ -286,15 +286,15 @@
    "awayHuman": true,
    "homeHuman": true,
    "kind": "uvu",
-   "played": false,
-   "awayScore": null,
-   "homeScore": null,
-   "how": null,
+   "played": true,
+   "awayScore": 26,
+   "homeScore": 27,
+   "how": "played",
    "forceWin": 2,
    "timesPlayed": 1,
    "gameTime": "Sun 4:15 PM",
    "gotw": false,
-   "ready": false
+   "ready": true
   },
   {
    "id": 545784073,
@@ -365,9 +365,9 @@
    "team": "49ers",
    "user": "Playboi_Kadi",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
-   "game": "vs Cardinals"
+   "game": "Cardinals 26, 49ers 27, (1 Start)"
   },
   {
    "team": "Bears",
@@ -407,7 +407,7 @@
    "readyToAdvance": false,
    "online": true,
    "autoPilot": false,
-   "game": "@ Colts"
+   "game": "Browns 28, Colts 29, (1 Start)"
   },
   {
    "team": "Buccaneers",
@@ -421,9 +421,9 @@
    "team": "Cardinals",
    "user": "Z00ropa",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
-   "game": "@ 49ers"
+   "game": "Cardinals 26, 49ers 27, (1 Start)"
   },
   {
    "team": "Chargers",
@@ -439,15 +439,15 @@
    "readyToAdvance": false,
    "online": false,
    "autoPilot": false,
-   "game": "@ Raiders"
+   "game": "Chiefs 7, Raiders 44, (1 Start)"
   },
   {
    "team": "Colts",
    "user": "RedStokers",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
-   "game": "vs Browns"
+   "game": "Browns 28, Colts 29, (1 Start)"
   },
   {
    "team": "Commanders",
@@ -477,7 +477,7 @@
    "team": "Eagles",
    "user": "zocs325",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "@ Giants"
   },
@@ -493,7 +493,7 @@
    "team": "Giants",
    "user": "lil querque",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "vs Eagles"
   },
@@ -517,9 +517,9 @@
    "team": "Lions",
    "user": "VotiveWord57113",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
-   "game": "@ Vikings"
+   "game": "Lions 27, Vikings 24, (1 Start)"
   },
   {
    "team": "Packers",
@@ -541,7 +541,7 @@
    "team": "Patriots",
    "user": "FRIG0FF69",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "vs Panthers"
   },
@@ -551,7 +551,7 @@
    "readyToAdvance": false,
    "online": false,
    "autoPilot": false,
-   "game": "vs Chiefs"
+   "game": "Chiefs 7, Raiders 44, (1 Start)"
   },
   {
    "team": "Rams",
@@ -573,7 +573,7 @@
    "team": "Saints",
    "user": "Lilgoose3848",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "vs Jaguars"
   },
@@ -615,12 +615,12 @@
    "readyToAdvance": false,
    "online": true,
    "autoPilot": false,
-   "game": "vs Lions"
+   "game": "Lions 27, Vikings 24, (1 Start)"
   }
  ],
  "ready": {
   "games": 16,
-  "ready": 0
+  "ready": 4
  },
  "next": {
   "id": "3-1-2",
