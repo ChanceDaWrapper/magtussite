@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1798659519,
- "advancedAt": 1798653596,
+ "pulled": 1798661901,
+ "advancedAt": 1798655978,
  "id": "3-1-1",
  "season": 3,
  "year": 2029,
@@ -144,7 +144,7 @@
    "homeScore": null,
    "how": null,
    "forceWin": 2,
-   "timesPlayed": 0,
+   "timesPlayed": 1,
    "gameTime": "Sun 1:00 PM",
    "gotw": false,
    "ready": false
@@ -270,7 +270,7 @@
    "homeScore": null,
    "how": null,
    "forceWin": 2,
-   "timesPlayed": 0,
+   "timesPlayed": 1,
    "gameTime": "Sun 4:15 PM",
    "gotw": false,
    "ready": false
@@ -291,7 +291,7 @@
    "homeScore": null,
    "how": null,
    "forceWin": 2,
-   "timesPlayed": 0,
+   "timesPlayed": 1,
    "gameTime": "Sun 4:15 PM",
    "gotw": false,
    "ready": false
@@ -405,7 +405,7 @@
    "team": "Browns",
    "user": "In Da 347",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "@ Colts"
   },
@@ -445,7 +445,7 @@
    "team": "Colts",
    "user": "RedStokers",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "vs Browns"
   },
@@ -517,7 +517,7 @@
    "team": "Lions",
    "user": "VotiveWord57113",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "@ Vikings"
   },
@@ -541,7 +541,7 @@
    "team": "Patriots",
    "user": "FRIG0FF69",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "vs Panthers"
   },
@@ -573,7 +573,7 @@
    "team": "Saints",
    "user": "Lilgoose3848",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "vs Jaguars"
   },
