@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1798736769,
- "advancedAt": 1798731449,
+ "pulled": 1798739825,
+ "advancedAt": 1798734505,
  "id": "3-1-1",
  "season": 3,
  "year": 2029,
@@ -501,7 +501,7 @@
    "team": "Jaguars",
    "user": "darb2626",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "@ Saints"
   },
@@ -525,7 +525,7 @@
    "team": "Packers",
    "user": "SCADE0",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "Buccaneers 38, Packers 14, (1 Start)"
   },
@@ -533,7 +533,7 @@
    "team": "Panthers",
    "user": "biggoose8351",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "Panthers 50, Patriots 35, (1 Start)"
   },
