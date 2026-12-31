@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1798709490,
- "advancedAt": 1798705145,
+ "pulled": 1798712308,
+ "advancedAt": 1798707963,
  "id": "3-1-1",
  "season": 3,
  "year": 2029,
@@ -365,7 +365,7 @@
    "team": "49ers",
    "user": "Playboi_Kadi",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "Cardinals 26, 49ers 27, (1 Start)"
   },
