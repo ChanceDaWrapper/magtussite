@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1798741149,
- "advancedAt": 1798735829,
+ "pulled": 1798755503,
+ "advancedAt": 1798743572,
  "id": "3-1-1",
  "season": 3,
  "year": 2029,
@@ -55,15 +55,15 @@
    "awayHuman": true,
    "homeHuman": true,
    "kind": "uvu",
-   "played": false,
-   "awayScore": null,
-   "homeScore": null,
-   "how": null,
+   "played": true,
+   "awayScore": 7,
+   "homeScore": 19,
+   "how": "played",
    "forceWin": 2,
-   "timesPlayed": 0,
+   "timesPlayed": 1,
    "gameTime": "Sun 1:00 PM",
    "gotw": false,
-   "ready": false
+   "ready": true
   },
   {
    "id": 545784062,
@@ -223,15 +223,15 @@
    "awayHuman": true,
    "homeHuman": true,
    "kind": "uvu",
-   "played": false,
-   "awayScore": null,
-   "homeScore": null,
-   "how": null,
+   "played": true,
+   "awayScore": 38,
+   "homeScore": 29,
+   "how": "played",
    "forceWin": 2,
-   "timesPlayed": 0,
+   "timesPlayed": 1,
    "gameTime": "Sun 4:15 PM",
    "gotw": false,
-   "ready": false
+   "ready": true
   },
   {
    "id": 545784066,
@@ -413,7 +413,7 @@
    "team": "Buccaneers",
    "user": "AYOS0N",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "Buccaneers 38, Packers 14, (1 Start)"
   },
@@ -437,7 +437,7 @@
    "team": "Chiefs",
    "user": "WildHawk307",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "Chiefs 7, Raiders 44, (1 Start)"
   },
@@ -501,9 +501,9 @@
    "team": "Jaguars",
    "user": "darb2626",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
-   "game": "@ Saints"
+   "game": "Jaguars 7, Saints 19, (1 Start)"
   },
   {
    "team": "Jets",
@@ -567,7 +567,7 @@
    "readyToAdvance": false,
    "online": false,
    "autoPilot": false,
-   "game": "@ Titans"
+   "game": "Ravens 38, Titans 29, (1 Start)"
   },
   {
    "team": "Saints",
@@ -575,7 +575,7 @@
    "readyToAdvance": false,
    "online": false,
    "autoPilot": false,
-   "game": "vs Jaguars"
+   "game": "Jaguars 7, Saints 19, (1 Start)"
   },
   {
    "team": "Seahawks",
@@ -607,7 +607,7 @@
    "readyToAdvance": false,
    "online": false,
    "autoPilot": false,
-   "game": "vs Ravens"
+   "game": "Ravens 38, Titans 29, (1 Start)"
   },
   {
    "team": "Vikings",
@@ -620,7 +620,7 @@
  ],
  "ready": {
   "games": 16,
-  "ready": 11
+  "ready": 13
  },
  "next": {
   "id": "3-1-2",
