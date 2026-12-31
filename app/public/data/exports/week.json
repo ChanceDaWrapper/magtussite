@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1798726701,
- "advancedAt": 1798721381,
+ "pulled": 1798733956,
+ "advancedAt": 1798728636,
  "id": "3-1-1",
  "season": 3,
  "year": 2029,
@@ -165,7 +165,7 @@
    "homeScore": null,
    "how": null,
    "forceWin": 2,
-   "timesPlayed": 0,
+   "timesPlayed": 1,
    "gameTime": "Sun 1:00 PM",
    "gotw": false,
    "ready": false
@@ -413,7 +413,7 @@
    "team": "Buccaneers",
    "user": "AYOS0N",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "@ Packers"
   },
@@ -501,7 +501,7 @@
    "team": "Jaguars",
    "user": "darb2626",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "@ Saints"
   },
@@ -525,7 +525,7 @@
    "team": "Packers",
    "user": "SCADE0",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "vs Buccaneers"
   },
@@ -573,7 +573,7 @@
    "team": "Saints",
    "user": "Lilgoose3848",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "vs Jaguars"
   },
