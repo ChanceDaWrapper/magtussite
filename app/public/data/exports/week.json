@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1798669108,
- "advancedAt": 1798663185,
+ "pulled": 1798676303,
+ "advancedAt": 1798670380,
  "id": "3-1-1",
  "season": 3,
  "year": 2029,
@@ -123,7 +123,7 @@
    "homeScore": null,
    "how": null,
    "forceWin": 2,
-   "timesPlayed": 0,
+   "timesPlayed": 1,
    "gameTime": "Sun 1:00 PM",
    "gotw": false,
    "ready": false
@@ -181,15 +181,15 @@
    "awayHuman": true,
    "homeHuman": true,
    "kind": "uvu",
-   "played": false,
-   "awayScore": null,
-   "homeScore": null,
-   "how": null,
+   "played": true,
+   "awayScore": 10,
+   "homeScore": 35,
+   "how": "played",
    "forceWin": 2,
    "timesPlayed": 1,
    "gameTime": "Sun 1:00 PM",
    "gotw": false,
-   "ready": false
+   "ready": true
   },
   {
    "id": 545784064,
@@ -453,7 +453,7 @@
    "team": "Commanders",
    "user": "IamDouG777",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "vs Cowboys"
   },
@@ -461,7 +461,7 @@
    "team": "Cowboys",
    "user": "madmike08",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "@ Commanders"
   },
@@ -477,9 +477,9 @@
    "team": "Eagles",
    "user": "zocs325",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
-   "game": "@ Giants"
+   "game": "Eagles 10, Giants 35, (1 Start)"
   },
   {
    "team": "Falcons",
@@ -493,9 +493,9 @@
    "team": "Giants",
    "user": "lil querque",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
-   "game": "vs Eagles"
+   "game": "Eagles 10, Giants 35, (1 Start)"
   },
   {
    "team": "Jaguars",
@@ -533,7 +533,7 @@
    "team": "Panthers",
    "user": "biggoose8351",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "@ Patriots"
   },
@@ -613,14 +613,14 @@
    "team": "Vikings",
    "user": "SIEGE A 13",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "Lions 27, Vikings 24, (1 Start)"
   }
  ],
  "ready": {
   "games": 16,
-  "ready": 4
+  "ready": 5
  },
  "next": {
   "id": "3-1-2",
