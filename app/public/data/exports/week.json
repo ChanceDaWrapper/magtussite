@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1798683518,
- "advancedAt": 1798677595,
+ "pulled": 1798690712,
+ "advancedAt": 1798688562,
  "id": "3-1-1",
  "season": 3,
  "year": 2029,
@@ -202,15 +202,15 @@
    "awayHuman": true,
    "homeHuman": true,
    "kind": "uvu",
-   "played": false,
-   "awayScore": null,
-   "homeScore": null,
-   "how": null,
+   "played": true,
+   "awayScore": 24,
+   "homeScore": 17,
+   "how": "played",
    "forceWin": 2,
-   "timesPlayed": 0,
+   "timesPlayed": 1,
    "gameTime": "Sun 4:05 PM",
    "gotw": false,
-   "ready": false
+   "ready": true
   },
   {
    "id": 545784060,
@@ -354,7 +354,7 @@
    "homeScore": null,
    "how": null,
    "forceWin": 2,
-   "timesPlayed": 0,
+   "timesPlayed": 1,
    "gameTime": "Thu 8:20 PM",
    "gotw": false,
    "ready": false
@@ -365,7 +365,7 @@
    "team": "49ers",
    "user": "Playboi_Kadi",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "Cardinals 26, 49ers 27, (1 Start)"
   },
@@ -389,7 +389,7 @@
    "team": "Bills",
    "user": "xTOPESx",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "@ Steelers"
   },
@@ -405,7 +405,7 @@
    "team": "Browns",
    "user": "In Da 347",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "Browns 28, Colts 29, (1 Start)"
   },
@@ -509,7 +509,7 @@
    "team": "Jets",
    "user": "kamranH5216",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "@ Chargers"
   },
@@ -573,7 +573,7 @@
    "team": "Saints",
    "user": "Lilgoose3848",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "vs Jaguars"
   },
@@ -583,7 +583,7 @@
    "readyToAdvance": false,
    "online": false,
    "autoPilot": false,
-   "game": "vs Texans"
+   "game": "Texans 24, Seahawks 17, (1 Start)"
   },
   {
    "team": "Steelers",
@@ -597,9 +597,9 @@
    "team": "Texans",
    "user": "BeefSwangin",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
-   "game": "@ Seahawks"
+   "game": "Texans 24, Seahawks 17, (1 Start)"
   },
   {
    "team": "Titans",
@@ -620,7 +620,7 @@
  ],
  "ready": {
   "games": 16,
-  "ready": 7
+  "ready": 8
  },
  "next": {
   "id": "3-1-2",
