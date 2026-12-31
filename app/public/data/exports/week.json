@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1798697911,
- "advancedAt": 1798695761,
+ "pulled": 1798705145,
+ "advancedAt": 1798700334,
  "id": "3-1-1",
  "season": 3,
  "year": 2029,
@@ -76,15 +76,15 @@
    "awayHuman": true,
    "homeHuman": true,
    "kind": "uvu",
-   "played": false,
-   "awayScore": null,
-   "homeScore": null,
-   "how": null,
+   "played": true,
+   "awayScore": 28,
+   "homeScore": 20,
+   "how": "played",
    "forceWin": 2,
    "timesPlayed": 1,
    "gameTime": "Sun 1:00 PM",
    "gotw": false,
-   "ready": false
+   "ready": true
   },
   {
    "id": 545784065,
@@ -389,9 +389,9 @@
    "team": "Bills",
    "user": "xTOPESx",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
-   "game": "@ Steelers"
+   "game": "Bills 28, Steelers 20, (1 Start)"
   },
   {
    "team": "Broncos",
@@ -589,9 +589,9 @@
    "team": "Steelers",
    "user": "WildCylinder422",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
-   "game": "vs Bills"
+   "game": "Bills 28, Steelers 20, (1 Start)"
   },
   {
    "team": "Texans",
@@ -620,7 +620,7 @@
  ],
  "ready": {
   "games": 16,
-  "ready": 9
+  "ready": 10
  },
  "next": {
   "id": "3-1-2",
