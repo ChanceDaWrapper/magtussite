@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1798690712,
- "advancedAt": 1798688562,
+ "pulled": 1798697911,
+ "advancedAt": 1798695761,
  "id": "3-1-1",
  "season": 3,
  "year": 2029,
@@ -81,7 +81,7 @@
    "homeScore": null,
    "how": null,
    "forceWin": 2,
-   "timesPlayed": 0,
+   "timesPlayed": 1,
    "gameTime": "Sun 1:00 PM",
    "gotw": false,
    "ready": false
@@ -349,15 +349,15 @@
    "awayHuman": true,
    "homeHuman": true,
    "kind": "uvu",
-   "played": false,
-   "awayScore": null,
-   "homeScore": null,
-   "how": null,
+   "played": true,
+   "awayScore": 8,
+   "homeScore": 30,
+   "how": "played",
    "forceWin": 2,
    "timesPlayed": 1,
    "gameTime": "Thu 8:20 PM",
    "gotw": false,
-   "ready": false
+   "ready": true
   }
  ],
  "users": [
@@ -405,7 +405,7 @@
    "team": "Browns",
    "user": "In Da 347",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "Browns 28, Colts 29, (1 Start)"
   },
@@ -429,9 +429,9 @@
    "team": "Chargers",
    "user": "Primeape_13",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
-   "game": "vs Jets"
+   "game": "Jets 8, Chargers 30, (1 Start)"
   },
   {
    "team": "Chiefs",
@@ -485,7 +485,7 @@
    "team": "Falcons",
    "user": "TheyCallMeGrube",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "vs Rams"
   },
@@ -509,9 +509,9 @@
    "team": "Jets",
    "user": "kamranH5216",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
-   "game": "@ Chargers"
+   "game": "Jets 8, Chargers 30, (1 Start)"
   },
   {
    "team": "Lions",
@@ -589,7 +589,7 @@
    "team": "Steelers",
    "user": "WildCylinder422",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "vs Bills"
   },
@@ -620,7 +620,7 @@
  ],
  "ready": {
   "games": 16,
-  "ready": 8
+  "ready": 9
  },
  "next": {
   "id": "3-1-2",
