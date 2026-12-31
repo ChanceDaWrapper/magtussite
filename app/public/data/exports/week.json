@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1798679214,
- "advancedAt": 1798673291,
+ "pulled": 1798683518,
+ "advancedAt": 1798677595,
  "id": "3-1-1",
  "season": 3,
  "year": 2029,
@@ -34,15 +34,15 @@
    "awayHuman": true,
    "homeHuman": true,
    "kind": "uvu",
-   "played": false,
-   "awayScore": null,
-   "homeScore": null,
-   "how": null,
+   "played": true,
+   "awayScore": 50,
+   "homeScore": 35,
+   "how": "played",
    "forceWin": 2,
    "timesPlayed": 1,
    "gameTime": "Sun 1:00 PM",
    "gotw": false,
-   "ready": false
+   "ready": true
   },
   {
    "id": 545784057,
@@ -365,7 +365,7 @@
    "team": "49ers",
    "user": "Playboi_Kadi",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "Cardinals 26, 49ers 27, (1 Start)"
   },
@@ -453,7 +453,7 @@
    "team": "Commanders",
    "user": "IamDouG777",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "Cowboys 33, Commanders 59, (1 Start)"
   },
@@ -461,7 +461,7 @@
    "team": "Cowboys",
    "user": "madmike08",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "Cowboys 33, Commanders 59, (1 Start)"
   },
@@ -485,7 +485,7 @@
    "team": "Falcons",
    "user": "TheyCallMeGrube",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "vs Rams"
   },
@@ -533,23 +533,23 @@
    "team": "Panthers",
    "user": "biggoose8351",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
-   "game": "@ Patriots"
+   "game": "Panthers 50, Patriots 35, (1 Start)"
   },
   {
    "team": "Patriots",
    "user": "FRIG0FF69",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
-   "game": "vs Panthers"
+   "game": "Panthers 50, Patriots 35, (1 Start)"
   },
   {
    "team": "Raiders",
    "user": "n8faz",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "Chiefs 7, Raiders 44, (1 Start)"
   },
@@ -573,7 +573,7 @@
    "team": "Saints",
    "user": "Lilgoose3848",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "vs Jaguars"
   },
@@ -597,7 +597,7 @@
    "team": "Texans",
    "user": "BeefSwangin",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "@ Seahawks"
   },
@@ -613,14 +613,14 @@
    "team": "Vikings",
    "user": "SIEGE A 13",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "Lions 27, Vikings 24, (1 Start)"
   }
  ],
  "ready": {
   "games": 16,
-  "ready": 6
+  "ready": 7
  },
  "next": {
   "id": "3-1-2",
