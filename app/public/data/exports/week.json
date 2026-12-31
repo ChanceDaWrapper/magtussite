@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1798733956,
- "advancedAt": 1798728636,
+ "pulled": 1798736769,
+ "advancedAt": 1798731449,
  "id": "3-1-1",
  "season": 3,
  "year": 2029,
@@ -160,15 +160,15 @@
    "awayHuman": true,
    "homeHuman": true,
    "kind": "uvu",
-   "played": false,
-   "awayScore": null,
-   "homeScore": null,
-   "how": null,
+   "played": true,
+   "awayScore": 38,
+   "homeScore": 14,
+   "how": "played",
    "forceWin": 2,
    "timesPlayed": 1,
    "gameTime": "Sun 1:00 PM",
    "gotw": false,
-   "ready": false
+   "ready": true
   },
   {
    "id": 545784088,
@@ -415,7 +415,7 @@
    "readyToAdvance": false,
    "online": true,
    "autoPilot": false,
-   "game": "@ Packers"
+   "game": "Buccaneers 38, Packers 14, (1 Start)"
   },
   {
    "team": "Cardinals",
@@ -429,7 +429,7 @@
    "team": "Chargers",
    "user": "Primeape_13",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "Jets 8, Chargers 30, (1 Start)"
   },
@@ -527,13 +527,13 @@
    "readyToAdvance": false,
    "online": true,
    "autoPilot": false,
-   "game": "vs Buccaneers"
+   "game": "Buccaneers 38, Packers 14, (1 Start)"
   },
   {
    "team": "Panthers",
    "user": "biggoose8351",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "Panthers 50, Patriots 35, (1 Start)"
   },
@@ -620,7 +620,7 @@
  ],
  "ready": {
   "games": 16,
-  "ready": 10
+  "ready": 11
  },
  "next": {
   "id": "3-1-2",
