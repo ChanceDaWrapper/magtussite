@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1798834746,
- "advancedAt": 1798828606,
+ "pulled": 1798841905,
+ "advancedAt": 1798835765,
  "id": "3-1-2",
  "season": 3,
  "year": 2029,
@@ -118,15 +118,15 @@
    "awayHuman": true,
    "homeHuman": true,
    "kind": "uvu",
-   "played": false,
-   "awayScore": null,
-   "homeScore": null,
-   "how": null,
+   "played": true,
+   "awayScore": 28,
+   "homeScore": 24,
+   "how": "played",
    "forceWin": 2,
-   "timesPlayed": 0,
+   "timesPlayed": 1,
    "gameTime": "Sun 1:00 PM",
    "gotw": false,
-   "ready": false
+   "ready": true
   },
   {
    "id": 545784055,
@@ -373,9 +373,9 @@
    "team": "Bears",
    "user": "Spaz3rdBars",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
-   "game": "@ Steelers"
+   "game": "Bears 28, Steelers 24, (1 Start)"
   },
   {
    "team": "Bengals",
@@ -437,7 +437,7 @@
    "team": "Chiefs",
    "user": "WildHawk307",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "Patriots 41, Chiefs 31, (1 Start)"
   },
@@ -501,7 +501,7 @@
    "team": "Jaguars",
    "user": "darb2626",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "vs Raiders"
   },
@@ -591,7 +591,7 @@
    "readyToAdvance": false,
    "online": false,
    "autoPilot": false,
-   "game": "vs Bears"
+   "game": "Bears 28, Steelers 24, (1 Start)"
   },
   {
    "team": "Texans",
@@ -613,14 +613,14 @@
    "team": "Vikings",
    "user": "SIEGE A 13",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "vs Ravens"
   }
  ],
  "ready": {
   "games": 16,
-  "ready": 4
+  "ready": 5
  },
  "next": {
   "id": "3-1-3",
