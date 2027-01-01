@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1798821965,
- "advancedAt": 1798818665,
+ "pulled": 1798827549,
+ "advancedAt": 1798824249,
  "id": "3-1-2",
  "season": 3,
  "year": 2029,
@@ -81,7 +81,7 @@
    "homeScore": null,
    "how": null,
    "forceWin": 2,
-   "timesPlayed": 0,
+   "timesPlayed": 1,
    "gameTime": "Sun 1:00 PM",
    "gotw": false,
    "ready": false
@@ -270,7 +270,7 @@
    "homeScore": null,
    "how": null,
    "forceWin": 2,
-   "timesPlayed": 0,
+   "timesPlayed": 1,
    "gameTime": "Sun 4:15 PM",
    "gotw": false,
    "ready": false
@@ -405,7 +405,7 @@
    "team": "Browns",
    "user": "In Da 347",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "vs Packers"
   },
@@ -413,7 +413,7 @@
    "team": "Buccaneers",
    "user": "AYOS0N",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "vs Seahawks"
   },
@@ -541,7 +541,7 @@
    "team": "Patriots",
    "user": "FRIG0FF69",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "@ Chiefs"
   },
@@ -581,7 +581,7 @@
    "team": "Seahawks",
    "user": "BAG OF PHISH",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "@ Buccaneers"
   },
