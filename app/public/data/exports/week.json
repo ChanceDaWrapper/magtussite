@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1798760471,
- "advancedAt": 1798755053,
+ "pulled": 1798762699,
+ "advancedAt": 1798757281,
  "id": "3-1-1",
  "season": 3,
  "year": 2029,
@@ -573,7 +573,7 @@
    "team": "Saints",
    "user": "Lilgoose3848",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "Jaguars 7, Saints 19, (1 Start)"
   },
