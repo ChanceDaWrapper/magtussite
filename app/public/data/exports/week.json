@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1798813148,
- "advancedAt": 1798809848,
+ "pulled": 1798820305,
+ "advancedAt": 1798817005,
  "id": "3-1-2",
  "season": 3,
  "year": 2029,
@@ -55,15 +55,15 @@
    "awayHuman": true,
    "homeHuman": true,
    "kind": "uvu",
-   "played": false,
-   "awayScore": null,
-   "homeScore": null,
-   "how": null,
+   "played": true,
+   "awayScore": 0,
+   "homeScore": 36,
+   "how": "played",
    "forceWin": 2,
-   "timesPlayed": 0,
+   "timesPlayed": 1,
    "gameTime": "Sun 1:00 PM",
    "gotw": false,
-   "ready": false
+   "ready": true
   },
   {
    "id": 545784049,
@@ -365,7 +365,7 @@
    "team": "49ers",
    "user": "Playboi_Kadi",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "49ers 38, Rams 35, (1 Start)"
   },
@@ -437,7 +437,7 @@
    "team": "Chiefs",
    "user": "WildHawk307",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "vs Patriots"
   },
@@ -535,7 +535,7 @@
    "readyToAdvance": false,
    "online": false,
    "autoPilot": false,
-   "game": "vs Saints"
+   "game": "Saints 0, Panthers 36, (1 Start)"
   },
   {
    "team": "Patriots",
@@ -549,7 +549,7 @@
    "team": "Raiders",
    "user": "n8faz",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "@ Jaguars"
   },
@@ -575,7 +575,7 @@
    "readyToAdvance": false,
    "online": false,
    "autoPilot": false,
-   "game": "@ Panthers"
+   "game": "Saints 0, Panthers 36, (1 Start)"
   },
   {
    "team": "Seahawks",
@@ -620,7 +620,7 @@
  ],
  "ready": {
   "games": 16,
-  "ready": 1
+  "ready": 2
  },
  "next": {
   "id": "3-1-3",
