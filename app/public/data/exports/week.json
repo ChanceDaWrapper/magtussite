@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1798820305,
- "advancedAt": 1798817005,
+ "pulled": 1798821965,
+ "advancedAt": 1798818665,
  "id": "3-1-2",
  "season": 3,
  "year": 2029,
@@ -405,7 +405,7 @@
    "team": "Browns",
    "user": "In Da 347",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "vs Packers"
   },
@@ -549,7 +549,7 @@
    "team": "Raiders",
    "user": "n8faz",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "@ Jaguars"
   },
