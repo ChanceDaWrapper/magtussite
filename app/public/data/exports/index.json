@@ -8,6 +8,10 @@
   {
    "week": 2,
    "file": "s3_week02.zip"
+  },
+  {
+   "week": 3,
+   "file": "s3_week03.zip"
   }
  ],
  "seasons": {
@@ -109,13 +113,17 @@
    {
     "week": 2,
     "file": "s3_week02.zip"
+   },
+   {
+    "week": 3,
+    "file": "s3_week03.zip"
    }
   ]
  },
  "latest": {
   "season": 3,
-  "week": 2,
-  "file": "s3_week02.zip"
+  "week": 3,
+  "file": "s3_week03.zip"
  },
- "updated": "2027-01-01 12:20"
+ "updated": "2027-01-01 14:20"
 }
