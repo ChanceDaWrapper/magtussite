@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1798841905,
- "advancedAt": 1798835765,
+ "pulled": 1798847173,
+ "advancedAt": 1798841033,
  "id": "3-1-2",
  "season": 3,
  "year": 2029,
@@ -39,7 +39,7 @@
    "homeScore": null,
    "how": null,
    "forceWin": 2,
-   "timesPlayed": 0,
+   "timesPlayed": 1,
    "gameTime": "Sun 1:00 PM",
    "gotw": false,
    "ready": false
@@ -333,7 +333,7 @@
    "homeScore": null,
    "how": null,
    "forceWin": 2,
-   "timesPlayed": 0,
+   "timesPlayed": 2,
    "gameTime": "Mon 8:30 PM",
    "gotw": false,
    "ready": false
@@ -373,7 +373,7 @@
    "team": "Bears",
    "user": "Spaz3rdBars",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "Bears 28, Steelers 24, (1 Start)"
   },
@@ -405,7 +405,7 @@
    "team": "Browns",
    "user": "In Da 347",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "vs Packers"
   },
@@ -445,7 +445,7 @@
    "team": "Colts",
    "user": "RedStokers",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "vs Titans"
   },
@@ -525,7 +525,7 @@
    "team": "Packers",
    "user": "SCADE0",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "@ Browns"
   },
@@ -565,7 +565,7 @@
    "team": "Ravens",
    "user": "SmoothButter16",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "@ Vikings"
   },
@@ -605,7 +605,7 @@
    "team": "Titans",
    "user": "xAAx Podgemania",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "@ Colts"
   },
