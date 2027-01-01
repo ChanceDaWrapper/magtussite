@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1798827549,
- "advancedAt": 1798824249,
+ "pulled": 1798834746,
+ "advancedAt": 1798828606,
  "id": "3-1-2",
  "season": 3,
  "year": 2029,
@@ -76,15 +76,15 @@
    "awayHuman": true,
    "homeHuman": true,
    "kind": "uvu",
-   "played": false,
-   "awayScore": null,
-   "homeScore": null,
-   "how": null,
+   "played": true,
+   "awayScore": 41,
+   "homeScore": 31,
+   "how": "played",
    "forceWin": 2,
    "timesPlayed": 1,
    "gameTime": "Sun 1:00 PM",
    "gotw": false,
-   "ready": false
+   "ready": true
   },
   {
    "id": 545784050,
@@ -265,15 +265,15 @@
    "awayHuman": true,
    "homeHuman": true,
    "kind": "uvu",
-   "played": false,
-   "awayScore": null,
-   "homeScore": null,
-   "how": null,
+   "played": true,
+   "awayScore": 7,
+   "homeScore": 35,
+   "how": "played",
    "forceWin": 2,
    "timesPlayed": 1,
    "gameTime": "Sun 4:15 PM",
    "gotw": false,
-   "ready": false
+   "ready": true
   },
   {
    "id": 545784059,
@@ -413,9 +413,9 @@
    "team": "Buccaneers",
    "user": "AYOS0N",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
-   "game": "vs Seahawks"
+   "game": "Seahawks 7, Buccaneers 35, (1 Start)"
   },
   {
    "team": "Cardinals",
@@ -437,9 +437,9 @@
    "team": "Chiefs",
    "user": "WildHawk307",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
-   "game": "vs Patriots"
+   "game": "Patriots 41, Chiefs 31, (1 Start)"
   },
   {
    "team": "Colts",
@@ -541,9 +541,9 @@
    "team": "Patriots",
    "user": "FRIG0FF69",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
-   "game": "@ Chiefs"
+   "game": "Patriots 41, Chiefs 31, (1 Start)"
   },
   {
    "team": "Raiders",
@@ -581,9 +581,9 @@
    "team": "Seahawks",
    "user": "BAG OF PHISH",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
-   "game": "@ Buccaneers"
+   "game": "Seahawks 7, Buccaneers 35, (1 Start)"
   },
   {
    "team": "Steelers",
@@ -620,7 +620,7 @@
  ],
  "ready": {
   "games": 16,
-  "ready": 2
+  "ready": 4
  },
  "next": {
   "id": "3-1-3",
