@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1798786909,
- "advancedAt": 1798783327,
+ "pulled": 1798791533,
+ "advancedAt": 1798788492,
  "id": "3-1-2",
  "season": 3,
  "year": 2029,
@@ -365,7 +365,7 @@
    "team": "49ers",
    "user": "Playboi_Kadi",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "@ Rams"
   },
