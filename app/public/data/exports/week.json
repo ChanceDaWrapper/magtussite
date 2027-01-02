@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1798856346,
- "advancedAt": 1798850206,
+ "pulled": 1798862527,
+ "advancedAt": 1798856387,
  "id": "3-1-2",
  "season": 3,
  "year": 2029,
@@ -102,7 +102,7 @@
    "homeScore": null,
    "how": null,
    "forceWin": 2,
-   "timesPlayed": 0,
+   "timesPlayed": 2,
    "gameTime": "Sun 1:00 PM",
    "gotw": false,
    "ready": false
@@ -202,15 +202,15 @@
    "awayHuman": true,
    "homeHuman": true,
    "kind": "uvu",
-   "played": false,
-   "awayScore": null,
-   "homeScore": null,
-   "how": null,
+   "played": true,
+   "awayScore": 42,
+   "homeScore": 23,
+   "how": "played",
    "forceWin": 2,
    "timesPlayed": 1,
    "gameTime": "Sun 4:05 PM",
    "gotw": false,
-   "ready": false
+   "ready": true
   },
   {
    "id": 545784046,
@@ -381,7 +381,7 @@
    "team": "Bengals",
    "user": "Cool Roccet 856",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "@ Texans"
   },
@@ -389,7 +389,7 @@
    "team": "Bills",
    "user": "xTOPESx",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "@ Jets"
   },
@@ -429,7 +429,7 @@
    "team": "Chargers",
    "user": "Primeape_13",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "@ Eagles"
   },
@@ -501,15 +501,15 @@
    "team": "Jaguars",
    "user": "darb2626",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
-   "game": "vs Raiders"
+   "game": "Raiders 42, Jaguars 23, (1 Start)"
   },
   {
    "team": "Jets",
    "user": "kamranH5216",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "vs Bills"
   },
@@ -525,7 +525,7 @@
    "team": "Packers",
    "user": "SCADE0",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "@ Browns"
   },
@@ -549,9 +549,9 @@
    "team": "Raiders",
    "user": "n8faz",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
-   "game": "@ Jaguars"
+   "game": "Raiders 42, Jaguars 23, (1 Start)"
   },
   {
    "team": "Rams",
@@ -573,7 +573,7 @@
    "team": "Saints",
    "user": "Lilgoose3848",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "Saints 0, Panthers 36, (1 Start)"
   },
@@ -589,7 +589,7 @@
    "team": "Steelers",
    "user": "WildCylinder422",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "Bears 28, Steelers 24, (1 Start)"
   },
@@ -597,7 +597,7 @@
    "team": "Texans",
    "user": "BeefSwangin",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "vs Bengals"
   },
@@ -620,7 +620,7 @@
  ],
  "ready": {
   "games": 16,
-  "ready": 7
+  "ready": 8
  },
  "next": {
   "id": "3-1-3",
