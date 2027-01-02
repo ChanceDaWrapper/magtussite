@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1798877930,
- "advancedAt": 1798868048,
+ "pulled": 1798885133,
+ "advancedAt": 1798877809,
  "id": "3-1-2",
  "season": 3,
  "year": 2029,
@@ -581,7 +581,7 @@
    "team": "Seahawks",
    "user": "BAG OF PHISH",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "Seahawks 7, Buccaneers 35, (1 Start)"
   },
