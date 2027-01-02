@@ -1,7 +1,7 @@
 {
  "version": 1,
- "pulled": 1798847173,
- "advancedAt": 1798841033,
+ "pulled": 1798849159,
+ "advancedAt": 1798843019,
  "id": "3-1-2",
  "season": 3,
  "year": 2029,
@@ -34,15 +34,15 @@
    "awayHuman": true,
    "homeHuman": true,
    "kind": "uvu",
-   "played": false,
-   "awayScore": null,
-   "homeScore": null,
-   "how": null,
+   "played": true,
+   "awayScore": 31,
+   "homeScore": 35,
+   "how": "played",
    "forceWin": 2,
    "timesPlayed": 1,
    "gameTime": "Sun 1:00 PM",
    "gotw": false,
-   "ready": false
+   "ready": true
   },
   {
    "id": 545784047,
@@ -328,15 +328,15 @@
    "awayHuman": true,
    "homeHuman": true,
    "kind": "uvu",
-   "played": false,
-   "awayScore": null,
-   "homeScore": null,
-   "how": null,
+   "played": true,
+   "awayScore": 14,
+   "homeScore": 28,
+   "how": "played",
    "forceWin": 2,
    "timesPlayed": 2,
    "gameTime": "Mon 8:30 PM",
    "gotw": false,
-   "ready": false
+   "ready": true
   },
   {
    "id": 545784053,
@@ -365,7 +365,7 @@
    "team": "49ers",
    "user": "Playboi_Kadi",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "49ers 38, Rams 35, (1 Start)"
   },
@@ -381,7 +381,7 @@
    "team": "Bengals",
    "user": "Cool Roccet 856",
    "readyToAdvance": false,
-   "online": false,
+   "online": true,
    "autoPilot": false,
    "game": "@ Texans"
   },
@@ -437,7 +437,7 @@
    "team": "Chiefs",
    "user": "WildHawk307",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
    "game": "Patriots 41, Chiefs 31, (1 Start)"
   },
@@ -445,9 +445,9 @@
    "team": "Colts",
    "user": "RedStokers",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
-   "game": "vs Titans"
+   "game": "Titans 31, Colts 35, (1 Start)"
   },
   {
    "team": "Commanders",
@@ -565,9 +565,9 @@
    "team": "Ravens",
    "user": "SmoothButter16",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
-   "game": "@ Vikings"
+   "game": "Ravens 14, Vikings 28, (2 Starts)"
   },
   {
    "team": "Saints",
@@ -605,22 +605,22 @@
    "team": "Titans",
    "user": "xAAx Podgemania",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
-   "game": "@ Colts"
+   "game": "Titans 31, Colts 35, (1 Start)"
   },
   {
    "team": "Vikings",
    "user": "SIEGE A 13",
    "readyToAdvance": false,
-   "online": true,
+   "online": false,
    "autoPilot": false,
-   "game": "vs Ravens"
+   "game": "Ravens 14, Vikings 28, (2 Starts)"
   }
  ],
  "ready": {
   "games": 16,
-  "ready": 5
+  "ready": 7
  },
  "next": {
   "id": "3-1-3",
